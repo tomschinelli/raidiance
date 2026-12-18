@@ -1,0 +1,85 @@
+# Raidiance
+
+A top-down co-op shooter where a Party of Raiders fights through pitch-dark Levels using light, solves Light Puzzles to break a Boss's Ward, then defeats the Boss. The name blends *raid* and *radiance*.
+
+## Players
+
+**Raider**:
+A player-controlled character taking part in a Raid.
+_Avoid_: Hero, player (when meaning the character), avatar
+
+**Party**:
+The group of Raiders playing a Raid together.
+_Avoid_: Group, team, squad
+
+## Structure
+
+**Level**:
+A self-contained, completely dark map containing exactly one Boss.
+_Avoid_: Stage, map, dungeon
+
+**Raid**:
+One attempt by a Party at a Level, from entry until the Boss is defeated or the Party is wiped out.
+_Avoid_: Run, match, session
+
+**Boss**:
+The single enemy that guards a Level and must be defeated to complete it.
+_Avoid_: Final enemy, guardian
+
+**Enemy**:
+Any hostile creature in a Level other than the Boss; the Party fights through Enemies while solving Light Puzzles.
+_Avoid_: Mob, monster, minion, creep
+
+**Ward**:
+The protective barrier around a Boss that shields it from Light, and so from all damage, until it is broken.
+_Avoid_: Barrier, shield, force field
+
+## Light
+
+**Light**:
+Illumination cast by a Light Source; it reveals anyone it reaches and damages anyone within its Hurt Radius. Light is the same for everyone: it belongs to no side and affects Raiders, Enemies and the Boss alike, whoever made it.
+_Avoid_: Glow, brightness, friendly light, enemy light
+
+**Darkness**:
+The default state of every part of a Level that no Light reaches; anyone in Darkness cannot be seen.
+_Avoid_: Shadow (that is Light blocked by an object), blackness
+
+**Shadow**:
+The area behind a wall or object where it blocks Light that would otherwise reach; anyone in Shadow can neither be seen nor hurt by that Light.
+_Avoid_: Cover, shade, Darkness
+
+**Line of Sight**:
+What one Raider, Enemy or Boss can see from where they stand; walls and objects block it, so a lit area out of Line of Sight stays hidden even though its glow may be noticed. Each has their own Line of Sight, and Raiders do not share theirs with the Party.
+_Avoid_: Vision, view, field of view, fog of war
+
+**Light Source**:
+Anything that emits Light: a Weapon, something placed in the Level, or Light made by an Enemy.
+_Avoid_: Lamp, emitter
+
+**Weapon**:
+A gun that fires Shots, held by a Raider or an Enemy.
+_Avoid_: Light gun, blaster
+
+**Shot**:
+A burst of Light fired from a Weapon; it carries its own Hurt Radius, hitting anyone in its path, Raiders included, and lights up its surroundings, including the shooter.
+_Avoid_: Bullet, projectile, beam
+
+**Exposure**:
+Anyone standing in Light, whatever its source; only someone exposed, and within another's Line of Sight, can be seen. Being exposed does not by itself mean taking damage.
+_Avoid_: Visibility, aggro, detection
+
+**Hurt Radius**:
+The area around a Light Source where its Light deals damage, growing stronger the closer one gets to the source. It is smaller than the area the Light reveals, so one can be exposed without being hurt.
+_Avoid_: Damage zone, kill zone, burn radius
+
+**Sighting**:
+A short-lived memory of the spot where someone was last seen while exposed; it shows only that spot, not where they went next, and fades after a few seconds.
+_Avoid_: Last known position, ping, marker
+
+**Search**:
+An Enemy heading to a Sighting after losing sight of a Raider, then hunting the area for a while and lighting it up to find them. Only the Enemy that made the Sighting searches unless others are alerted.
+_Avoid_: Investigate, patrol
+
+**Light Puzzle**:
+A puzzle in a Level that the Party solves by manipulating Light and Shadow; solving Light Puzzles is how the Ward is broken.
+_Avoid_: Riddle, light riddle
