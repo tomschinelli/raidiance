@@ -41,7 +41,7 @@ _Avoid_: Barrier, shield, force field
 ## Light
 
 **Light**:
-Illumination cast by a Light Source; it reveals anyone it reaches and damages anyone within its Hurt Radius. Light is the same for everyone: it belongs to no side and affects Raiders, Enemies and the Boss alike, whoever made it.
+Illumination cast by a Light Source; it reveals anyone it reaches, Raiders included, but damages only Enemies and the Boss within its Hurt Radius; Raiders are never hurt by it. It belongs to no side and works the same whoever made it.
 _Avoid_: Glow, brightness, friendly light, enemy light
 
 **Darkness**:
@@ -49,7 +49,7 @@ The default state of every part of a Level that no Light reaches; anyone in Dark
 _Avoid_: Shadow (that is Light blocked by an object), blackness
 
 **Shadow**:
-The area behind a wall or object where it blocks Light that would otherwise reach; anyone in Shadow can neither be seen nor hurt by that Light.
+The area behind a wall or object where it blocks Light that would otherwise reach; anyone in Shadow can be neither seen by that Light nor, if light-averse, hurt by it.
 _Avoid_: Cover, shade, Darkness
 
 **Line of Sight**:
@@ -65,7 +65,7 @@ A gun that fires Shots, held only by a Raider. Weapons differ in how loud their 
 _Avoid_: Light gun, blaster
 
 **Shot**:
-A burst of Light fired from a Weapon; it carries its own Hurt Radius, hitting anyone in its path, Raiders included, and lights up its surroundings, including the shooter.
+A burst of Light fired from a Weapon; it carries its own Hurt Radius, hurting any Enemy or Boss in its path but passing harmlessly by Raiders, and lights up its surroundings, including the shooter.
 _Avoid_: Bullet, projectile, beam
 
 **Exposure**:
@@ -73,7 +73,7 @@ Anyone standing in Light, whatever its source; only someone exposed, and within 
 _Avoid_: Visibility, aggro, detection
 
 **Hurt Radius**:
-The area around a Light Source where its Light deals damage, growing stronger the closer one gets to the source. It is smaller than the area the Light reveals, so one can be exposed without being hurt.
+The area around a Light Source where its Light damages Enemies and the Boss, growing stronger the closer one gets to the source. It is smaller than the area the Light reveals, so one can be exposed without being hurt.
 _Avoid_: Damage zone, kill zone, burn radius
 
 **Sighting**:
