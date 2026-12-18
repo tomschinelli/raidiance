@@ -2,6 +2,7 @@ name: Epic
 description: Large body of work, tracked via sub-issues
 title: "[Epic] "
 labels: ["type: epic"]
+type: Task
 body:
   - type: textarea
     attributes:

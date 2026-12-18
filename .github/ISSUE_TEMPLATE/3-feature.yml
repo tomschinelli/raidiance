@@ -1,7 +1,7 @@
 name: Feature
 description: One vertical slice of player- or dev-facing behaviour
 title: ""
-labels: ["type: feature"]
+type: Feature
 body:
   - type: input
     attributes:

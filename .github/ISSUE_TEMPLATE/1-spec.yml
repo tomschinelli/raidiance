@@ -2,6 +2,7 @@ name: Spec
 description: PRD/spec for a feature — gets sliced into vertical-slice issues
 title: "[Spec] "
 labels: ["type: spec"]
+type: Feature
 body:
   - type: textarea
     attributes:

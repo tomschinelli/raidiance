@@ -1,7 +1,7 @@
 name: Task
 description: Technical work with no user-facing change (refactor, tooling, CI, deps)
 title: ""
-labels: ["type: task"]
+type: Task
 body:
   - type: textarea
     attributes:

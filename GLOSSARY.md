@@ -9,14 +9,22 @@ A player-controlled character taking part in a Raid.
 _Avoid_: Hero, player (when meaning the character), avatar
 
 **Party**:
-The group of Raiders playing a Raid together.
+The group of Raiders playing a Raid together. A single Raider playing alone is still a Party. There is no hard cap on its size, but the game is designed for up to five Raiders.
 _Avoid_: Group, team, squad
+
+**Downed**:
+The state of a Raider whose health has run out; they cannot act until another Raider revives them. The Party is wiped out when every Raider is Downed, so a lone Raider who is Downed ends the Raid.
+_Avoid_: Dead, knocked out, incapacitated
 
 ## Structure
 
 **Level**:
-A self-contained, completely dark map containing exactly one Boss.
+A self-contained map of Rooms, dark apart from its Twilight, containing exactly one Boss.
 _Avoid_: Stage, map, dungeon
+
+**Room**:
+A walled space within a Level, joined to other Rooms by openings and corridors. Its walls cast Shadow and block Line of Sight.
+_Avoid_: Chamber, area, zone
 
 **Raid**:
 One attempt by a Party at a Level, from entry until the Boss is defeated or the Party is wiped out.
@@ -45,8 +53,12 @@ Illumination cast by a Light Source; it reveals anyone it reaches, Raiders inclu
 _Avoid_: Glow, brightness, friendly light, enemy light
 
 **Darkness**:
-The default state of every part of a Level that no Light reaches; anyone in Darkness cannot be seen.
+The default state of every part of a Level that no Light reaches; anyone in Darkness cannot be seen, even where Twilight lets the walls and floor be made out.
 _Avoid_: Shadow (that is Light blocked by an object), blackness
+
+**Twilight**:
+A faint dimness across a whole Level, set per Level, that lets Raiders make out walls and floor. It is not Light: it reveals no one and hurts no one.
+_Avoid_: Ambient light, glow, brightness
 
 **Shadow**:
 The area behind a wall or object where it blocks Light that would otherwise reach; anyone in Shadow can be neither seen by that Light nor, if light-averse, hurt by it.
