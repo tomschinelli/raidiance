@@ -1,0 +1,26 @@
+name: Feature
+description: One vertical slice of player- or dev-facing behaviour
+title: ""
+labels: ["type: feature"]
+body:
+  - type: input
+    attributes:
+      label: Parent
+      description: "Parent Spec or Epic, e.g. #12"
+  - type: textarea
+    attributes:
+      label: What to build
+      description: End-to-end behaviour of this slice, not a layer-by-layer breakdown.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Blocked by
+      description: "Issues that must land first, e.g. #14"

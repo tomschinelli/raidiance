@@ -1,0 +1,28 @@
+name: Bug
+description: Something is broken or behaves unexpectedly
+title: "[Bug] "
+labels: ["type: bug"]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1. 
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Build / commit / Godot version
+  - type: textarea
+    attributes:
+      label: Logs / screenshots

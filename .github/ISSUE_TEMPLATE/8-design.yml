@@ -1,0 +1,16 @@
+name: Design
+description: Game design work — mechanics, balancing, level layout
+title: "[Design] "
+labels: ["type: design"]
+body:
+  - type: textarea
+    attributes:
+      label: Design question / area
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Goals and constraints
+  - type: textarea
+    attributes:
+      label: Proposal

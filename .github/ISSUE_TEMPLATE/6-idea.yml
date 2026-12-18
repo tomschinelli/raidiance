@@ -1,0 +1,16 @@
+name: Idea
+description: Rough proposal — refine into a Spec, Feature or Epic, or close
+title: "[Idea] "
+labels: ["type: idea"]
+body:
+  - type: textarea
+    attributes:
+      label: The idea
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Why it might be worth it
+  - type: textarea
+    attributes:
+      label: Open questions

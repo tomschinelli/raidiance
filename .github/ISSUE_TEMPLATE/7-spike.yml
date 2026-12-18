@@ -1,0 +1,18 @@
+name: Spike
+description: Time-boxed research to answer a question
+title: "[Spike] "
+labels: ["type: spike"]
+body:
+  - type: textarea
+    attributes:
+      label: Question to answer
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Time box
+      placeholder: e.g. 1 day
+  - type: textarea
+    attributes:
+      label: Findings
+      description: Fill in when done; link any throwaway prototype.

@@ -1,0 +1,37 @@
+name: Spec
+description: PRD/spec for a feature — gets sliced into vertical-slice issues
+title: "[Spec] "
+labels: ["type: spec"]
+body:
+  - type: textarea
+    attributes:
+      label: Problem statement
+      description: The problem from the player's / user's perspective.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Solution
+      description: The proposed solution from the player's / user's perspective.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: User stories
+      description: "Numbered list: As a <actor>, I want <feature>, so that <benefit>."
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Implementation decisions
+      description: Modules, interfaces, schemas, architectural decisions. No file paths or code snippets.
+  - type: textarea
+    attributes:
+      label: Testing decisions
+      description: What makes a good test here, which modules get tested, prior art.
+  - type: textarea
+    attributes:
+      label: Out of scope
+  - type: textarea
+    attributes:
+      label: Further notes

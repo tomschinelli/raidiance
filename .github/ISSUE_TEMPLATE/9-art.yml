@@ -1,0 +1,23 @@
+name: Art / Asset
+description: Sprites, audio, models, UI art and other assets
+title: "[Art] "
+labels: ["type: art"]
+body:
+  - type: dropdown
+    attributes:
+      label: Asset kind
+      options: [Sprite / 2D, 3D model, Animation, Audio / SFX, Music, UI, VFX, Other]
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Description and references
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Specs (size, format, frame count…)
+  - type: input
+    attributes:
+      label: Used by
+      description: "Feature/Spec issue that needs it, e.g. #20"

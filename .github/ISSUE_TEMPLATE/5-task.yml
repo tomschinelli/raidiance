@@ -1,0 +1,15 @@
+name: Task
+description: Technical work with no user-facing change (refactor, tooling, CI, deps)
+title: ""
+labels: ["type: task"]
+body:
+  - type: textarea
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Done when
+      value: |
+        - [ ] 
