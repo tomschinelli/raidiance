@@ -1,6 +1,6 @@
 name: Idea
 description: Rough proposal — refine into a Spec, Feature or Epic, or close
-title: "[Idea] "
+title: ""
 type: Idea
 body:
   - type: textarea

@@ -1,6 +1,6 @@
 name: Spec
 description: PRD/spec for a feature — gets sliced into vertical-slice issues
-title: "[Spec] "
+title: ""
 type: Spec
 body:
   - type: textarea

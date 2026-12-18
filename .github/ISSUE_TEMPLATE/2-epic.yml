@@ -1,6 +1,6 @@
 name: Epic
 description: Large body of work, tracked via sub-issues
-title: "[Epic] "
+title: ""
 type: Epic
 body:
   - type: textarea

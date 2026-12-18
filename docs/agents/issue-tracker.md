@@ -30,7 +30,7 @@ The types are defined on the owner account (`tomschinelli`). A new kind becomes 
 
 ### Body format
 
-Follow the sections of the matching template in `.github/ISSUE_TEMPLATE/` (use them as `### Heading` sections in the body). Title prefixes from the templates (`[Spec] `, `[Epic] `, `[Bug] `, `[Idea] `, `[Spike] `, `[Design] `, `[Art] `) apply; `Feature` and `Task` have no prefix.
+Follow the sections of the matching template in `.github/ISSUE_TEMPLATE/` (use them as `### Heading` sections in the body). Titles carry no prefix such as `[Spike] `: the issue type already shows the kind.
 
 ## Conventions
 
