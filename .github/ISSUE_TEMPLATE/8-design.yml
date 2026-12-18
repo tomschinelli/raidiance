@@ -1,8 +1,7 @@
 name: Design
 description: Game design work — mechanics, balancing, level layout
 title: "[Design] "
-labels: ["type: design"]
-type: Feature
+type: Design
 body:
   - type: textarea
     attributes:

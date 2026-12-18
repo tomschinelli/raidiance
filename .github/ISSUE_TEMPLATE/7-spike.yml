@@ -1,8 +1,7 @@
 name: Spike
 description: Time-boxed research to answer a question
 title: "[Spike] "
-labels: ["type: spike"]
-type: Task
+type: Spike
 body:
   - type: textarea
     attributes:

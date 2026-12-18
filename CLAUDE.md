@@ -6,7 +6,7 @@ A Godot game written in C#.
 
 ### Issue tracker
 
-Issues live in GitHub Issues (`tomschinelli/raidiance`) via the `gh` CLI; every issue gets GitHub's built-in issue type (Bug, Feature, Task), and only kinds without a built-in type of their own add a `type: *` label. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues (`tomschinelli/raidiance`) via the `gh` CLI; every issue gets exactly one GitHub issue type (Spec, Epic, Feature, Bug, Task, Idea, Spike, Design, Art) and no type labels. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

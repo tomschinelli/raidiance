@@ -1,8 +1,7 @@
 name: Art / Asset
 description: Sprites, audio, models, UI art and other assets
 title: "[Art] "
-labels: ["type: art"]
-type: Feature
+type: Art
 body:
   - type: dropdown
     attributes:
