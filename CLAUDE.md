@@ -2,6 +2,10 @@
 
 A Godot game written in C#.
 
+## Documentation
+
+The code is the source of truth. Markdown holds only what the code cannot say: architecture overviews, the reasons behind decisions (`docs/adr/`), domain language (`GLOSSARY.md`) and conventions like this file. When code needs explaining, make the code clearer: better names, types and structure, or a short comment for a non-obvious *why*. A markdown file that walks through the code goes stale as soon as the code changes.
+
 ## Agent skills
 
 ### Issue tracker
