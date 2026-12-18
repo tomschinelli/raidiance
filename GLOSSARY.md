@@ -23,12 +23,16 @@ One attempt by a Party at a Level, from entry until the Boss is defeated or the 
 _Avoid_: Run, match, session
 
 **Boss**:
-The single enemy that guards a Level and must be defeated to complete it.
+The single enemy that guards a Level and must be defeated to complete it. Like Enemies it is light-averse, and only its Ward lets it withstand Light.
 _Avoid_: Final enemy, guardian
 
 **Enemy**:
-Any hostile creature in a Level other than the Boss; the Party fights through Enemies while solving Light Puzzles.
+Any hostile creature in a Level other than the Boss. Enemies are light-averse: they shun Light and never make it, but can still cross it at the cost of being hurt.
 _Avoid_: Mob, monster, minion, creep
+
+**Strike**:
+An Enemy's close-range attack on a Raider, launched from Darkness or Shadow; it is how Enemies deal damage.
+_Avoid_: Melee, hit, bite, claw
 
 **Ward**:
 The protective barrier around a Boss that shields it from Light, and so from all damage, until it is broken.
@@ -53,11 +57,11 @@ What one Raider, Enemy or Boss can see from where they stand; walls and objects 
 _Avoid_: Vision, view, field of view, fog of war
 
 **Light Source**:
-Anything that emits Light: a Weapon, something placed in the Level, or Light made by an Enemy.
+Anything that emits Light: a Weapon or something placed in the Level. Enemies are never Light Sources.
 _Avoid_: Lamp, emitter
 
 **Weapon**:
-A gun that fires Shots, held by a Raider or an Enemy.
+A gun that fires Shots, held only by a Raider. Weapons differ in how loud their Shots are, and so in how far away they can be Sensed.
 _Avoid_: Light gun, blaster
 
 **Shot**:
@@ -73,12 +77,16 @@ The area around a Light Source where its Light deals damage, growing stronger th
 _Avoid_: Damage zone, kill zone, burn radius
 
 **Sighting**:
-A short-lived memory of the spot where someone was last seen while exposed; it shows only that spot, not where they went next, and fades after a few seconds.
+A short-lived memory of the spot where someone was last seen while exposed, or last Sensed; it shows only that spot, not where they went next, and fades after a few seconds.
 _Avoid_: Last known position, ping, marker
 
 **Search**:
-An Enemy heading to a Sighting after losing sight of a Raider, then hunting the area for a while and lighting it up to find them. Only the Enemy that made the Sighting searches unless others are alerted.
+An Enemy heading to a Sighting after losing track of a Raider, then hunting the area in Darkness for a while to Sense them. Only the Enemy that made the Sighting searches unless others are alerted.
 _Avoid_: Investigate, patrol
+
+**Sense**:
+An Enemy's or Boss's awareness of a Raider who is close by or making noise, without seeing them; it works in Darkness, where Line of Sight does not.
+_Avoid_: Hearing, smell, detection, aggro
 
 **Light Puzzle**:
 A puzzle in a Level that the Party solves by manipulating Light and Shadow; solving Light Puzzles is how the Ward is broken.
