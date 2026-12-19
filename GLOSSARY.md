@@ -31,7 +31,7 @@ One attempt by a Party at a Level, from entry until the Boss is defeated or the 
 _Avoid_: Run, match, session
 
 **Boss**:
-The single enemy that guards a Level and must be defeated to complete it. Like Enemies it is light-averse, and only its Ward lets it withstand Light.
+The single enemy that guards a Level and must be defeated to complete it. Like Enemies it is light-averse, and only its Ward lets it withstand Light. Each Boss behaves in its own way.
 _Avoid_: Final enemy, guardian
 
 **Enemy**:
@@ -43,11 +43,11 @@ A kind of Enemy that circles a Raider at the edge of the Light and lunges in to 
 _Avoid_: Lurker, hunter
 
 **Strike**:
-An Enemy's close-range attack on a Raider, and the only way Enemies deal damage. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light.
+A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light.
 _Avoid_: Melee, hit, bite, claw
 
 **Ward**:
-The protective barrier around a Boss that shields it from Light, and so from all damage, until it is broken.
+The protective barrier around a Boss that shields it from Light, and so from all damage, until it is broken by solving the Level's Light Puzzles. It may also hold the Boss in; each Level sets how its Ward works.
 _Avoid_: Barrier, shield, force field
 
 ## Light
