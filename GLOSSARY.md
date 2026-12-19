@@ -73,11 +73,11 @@ Anything that emits Light: a Weapon or something placed in the Level. Enemies ar
 _Avoid_: Lamp, emitter
 
 **Weapon**:
-A gun that fires Shots, held only by a Raider. Weapons differ in how loud their Shots are, and so in how far away they can be Sensed.
+Something a Raider attacks with by making Light, such as a gun that fires Shots or a light grenade; only Raiders have them. Each kind behaves in its own way, including what limits its use and how loud it is, and so how far away it can be Sensed.
 _Avoid_: Light gun, blaster
 
 **Shot**:
-A burst of Light fired from a Weapon; it carries its own Hurt Radius, hurting any Enemy or Boss in its path but passing harmlessly by Raiders, and lights up its surroundings, including the shooter.
+A burst of Light fired from a gun that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired, but has a Hurt Radius only where it stops. A Raider in its path blocks it but is not hurt.
 _Avoid_: Bullet, projectile, beam
 
 **Exposure**:
