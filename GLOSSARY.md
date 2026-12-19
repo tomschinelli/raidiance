@@ -69,7 +69,7 @@ What one Raider, Enemy or Boss can see from where they stand; walls and objects 
 _Avoid_: Vision, view, field of view, fog of war
 
 **Light Source**:
-Anything that emits Light: a Weapon or something placed in the Level. Enemies are never Light Sources.
+Anything that emits Light: a Weapon or something placed in the Level, whatever it looks like. Each kind behaves in its own way: a placed one is fixed or portable, and switchable or always on. A Raider carrying a portable one has their hands full and cannot attack. Enemies are never Light Sources.
 _Avoid_: Lamp, emitter
 
 **Weapon**:
