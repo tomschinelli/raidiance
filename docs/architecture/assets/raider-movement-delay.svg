@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">Anna sees their Raider move only after the input reached the host and the new position came back</title>
+<defs>
+<marker id="in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fbf"/></marker>
+<marker id="out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+<marker id="no" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker>
+<marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<text x="30" y="125" text-anchor="start" fill="#1f2933" font-size="17" font-weight="600">Anna</text>
+<path d="M100 120H960" stroke="#cbd2d9" stroke-width="2"/>
+<text x="30" y="235" text-anchor="start" fill="#1f2933" font-size="17" font-weight="600">Host</text>
+<path d="M100 230H960" stroke="#cbd2d9" stroke-width="2"/>
+<text x="30" y="345" text-anchor="start" fill="#1f2933" font-size="17" font-weight="600">Ben</text>
+<path d="M100 340H960" stroke="#cbd2d9" stroke-width="2"/>
+<path d="M160 70V58H660V70" fill="none" stroke="#52606d" stroke-width="1.5"/>
+<text x="410" y="44" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Anna’s delay: there and back, plus the wait for the next tick</text>
+<path d="M160 120L351 225" fill="none" stroke="#1d5fbf" stroke-width="2.5" marker-end="url(#in)"/>
+<path d="M430 230L651 124" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#out)"/>
+<path d="M430 230L651 336" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#out)"/>
+<path d="M360 230H430" stroke="#52606d" stroke-width="5"/>
+<path d="M660 340H830" stroke="#b45309" stroke-width="5" opacity=".45"/>
+<circle cx="160" cy="120" r="7" fill="#1d5fbf"/>
+<circle cx="360" cy="230" r="7" fill="#1d5fbf"/>
+<circle cx="430" cy="230" r="7" fill="#b45309"/>
+<circle cx="660" cy="120" r="7" fill="#b45309"/>
+<circle cx="660" cy="340" r="7" fill="#b45309"/>
+<text x="160" y="98" text-anchor="middle" fill="#1f2933" font-size="15">presses a key</text>
+<text x="345" y="256" text-anchor="end" fill="#1f2933" font-size="15">input arrives</text>
+<text x="500" y="222" text-anchor="start" fill="#1f2933" font-size="15">tick: the body moves</text>
+<text x="675" y="102" text-anchor="start" fill="#1f2933" font-size="15">sees their Raider move</text>
+<text x="660" y="372" text-anchor="middle" fill="#1f2933" font-size="15">update arrives</text>
+<text x="750" y="322" text-anchor="start" fill="#1f2933" font-size="15">figure glides into place</text>
+<text x="960" y="400" text-anchor="end" fill="#52606d" font-size="14">time →</text>
+</svg>
