@@ -12,7 +12,7 @@ Light hurts only light-averse creatures (Enemies and the Boss). Raiders are huma
 ## Consequences
 
 - Light stays neutral in that it belongs to no side, but it only reveals Raiders. Self-exposure remains; friendly fire does not.
-- Enemies hurt Raiders with Strikes, close-range attacks from Darkness or Shadow. Raiders keep Enemies back by keeping Light up.
+- Enemies hurt Raiders with Strikes, close-range attacks they prefer to launch from Darkness or Shadow but can also make in Light; otherwise a Raider in a lit area could never be hit. Raiders keep Enemies back by keeping Light up.
 - The aversion is not absolute. Enemies can cross Light but get hurt doing it, so a lit area is not a safe zone. Light reveals further than its Hurt Radius reaches, so Enemies can circle at the edge of the Light, visible but unhurt.
 - Enemies Search without lighting the area. Instead they Sense Raiders who are close by or making noise, which works in Darkness.
 - The Boss is light-averse too. Its Ward is the only thing that lets it withstand Light, so breaking the Ward exposes it to what it fears.

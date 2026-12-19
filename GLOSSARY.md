@@ -38,8 +38,12 @@ _Avoid_: Final enemy, guardian
 Any hostile creature in a Level other than the Boss. Enemies are light-averse: they shun Light and never make it, but can still cross it at the cost of being hurt.
 _Avoid_: Mob, monster, minion, creep
 
+**Stalker**:
+A kind of Enemy that circles a Raider at the edge of the Light and lunges in to Strike when it finds an opening.
+_Avoid_: Lurker, hunter
+
 **Strike**:
-An Enemy's close-range attack on a Raider, launched from Darkness or Shadow; it is how Enemies deal damage.
+An Enemy's close-range attack on a Raider, and the only way Enemies deal damage. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light.
 _Avoid_: Melee, hit, bite, claw
 
 **Ward**:
