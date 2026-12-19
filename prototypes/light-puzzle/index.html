@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PROTOTYPE - Which Light Puzzle to build</title>
+<!-- THROWAWAY prototype for "Which Light Puzzle to build" (issue 8). Not production code. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; background: #07080d; color: #c9cede; font: 14px/1.45 system-ui, sans-serif; overflow: hidden; }
+  #stage { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: crosshair; display: block; }
+  aside { width: 300px; padding: 14px; background: #10131d; overflow-y: auto; border-left: 1px solid #232839; }
+  h1 { font-size: 15px; margin: 0 0 8px; } h2 { font-size: 13px; margin: 16px 0 6px; color: #8f98b3; }
+  button { background: #1d2233; color: inherit; border: 1px solid #343c55; border-radius: 5px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  button.on { background: #e6b04a; color: #17130a; border-color: #e6b04a; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; align-items: center; }
+  label { display: block; margin: 5px 0; } input[type=range] { width: 100%; }
+  kbd { background: #1d2233; border: 1px solid #343c55; border-radius: 3px; padding: 0 4px; font-size: 12px; }
+  #state { white-space: pre-wrap; font: 12px/1.5 ui-monospace, Consolas, monospace; background: #0a0c13; padding: 8px; border-radius: 5px; }
+  p { margin: 6px 0; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1280" height="720"></canvas></div>
+<aside>
+  <h1>Prototype: which Light Puzzle?</h1>
+  <div class="row" id="puzzles"></div>
+  <p id="goal"></p>
+  <div class="row">Raiders <span id="raiders" class="row" style="margin:0"></span></div>
+  <div class="row">Stalkers <span id="stalkers" class="row" style="margin:0"></span></div>
+  <div class="row"><button id="reset">Restart (R)</button></div>
+  <h2>State</h2>
+  <div id="state"></div>
+  <h2>Controls</h2>
+  <p><kbd>WASD</kbd> move, mouse aim, click or hold to fire<br>
+  <kbd>E</kbd> pick up / put down, switch, grab / let go of a crate; hold to revive<br>
+  <kbd>Tab</kbd> control the next Raider<br>
+  <kbd>V</kbd> see what all Raiders see</p>
+  <p>Second person, same keyboard: arrow keys move the next Raider, <kbd>Right Ctrl</kbd> interact, <kbd>Right Shift</kbd> fire the way they face. Press <kbd>V</kbd> first.</p>
+  <h2>Try changing</h2>
+  <label><input type="checkbox" id="shotsCount" checked> Light from Shots counts for stones</label>
+  <label><input type="checkbox" id="bots" checked> Idle Raiders shoot Stalkers they see</label>
+  <label><input type="checkbox" id="debug"> Show everything (cheat)</label>
+  <label>Portable light reach <output id="reachOut"></output><input type="range" id="reach" min="180" max="340" value="260"></label>
+  <label>Dragging speed <output id="dragOut"></output><input type="range" id="drag" min="30" max="100" value="55"></label>
+  <label>Twilight <output id="twiOut"></output><input type="range" id="twi" min="0" max="40" value="14"></label>
+</aside>
+<script>
+"use strict";
+const W = 1280, H = 720, $ = id => document.getElementById(id);
+const cv = $("c"), g = cv.getContext("2d");
+const over = document.createElement("canvas"); over.width = W; over.height = H; const o = over.getContext("2d");
+const T = { shotsCount: true, bots: true, debug: false, reach: 260, drag: 55, twi: 14 };
+const pick = { puzzle: "A", raiders: 1, stalkers: 2 };
+const HOLD = 1.5, RR = 13, RSPEED = 170, CRATE = 56, REACH_E = 48;
+const outer = [[0,0,W,20],[0,H-20,W,20],[0,0,20,H],[W-20,0,20,H]];
+const rect = ([x,y,w,h]) => ({ x, y, w, h });
+
+const PUZZLES = {
+  A: {
+    name: "A: Carry the Light",
+    goal: "Light every stone at the same time. There are five stones, two lights you can carry (one is close, one is at the far end of the Level) and one beam you can switch. Carrying a light means you cannot fire.",
+    walls: [[400,20,20,240],[400,380,20,320],[900,20,20,420],[900,560,20,140],[610,60,100,50],[600,560,120,100]],
+    crates: [],
+    stones: [[470,80,1],[850,80,1],[470,640,1],[850,640,1],[1230,615,1]],
+    lights: [
+      { kind: "portable", x: 200, y: 120, hurt: 70, on: true },
+      { kind: "portable", x: 1200, y: 90, hurt: 70, on: true },
+      { kind: "wall", x: 26, y: 183, r: 1350, hurt: 0, on: false, sw: true, dir: Math.atan2(432, 1204), half: 0.06 },
+      { kind: "standing", x: 60, y: 650, r: 200, hurt: 50, on: true },
+    ],
+    start: [140, 560], stalkers: [[1060,250],[760,330],[560,480],[1000,640]],
+  },
+  B: {
+    name: "B: Make the Shadow",
+    goal: "These lamps cannot be switched off. Drag the three crates so both dark stones (violet) are in Shadow while both light stones (gold) stay lit, all at the same time. Crates cannot enter the rings.",
+    walls: [[300,20,20,280],[300,420,20,280],[1060,250,60,60],[560,420,60,60],[900,100,70,50]],
+    crates: [[500,570],[720,630],[1010,180]],
+    stones: [[400,100,0],[1100,620,0],[560,210,1],[960,490,1]],
+    lights: [
+      { kind: "standing", x: 790, y: 360, r: 620, hurt: 80, on: true },
+      { kind: "wall", x: 1254, y: 60, r: 620, hurt: 60, on: true },
+    ],
+    start: [140, 560], stalkers: [[1180,420],[380,640],[640,60],[660,500]],
+  },
+};
+
+// ---------- world ----------
+let S;
+function reset() {
+  const p = PUZZLES[pick.puzzle];
+  S = {
+    walls: [...outer, ...p.walls].map(rect),
+    crates: p.crates.map(([x,y]) => ({ x: x-CRATE/2, y: y-CRATE/2, w: CRATE, h: CRATE, crate: true })),
+    stones: p.stones.map(([x,y,want]) => ({ x, y, want: !!want, lit: false, ring: want ? 30 : 70 })),
+    lights: p.lights.map(l => { const n = { ...l }; if (n.kind === "standing") n.body = { x: l.x-13, y: l.y-13, w: 26, h: 26 }; return n; }),
+    raiders: Array.from({ length: pick.raiders }, (_, i) => ({ id: i, x: p.start[0]+(i%2)*45, y: p.start[1]-Math.floor(i/2)*45, hp: 3, face: 0, cd: 0, carry: null, grab: null, revive: 0 })),
+    stalkers: p.stalkers.slice(0, pick.stalkers).map(([x,y]) => ({ x, y, hx: x, hy: y, hp: 3, st: "wander", t: 0, think: 0, path: null, seen: null, tgt: null, hit: new Set() })),
+    shots: [], flashes: [], active: 0, hold: 0, solved: false, time: 0, over: false, allSee: S ? S.allSee : false, solvedAt: 0, downs: 0,
+  };
+  syncUI();
+}
+const solids = skip => {
+  const a = [];
+  for (const r of S.walls) a.push(r);
+  for (const r of S.crates) if (r !== skip) a.push(r);
+  for (const l of S.lights) if (l.body && l.body !== skip) a.push(l.body);
+  return a;
+};
+// Standing lamps block movement and cast Shadow, but do not block Line of Sight.
+const sightBlockers = () => [...S.walls, ...S.crates];
+const reachOf = l => l.kind === "portable" ? T.reach : l.r;
+
+// ---------- geometry ----------
+const dist = (a, b) => Math.hypot(a.x-b.x, a.y-b.y);
+const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a-b), Math.cos(a-b)));
+function circleHits(x, y, r, b) { const dx = x-Math.max(b.x, Math.min(x, b.x+b.w)), dy = y-Math.max(b.y, Math.min(y, b.y+b.h)); return dx*dx+dy*dy < r*r; }
+function segHits(ax, ay, bx, by, r) {
+  let t0 = 0, t1 = 1; const dx = bx-ax, dy = by-ay;
+  for (const [p, q] of [[-dx, ax-r.x], [dx, r.x+r.w-ax], [-dy, ay-r.y], [dy, r.y+r.h-ay]]) {
+    if (p === 0) { if (q < 0) return false; continue; }
+    const t = q/p; if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+  }
+  return t0 < t1;
+}
+const clear = (a, b, blockers) => !blockers.some(r => segHits(a.x, a.y, b.x, b.y, r));
+function reaches(l, p, blockers) {
+  const r = reachOf(l); if (!l.on || dist(l, p) > r) return false;
+  if (l.half && angDiff(Math.atan2(p.y-l.y, p.x-l.x), l.dir) > l.half) return false;
+  return clear(l, p, blockers);
+}
+const steadyLit = p => S.lights.some(l => reaches(l, p, solids(l.body)));
+const flashLit = p => S.flashes.some(f => dist(f, p) < f.r && clear(f, p, solids()));
+const exposed = p => steadyLit(p) || flashLit(p);
+function polygon(src, r, blockers, dir, half) {
+  const segs = [], angs = [];
+  for (const b of blockers) {
+    if (b.x > src.x+r || b.x+b.w < src.x-r || b.y > src.y+r || b.y+b.h < src.y-r) continue;
+    const c = [[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]];
+    for (let i = 0; i < 4; i++) { segs.push([...c[i], ...c[(i+1)%4]]); const a = Math.atan2(c[i][1]-src.y, c[i][0]-src.x); angs.push(a-1e-4, a, a+1e-4); }
+  }
+  for (let i = 0; i < 72; i++) angs.push(-Math.PI+i*Math.PI/36);
+  let list = angs;
+  if (half) { list = angs.map(a => Math.atan2(Math.sin(a-dir), Math.cos(a-dir))).filter(a => Math.abs(a) < half); list.push(-half, half); list.sort((a,b) => a-b); list = list.map(a => a+dir); }
+  else list.sort((a,b) => a-b);
+  const pts = half ? [[src.x, src.y]] : [];
+  for (const a of list) {
+    const dx = Math.cos(a), dy = Math.sin(a); let best = r;
+    for (const [x1,y1,x2,y2] of segs) {
+      const ex = x2-x1, ey = y2-y1, den = dx*ey-dy*ex; if (Math.abs(den) < 1e-9) continue;
+      const t = ((x1-src.x)*ey-(y1-src.y)*ex)/den, u = ((x1-src.x)*dy-(y1-src.y)*dx)/den;
+      if (t > 0 && u >= 0 && u <= 1 && t < best) best = t;
+    }
+    pts.push([src.x+dx*best, src.y+dy*best]);
+  }
+  return pts;
+}
+const trace = (ctx, pts) => { pts.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y)); ctx.closePath(); };
+
+// ---------- moving ----------
+function blocked(who, x, y, r, skip) {
+  if (solids(skip).some(b => circleHits(x, y, r, b))) return true;
+  for (const m of [...S.raiders, ...S.stalkers]) if (m !== who && !(m.hp <= 0)) {
+    const d = Math.hypot(m.x-x, m.y-y); if (d < r+RR && d < dist(m, who)) return true;
+  }
+  return false;
+}
+function crateFits(c, x, y, owner) {
+  const n = { x, y, w: c.w, h: c.h }, hit = b => n.x < b.x+b.w && n.x+n.w > b.x && n.y < b.y+b.h && n.y+n.h > b.y;
+  return !solids(c).some(hit) && !S.stones.some(s => circleHits(s.x, s.y, s.ring, n)) && !S.lights.some(l => l.kind === "portable" && circleHits(l.x, l.y, 8, n))
+    && ![...S.raiders, ...S.stalkers].some(m => m !== owner && circleHits(m.x, m.y, RR, n));
+}
+function moveBy(m, dx, dy) {
+  let moved = false;
+  for (const [ax, ay] of [[dx,0],[0,dy]]) {
+    if (!ax && !ay) continue;
+    const c = m.grab;
+    if (blocked(m, m.x+ax, m.y+ay, RR, c)) continue;
+    if (c && !crateFits(c, c.x+ax, c.y+ay, m)) continue;
+    m.x += ax; m.y += ay; if (c) { c.x += ax; c.y += ay; } moved = true;
+  }
+  return moved;
+}
+
+// ---------- Raiders ----------
+function letGo(r) { if (r.carry) { r.carry.x = r.x; r.carry.y = r.y; r.carry.by = null; r.carry = null; } r.grab = null; }
+function options(r) {
+  const c = [];
+  for (const m of S.raiders) if (m !== r && m.hp <= 0) c.push({ d: dist(r, m)-20, what: "revive", m });
+  for (const l of S.lights) {
+    if (l.kind === "portable" && !l.by) c.push({ d: dist(r, l), what: "pick up", l });
+    if (l.sw) c.push({ d: dist(r, l), what: "switch", l });
+  }
+  for (const b of S.crates) if (!S.raiders.some(m => m.grab === b)) {
+    const dx = r.x-Math.max(b.x, Math.min(r.x, b.x+b.w)), dy = r.y-Math.max(b.y, Math.min(r.y, b.y+b.h)); c.push({ d: Math.hypot(dx, dy)+12, what: "grab", b });
+  }
+  return c.filter(x => x.d < REACH_E).sort((a,b) => a.d-b.d)[0];
+}
+function interact(r) {
+  if (!r || r.hp <= 0) return;
+  if (r.carry || r.grab) return letGo(r);
+  const c = options(r); if (!c) return;
+  if (c.what === "pick up") { r.carry = c.l; c.l.by = r; }
+  if (c.what === "switch") c.l.on = !c.l.on;
+  if (c.what === "grab") r.grab = c.b;
+}
+function fire(r, a) {
+  if (r.cd > 0 || r.hp <= 0 || r.carry || r.grab) return;
+  r.cd = 1/3; r.face = a;
+  S.shots.push({ x: r.x, y: r.y, vx: Math.cos(a), vy: Math.sin(a), by: r });
+  S.flashes.push({ x: r.x, y: r.y, r: 120, t: .3, max: .3 });
+  for (const e of S.stalkers) if (dist(e, r) < 700) { e.seen = { x: r.x, y: r.y }; e.lost = 0; if (e.st === "wander") e.st = "search"; }
+  beep(900, 200, .08, .05, r.x, "square");
+}
+function control(r, dt, ix, iy, aim, firing, holding) {
+  r.cd -= dt;
+  if (r.hp <= 0) return;
+  const sp = RSPEED*(r.grab ? T.drag/100 : 1), n = Math.hypot(ix, iy);
+  if (n) moveBy(r, ix/n*sp*dt, iy/n*sp*dt);
+  if (aim != null) r.face = aim; else if (n) r.face = Math.atan2(iy, ix);
+  if (r.carry) { r.carry.x = r.x; r.carry.y = r.y; }
+  if (firing) fire(r, r.face);
+  const c = holding && !r.carry && !r.grab && options(r);
+  if (c && c.what === "revive") { c.m.revive += dt; if (c.m.revive > 2) { c.m.hp = 3; c.m.revive = 0; } }
+}
+function bot(r, dt) {
+  r.cd -= dt; if (r.hp <= 0 || !T.bots || r.carry || r.grab) return;
+  const e = S.stalkers.filter(e => dist(e, r) < 450 && exposed(e) && clear(r, e, sightBlockers())).sort((a,b) => dist(a,r)-dist(b,r))[0];
+  if (e) fire(r, Math.atan2(e.y-r.y, e.x-r.x));
+}
+
+// ---------- Stalkers ----------
+const CELL = 20, GW = W/CELL, GH = H/CELL;
+function findPath(e, to) {
+  const bl = solids(), bad = new Uint8Array(GW*GH);
+  for (let i = 0; i < bad.length; i++) {
+    const p = { x: (i%GW+.5)*CELL, y: (Math.floor(i/GW)+.5)*CELL };
+    if (bl.some(b => circleHits(p.x, p.y, RR, b))) bad[i] = 1;
+    else if (S.lights.some(l => l.on && l.hurt && dist(l, p) < l.hurt)) bad[i] = 2;
+  }
+  const at = p => Math.floor(p.y/CELL)*GW+Math.floor(p.x/CELL), s = at(e), goal = at(to), from = new Int32Array(GW*GH).fill(-1), q = [s]; from[s] = s;
+  let best = s, bd = 1e9;
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], cx = c%GW, cy = Math.floor(c/GW), d = Math.hypot(cx-goal%GW, cy-Math.floor(goal/GW)); if (d < bd) { bd = d; best = c; } if (c === goal) break;
+    for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
+      const n = (cy+dy)*GW+cx+dx; if (from[n] >= 0 || bad[n] || (dx && dy && (bad[c+dx] || bad[c+dy*GW]))) continue; from[n] = c; q.push(n);
+    }
+  }
+  const path = []; for (let c = best; c !== s; c = from[c]) path.push({ x: (c%GW+.5)*CELL, y: (Math.floor(c/GW)+.5)*CELL });
+  return path.reverse();
+}
+function follow(e, sp, dt) {
+  if (!e.path || !e.path.length) return; const p = e.path[0], d = dist(e, p);
+  if (d < 6) { e.path.shift(); return; }
+  moveBy(e, (p.x-e.x)/d*sp*dt, (p.y-e.y)/d*sp*dt);
+}
+function darkSpot(c, rmin, rmax, from) {
+  const bl = solids(); let best = null, bs = 1e9;
+  for (let i = 0; i < 28; i++) {
+    const a = Math.random()*7, r = rmin+Math.random()*(rmax-rmin), p = { x: c.x+Math.cos(a)*r, y: c.y+Math.sin(a)*r };
+    if (p.x < 35 || p.y < 35 || p.x > W-35 || p.y > H-35 || bl.some(b => circleHits(p.x, p.y, RR+2, b))) continue;
+    const s = dist(p, from)*.5+r*.6+(steadyLit(p) ? 600 : 0); if (s < bs) { bs = s; best = p; }
+  }
+  return best && { ...best, dark: bs < 600 };
+}
+function stalk(e, dt) {
+  e.t -= dt; e.think -= dt;
+  const sees = r => r.hp > 0 && clear(e, r, sightBlockers()) && (exposed(r) || dist(e, r) < 75);
+  if (e.tgt && e.tgt.hp <= 0) e.tgt = null;
+  const now = e.tgt && sees(e.tgt) ? e.tgt : S.raiders.filter(sees).sort((a,b) => dist(a,e)-dist(b,e))[0];
+  if (now) { e.tgt = now; e.seen = { x: now.x, y: now.y }; e.lost = 0; } else e.lost = (e.lost || 0)+dt;
+  for (const l of S.lights) if (l.on && l.hurt && dist(l, e) < l.hurt && reaches(l, e, solids(l.body))) {
+    e.hp -= .25*(1-dist(l, e)/l.hurt)*dt; if (e.st !== "lunge" && e.st !== "windup" && e.st !== "retreat") retreat(e, 1.2);
+  }
+  if (e.st === "windup") { if (e.t <= 0) { e.st = "lunge"; e.t = .32; e.struck = false; } return; }
+  if (e.st === "lunge") {
+    for (let i = 0; i < 4; i++) {
+      const vx = Math.cos(e.dir)*520*dt/4, vy = Math.sin(e.dir)*520*dt/4;
+      if (!solids().some(b => circleHits(e.x+vx, e.y+vy, RR, b))) { e.x += vx; e.y += vy; } else e.t = 0;
+      const v = !e.struck && S.raiders.find(r => r.hp > 0 && dist(r, e) < RR*2+3);
+      if (v) { e.struck = true; e.t = 0; v.hp--; v.hurtT = .3; beep(160, 60, .2, .2, v.x, "sawtooth"); if (v.hp <= 0) { letGo(v); S.downs++; } }
+    }
+    if (e.t <= 0) retreat(e, 1.6); return;
+  }
+  if (e.st === "retreat") { follow(e, 215, dt); if (e.t <= 0) e.st = e.seen ? "circle" : "wander"; return; }
+  if (now && e.st !== "circle") { e.st = "circle"; e.t = 1+Math.random()*2; e.think = 0; }
+  if (e.st === "circle") {
+    if (!now && e.lost > 1) { e.st = "search"; e.sT = 8; e.think = 0; return; }
+    const r = e.tgt; if (!r) return;
+    const away = angDiff(r.face, Math.atan2(e.y-r.y, e.x-r.x)) > 1.6, inDark = !steadyLit(r); if (away || inDark) e.t -= dt*.7;
+    const busy = S.stalkers.some(k => k !== e && k.tgt === r && (k.st === "windup" || k.st === "lunge"));
+    if (e.t <= 0 && !busy) {
+      if (dist(e, r) < 150 && clear(e, r, solids())) { e.st = "windup"; e.t = .4; e.dir = Math.atan2(r.y-e.y, r.x-e.x); growl(e); return; }
+      if (e.think <= 0) { e.path = findPath(e, r); e.think = .25; } follow(e, 190, dt); return;
+    }
+    if (e.think <= 0) { const p = darkSpot(r, 90, 330, e); if (p) { e.path = findPath(e, p); if (!p.dark) e.t = Math.min(e.t, .2); } e.think = .9; if (Math.random() < .5) beep(110, 80, .12, .025, e.x, "triangle"); }
+    follow(e, 150, dt); return;
+  }
+  if (e.st === "search") {
+    e.sT = (e.sT ?? 8)-dt; if (e.sT <= 0 || !e.seen) { e.st = "wander"; e.seen = null; e.tgt = null; e.sT = 8; e.think = 0; return; }
+    if (e.think <= 0) { e.path = findPath(e, dist(e, e.seen) > 60 ? e.seen : darkSpot(e.seen, 20, 140, e) || e.seen); e.think = 1; } follow(e, 150, dt); return;
+  }
+  if (e.think <= 0) { const p = darkSpot({ x: e.hx, y: e.hy }, 0, 110, e); if (p) e.path = findPath(e, p); e.think = 2+Math.random()*2; }
+  follow(e, 60, dt);
+}
+function retreat(e, t) { e.st = "retreat"; e.t = t; const p = darkSpot(e, 120, 340, e); e.path = p ? findPath(e, p) : null; }
+
+// ---------- Shots ----------
+function stepShots(dt) {
+  const bl = solids();
+  for (const s of S.shots) for (let i = 0; i < 6 && !s.dead; i++) {
+    s.x += s.vx*1800*dt/6; s.y += s.vy*1800*dt/6;
+    if (bl.some(b => circleHits(s.x, s.y, 3, b)) || S.raiders.some(r => r !== s.by && r.hp > 0 && dist(r, s) < RR+3) || S.stalkers.some(e => dist(e, s) < RR+3)) {
+      s.dead = true; s.x -= s.vx*6; s.y -= s.vy*6;
+      S.flashes.push({ x: s.x, y: s.y, r: 130, t: .5, max: .5 });
+      for (const e of S.stalkers) { const d = dist(e, s); if (d < 50 && clear(s, e, bl)) { e.hp -= d < 24 ? 1 : .5; e.tgt = s.by; e.seen = { x: s.by.x, y: s.by.y }; retreat(e, 2); beep(300, 90, .15, .1, e.x, "sawtooth"); } }
+    }
+  }
+  S.shots = S.shots.filter(s => !s.dead); S.stalkers = S.stalkers.filter(e => e.hp > 0.01);
+  for (const f of S.flashes) f.t -= dt; S.flashes = S.flashes.filter(f => f.t > 0 && !f.fly);
+  for (const s of S.shots) S.flashes.push({ x: s.x, y: s.y, r: 110, t: 1, max: 1, fly: true });
+}
+
+// ---------- sound ----------
+let ac;
+function beep(f0, f1, len, vol, x, type) {
+  if (!ac) return; const t = ac.currentTime, os = ac.createOscillator(), v = ac.createGain(), p = ac.createStereoPanner();
+  os.type = type; os.frequency.setValueAtTime(f0, t); os.frequency.exponentialRampToValueAtTime(f1, t+len); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t+len);
+  p.pan.value = Math.max(-1, Math.min(1, (x-S.raiders[S.active].x)/350)); os.connect(v).connect(p).connect(ac.destination); os.start(t); os.stop(t+len);
+}
+const growl = e => beep(95, 45, .45, .35, e.x, "sawtooth");
+
+// ---------- loop ----------
+const keys = {}, mouse = { x: 0, y: 0, down: false };
+function step(dt) {
+  if (S.over) return;
+  if (!S.solved) S.time += dt;
+  const n = S.raiders.length, a = S.raiders[S.active], b = n > 1 ? S.raiders[(S.active+1)%n] : null, k = c => keys[c] ? 1 : 0;
+  control(a, dt, k("KeyD")-k("KeyA"), k("KeyS")-k("KeyW"), Math.atan2(mouse.y-a.y, mouse.x-a.x), mouse.down, keys.KeyE);
+  for (const r of S.raiders) {
+    if (r.hurtT > 0) r.hurtT -= dt;
+    if (r === a) continue;
+    if (r === b) { const ix = k("ArrowRight")-k("ArrowLeft"), iy = k("ArrowDown")-k("ArrowUp"); if (ix || iy || keys.ShiftRight || keys.ControlRight) { r.human = 3; } r.human = (r.human || 0)-dt; if (r.human > 0) { control(r, dt, ix, iy, null, keys.ShiftRight, keys.ControlRight); continue; } }
+    bot(r, dt);
+  }
+  stepShots(dt); for (const e of S.stalkers) stalk(e, dt);
+  S.stalkers = S.stalkers.filter(e => e.hp > 0.01);
+  for (const s of S.stones) s.lit = steadyLit(s) || (T.shotsCount && flashLit(s));
+  if (!S.solved) { S.hold = S.stones.every(s => s.lit === s.want) ? S.hold+dt : 0; if (S.hold >= HOLD) { S.solved = true; S.solvedAt = S.time; beep(300, 900, 1, .2, 640, "sine"); } }
+  if (S.raiders.every(r => r.hp <= 0)) S.over = true;
+}
+const COL = ["#6fc3ff", "#8fe388", "#ff9ec4", "#ffd479", "#c5a3ff"];
+function draw() {
+  const seers = S.allSee ? S.raiders : [S.raiders[S.active]], sb = sightBlockers();
+  const floor = g.createLinearGradient(0,0,W,H); floor.addColorStop(0,"#5c6070"); floor.addColorStop(1,"#4d5162"); g.fillStyle = floor; g.fillRect(0,0,W,H);
+  g.strokeStyle = "#0002"; g.lineWidth = 1; g.beginPath(); for (let x = 0; x < W; x += 40) { g.moveTo(x,0); g.lineTo(x,H); } for (let y = 0; y < H; y += 40) { g.moveTo(0,y); g.lineTo(W,y); } g.stroke();
+  // darkness, with Light cut out of it: fully inside Line of Sight, faintly outside
+  o.globalCompositeOperation = "source-over"; o.clearRect(0,0,W,H); o.fillStyle = `rgba(3,4,10,${T.debug ? .5 : 1-T.twi/100})`; o.fillRect(0,0,W,H); o.globalCompositeOperation = "destination-out";
+  const sight = new Path2D(); for (const r of seers) trace(sight, polygon(r, 1600, sb));
+  const lamps = [...S.lights.filter(l => l.on).map(l => ({ l, r: reachOf(l), k: 1, bl: solids(l.body) })), ...S.flashes.map(f => ({ l: f, r: f.r, k: f.t/f.max, bl: solids() }))];
+  for (const p of lamps) p.poly = polygon(p.l, p.r, p.bl, p.l.dir, p.l.half);
+  const shade = (ctx, p, rgb, k) => { const gr = ctx.createRadialGradient(p.l.x,p.l.y,0,p.l.x,p.l.y,p.r); gr.addColorStop(0,`rgba(${rgb},${k})`); gr.addColorStop(.75,`rgba(${rgb},${k*.62})`); gr.addColorStop(1,`rgba(${rgb},${k*.4})`); ctx.fillStyle = gr; ctx.beginPath(); trace(ctx, p.poly); ctx.fill(); };
+  for (const p of lamps) shade(o, p, "0,0,0", .12*p.k);
+  o.save(); if (!T.debug) o.clip(sight); for (const p of lamps) shade(o, p, "0,0,0", .95*p.k); o.restore();
+  g.save(); if (!T.debug) g.clip(sight); g.globalCompositeOperation = "lighter"; for (const p of lamps) shade(g, p, "120,80,20", .5*p.k); g.restore();
+  g.drawImage(over, 0, 0);
+  for (const b of S.walls) { g.fillStyle = "#232838"; g.fillRect(b.x,b.y,b.w,b.h); g.strokeStyle = "#3b4258"; g.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1); }
+  for (const b of S.crates) { const held = S.raiders.some(r => r.grab === b); g.fillStyle = "#5a4530"; g.fillRect(b.x,b.y,b.w,b.h); g.strokeStyle = held ? "#ffd479" : "#8a6c49"; g.lineWidth = 2; g.strokeRect(b.x+2,b.y+2,b.w-4,b.h-4); g.beginPath(); g.moveTo(b.x+4,b.y+4); g.lineTo(b.x+b.w-4,b.y+b.h-4); g.stroke(); }
+  g.lineWidth = 2;
+  for (const s of S.stones) {
+    const ok = s.lit === s.want, c = s.want ? "#ffcf5a" : "#b07bff";
+    if (S.crates.length) { g.strokeStyle = c+"55"; g.setLineDash([4,5]); g.beginPath(); g.arc(s.x,s.y,s.ring,0,7); g.stroke(); g.setLineDash([]); }
+    g.save(); g.translate(s.x,s.y); g.rotate(Math.PI/4); if (ok) { g.shadowColor = c; g.shadowBlur = 22; } g.fillStyle = ok ? c : "#1b1d28"; g.strokeStyle = c; g.fillRect(-9,-9,18,18); g.strokeRect(-9,-9,18,18); g.restore();
+  }
+  for (const l of S.lights) { g.fillStyle = l.on ? "#ffe9b0" : "#555c70"; g.beginPath(); g.arc(l.x,l.y,l.kind === "standing" ? 12 : 8,0,7); g.fill(); if (l.kind === "portable") { g.strokeStyle = "#ff9d3c"; g.stroke(); } if (l.sw) { g.strokeStyle = "#6fc3ff"; g.beginPath(); g.arc(l.x,l.y,13,0,7); g.stroke(); } }
+  const shown = p => T.debug || (exposed(p) && seers.some(r => clear(r, p, sb)));
+  for (const e of S.stalkers) if (shown(e)) { g.fillStyle = e.st === "windup" ? "#ff5a4a" : "#1a0d16"; g.strokeStyle = "#d8475f"; g.beginPath(); for (let i = 0; i < 14; i++) { const a = i*Math.PI/7, r = i%2 ? 9 : 16; g.lineTo(e.x+Math.cos(a)*r, e.y+Math.sin(a)*r); } g.closePath(); g.fill(); g.stroke(); }
+  for (const r of S.raiders) {
+    if (!seers.includes(r) && !shown(r)) continue;
+    g.globalAlpha = exposed(r) ? 1 : .55; g.fillStyle = r.hurtT > 0 ? "#ff4040" : r.hp <= 0 ? "#444b5c" : COL[r.id]; g.beginPath(); g.arc(r.x,r.y,RR,0,7); g.fill(); g.globalAlpha = 1;
+    if (r.id === S.active) { g.strokeStyle = "#fff"; g.stroke(); }
+    if (r.hp > 0) { g.strokeStyle = "#0b0d14"; g.beginPath(); g.moveTo(r.x,r.y); g.lineTo(r.x+Math.cos(r.face)*RR,r.y+Math.sin(r.face)*RR); g.stroke(); } else if (r.revive) { g.strokeStyle = "#8fe388"; g.beginPath(); g.arc(r.x,r.y,18,0,r.revive/2*Math.PI*2); g.stroke(); }
+    if (r.carry) { g.fillStyle = "#ffe9b0"; g.beginPath(); g.arc(r.x,r.y,6,0,7); g.fill(); }
+  }
+  g.fillStyle = "#fff"; for (const s of S.shots) { g.beginPath(); g.arc(s.x,s.y,3,0,7); g.fill(); }
+  const a = S.raiders[S.active], c = a.hp > 0 && (a.carry ? { what: "put down" } : a.grab ? { what: "let go" } : options(a)); g.textAlign = "center"; g.font = "13px system-ui";
+  if (c) { g.fillStyle = "#fff"; g.fillText("E: "+(c.what === "revive" ? "hold to revive" : c.what), a.x, a.y-22); }
+  if (S.hold > 0 && !S.solved) { g.fillStyle = "#ffcf5a"; g.fillRect(W/2-150, 32, 300*S.hold/HOLD, 8); }
+  if (S.solved || S.over) { g.font = "bold 34px system-ui"; g.fillStyle = S.solved ? "#ffcf5a" : "#ff6a5a"; g.fillText(S.solved ? `The Ward breaks (${S.solvedAt.toFixed(0)}s)` : "The Party is wiped out: press R", W/2, 70); }
+}
+function panel() {
+  $("state").textContent = S.stones.map((s,i) => `${s.lit === s.want ? "[ok]" : "[  ]"} stone ${i+1}: ${s.want ? "wants Light" : "wants Shadow"}, ${s.lit ? "lit" : "dark"}`).join("\n")
+    + `\n\n` + S.raiders.map(r => `${r.id === S.active ? ">" : " "} Raider ${r.id+1}: ${r.hp > 0 ? "health "+r.hp : "Downed"}${r.carry ? ", carrying" : ""}${r.grab ? ", dragging" : ""}${exposed(r) ? ", exposed" : ""}`).join("\n")
+    + `\n\nStalkers left: ${S.stalkers.length}\nTimes Downed: ${S.downs}\nTime: ${(S.solved ? S.solvedAt : S.time).toFixed(0)}s`;
+}
+
+// ---------- UI ----------
+function choices(id, values, key, text) { $(id).replaceChildren(...values.map(v => { const b = document.createElement("button"); b.textContent = text ? text(v) : v; b.className = pick[key] === v ? "on" : ""; b.onclick = () => { pick[key] = v; b.blur(); reset(); }; return b; })); }
+function syncUI() { choices("puzzles", ["A","B"], "puzzle", v => PUZZLES[v].name); choices("raiders", [1,2,3,4,5], "raiders"); choices("stalkers", [0,1,2,3,4], "stalkers"); $("goal").textContent = PUZZLES[pick.puzzle].goal; $("reachOut").textContent = T.reach; $("dragOut").textContent = T.drag+"%"; $("twiOut").textContent = T.twi+"%"; }
+for (const id of ["shotsCount","bots","debug"]) $(id).onchange = e => { T[id] = e.target.checked; e.target.blur(); };
+for (const id of ["reach","drag","twi"]) $(id).oninput = e => { T[id] = +e.target.value; syncUI(); };
+$("reset").onclick = e => { e.target.blur(); reset(); };
+const fit = () => { const s = Math.min((innerWidth-300)/W, innerHeight/H); cv.style.width = W*s+"px"; cv.style.height = H*s+"px"; }; addEventListener("resize", fit); fit();
+addEventListener("keydown", e => {
+  ac ??= new AudioContext();
+  if (["Tab","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+  if (e.repeat) return; keys[e.code] = true;
+  if (e.code === "KeyE") interact(S.raiders[S.active]);
+  if (e.code === "ControlRight" && S.raiders.length > 1) interact(S.raiders[(S.active+1)%S.raiders.length]);
+  if (e.code === "Tab") S.active = (S.active+1)%S.raiders.length;
+  if (e.code === "KeyV") S.allSee = !S.allSee;
+  if (e.code === "KeyR" && !e.ctrlKey) reset();
+});
+addEventListener("keyup", e => keys[e.code] = false); addEventListener("blur", () => { for (const k in keys) keys[k] = false; mouse.down = false; });
+cv.onmousemove = e => { const b = cv.getBoundingClientRect(); mouse.x = (e.clientX-b.left)*W/b.width; mouse.y = (e.clientY-b.top)*H/b.height; };
+cv.onmousedown = () => { ac ??= new AudioContext(); mouse.down = true; }; addEventListener("mouseup", () => mouse.down = false);
+reset();
+let last = performance.now(), tick = 0;
+function frame(t) { const dt = Math.min(.033, (t-last)/1000); last = t; step(dt); draw(); if (tick++ % 6 === 0) panel(); requestAnimationFrame(frame); }
+if (!window.NOLOOP) requestAnimationFrame(frame);
+</script>
+</body>
+</html>
