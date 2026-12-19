@@ -1,0 +1,101 @@
+using Godot;
+
+namespace Raidiance.Raiders;
+
+/// <summary>
+/// The host moves the body and sends its position and aim to everyone. What a player sees is the
+/// figure, which may differ a little from the body.
+/// </summary>
+public partial class Raider : CharacterBody2D
+{
+    [Export] private Node2D _figure = null!;
+    [Export] private Camera2D _camera = null!;
+
+    private RaiderControls _controls = null!;
+    private Vector2 _shownPosition;
+    private float _shownAim;
+
+    /// <summary>The direction it faces according to the host, in radians.</summary>
+    [Export] public float Aim { get; private set; }
+
+    private long PlayerId { get; set; }
+
+    private bool IsOwn => PlayerId == Multiplayer.GetUniqueId();
+
+    // The same for everyone, because messages find their Raider by its path.
+    public static string NameFor(long playerId) => playerId.ToString();
+
+    public void Prepare(long playerId, Vector2 position)
+    {
+        PlayerId = playerId;
+        Name = NameFor(playerId);
+        Position = position;
+        _controls = new RaiderControls(playerId);
+    }
+
+    public override void _Ready()
+    {
+        _shownPosition = GlobalPosition;
+        _shownAim = Aim;
+        _camera.Enabled = IsOwn;
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (IsOwn)
+        {
+            var move = Input.GetVector("move_left", "move_right", "move_up", "move_down");
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Steer, move, AimAtMouse());
+        }
+
+        if (Multiplayer.IsServer())
+        {
+            Velocity = _controls.Velocity;
+            // Standing still, it would be nudged along by whoever walks into it.
+            if (!Velocity.IsZeroApprox())
+            {
+                MoveAndSlide();
+            }
+
+            Aim = _controls.Aim;
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (IsOwn)
+        {
+            _shownPosition = GlobalPosition;
+            _shownAim = AimAtMouse();
+            ApplyZoom();
+        }
+        else
+        {
+            _shownPosition = Smoothing.Position(_shownPosition, GlobalPosition, (float)delta);
+            _shownAim = Smoothing.Angle(_shownAim, Aim, (float)delta);
+        }
+
+        _figure.GlobalPosition = _shownPosition;
+        _figure.GlobalRotation = _shownAim;
+    }
+
+    // Sent every physics tick, so a lost message is made up for by the next one.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true,
+        TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]
+    private void Steer(Vector2 move, float aim)
+    {
+        if (Multiplayer.IsServer())
+        {
+            _controls.Steer(Multiplayer.GetRemoteSenderId(), move, aim);
+        }
+    }
+
+    private float AimAtMouse() => GlobalPosition.AngleToPoint(GetGlobalMousePosition());
+
+    private void ApplyZoom()
+    {
+        // The window already stretches its content by a fraction, which has to be taken out again.
+        var stretch = GetViewport().GetStretchTransform().Scale;
+        _camera.Zoom = Vector2.One * CameraZoom.For(GetWindow().Size) / stretch;
+    }
+}

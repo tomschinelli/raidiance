@@ -1,0 +1,62 @@
+using Godot;
+using Raidiance.Raiders;
+
+namespace Raidiance.Tests;
+
+public class RaiderControlsTests
+{
+    private const long Owner = 7;
+    private const long SomeoneElse = 8;
+
+    private readonly RaiderControls _controls = new(Owner);
+
+    [Fact]
+    public void A_Raider_stands_still_until_steered()
+    {
+        Assert.Equal(Vector2.Zero, _controls.Velocity);
+    }
+
+    [Fact]
+    public void Its_own_player_moves_and_aims_it()
+    {
+        _controls.Steer(Owner, Vector2.Right, aim: 1.5f);
+
+        Assert.Equal(new Vector2(240, 0), _controls.Velocity);
+        Assert.Equal(1.5f, _controls.Aim);
+    }
+
+    [Fact]
+    public void Input_from_anyone_else_is_ignored()
+    {
+        _controls.Steer(Owner, Vector2.Right, aim: 1.5f);
+
+        _controls.Steer(SomeoneElse, Vector2.Left, aim: 3f);
+
+        Assert.Equal(new Vector2(240, 0), _controls.Velocity);
+        Assert.Equal(1.5f, _controls.Aim);
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(50, 0)]
+    public void No_input_moves_it_faster_than_walking_straight(float x, float y)
+    {
+        _controls.Steer(Owner, new Vector2(x, y), aim: 0);
+
+        Assert.Equal(240, _controls.Velocity.Length(), tolerance: 0.01f);
+    }
+
+    [Theory]
+    [InlineData(float.NaN, 0, 0)]
+    [InlineData(0, float.PositiveInfinity, 0)]
+    [InlineData(0, 0, float.NaN)]
+    public void Input_that_is_not_a_number_is_ignored(float x, float y, float aim)
+    {
+        _controls.Steer(Owner, Vector2.Right, aim: 1.5f);
+
+        _controls.Steer(Owner, new Vector2(x, y), aim);
+
+        Assert.Equal(new Vector2(240, 0), _controls.Velocity);
+        Assert.Equal(1.5f, _controls.Aim);
+    }
+}

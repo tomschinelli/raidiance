@@ -1,0 +1,22 @@
+using Godot;
+using Raidiance.Levels;
+
+namespace Raidiance.Raiders;
+
+/// <summary>Hides the uneven arrival of the host's updates by gliding towards the latest one.</summary>
+public static class Smoothing
+{
+    // Higher follows the host more closely but shows more of the unevenness.
+    private const float CatchUpPerSecond = 20;
+    private const float JumpInTiles = 3;
+
+    public static Vector2 Position(Vector2 shown, Vector2 target, float seconds) =>
+        shown.DistanceTo(target) > Tiles.ToPixels(JumpInTiles)
+            ? target
+            : shown.Lerp(target, CaughtUpAfter(seconds));
+
+    public static float Angle(float shown, float target, float seconds) =>
+        Mathf.LerpAngle(shown, target, CaughtUpAfter(seconds));
+
+    private static float CaughtUpAfter(float seconds) => 1 - Mathf.Exp(-CatchUpPerSecond * seconds);
+}
