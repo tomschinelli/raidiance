@@ -1,19 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cewl1iw0sdv5o"]
 
-[ext_resource type="Script" path="res://src/Game.cs" id="1"]
+[ext_resource type="Script" uid="uid://bcmdss5sgceua" path="res://src/Game.cs" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/test_room.tscn" id="2"]
-[ext_resource type="Script" path="res://src/Raiders/RaiderSpawner.cs" id="3"]
+[ext_resource type="Script" uid="uid://cnr7lxva83kn" path="res://src/Raiders/RaiderSpawner.cs" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/raider.tscn" id="4"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("_raiders")]
+[node name="Game" type="Node" unique_id=1958320234 node_paths=PackedStringArray("_raiders")]
 script = ExtResource("1")
 _raiders = NodePath("RaiderSpawner")
 
-[node name="TestRoom" parent="." instance=ExtResource("2")]
+[node name="TestRoom" parent="." unique_id=820611351 instance=ExtResource("2")]
 
-[node name="Raiders" type="Node2D" parent="."]
+[node name="Raiders" type="Node2D" parent="." unique_id=807855914]
 
-[node name="RaiderSpawner" type="MultiplayerSpawner" parent="." node_paths=PackedStringArray("_start")]
+[node name="RaiderSpawner" type="MultiplayerSpawner" parent="." unique_id=794732120 node_paths=PackedStringArray("_start")]
 spawn_path = NodePath("../Raiders")
 script = ExtResource("3")
 _raiderScene = ExtResource("4")
