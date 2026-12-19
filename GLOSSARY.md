@@ -9,11 +9,11 @@ A player-controlled character taking part in a Raid.
 _Avoid_: Hero, player (when meaning the character), avatar
 
 **Party**:
-The group of Raiders playing a Raid together. A single Raider playing alone is still a Party. There is no hard cap on its size, but the game is designed for up to five Raiders.
+The group of Raiders playing a Raid together. A single Raider playing alone is still a Party. There is no hard cap on its size, but the game is designed for up to five Raiders. Raiders can leave it at any time but join it only between Raids, and how hard a Raid is depends on its size when the Raid starts.
 _Avoid_: Group, team, squad
 
 **Downed**:
-The state of a Raider whose health has run out; they cannot act until another Raider revives them. The Party is wiped out when every Raider is Downed, so a lone Raider who is Downed ends the Raid.
+The state of a Raider whose health has run out; they cannot act until another Raider revives them. Until then nothing can hurt them, and they block neither movement nor Shots. The Party is wiped out when every Raider is Downed, so a lone Raider who is Downed ends the Raid.
 _Avoid_: Dead, knocked out, incapacitated
 
 ## Structure
