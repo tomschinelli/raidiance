@@ -107,3 +107,7 @@ _Avoid_: Hearing, smell, detection, aggro
 **Light Puzzle**:
 A puzzle in a Level that the Party solves by manipulating Light and Shadow; solving Light Puzzles is how the Ward is broken.
 _Avoid_: Riddle, light riddle
+
+**Seal**:
+A marker in a Light Puzzle that wants either Light (a Light Seal) or Shadow (a Dark Seal). It is one kind of puzzle piece: a Light Puzzle may use Seals or something else, and sets its own rules for what solves it.
+_Avoid_: Stone, switch, sensor, receptor
