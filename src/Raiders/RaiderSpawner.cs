@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Raidiance.Levels;
+
+namespace Raidiance.Raiders;
+
+/// <summary>Gives every player in the Party a Raider, for as long as they are connected.</summary>
+public partial class RaiderSpawner : MultiplayerSpawner
+{
+    private const float SpotSpacingInTiles = 1.25f;
+    private const float SpotRadiusInTiles = 0.5f;
+    private const int RingsOfSpots = 5;
+
+    [Export] private PackedScene _raiderScene = null!;
+    [Export] private Node2D _start = null!;
+
+    public override void _Ready()
+    {
+        SpawnFunction = Callable.From<Godot.Collections.Array, Node>(CreateRaider);
+    }
+
+    /// <summary>For the host only: everyone else is sent the Raiders.</summary>
+    public void SpawnPartyAsItJoins()
+    {
+        Multiplayer.PeerConnected += SpawnRaider;
+        Multiplayer.PeerDisconnected += RemoveRaider;
+        SpawnRaider(Multiplayer.GetUniqueId());
+    }
+
+    private void SpawnRaider(long playerId)
+    {
+        Spawn(new Godot.Collections.Array { playerId, FindFreeSpot() });
+    }
+
+    private void RemoveRaider(long playerId)
+    {
+        GetNode(SpawnPath).GetNode(Raider.NameFor(playerId)).QueueFree();
+    }
+
+    private Node CreateRaider(Godot.Collections.Array playerIdAndPosition)
+    {
+        var raider = _raiderScene.Instantiate<Raider>();
+        raider.Prepare(playerIdAndPosition[0].AsInt64(), playerIdAndPosition[1].AsVector2());
+        return raider;
+    }
+
+    private Vector2 FindFreeSpot() =>
+        SpotsAroundStart().Where(IsFree).DefaultIfEmpty(_start.GlobalPosition).First();
+
+    private IEnumerable<Vector2> SpotsAroundStart() =>
+        from ring in Enumerable.Range(0, RingsOfSpots + 1)
+        from x in Enumerable.Range(-ring, 2 * ring + 1)
+        from y in Enumerable.Range(-ring, 2 * ring + 1)
+        where Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) == ring
+        select _start.GlobalPosition + new Vector2(x, y) * Tiles.ToPixels(SpotSpacingInTiles);
+
+    private bool IsFree(Vector2 spot)
+    {
+        var raiderSized = new PhysicsShapeQueryParameters2D
+        {
+            Shape = new CircleShape2D { Radius = Tiles.ToPixels(SpotRadiusInTiles) },
+            Transform = new Transform2D(0, spot),
+            CollisionMask = (uint)(PhysicsLayers.Walls | PhysicsLayers.Raiders),
+        };
+        return _start.GetWorld2D().DirectSpaceState.IntersectShape(raiderSized, maxResults: 1).Count == 0;
+    }
+}

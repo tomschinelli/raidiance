@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Raiders/Raider.cs" id="1"]
+
+[sub_resource type="CircleShape2D" id="body"]
+radius = 14.0
+
+[sub_resource type="SceneReplicationConfig" id="replication"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:Aim")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[node name="Raider" type="CharacterBody2D" node_paths=PackedStringArray("_figure", "_camera")]
+collision_layer = 2
+collision_mask = 3
+motion_mode = 1
+script = ExtResource("1")
+_figure = NodePath("Figure")
+_camera = NodePath("Camera")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("body")
+
+[node name="Figure" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Figure"]
+color = Color(0.35, 0.75, 0.95, 1)
+polygon = PackedVector2Array(14, 0, 12.9, 5.4, 9.9, 9.9, 5.4, 12.9, 0, 14, -5.4, 12.9, -9.9, 9.9, -12.9, 5.4, -14, 0, -12.9, -5.4, -9.9, -9.9, -5.4, -12.9, 0, -14, 5.4, -12.9, 9.9, -9.9, 12.9, -5.4)
+
+[node name="Gun" type="Polygon2D" parent="Figure"]
+color = Color(0.85, 0.95, 1, 1)
+polygon = PackedVector2Array(4, -3, 20, -3, 20, 3, 4, 3)
+
+[node name="Camera" type="Camera2D" parent="."]
+enabled = false
+
+[node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_interval = 0.016
+replication_config = SubResource("replication")

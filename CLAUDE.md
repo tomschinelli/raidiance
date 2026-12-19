@@ -2,6 +2,16 @@
 
 A Godot game written in C#.
 
+## Running and testing
+
+Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come after `--`.
+
+- **Tests**: `dotnet test`. They cover the rules that need no scene.
+- **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
+- **Host**, which is also how to play alone: `godot --path . -- --host`
+- **Join**: `godot --path . -- --join 127.0.0.1`
+- **Several instances on one PC**: start one host, then one joining instance per extra Raider, each in its own terminal or in the background. `--resolution 960x540 --position 0,0` before the `--` places a window.
+
 ## Git
 
 Avoid merge commits. This applies to local branch integration and to merging PRs:

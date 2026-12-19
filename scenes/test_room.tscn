@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Levels/Floor.cs" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/wall.tscn" id="2"]
+
+[node name="TestRoom" type="Node2D"]
+
+[node name="Floor" type="Node2D" parent="."]
+script = ExtResource("1")
+SizeInTiles = Vector2i(40, 24)
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="North" parent="Walls" instance=ExtResource("2")]
+position = Vector2(0, 0)
+SizeInTiles = Vector2i(40, 1)
+
+[node name="South" parent="Walls" instance=ExtResource("2")]
+position = Vector2(0, 736)
+SizeInTiles = Vector2i(40, 1)
+
+[node name="West" parent="Walls" instance=ExtResource("2")]
+position = Vector2(0, 32)
+SizeInTiles = Vector2i(1, 22)
+
+[node name="East" parent="Walls" instance=ExtResource("2")]
+position = Vector2(1248, 32)
+SizeInTiles = Vector2i(1, 22)
+
+[node name="Corner" parent="Walls" instance=ExtResource("2")]
+position = Vector2(160, 160)
+SizeInTiles = Vector2i(6, 1)
+
+[node name="CornerSide" parent="Walls" instance=ExtResource("2")]
+position = Vector2(160, 192)
+SizeInTiles = Vector2i(1, 5)
+
+[node name="Divider" parent="Walls" instance=ExtResource("2")]
+position = Vector2(928, 32)
+SizeInTiles = Vector2i(1, 8)
+
+[node name="DividerLower" parent="Walls" instance=ExtResource("2")]
+position = Vector2(928, 384)
+SizeInTiles = Vector2i(1, 11)
+
+[node name="PillarA" parent="Walls" instance=ExtResource("2")]
+position = Vector2(320, 480)
+SizeInTiles = Vector2i(2, 2)
+
+[node name="PillarB" parent="Walls" instance=ExtResource("2")]
+position = Vector2(1088, 192)
+SizeInTiles = Vector2i(2, 2)
+
+[node name="Block" parent="Walls" instance=ExtResource("2")]
+position = Vector2(1056, 480)
+SizeInTiles = Vector2i(3, 1)
+
+[node name="Start" type="Marker2D" parent="."]
+position = Vector2(640, 384)

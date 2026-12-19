@@ -1,0 +1,62 @@
+using Godot;
+using Raidiance.Connecting;
+using Raidiance.Raiders;
+
+namespace Raidiance;
+
+public partial class Game : Node
+{
+    [Export] private RaiderSpawner _raiders = null!;
+
+    public override void _Ready()
+    {
+        Multiplayer.ConnectionFailed += () => QuitWith("Could not reach the host");
+        Multiplayer.ServerDisconnected += () => QuitWith("The connection to the host ended");
+
+        switch (LaunchOptions.Parse(OS.GetCmdlineUserArgs()))
+        {
+            case LaunchOptions.Host:
+                Host();
+                break;
+            case LaunchOptions.Join(var address):
+                Join(address);
+                break;
+            case LaunchOptions.Invalid(var reason):
+                QuitWith(reason);
+                break;
+        }
+    }
+
+    private void Host()
+    {
+        var error = DirectConnection.Host(out var peer);
+        if (error != Error.Ok)
+        {
+            QuitWith($"Could not host on UDP port {DirectConnection.UdpPort}: {error}");
+            return;
+        }
+
+        Multiplayer.MultiplayerPeer = peer;
+        _raiders.SpawnPartyAsItJoins();
+    }
+
+    private void Join(string address)
+    {
+        var error = DirectConnection.Join(address, out var peer);
+        if (error != Error.Ok)
+        {
+            QuitWith($"Could not join {address}: {error}");
+            return;
+        }
+
+        Multiplayer.MultiplayerPeer = peer;
+    }
+
+    private void QuitWith(string reason)
+    {
+        GD.PrintErr(reason);
+        // The Raiders run for one more frame and must not use a connection that has ended.
+        Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
+        GetTree().Quit(exitCode: 1);
+    }
+}
