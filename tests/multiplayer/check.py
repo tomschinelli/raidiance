@@ -1,0 +1,150 @@
+"""Plays a short scripted session with several real instances of the game, without windows.
+
+Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input and leaving.
+Fails on any wrong outcome and on any error an instance logs.
+"""
+
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parents[2]
+PROBE = "res://tests/multiplayer/probe.tscn"
+TIMEOUT_SECONDS = 45
+
+# In joining order, which decides the starting spots: the pusher starts right above the bystander.
+PARTS = {
+    "host": "",
+    "pusher": "move_down",
+    "bystander": "",
+    "walker": "move_left",
+    "forger": "",
+    "leaver": "",
+}
+
+
+class Player:
+    def __init__(self, part, logs):
+        self.part = part
+        self.log = logs / f"{part}.log"
+        options = ["--host"] if part == "host" else ["--join", "127.0.0.1"]
+        environment = os.environ | {
+            "PROBE_PART": part,
+            "PROBE_KEYS": PARTS[part],
+            "PROBE_PARTY_SIZE": str(len(PARTS)),
+        }
+        with self.log.open("w") as output:
+            self.process = subprocess.Popen(
+                [shutil.which("godot"), "--headless", "--path", str(PROJECT), PROBE, "--", *options],
+                stdout=output, stderr=subprocess.STDOUT, env=environment)
+
+    def lines(self):
+        return self.log.read_text(encoding="utf-8", errors="replace").splitlines()
+
+    def reports(self):
+        # The last line may still be half written.
+        return [json.loads(line[6:]) for line in self.lines()
+                if line.startswith("PROBE ") and line.endswith("}")]
+
+
+def wait_until(condition, what, deadline):
+    while not condition():
+        if time.monotonic() > deadline:
+            raise TimeoutError(f"gave up waiting for {what}")
+        time.sleep(0.05)
+
+
+def play(logs, players):
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    for count, part in enumerate(PARTS, start=1):
+        players[part] = Player(part, logs)
+        host = players["host"]
+        wait_until(
+            lambda: any(len(report["raiders"]) == count for report in host.reports())
+            or host.process.poll() is not None,
+            f"{part} to appear", deadline)
+        if host.process.poll() is not None:
+            raise RuntimeError("the host stopped early; is another game using its port?")
+    for player in players.values():
+        wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
+
+
+def problems_in(players):
+    problems = []
+
+    def expect(condition, problem):
+        if not condition:
+            problems.append(problem)
+
+    reports = {part: player.reports() for part, player in players.items()}
+    ids = {part: next(r["me"] for r in seen if len(r["raiders"]) == len(PARTS))
+           for part, seen in reports.items() if any(len(r["raiders"]) == len(PARTS) for r in seen)}
+    for part in PARTS:
+        expect(part in ids, f"{part} never saw all {len(PARTS)} Raiders")
+    if problems:
+        return problems
+
+    complete = [r for r in reports["host"] if r["since_complete"] >= 0]
+    first, last = complete[0]["raiders"], complete[-1]["raiders"]
+
+    def moved(part):
+        return math.dist(first[ids[part]], last[ids[part]])
+
+    for part in ("host", "bystander", "forger"):
+        expect(moved(part) < 0.5, f"{part} stood still but moved {moved(part):.1f} px")
+
+    gap = math.dist(last[ids["pusher"]], last[ids["bystander"]])
+    expect(moved("pusher") > 5, "pusher never moved")
+    expect(27 <= gap <= 31, f"pusher should touch the bystander, but is {gap:.1f} px away")
+
+    before_last = complete[-3]["raiders"]
+    still_going = math.dist(before_last[ids["walker"]], last[ids["walker"]])
+    expect(moved("walker") > 100, "walker barely moved")
+    expect(still_going < 0.5, "no wall stopped the walker")
+
+    for part in PARTS:
+        if part != "leaver":
+            seen = set(reports[part][-1]["raiders"])
+            expect(seen == set(ids.values()) - {ids["leaver"]},
+                   f"{part} does not see exactly the Raiders who stayed")
+
+    for part, player in players.items():
+        errors = [line for line in player.lines() if "ERROR" in line]
+        expect(not errors, f"{part} logged {len(errors)} errors, first: {errors[:1]}")
+        if part not in ("host", "leaver"):
+            expect("The connection to the host ended" in player.lines(),
+                   f"{part} was not told that the host left")
+    return problems
+
+
+def main():
+    subprocess.run(["dotnet", "build", "--verbosity", "quiet", "-nologo"], cwd=PROJECT, check=True)
+    logs = Path(tempfile.mkdtemp(prefix="raidiance-multiplayer-"))
+    players = {}
+    try:
+        play(logs, players)
+        problems = problems_in(players)
+    except (TimeoutError, RuntimeError) as error:
+        problems = [str(error)]
+    finally:
+        for player in players.values():
+            if player.process.poll() is None:
+                player.process.kill()
+                player.process.wait()
+
+    if problems:
+        print("FAILED", *problems, f"Logs: {logs}", sep="\n- ")
+        return 1
+    shutil.rmtree(logs)
+    print(f"Passed with {len(PARTS)} instances")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

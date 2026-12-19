@@ -33,8 +33,9 @@ var peer = new ENetMultiplayerPeer();
 peer.CreateClient(address, Port);   // e.g. "127.0.0.1" or a LAN IP
 Multiplayer.MultiplayerPeer = peer;
 
-// Leave / stop networking (C# form per the docs)
-Multiplayer.MultiplayerPeer = null;
+// Leave / stop networking. The docs assign null, but then GetUniqueId() logs an error in
+// every node that still runs (seen in #21).
+Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
 ```
 
 - The server's unique ID is always `1`. Clients get random positive IDs. Use `Multiplayer.GetUniqueId()` and `Multiplayer.IsServer()` [S1].
@@ -83,7 +84,7 @@ RpcId(1, MethodName.SubmitInput, move, aim, firing);     // to the host only
 
 - It replicates nodes added as **direct children of `SpawnPath`** from the authority (the host) to all peers, including late joiners. Register scenes in the editor's Auto Spawn List or with `AddSpawnableScene(path)`.
 - Custom spawns: set `SpawnFunction` (a `Callable`) on **all** peers, then call `Spawn(data)` on the authority. Every peer runs the function with that data. The function must return a Node that is **not** yet in the tree, and you must not `AddChild` it yourself.
-- In C# this means a `Callable`, e.g. `SpawnFunction = Callable.From<Variant, Node>(SpawnRaider);`. The C# docs say Callables created with the C# `Callable` type are supported [S8]. Their exact use as `SpawnFunction` is **unverified here; confirm in the first prototype.**
+- In C# this means a `Callable`, e.g. `SpawnFunction = Callable.From<Variant, Node>(SpawnRaider);`. The C# docs say Callables created with the C# `Callable` type are supported [S8]. This works as a `SpawnFunction` in 4.8, also with a typed parameter such as `Godot.Collections.Array` (confirmed in #21).
 - `Spawned` and `Despawned` signals fire on remote peers only. `SpawnLimit` of 0 means unlimited. `ClearSpawnableScenes()` does not despawn existing nodes.
 - Fit for us **(inference)**: one spawner for Raiders (keyed by peer ID), one for Enemies, and one for Shots if they are nodes. Short-lived Shots could also be plain reliable "Shot fired" RPCs that every peer simulates visually.
 
@@ -130,11 +131,14 @@ Apart from these, every high-level multiplayer class and method is exposed to C#
   - `--headless` exists for servers, but our host is also a Raider and needs a window.
 - Suggested dev affordance **(inference)**: a debug-only auto-host or auto-join, driven by user args, so one press of F5 brings up a Party of N.
 
-## Open questions for the prototype
+## Answered while building #21
 
-1. Does `SpawnFunction = Callable.From<Variant, Node>(...)` work for custom Raider spawns in 4.8 C#, or do we need `new Callable(this, MethodName.SpawnRaider)`?
-2. Should input reach the host through `MultiplayerSynchronizer` (client authority on the input node) or through `AnyPeer` unreliable RPCs? The second is simpler to validate with `GetRemoteSenderId()`.
-3. How much latency does client-side display add without prediction? Host-authoritative movement with no client prediction feels laggy over the internet but is fine on a LAN.
+- `SpawnFunction = Callable.From<…>(…)` works for custom Raider spawns.
+- Input reaches the host through `AnyPeer` RPCs, sent unreliably and in order every physics tick. The host checks `GetRemoteSenderId()`, which is also right for its own local call.
+
+## Open question
+
+- How much latency does client-side display add without prediction? Host-authoritative movement with no client prediction feels laggy over the internet but is fine on a LAN.
 
 ## Sources
 
