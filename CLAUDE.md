@@ -7,6 +7,7 @@ A Godot game written in C#.
 Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come after `--`.
 
 - **Tests**: `dotnet test`. They cover the rules that need no scene.
+- **Multiplayer check**: `python tests/multiplayer/check.py`. Plays a scripted session with several instances and fails on any logged error. Run it after changing networking, spawning, movement or scenes; CI does not run it.
 - **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
 - **Host**, which is also how to play alone: `godot --path . -- --host`
 - **Join**: `godot --path . -- --join 127.0.0.1`
