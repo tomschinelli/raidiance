@@ -16,7 +16,15 @@ _Avoid_: Group, team, squad
 The state of a Raider whose health has run out; they cannot act until another Raider revives them. Until then nothing can hurt them, and they block neither movement nor Shots. The Party is wiped out when every Raider is Downed, so a lone Raider who is Downed ends the Raid.
 _Avoid_: Dead, knocked out, incapacitated
 
+**Host**:
+The player whose game the rest of the Party joins. They alone start a Raid and can end it early, and when they leave it ends for everyone.
+_Avoid_: Server, leader, owner
+
 ## Structure
+
+**Lobby**:
+Where the Party gathers before a Raid and returns to after it, and the only place to join the Party. It is not part of any Level.
+_Avoid_: Hub, waiting room, menu
 
 **Level**:
 A self-contained map of Rooms, dark apart from its Twilight, containing exactly one Boss.
@@ -27,7 +35,7 @@ A walled space within a Level, joined to other Rooms by openings and corridors. 
 _Avoid_: Chamber, area, zone
 
 **Raid**:
-One attempt by a Party at a Level, from entry until the Boss is defeated or the Party is wiped out.
+One attempt by a Party at a Level, from entry until the Boss is defeated, the Party is wiped out or the Host ends it.
 _Avoid_: Run, match, session
 
 **Boss**:
