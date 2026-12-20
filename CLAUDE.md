@@ -2,6 +2,17 @@
 
 A Godot game written in C#.
 
+## Where things live
+
+Read the folders that your ticket needs:
+
+- `src/Sight`: the rules on who is exposed and who sees whom (`LevelOverseer`, F3's view of them), Line of Sight and the shaders.
+- `src/Levels`: the Room: walls, floor, tiles and Light Sources.
+- `src/Raiders`: a Raider's controls, movement, spawning and camera.
+- `src/Connecting`: hosting and joining.
+- `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
+- `tests/`: the rule tests; `tests/multiplayer` and `tests/visibility` hold the two checks.
+
 ## Running and testing
 
 Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come after `--`.
@@ -9,6 +20,7 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 - **Tests**: `dotnet test`. They cover the rules that need no scene.
 - **Multiplayer check**: `python tests/multiplayer/check.py`. Plays a scripted session with several instances and fails on any logged error. Run it after changing networking, spawning, movement or scenes. CI runs it too.
 - **Visibility check**: `python tests/visibility/check.py`. Checks on the drawn picture what two players see of each other, that the host's rules agree with it there and across the whole test Room, and that Line of Sight lines up with the walls in a stretched and zoomed window. Leave the keyboard alone while its windows are open. Run it after changing Light, Line of Sight, their rules, shaders, window stretch, camera zoom or how characters and walls are drawn; it needs a graphics card, so CI does not run it.
+- **Looking at pictures**, such as drawing art or checking screenshots: hand the draw, screenshot and look loop to a subagent that returns the file paths and its verdict, so the pictures stay out of the implementing session.
 - **Agreed test seams**: the three checks above. Rules go in the tests, networking in the multiplayer check, anything drawn in the visibility check. Ask only when a ticket needs a fourth.
 - **Art**: `python art/export.py` exports every `.aseprite` template to what the game uses and imports it into Godot. It needs Aseprite, which it finds in Steam. `art/templates.json` lists what each template must keep. A template whose fingerprint no longer matches is Tom's: ask before changing it. After creating or changing an untouched one, store its new fingerprint with `--record <template>`.
 - **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
