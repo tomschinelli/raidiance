@@ -1,5 +1,6 @@
-"""Checks what two players see of each other, on the pictures drawn in two real windows, and then
-that Line of Sight lines up with the walls in a window that is stretched and zoomed.
+"""Checks what two players see of each other, on the pictures drawn in two real windows, that the
+host's rules say the same, and then that Line of Sight lines up with the walls in a window that is
+stretched and zoomed.
 
 Needs a screen and a graphics card.
 Fails on any wrong picture and on any error an instance logs.
@@ -28,12 +29,13 @@ LOOKS_HIDDEN = 0.3
 CLEARLY_LIT = 0.1
 
 
-def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None):
+def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None, unlit=()):
     return {
         "name": name,
         "host": {"at": host[:2], "aim": host[2], "points": points or {}},
         "guest": {"at": guest[:2], "aim": guest[2]},
         "expected": {"host": host_sees_guest, "guest": guest_sees_host},
+        "unlit": unlit,
     }
 
 
@@ -51,9 +53,9 @@ POSES = [
     pose("both lit, with a pillar between them", (300, 440, 45), (420, 560, 225), False, False),
     pose("same lit host, seen past the pillar", (300, 440, LEFT), (560, 440, LEFT), False, True),
     pose("same lit guest, seen past the pillar", (600, 560, LEFT), (420, 560, LEFT), True, False),
-    pose("guest in Darkness", (640, 600, 32), (800, 700, 212), False, True),
-    pose("guest in Shadow of the pillar", (200, 563, RIGHT), (288, 563, UP), False, False),
-    pose("lit guest far away", (100, 384, RIGHT), (620, 384, RIGHT), True, False),
+    pose("guest in Darkness", (640, 600, 32), (800, 700, 212), False, True, unlit=("guest",)),
+    pose("both in Shadow of the pillar", (200, 563, RIGHT), (288, 563, UP), False, False, unlit=("host", "guest")),
+    pose("lit guest far away", (100, 384, RIGHT), (620, 384, RIGHT), True, False, unlit=("host",)),
     pose("looking left", (640, 640, LEFT), (640, 400, UP), False, False, POINTS),
     pose("looking right", (640, 640, RIGHT), (640, 400, UP), False, False, POINTS),
 ]
@@ -118,6 +120,16 @@ def read_log(logs, part):
     return [json.loads(line[6:]) for line in lines if line.startswith("PROBE ")], problems
 
 
+def problems_with_rules(wanted, rules):
+    problems = []
+    for part, (exposure, sight, _) in rules.items():
+        if (exposure == "exposed") != (part not in wanted["unlit"]):
+            problems.append(f"the rules say {part} is {exposure}: {wanted['name']}")
+        if (sight != "sees no one") != wanted["expected"][part]:
+            problems.append(f"the rules say {part} {sight}: {wanted['name']}")
+    return problems or ([] if rules else ["the host has no rules"])
+
+
 def problems_between_players(logs):
     problems = []
 
@@ -142,6 +154,8 @@ def problems_between_players(logs):
                 expect(shows < INVISIBLE, f"{part} sees the other: {wanted['name']} ({shows:.3f})")
 
         if part == "host":
+            for wanted in POSES:
+                problems += problems_with_rules(wanted, poses[wanted["name"]]["rules"])
             left, right = (poses[name]["brightness"] for name in ("looking left", "looking right"))
             expect(0 < left["dark floor left"] < 0.05, "Twilight should be faint but not black")
             expect(right["dark floor left"] < left["dark floor left"], "it should be darker than Twilight behind you")
@@ -150,6 +164,7 @@ def problems_between_players(logs):
             expect(left["wall top"] > 2 * right["wall top"], "the top of a wall in front of you should be visible")
             expect(right["dark floor right"] > left["dark floor right"], "Twilight should show in front of you")
         else:
+            expect(not any(pose["rules"] for pose in poses.values()), "the rules should run on the host only")
             expect(walks[0]["walked"] > 100, f"the host stopped moving out of view ({walks[0]['walked']:.0f} px)")
             expect(walks[0]["largest_step"] < 32, f"the host jumped {walks[0]['largest_step']:.0f} px out of view")
             expect(walks[0]["shows_at_once"] > CLEARLY_VISIBLE, "the walking host popped in late")

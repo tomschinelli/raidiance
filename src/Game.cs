@@ -1,12 +1,17 @@
 using Godot;
 using Raidiance.Connecting;
+using Raidiance.Levels;
 using Raidiance.Raiders;
+using Raidiance.Sight;
 
 namespace Raidiance;
 
 public partial class Game : Node
 {
     [Export] private RaiderSpawner _raiders = null!;
+
+    /// <summary>Only the host has it, because only the host runs the rules.</summary>
+    public Perception? Perception { get; private set; }
 
     public override void _Ready()
     {
@@ -37,7 +42,13 @@ public partial class Game : Node
         }
 
         Multiplayer.MultiplayerPeer = peer;
+        Perception = new Perception(new LevelSurroundings(this));
         _raiders.SpawnPartyAsItJoins();
+
+        if (OS.IsDebugBuild())
+        {
+            AddChild(new PerceptionView { Name = nameof(PerceptionView), Perception = Perception });
+        }
     }
 
     private void Join(string address)

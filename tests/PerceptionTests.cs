@@ -1,0 +1,231 @@
+using Godot;
+using Raidiance.Levels;
+using Raidiance.Sight;
+
+namespace Raidiance.Tests;
+
+public class PerceptionTests
+{
+    private static readonly Vector2 Spot = new(320, 0);
+
+    private readonly TestSurroundings _surroundings = new();
+    private readonly Perception _perception;
+
+    public PerceptionTests() => _perception = new Perception(_surroundings);
+
+    [Fact]
+    public void Without_a_Light_Source_no_one_is_exposed()
+    {
+        Assert.False(_perception.IsExposed(Spot));
+    }
+
+    [Theory]
+    [InlineData(11, true)]
+    [InlineData(9, false)]
+    public void Light_exposes_as_far_as_it_reaches(float reachInTiles, bool exposed)
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = reachInTiles });
+
+        Assert.Equal(exposed, _perception.IsExposed(Spot));
+    }
+
+    [Fact]
+    public void No_one_is_exposed_in_Shadow()
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 20 });
+        _surroundings.AddStandingLightSourceAt(x: 160);
+
+        Assert.False(_perception.IsExposed(Spot));
+    }
+
+    [Fact]
+    public void Shadow_from_one_Light_Source_does_not_keep_out_another()
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 20 });
+        _surroundings.AddWallAt(x: 160);
+        _surroundings.Add(new TestLight { Centre = new Vector2(480, 0), ReachInTiles = 20 });
+
+        Assert.True(_perception.IsExposed(Spot));
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(44, true)]
+    [InlineData(-44, true)]
+    [InlineData(46, false)]
+    [InlineData(-46, false)]
+    [InlineData(180, false)]
+    [InlineData(360 + 44, true)]
+    [InlineData(-360 - 46, false)]
+    public void Line_of_Sight_reaches_only_in_front(float aimInDegrees, bool inSight)
+    {
+        var viewer = new TestCharacter { Aim = Mathf.DegToRad(aimInDegrees), FieldOfViewInDegrees = 90 };
+
+        Assert.Equal(inSight, _perception.IsInLineOfSight(viewer, Spot));
+    }
+
+    [Theory]
+    [InlineData(120, true)]
+    [InlineData(90, false)]
+    public void Each_viewer_has_their_own_width_of_view(float fieldOfViewInDegrees, bool inSight)
+    {
+        var viewer = new TestCharacter
+        {
+            Aim = Mathf.DegToRad(50),
+            FieldOfViewInDegrees = fieldOfViewInDegrees,
+        };
+
+        Assert.Equal(inSight, _perception.IsInLineOfSight(viewer, Spot));
+    }
+
+    [Fact]
+    public void A_viewer_who_sees_all_round_has_nothing_behind_them()
+    {
+        var directions = Enumerable.Range(0, 360).Select(degrees => Mathf.DegToRad((float)degrees));
+
+        Assert.All(directions, direction => Assert.True(_perception.IsInLineOfSight(
+            new TestCharacter { Aim = direction + Mathf.Pi, FieldOfViewInDegrees = 360 },
+            Vector2.FromAngle(direction) * 100)));
+    }
+
+    [Fact]
+    public void Walls_block_Line_of_Sight()
+    {
+        _surroundings.AddWallAt(x: 160);
+
+        Assert.False(_perception.IsInLineOfSight(new TestCharacter(), Spot));
+    }
+
+    [Fact]
+    public void A_standing_Light_Source_does_not_block_Line_of_Sight()
+    {
+        _surroundings.AddStandingLightSourceAt(x: 160);
+
+        Assert.True(_perception.IsInLineOfSight(new TestCharacter(), Spot));
+    }
+
+    [Fact]
+    public void Someone_lit_and_in_Line_of_Sight_is_seen_by_a_viewer_in_Darkness()
+    {
+        _surroundings.Add(new TestLight { Centre = Spot, ReachInTiles = 2 });
+
+        Assert.True(_perception.Sees(new TestCharacter(), new TestCharacter { Centre = Spot }));
+    }
+
+    [Fact]
+    public void Someone_in_Darkness_is_not_seen_by_a_viewer_in_Light()
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 2 });
+
+        Assert.False(_perception.Sees(new TestCharacter(), new TestCharacter { Centre = Spot }));
+    }
+
+    [Fact]
+    public void Someone_lit_behind_the_viewer_is_not_seen()
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 20 });
+
+        Assert.False(_perception.Sees(new TestCharacter { Aim = Mathf.Pi }, new TestCharacter { Centre = Spot }));
+    }
+
+    [Fact]
+    public void Someone_lit_behind_a_wall_is_not_seen()
+    {
+        _surroundings.AddWallAt(x: 160);
+        _surroundings.Add(new TestLight { Centre = Spot, ReachInTiles = 2 });
+
+        Assert.False(_perception.Sees(new TestCharacter(), new TestCharacter { Centre = Spot }));
+    }
+
+    [Theory]
+    [InlineData(0, 8)]
+    [InlineData(1, 6)]
+    [InlineData(3, 2)]
+    [InlineData(4, 0)]
+    [InlineData(5, 0)]
+    public void Light_hurts_more_the_closer_one_gets_inside_the_Hurt_Radius(float tilesAway, float hurt)
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 10, HurtRadiusInTiles = 4, HurtPerSecondAtCentre = 8 });
+
+        Assert.Equal(hurt, _perception.HurtAt(new Vector2(Tiles.ToPixels(tilesAway), 0)), tolerance: 0.001f);
+    }
+
+    [Fact]
+    public void Light_without_a_Hurt_Radius_hurts_no_one_even_at_its_centre()
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 10, HurtRadiusInTiles = 0, HurtPerSecondAtCentre = 8 });
+
+        Assert.Equal(0, _perception.HurtAt(Vector2.Zero));
+    }
+
+    [Fact]
+    public void Light_does_not_hurt_in_Shadow_inside_its_Hurt_Radius()
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 20, HurtRadiusInTiles = 15, HurtPerSecondAtCentre = 8 });
+        _surroundings.AddStandingLightSourceAt(x: 160);
+
+        Assert.Equal(0, _perception.HurtAt(Spot));
+    }
+
+    [Fact]
+    public void Light_Sources_hurt_together_where_their_Hurt_Radii_overlap()
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 10, HurtRadiusInTiles = 4, HurtPerSecondAtCentre = 8 });
+        _surroundings.Add(new TestLight { ReachInTiles = 10, HurtRadiusInTiles = 2, HurtPerSecondAtCentre = 3 });
+
+        Assert.Equal(11, _perception.HurtAt(Vector2.Zero));
+    }
+
+    [Theory]
+    [InlineData(true, 8)]
+    [InlineData(false, 0)]
+    public void Light_hurts_only_the_light_averse(bool isLightAverse, float hurt)
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 10, HurtRadiusInTiles = 4, HurtPerSecondAtCentre = 8 });
+
+        Assert.Equal(hurt, _perception.HurtTo(new TestCharacter { IsLightAverse = isLightAverse }));
+    }
+
+    private sealed record TestCharacter : ICharacter
+    {
+        public Vector2 Centre { get; init; }
+        public float Aim { get; init; }
+        public float FieldOfViewInDegrees { get; init; } = 90;
+        public bool IsLightAverse { get; init; }
+    }
+
+    private sealed record TestLight : ILightSource
+    {
+        public Vector2 Centre { get; init; }
+        public float ReachInTiles { get; init; }
+        public float HurtRadiusInTiles { get; init; }
+        public float HurtPerSecondAtCentre { get; init; }
+    }
+
+    /// <summary>Everything that blocks stands upright across the whole Level, at some x.</summary>
+    private sealed class TestSurroundings : ISurroundings
+    {
+        private readonly List<ILightSource> _lightSources = [];
+        private readonly List<float> _castingShadow = [];
+        private readonly List<float> _blockingLineOfSight = [];
+
+        public IEnumerable<ILightSource> LightSources => _lightSources;
+
+        public void Add(ILightSource light) => _lightSources.Add(light);
+
+        public void AddWallAt(float x)
+        {
+            _castingShadow.Add(x);
+            _blockingLineOfSight.Add(x);
+        }
+
+        public void AddStandingLightSourceAt(float x) => _castingShadow.Add(x);
+
+        public bool IsLightBlocked(Vector2 from, Vector2 to) => IsAnyBetween(_castingShadow, from, to);
+
+        public bool IsLineOfSightBlocked(Vector2 from, Vector2 to) => IsAnyBetween(_blockingLineOfSight, from, to);
+
+        private static bool IsAnyBetween(List<float> blockers, Vector2 from, Vector2 to) =>
+            blockers.Any(x => (from.X < x) != (to.X < x));
+    }
+}

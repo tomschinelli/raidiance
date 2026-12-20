@@ -8,4 +8,6 @@ public enum PhysicsLayers : uint
 {
     Walls = 1 << 0,
     Raiders = 1 << 1,
+    CastsShadow = 1 << 2,
+    BlocksLineOfSight = 1 << 3,
 }

@@ -112,6 +112,7 @@ func take_pose(index: int) -> void:
 		"pose": poses[index].name,
 		"other_shows": shows,
 		"brightness": brightness_at(pose.get("points", {}), picture),
+		"rules": what_rules_say(),
 	})
 	done.rpc_id(1)
 
@@ -167,6 +168,17 @@ func raider_of(player: String) -> Node2D:
 
 func other_figure() -> Node2D:
 	return raider_of("guest" if part == "host" else "host").get_node("Figure")
+
+
+# What the debug view says of each Raider, line by line; empty for a guest, who has no say in the rules.
+func what_rules_say() -> Dictionary:
+	var view := game.get_node_or_null("PerceptionView")
+	if view == null:
+		return {}
+	return {
+		"host": view.Describe(raider_of("host")).split("\n"),
+		"guest": view.Describe(raider_of("guest")).split("\n"),
+	}
 
 
 func how_much_other_shows() -> float:

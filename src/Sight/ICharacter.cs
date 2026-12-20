@@ -1,0 +1,18 @@
+using Godot;
+
+namespace Raidiance.Sight;
+
+/// <summary>All that the rules know of a Raider, an Enemy or a Boss when it comes to Light and seeing.</summary>
+public interface ICharacter
+{
+    Vector2 Centre { get; }
+
+    /// <summary>The direction it faces, in radians.</summary>
+    float Aim { get; }
+
+    /// <summary>How wide its Line of Sight is, with the aim in the middle; 360 is all the way round.</summary>
+    float FieldOfViewInDegrees { get; }
+
+    /// <summary>Whether Light hurts it, as it does Enemies and the Boss but never Raiders.</summary>
+    bool IsLightAverse { get; }
+}

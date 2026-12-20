@@ -1,0 +1,99 @@
+using System.Linq;
+using Godot;
+using Raidiance.Levels;
+
+namespace Raidiance.Sight;
+
+/// <summary>For development only: draws what the host decided over its screen. F3 shows and hides it.</summary>
+public partial class PerceptionView : CanvasLayer
+{
+    private const Key Toggle = Key.F3;
+    private const int AboveTheCover = 2;
+    private const float RingRadiusInTiles = 0.55f;
+    private const int FontSize = 10;
+
+    private static readonly Color Exposed = Colors.Yellow;
+    private static readonly Color NotExposed = Colors.SlateGray;
+    private static readonly Color Seeing = Colors.LimeGreen;
+    private static readonly Color Hurting = Colors.Red;
+
+    private Node2D _drawing = null!;
+
+    public required Perception Perception { get; init; }
+
+    public override void _Ready()
+    {
+        Layer = AboveTheCover;
+        FollowViewportEnabled = true;
+        Visible = false;
+
+        _drawing = new Node2D();
+        _drawing.Draw += DrawAll;
+        AddChild(_drawing);
+    }
+
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (@event is InputEventKey { Keycode: Toggle, Pressed: true, Echo: false })
+        {
+            Visible = !Visible;
+        }
+    }
+
+    public override void _Process(double delta) => _drawing.QueueRedraw();
+
+    /// <summary>The text beside a character, also while the view is hidden.</summary>
+    public string Describe(Node characterNode)
+    {
+        var character = (ICharacter)characterNode;
+        var seen = SeenBy(character).Cast<Node>().Select(other => other.Name.ToString()).ToArray();
+        return string.Join('\n',
+            Perception.IsExposed(character.Centre) ? "exposed" : "not exposed",
+            $"sees {(seen.Length > 0 ? string.Join(", ", seen) : "no one")}",
+            $"hurt {Perception.HurtTo(character):0.0}");
+    }
+
+    private ICharacter[] SeenBy(ICharacter viewer) =>
+        [.. Characters().Where(other => other != viewer && Perception.Sees(viewer, other))];
+
+    private ICharacter[] Characters() =>
+        [.. GetTree().GetNodesInGroup(Groups.Characters).Cast<ICharacter>()];
+
+    private void DrawAll()
+    {
+        foreach (var light in GetTree().GetNodesInGroup(Groups.LightSources).Cast<ILightSource>())
+        {
+            DrawRing(light.Centre, light.HurtRadiusInTiles, Hurting);
+        }
+
+        foreach (var character in Characters())
+        {
+            DrawCharacter(character);
+        }
+
+        // No Raider is ever hurt, so this is how to look around inside a Hurt Radius.
+        var mouse = _drawing.GetGlobalMousePosition();
+        Write(mouse, $"Light hurts {Perception.HurtAt(mouse):0.0} here", Hurting);
+    }
+
+    private void DrawCharacter(ICharacter character)
+    {
+        var color = Perception.IsExposed(character.Centre) ? Exposed : NotExposed;
+        DrawRing(character.Centre, RingRadiusInTiles, color);
+        Write(character.Centre, Describe((Node)character), color);
+
+        foreach (var seen in SeenBy(character))
+        {
+            // Starts beside the viewer, so that two who see each other get two lines.
+            var aside = character.Centre.DirectionTo(seen.Centre).Orthogonal() * Tiles.ToPixels(0.15f);
+            _drawing.DrawLine(character.Centre + aside, seen.Centre, Seeing);
+        }
+    }
+
+    private void DrawRing(Vector2 centre, float radiusInTiles, Color color) =>
+        _drawing.DrawArc(centre, Tiles.ToPixels(radiusInTiles), 0, Mathf.Tau, pointCount: 48, color);
+
+    private void Write(Vector2 beside, string text, Color color) =>
+        _drawing.DrawMultilineString(ThemeDB.FallbackFont, beside + Vector2.One * Tiles.ToPixels(0.6f), text,
+            fontSize: FontSize, modulate: color);
+}

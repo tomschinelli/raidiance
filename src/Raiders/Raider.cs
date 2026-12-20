@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Levels;
 using Raidiance.Sight;
 
 namespace Raidiance.Raiders;
@@ -7,7 +8,7 @@ namespace Raidiance.Raiders;
 /// The host moves the body and sends its position and aim to everyone. What a player sees is the
 /// figure, which may differ a little from the body.
 /// </summary>
-public partial class Raider : CharacterBody2D
+public partial class Raider : CharacterBody2D, ICharacter
 {
     [Export] private Node2D _figure = null!;
     [Export] private Camera2D _camera = null!;
@@ -20,6 +21,12 @@ public partial class Raider : CharacterBody2D
 
     /// <summary>The direction it faces according to the host, in radians.</summary>
     [Export] public float Aim { get; private set; }
+
+    public Vector2 Centre => GlobalPosition;
+
+    public float FieldOfViewInDegrees => Look.FieldOfViewInDegrees;
+
+    public bool IsLightAverse => false;
 
     private long PlayerId { get; set; }
 
@@ -38,6 +45,7 @@ public partial class Raider : CharacterBody2D
 
     public override void _Ready()
     {
+        AddToGroup(Groups.Characters);
         _shownPosition = GlobalPosition;
         _shownAim = Aim;
         _camera.Enabled = IsOwn;

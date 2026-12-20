@@ -125,6 +125,8 @@ joypads/ignore_joypad_on_unfocused_application=true
 2d_render/layer_20="line_of_sight"
 2d_physics/layer_1="walls"
 2d_physics/layer_2="raiders"
+2d_physics/layer_3="casts_shadow"
+2d_physics/layer_4="blocks_line_of_sight"
 
 [physics]
 
