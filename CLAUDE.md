@@ -9,6 +9,7 @@ Read the folders that your ticket needs:
 - `src/Sight`: the rules on who is exposed and who sees whom (`LevelOverseer`, F3's view of them), Line of Sight and the shaders.
 - `src/Levels`: the Room: walls, floor, tiles and Light Sources.
 - `src/Raiders`: a Raider's controls, movement, spawning and camera.
+- `src/Weapons`: Weapons, their Shots and the brief Light they make.
 - `src/Connecting`: hosting and joining.
 - `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
 - `tests/`: the rule tests; `tests/multiplayer` and `tests/visibility` hold the two checks.
