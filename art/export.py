@@ -99,9 +99,11 @@ def export(aseprite, name, rules):
 
     if rules["exports"] == "wall tiles":
         parts = ["--batch", "--script-param", f"parts={template}"]
-        run(aseprite, *parts, "--script-param", f"tiles={picture}", "--script", JOIN_WALLS)
+        # The front goes only into a picture of its own, so that no Light from behind can reach it.
+        run(aseprite, *parts, "--script-param", f"tiles={picture}", "--script-param", f"without={FRONT_LAYER}",
+            "--script", JOIN_WALLS)
         front = beside(template, FRONT_LAYER)
-        run(aseprite, *parts, "--script-param", f"tiles={front}", "--script-param", f"layer={FRONT_LAYER}",
+        run(aseprite, *parts, "--script-param", f"tiles={front}", "--script-param", f"only={FRONT_LAYER}",
             "--script", JOIN_WALLS)
     elif rules["exports"] == "picture":
         run(aseprite, "--batch", template, "--save-as", picture)
@@ -113,6 +115,8 @@ def export(aseprite, name, rules):
             colour = beside(template, COLOUR_LAYER)
             run(aseprite, "--batch", "--layer", COLOUR_LAYER, template, "--sheet-type", "horizontal", "--sheet", colour)
             write_animations(colour, sheet)
+    elif rules["exports"] != "nothing":
+        raise Problem(f"{name}: {LIST.name} says it exports \"{rules['exports']}\", which the export does not know")
 
 
 def beside(template, layer):
@@ -190,7 +194,7 @@ def main():
         LIST.write_text(json.dumps(templates, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     for name, rules in templates.items():
-        owner = "untouched" if fingerprint(name) == rules["fingerprint"] else "Tom's"
+        owner = "untouched" if fingerprint(name) == rules.get("fingerprint") else "Tom's"
         print(f"{owner:9}  {name}")
     for name in sorted(on_disk - templates.keys()):
         print(f"skipped    {name}, which is not listed in {LIST.name}")
