@@ -10,7 +10,10 @@ public static class Look
 
     public const float FieldOfViewInDegrees = 90;
 
-    /// <summary>How far the sides fade, both inwards and outwards from the edge of the field of view.</summary>
+    /// <summary>
+    /// How far the sides fade, both inwards and outwards from the edge of the field of view. The rules cut
+    /// off sharply at that edge, so someone just outside it still shows faintly; that is accepted.
+    /// </summary>
     public const float SideSoftnessInDegrees = 34;
 
     /// <summary>Around the Raider's own centre, whichever way they face.</summary>
