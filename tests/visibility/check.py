@@ -4,8 +4,12 @@ that Line of Sight lines up with the walls in a window that is stretched and zoo
 
 Needs a screen and a graphics card.
 Fails on any wrong picture and on any error an instance logs.
+
+With --shoot X,Y it only photographs one spot instead: one Raider stands at X,Y of the test Room, presses
+--press ACTION if given, and the window is saved as a PNG to --out PATH or a temporary file.
 """
 
+import argparse
 import json
 import os
 import shutil
@@ -285,12 +289,37 @@ def is_at_edge(at, answers):
     return any(answers.get((at[0] + x, at[1] + y), answers[at]) != answers[at] for x in steps for y in steps)
 
 
+def shoot(logs, at, press, out):
+    out = Path(out or logs.with_name(f"{logs.name}.png")).resolve()
+    out.unlink(missing_ok=True)
+    pose = {"at": at, "press": press or "", "out": str(out)}
+    try:
+        run_together(logs, ("photographer", (1152, 648), (40, 60), [pose], "--host"))
+    except subprocess.TimeoutExpired:
+        pass
+    _, problems = read_log(logs, "photographer")
+    if problems or not out.exists():
+        print("FAILED", *problems, f"Logs: {logs}", sep="\n- ")
+        return 1
+    shutil.rmtree(logs)
+    print(out)
+    return 0
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--shoot", metavar="X,Y", type=lambda pair: [float(n) for n in pair.split(",")])
+    parser.add_argument("--press", metavar="ACTION")
+    parser.add_argument("--out", metavar="PATH")
+    arguments = parser.parse_args()
+
     subprocess.run(["dotnet", "build", "--verbosity", "quiet", "-nologo"], cwd=PROJECT, check=True)
     # A fresh clone has none of the art imported yet, and running the game does not import it.
     subprocess.run([shutil.which("godot"), "--headless", "--path", str(PROJECT), "--import"],
                    capture_output=True, check=True)
     logs = Path(tempfile.mkdtemp(prefix="raidiance-visibility-"))
+    if arguments.shoot:
+        return shoot(logs, arguments.shoot, arguments.press, arguments.out)
     try:
         play(logs)
         problems = (problems_between_players(logs) + problems_in_scaled_window(logs) + problems_in_sweep(logs)

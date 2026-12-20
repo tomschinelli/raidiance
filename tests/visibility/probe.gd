@@ -2,7 +2,7 @@ extends Node
 # Plays one part in check.py: runs the real game, takes up each pose, and reports what this player's
 # screen shows there. The host and the guest look at each other; "alone" looks at walls in the real window;
 # "sweeper" compares the rules with the picture all over the Room; "volley" does the same while five
-# Raiders fire at once.
+# Raiders fire at once; "photographer" saves a picture of one spot.
 
 const SETTLE_SECONDS := 0.5
 const WALK_SECONDS := 1.0
@@ -39,6 +39,8 @@ func _ready() -> void:
 		sweep()
 	elif part == "volley":
 		volley()
+	elif part == "photographer":
+		photograph()
 
 
 func _process(_delta: float) -> void:
@@ -112,6 +114,30 @@ func sweep() -> void:
 			})
 		report({"pose": pose.name, "spots": spots})
 	get_tree().quit()
+
+
+# Stands at one spot, presses an action if asked to, and saves what the screen shows there.
+func photograph() -> void:
+	while raiders().is_empty():
+		await get_tree().process_frame
+	var pose: Dictionary = poses[0]
+	raider_of("host").position = to_vector(pose.at)
+	await get_tree().create_timer(SETTLE_SECONDS).timeout
+	if pose.press:
+		# As an event, so that the game sees the action as just pressed on a whole frame.
+		press(pose.press, true)
+		await get_tree().create_timer(HOLD_TRIGGER).timeout
+		press(pose.press, false)
+		await get_tree().create_timer(SETTLE_SECONDS).timeout
+	(await screenshot()).save_png(pose.out)
+	get_tree().quit()
+
+
+func press(action: String, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
 
 
 # Brightness tells where Light reaches only on a floor without joints, cracks and rubble. It is laid in
