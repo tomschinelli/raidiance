@@ -1,6 +1,7 @@
 """Plays a short scripted session with several real instances of the game, without windows.
 
-Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots and leaving.
+Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
+Source and leaving.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -27,7 +28,11 @@ PARTS = {
     "forger": "",
     "leaver": "",
     "shooter": "",
+    # Starts beside the switchable Light Source and presses E once.
+    "switcher": "",
 }
+# Joins once the Light Source is switched on, and leaves as soon as it sees it on too.
+LATECOMER = "latecomer"
 # The shooter holds the trigger this long, and fires at once and then three times a second.
 LEAST_SHOTS = 5
 
@@ -39,7 +44,7 @@ class Player:
         options = ["--host"] if part == "host" else ["--join", "127.0.0.1"]
         environment = os.environ | {
             "PROBE_PART": part,
-            "PROBE_KEYS": PARTS[part],
+            "PROBE_KEYS": PARTS.get(part, ""),
             "PROBE_PARTY_SIZE": str(len(PARTS)),
         }
         with self.log.open("w") as output:
@@ -74,6 +79,9 @@ def play(logs, players):
             f"{part} to appear", deadline)
         if host.process.poll() is not None:
             raise RuntimeError("the host stopped early; is another game using its port?")
+    wait_until(lambda: any(report["switchable_on"] for report in players["host"].reports()),
+               "the host to switch the Light Source on", deadline)
+    players[LATECOMER] = Player(LATECOMER, logs)
     for player in players.values():
         wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
 
@@ -87,7 +95,8 @@ def problems_in(players):
 
     reports = {part: player.reports() for part, player in players.items()}
     ids = {part: next(r["me"] for r in seen if len(r["raiders"]) == len(PARTS))
-           for part, seen in reports.items() if any(len(r["raiders"]) == len(PARTS) for r in seen)}
+           for part, seen in reports.items()
+           if part in PARTS and any(len(r["raiders"]) == len(PARTS) for r in seen)}
     for part in PARTS:
         expect(part in ids, f"{part} never saw all {len(PARTS)} Raiders")
     if problems:
@@ -125,10 +134,20 @@ def problems_in(players):
             expect(reports[part][-1]["lit_dummy_hurt"] > 0,
                    f"{part} never saw Light from a placed Light Source hurt the dummy inside its Hurt Radius")
 
+    for part in [*PARTS, LATECOMER]:
+        if part != "leaver":
+            expect(reports[part] and reports[part][-1]["switchable_on"],
+                   f"{part} does not see the Light Source the switcher switched on")
+
+    for part in PARTS:
+        prompts = {report["prompt"] for report in reports[part]} - {""}
+        wanted = {"Switch"} if part == "switcher" else set()
+        expect(prompts == wanted, f"{part} was prompted with {sorted(prompts)}, not {sorted(wanted)}")
+
     for part, player in players.items():
         errors = [line for line in player.lines() if "ERROR" in line]
         expect(not errors, f"{part} logged {len(errors)} errors, first: {errors[:1]}")
-        if part not in ("host", "leaver"):
+        if part not in ("host", "leaver", LATECOMER):
             expect("The connection to the host ended" in player.lines(),
                    f"{part} was not told that the host left")
     return problems

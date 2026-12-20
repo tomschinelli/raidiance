@@ -7,8 +7,10 @@ const FORGE_UNTIL := 2.0
 const SHOOT_UNTIL := 2.0
 # Right of where the shooter starts, so that its Shots stop at the dummy and burst beside it.
 const DUMMY_AT := Vector2(840, 344)
+# Right of where the switcher starts, in its reach and out of everyone else's.
+const SWITCHABLE_AT := Vector2(720, 384)
 const LEAVE_AT := 4.0
-const HOST_LEAVES_AT := 6.0
+const HOST_LEAVES_AT := 8.0
 const GIVE_UP_AFTER := 40.0
 
 var part := OS.get_environment("PROBE_PART")
@@ -21,12 +23,14 @@ var next_report := 0.0
 # Where each Shot was when it went away, by the Raider who fired it and its name.
 var shots := {}
 var watched_guns := {}
+var switched := false
 
 
 func _ready() -> void:
 	game = load("res://scenes/game.tscn").instantiate()
 	play_in_own_screen()
 	dummy().position = DUMMY_AT
+	switchable().position = SWITCHABLE_AT
 
 
 # The main window only listens to the real mouse; this one can be told where the mouse is. Everyone plays
@@ -54,15 +58,34 @@ func _process(delta: float) -> void:
 			forge_input(raiders)
 		if part == "shooter":
 			shoot_right()
+		if part == "switcher":
+			switch_once()
 
 	if running > next_report:
 		next_report += REPORT_EVERY
 		report(raiders)
 
-	if (part == "leaver" and since_complete > LEAVE_AT) \
+	# Joins after the Light Source was switched, and must find it as everyone else left it.
+	var latecomer_saw_it: bool = part == "latecomer" and has_own_raider(raiders) and switchable().IsOn
+	if latecomer_saw_it:
+		report(raiders)
+	if latecomer_saw_it \
+			or (part == "leaver" and since_complete > LEAVE_AT) \
 			or (part == "host" and since_complete > HOST_LEAVES_AT) \
 			or running > GIVE_UP_AFTER:
 		get_tree().quit()
+
+
+func switch_once() -> void:
+	if switched:
+		Input.action_release("use")
+		return
+	Input.action_press("use")
+	switched = true
+
+
+func has_own_raider(raiders: Array[Node]) -> bool:
+	return raiders.any(func(raider: Node) -> bool: return raider.name == str(multiplayer.get_unique_id()))
 
 
 func forge_input(raiders: Array[Node]) -> void:
@@ -96,6 +119,15 @@ func watch_shot(shot: Node, shooter: String) -> void:
 			shots["%s/%s" % [shooter, shot.name]] = [shot.global_position.x, shot.global_position.y])
 
 
+func prompt() -> String:
+	var own: Node = game.get_node_or_null("Raiders/%s/UsePrompt" % multiplayer.get_unique_id())
+	return own.Word if own else ""
+
+
+func switchable() -> Node:
+	return game.get_node("TestRoom/LightSources/Switchable")
+
+
 func dummy() -> Node:
 	return game.get_node("TestRoom/Dummies/InFront")
 
@@ -112,4 +144,6 @@ func report(raiders: Array[Node]) -> void:
 		"dummy_hurt": dummy().HurtTaken,
 		# Stands inside the Hurt Radius of the cone from the wall.
 		"lit_dummy_hurt": game.get_node("TestRoom/Dummies/Beside").HurtTaken,
+		"switchable_on": switchable().IsOn,
+		"prompt": prompt(),
 	}))

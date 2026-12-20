@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Raidiance.Levels;
 using Raidiance.Sight;
@@ -26,6 +28,7 @@ public partial class Raider : CharacterBody2D, ICharacter
 
     private RaiderControls _controls = null!;
     private LineOfSight? _lineOfSight;
+    private UsePrompt? _usePrompt;
     private Vector2 _shownPosition;
     private float _shownAim;
     private float _shownLegsDirection;
@@ -76,6 +79,8 @@ public partial class Raider : CharacterBody2D, ICharacter
             _lineOfSight = _lineOfSightScene.Instantiate<LineOfSight>();
             AddChild(_lineOfSight);
             AddChild(new Crosshair { Name = nameof(Crosshair) });
+            _usePrompt = new UsePrompt { Name = nameof(UsePrompt) };
+            AddChild(_usePrompt);
             // Sounds fade with distance in the Level, which the camera's zoom would change.
             _ears.MakeCurrent();
         }
@@ -121,6 +126,22 @@ public partial class Raider : CharacterBody2D, ICharacter
         _upperBody.GlobalRotation = _shownAim;
         ShowLegs((float)delta);
         _lineOfSight?.LookFrom(_shownPosition, _shownAim);
+        OfferUse();
+    }
+
+    private void OfferUse()
+    {
+        // Only the own Raider has a prompt; once the connection has ended, another may count as own.
+        if (_usePrompt is null)
+        {
+            return;
+        }
+
+        _usePrompt.Show(Reach.Choose(GlobalPosition, Usables()));
+        if (Input.IsActionJustPressed("use"))
+        {
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use);
+        }
     }
 
     private void ShowLegs(float seconds)
@@ -140,6 +161,18 @@ public partial class Raider : CharacterBody2D, ICharacter
             _controls.Steer(Multiplayer.GetRemoteSenderId(), move, aim, triggerHeld);
         }
     }
+
+    // The host chooses again from where it has the Raider, so that the thing in reach is what it decides.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void Use()
+    {
+        if (Multiplayer.IsServer() && _controls.MayUse(Multiplayer.GetRemoteSenderId()))
+        {
+            Reach.Choose(GlobalPosition, Usables())?.Use();
+        }
+    }
+
+    private IEnumerable<IUsable> Usables() => GetTree().GetNodesInGroup(Groups.Usables).OfType<IUsable>();
 
     private float AimAtMouse() => GlobalPosition.AngleToPoint(GetGlobalMousePosition());
 

@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Raiders;
 using Raidiance.Sight;
 
 namespace Raidiance.Levels;
@@ -7,10 +8,10 @@ namespace Raidiance.Levels;
 /// Placed in a Level and set up there: how far it reaches and hurts, whether it is on at the start and can
 /// be switched, and whether it shines all round or as a cone the way it is turned. It never runs out and
 /// cannot be destroyed. Whether it stands in the Room or is set into a wall is up to its scene: a standing
-/// one has a body that blocks.
+/// one has a body that blocks. A switchable one is switched by the host, for everyone.
 /// </summary>
 [Tool]
-public partial class LightSource : PointLight2D, ILightSource
+public partial class LightSource : PointLight2D, ILightSource, IUsable
 {
     // How far the sides of a cone fade on the screen, around the sharp edge the rules use.
     private const float ConeSoftnessInDegrees = 4;
@@ -71,7 +72,33 @@ public partial class LightSource : PointLight2D, ILightSource
 
     public float Facing => GlobalRotation;
 
-    public override void _Ready() => Refresh();
+    public Usage? Offers => IsSwitchable ? Usage.Switch : null;
+
+    public override void _Ready()
+    {
+        Refresh();
+        if (!Engine.IsEditorHint())
+        {
+            AddToGroup(Groups.Usables);
+            Multiplayer.PeerConnected += TellWhetherOn;
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        if (!Engine.IsEditorHint())
+        {
+            Multiplayer.PeerConnected -= TellWhetherOn;
+        }
+    }
+
+    public void Use()
+    {
+        if (IsSwitchable)
+        {
+            Rpc(MethodName.Switch, !IsOn);
+        }
+    }
 
     public override void _Draw()
     {
@@ -87,6 +114,18 @@ public partial class LightSource : PointLight2D, ILightSource
         DrawLine(Vector2.Zero, Vector2.FromAngle(half) * reach, ConeOutline);
         DrawArc(Vector2.Zero, reach, -half, half, pointCount: 32, ConeOutline);
     }
+
+    // Someone who joins later starts from the Level as it was set up, not as it was switched since.
+    private void TellWhetherOn(long playerId)
+    {
+        if (Multiplayer.IsServer() && IsSwitchable)
+        {
+            RpcId(playerId, MethodName.Switch, IsOn);
+        }
+    }
+
+    [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void Switch(bool on) => IsOn = on;
 
     private void Refresh()
     {
