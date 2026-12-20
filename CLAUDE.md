@@ -8,7 +8,7 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 
 - **Tests**: `dotnet test`. They cover the rules that need no scene.
 - **Multiplayer check**: `python tests/multiplayer/check.py`. Plays a scripted session with several instances and fails on any logged error. Run it after changing networking, spawning, movement or scenes. CI runs it too.
-- **Visibility check**: `python tests/visibility/check.py`. Checks on the drawn picture what two players see of each other, that the host's rules agree with it, and that Line of Sight lines up with the walls in a stretched and zoomed window. Leave the keyboard alone while its windows are open. Run it after changing Light, Line of Sight, their rules, shaders, window stretch, camera zoom or how characters and walls are drawn; it needs a graphics card, so CI does not run it.
+- **Visibility check**: `python tests/visibility/check.py`. Checks on the drawn picture what two players see of each other, that the host's rules agree with it there and across the whole test Room, and that Line of Sight lines up with the walls in a stretched and zoomed window. Leave the keyboard alone while its windows are open. Run it after changing Light, Line of Sight, their rules, shaders, window stretch, camera zoom or how characters and walls are drawn; it needs a graphics card, so CI does not run it.
 - **Agreed test seams**: the three checks above. Rules go in the tests, networking in the multiplayer check, anything drawn in the visibility check. Ask only when a ticket needs a fourth.
 - **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
 - **Host**, which is also how to play alone: `godot --path . -- --host`
@@ -17,6 +17,8 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 - **Several instances on one PC**: start one host, then one joining instance per extra Raider, each in its own terminal or in the background. `--resolution 960x540 --position 0,0` before the `--` places a window.
 
 ## Git
+
+**Work on a new branch.** Before the first edit of any implementation, create one from an up-to-date `main` (`git switch -c <short-topic>`) and commit there, also when a skill says to commit to the current branch. `main` changes only through a PR.
 
 Avoid merge commits. This applies to local branch integration and to merging PRs:
 
