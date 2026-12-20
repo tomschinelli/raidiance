@@ -90,22 +90,8 @@ public partial class LevelOverseerView : CanvasLayer
         }
     }
 
-    private void DrawHurtRadius(ILightSource light)
-    {
-        var radius = Tiles.ToPixels(light.HurtRadiusInTiles);
-        if (light.WidthInDegrees >= 360)
-        {
-            DrawRing(light.Centre, light.HurtRadiusInTiles, Hurting);
-            return;
-        }
-
-        var half = Mathf.DegToRad(light.WidthInDegrees / 2);
-        _drawing.DrawArc(light.Centre, radius, light.Facing - half, light.Facing + half, pointCount: 24, Hurting);
-        foreach (var side in new[] { -half, half })
-        {
-            _drawing.DrawLine(light.Centre, light.Centre + Vector2.FromAngle(light.Facing + side) * radius, Hurting);
-        }
-    }
+    private void DrawHurtRadius(ILightSource light) =>
+        _drawing.DrawSpreadOutline(light.Centre, light.Spread, Tiles.ToPixels(light.HurtRadiusInTiles), Hurting);
 
     private void DrawRing(Vector2 centre, float radiusInTiles, Color color) =>
         _drawing.DrawArc(centre, Tiles.ToPixels(radiusInTiles), 0, Mathf.Tau, pointCount: 48, color);

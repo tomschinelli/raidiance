@@ -32,7 +32,7 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         set
         {
             _reachInTiles = value;
-            Refresh();
+            FitToReach();
         }
     }
 
@@ -49,7 +49,7 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         set
         {
             _widthInDegrees = value;
-            Refresh();
+            Shape();
         }
     }
 
@@ -64,19 +64,21 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         set
         {
             _isOn = value;
-            Refresh();
+            ShowWhetherOn();
         }
     }
 
     public Vector2 Centre => GlobalPosition;
 
-    public float Facing => GlobalRotation;
+    /// <summary>A cone faces the way it is turned.</summary>
+    public Spread Spread => new(GlobalRotation, WidthInDegrees);
 
     public Usage? Offers => IsSwitchable ? Usage.Switch : null;
 
     public override void _Ready()
     {
-        Refresh();
+        Shape();
+        ShowWhetherOn();
         if (!Engine.IsEditorHint())
         {
             AddToGroup(Groups.Usables);
@@ -103,16 +105,11 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
     public override void _Draw()
     {
         // The editor shows the Light all round, so that the scene does not keep a texture made for the cone.
-        if (!Engine.IsEditorHint() || WidthInDegrees >= 360)
+        if (Engine.IsEditorHint() && !Spread.IsAllRound)
         {
-            return;
+            // Drawn turned with the Light Source, so the cone faces straight ahead.
+            this.DrawSpreadOutline(Vector2.Zero, Spread with { Facing = 0 }, Tiles.ToPixels(ReachInTiles), ConeOutline);
         }
-
-        var reach = Tiles.ToPixels(ReachInTiles);
-        var half = Mathf.DegToRad(WidthInDegrees / 2);
-        DrawLine(Vector2.Zero, Vector2.FromAngle(-half) * reach, ConeOutline);
-        DrawLine(Vector2.Zero, Vector2.FromAngle(half) * reach, ConeOutline);
-        DrawArc(Vector2.Zero, reach, -half, half, pointCount: 32, ConeOutline);
     }
 
     // Someone who joins later starts from the Level as it was set up, not as it was switched since.
@@ -127,7 +124,8 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Switch(bool on) => IsOn = on;
 
-    private void Refresh()
+    // Builds the Light's texture, which only its width changes.
+    private void Shape()
     {
         if (!IsNodeReady())
         {
@@ -140,8 +138,32 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
             return;
         }
 
-        Texture = WidthInDegrees >= 360 ? _falloff : Cone();
-        TextureScale = 2 * Tiles.ToPixels(ReachInTiles) / Texture.GetWidth();
+        Texture = Spread.IsAllRound ? _falloff : Cone();
+        FitToReach();
+    }
+
+    private void FitToReach()
+    {
+        if (!IsNodeReady())
+        {
+            return;
+        }
+
+        QueueRedraw();
+        if (!Engine.IsEditorHint())
+        {
+            TextureScale = 2 * Tiles.ToPixels(ReachInTiles) / Texture.GetWidth();
+        }
+    }
+
+    // Switching only touches this, so it stays cheap.
+    private void ShowWhetherOn()
+    {
+        if (!IsNodeReady() || Engine.IsEditorHint())
+        {
+            return;
+        }
+
         Enabled = IsOn;
         if (IsOn)
         {
@@ -170,7 +192,7 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
     private ImageTexture Cone()
     {
         var image = Image.CreateEmpty(ConeTextureSize, ConeTextureSize, useMipmaps: false, Image.Format.Rgba8);
-        var half = Mathf.DegToRad(WidthInDegrees / 2);
+        var half = Spread.HalfWidth;
         var soft = Mathf.DegToRad(ConeSoftnessInDegrees);
         for (var x = 0; x < ConeTextureSize; x++)
         {

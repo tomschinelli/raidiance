@@ -59,8 +59,7 @@ public class LevelOverseerTests
         _surroundings.Add(new TestLight
         {
             ReachInTiles = 20,
-            Facing = Mathf.DegToRad(facingInDegrees),
-            WidthInDegrees = 60,
+            Spread = new Spread(Mathf.DegToRad(facingInDegrees), WidthInDegrees: 60),
         });
 
         Assert.Equal(exposed, _levelOverseer.IsExposed(Spot));
@@ -204,8 +203,7 @@ public class LevelOverseerTests
             ReachInTiles = 10,
             HurtRadiusInTiles = 4,
             HurtPerSecondAtCentre = 8,
-            Facing = Mathf.DegToRad(facingInDegrees),
-            WidthInDegrees = 60,
+            Spread = new Spread(Mathf.DegToRad(facingInDegrees), WidthInDegrees: 60),
         });
 
         Assert.Equal(hurt, _levelOverseer.HurtAt(new Vector2(Tiles.ToPixels(1), 0)), tolerance: 0.001f);
@@ -287,8 +285,7 @@ public class LevelOverseerTests
         public float ReachInTiles { get; init; }
         public float HurtRadiusInTiles { get; init; }
         public float HurtPerSecondAtCentre { get; init; }
-        public float Facing { get; init; }
-        public float WidthInDegrees { get; init; } = 360;
+        public Spread Spread { get; init; } = Spread.AllRound;
     }
 
     /// <summary>Everything that blocks stands upright across the whole Level, at some x.</summary>
