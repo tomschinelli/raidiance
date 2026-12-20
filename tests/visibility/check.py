@@ -1,6 +1,6 @@
 """Checks what two players see of each other, on the pictures drawn in two real windows, that the
-host's rules say the same there and all over the test Room, and then that Line of Sight lines up with the walls in a window that is
-stretched and zoomed.
+host's rules say the same there and all over the test Room, also while five Raiders fire at once, and then
+that Line of Sight lines up with the walls in a window that is stretched and zoomed.
 
 Needs a screen and a graphics card.
 Fails on any wrong picture and on any error an instance logs.
@@ -29,10 +29,10 @@ LOOKS_HIDDEN = 0.3
 CLEARLY_LIT = 0.1
 
 
-def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None, unlit=()):
+def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None, unlit=(), host_fires=False):
     return {
         "name": name,
-        "host": {"at": host[:2], "aim": host[2], "points": points or {}},
+        "host": {"at": host[:2], "aim": host[2], "points": points or {}, "fires": host_fires},
         "guest": {"at": guest[:2], "aim": guest[2]},
         "expected": {"host": host_sees_guest, "guest": guest_sees_host},
         "unlit": unlit,
@@ -54,6 +54,9 @@ POSES = [
     pose("same lit host, seen past the pillar", (300, 440, LEFT), (560, 440, LEFT), False, True),
     pose("same lit guest, seen past the pillar", (600, 560, LEFT), (420, 560, LEFT), True, False),
     pose("guest in Darkness", (640, 600, 32), (800, 700, 212), False, True, unlit=("guest",)),
+    # The guest looks at the host, who stands in Darkness and fires away from them.
+    pose("host in Darkness", (860, 640, RIGHT), (700, 560, 27), False, False, unlit=("host",)),
+    pose("host fires in Darkness", (860, 640, RIGHT), (700, 560, 27), False, True, host_fires=True),
     pose("both in Shadow of the pillar", (200, 563, RIGHT), (288, 563, UP), False, False, unlit=("host", "guest")),
     pose("lit guest far away", (100, 384, RIGHT), (620, 384, RIGHT), True, False, unlit=("host",)),
     pose("looking left", (640, 640, LEFT), (640, 400, UP), False, False, POINTS),
@@ -100,6 +103,18 @@ SWEEP_POSES = [
 ]
 
 
+# East of the divider, where the test Room's Light Source does not reach, so that all Light comes from Shots.
+VOLLEY_POSES = [{
+    "name": "five Raiders fire at the same wall",
+    "at": (990, 552),
+    "apart": 40,
+    "parked": (100, 100),
+    "area": [(944, 416), (1248, 736)],
+    "spacing": SWEEP_SPACING,
+}]
+VOLLEY_PICTURES = 3
+
+
 def start(logs, part, size, position, poses, *options):
     environment = os.environ | {"PROBE_PART": part, "PROBE_POSES": json.dumps(poses)}
     with (logs / f"{part}.log").open("w") as output:
@@ -132,6 +147,7 @@ def play(logs):
     # Only now, because it hosts too.
     run_together(logs, ("alone", SCALED_WINDOW, (40, 60), EDGE_POSES, "--host"))
     run_together(logs, ("sweeper", (1152, 648), (40, 60), SWEEP_POSES, "--host"))
+    run_together(logs, ("volley", (1152, 648), (40, 60), VOLLEY_POSES, "--host"))
 
 
 def read_log(logs, part):
@@ -220,17 +236,36 @@ def problems_in_sweep(logs):
         return [*problems, "the sweep did not finish"]
 
     for report in reports:
-        spots = {tuple(spot["at"]): spot for spot in report["spots"]}
         for rule in ("exposed", "seen"):
-            answers = {at: spot[rule] for at, spot in spots.items()}
-            if min(list(answers.values()).count(answer) for answer in (True, False)) < 100:
-                problems.append(f"too few spots to judge {rule}: {report['pose']}")
-            wrong = [at for at, spot in spots.items()
-                     if looks(rule, spot) not in (answers[at], None) and not is_at_edge(at, answers)]
-            if wrong:
-                problems.append(f"the rules and the picture disagree on {rule} at {len(wrong)} of {len(spots)} spots, "
-                                f"first {wrong[0]}: {report['pose']}")
+            problems += disagreements(report, rule)
     return problems
+
+
+def problems_in_volley(logs):
+    reports, problems = read_log(logs, "volley")
+    if len(reports) != VOLLEY_PICTURES:
+        return [*problems, "the volley did not finish"]
+
+    for report in reports:
+        # A muzzle flash for each and a couple of Shots each, in flight or stopped at the wall.
+        if report["weapon_lights"] < 10:
+            problems.append(f"only {report['weapon_lights']} Lights from Weapons: {report['pose']}")
+        problems += disagreements(report, "exposed")
+    return problems
+
+
+def disagreements(report, rule):
+    """Where the rules and the picture disagree on a rule, away from where it changes."""
+    spots = {tuple(spot["at"]): spot for spot in report["spots"]}
+    answers = {at: spot[rule] for at, spot in spots.items()}
+    if min(list(answers.values()).count(answer) for answer in (True, False)) < 100:
+        return [f"too few spots to judge {rule}: {report['pose']}"]
+    wrong = [at for at, spot in spots.items()
+             if looks(rule, spot) not in (answers[at], None) and not is_at_edge(at, answers)]
+    if wrong:
+        return [f"the rules and the picture disagree on {rule} at {len(wrong)} of {len(spots)} spots, "
+                f"first {wrong[0]}: {report['pose']}"]
+    return []
 
 
 def looks(rule, spot):
@@ -255,7 +290,8 @@ def main():
     logs = Path(tempfile.mkdtemp(prefix="raidiance-visibility-"))
     try:
         play(logs)
-        problems = problems_between_players(logs) + problems_in_scaled_window(logs) + problems_in_sweep(logs)
+        problems = (problems_between_players(logs) + problems_in_scaled_window(logs) + problems_in_sweep(logs)
+                    + problems_in_volley(logs))
     except subprocess.TimeoutExpired:
         problems = ["gave up waiting for the game to stop"]
 
@@ -264,7 +300,7 @@ def main():
         return 1
     shutil.rmtree(logs)
     print(f"Passed with {len(POSES)} poses and {len(EDGE_POSES)} in a scaled window, "
-          f"and a sweep from {len(SWEEP_POSES)} viewpoints")
+          f"and a sweep from {len(SWEEP_POSES)} viewpoints, also during a volley")
     return 0
 
 

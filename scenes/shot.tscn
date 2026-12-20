@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Weapons/Shot.cs" id="1"]
+[ext_resource type="Script" path="res://src/Weapons/WeaponLight.cs" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/light_falloff.tres" id="3"]
+
+[node name="Shot" type="Node2D" node_paths=PackedStringArray("_light")]
+script = ExtResource("1")
+_light = NodePath("Light")
+
+[node name="Light" type="PointLight2D" parent="."]
+color = Color(1, 0.93, 0.8, 1)
+energy = 1.1
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0)
+shadow_filter = 1
+shadow_filter_smooth = 1.5
+texture = ExtResource("3")
+script = ExtResource("2")
+ReachInTiles = 2.5

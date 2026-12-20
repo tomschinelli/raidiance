@@ -4,6 +4,9 @@ extends Node
 const REPORT_EVERY := 0.25
 const ACT_FROM := 0.3
 const FORGE_UNTIL := 2.0
+const SHOOT_UNTIL := 2.0
+# Right of where the shooter starts, so that its Shots stop at the dummy and burst beside it.
+const DUMMY_AT := Vector2(840, 344)
 const LEAVE_AT := 4.0
 const HOST_LEAVES_AT := 6.0
 const GIVE_UP_AFTER := 40.0
@@ -15,16 +18,30 @@ var game: Node
 var running := 0.0
 var since_complete := -1.0
 var next_report := 0.0
+# Where each Shot was when it went away, by the Raider who fired it and its name.
+var shots := {}
+var watched_guns := {}
 
 
 func _ready() -> void:
 	game = load("res://scenes/game.tscn").instantiate()
-	add_child(game)
+	play_in_own_screen()
+	dummy().position = DUMMY_AT
+
+
+# The main window only listens to the real mouse; this one can be told where the mouse is. Everyone plays
+# in one, so that the game's nodes have the same paths everywhere.
+func play_in_own_screen() -> void:
+	var own_screen := SubViewport.new()
+	own_screen.size = get_window().size
+	own_screen.add_child(game)
+	add_child(own_screen)
 
 
 func _process(delta: float) -> void:
 	running += delta
 	var raiders := game.get_node("Raiders").get_children()
+	watch_shots(raiders)
 	if since_complete >= 0.0:
 		since_complete += delta
 	elif raiders.size() == party_size:
@@ -35,6 +52,8 @@ func _process(delta: float) -> void:
 			Input.action_press(keys)
 		if part == "forger" and since_complete < FORGE_UNTIL:
 			forge_input(raiders)
+		if part == "shooter":
+			shoot_right()
 
 	if running > next_report:
 		next_report += REPORT_EVERY
@@ -49,7 +68,36 @@ func _process(delta: float) -> void:
 func forge_input(raiders: Array[Node]) -> void:
 	for raider in raiders:
 		if raider.name != str(multiplayer.get_unique_id()):
-			raider.rpc_id(1, "Steer", Vector2.DOWN, 1.0)
+			raider.rpc_id(1, "Steer", Vector2.DOWN, 1.0, true)
+
+
+func shoot_right() -> void:
+	var screen := game.get_viewport()
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(screen.size) / 2 + Vector2.RIGHT * 200
+	screen.push_input(motion)
+	if since_complete < SHOOT_UNTIL:
+		Input.action_press("fire")
+	else:
+		Input.action_release("fire")
+
+
+func watch_shots(raiders: Array[Node]) -> void:
+	for raider in raiders:
+		var gun: Node = raider.get_node("Gun")
+		if not watched_guns.has(gun):
+			watched_guns[gun] = true
+			gun.child_entered_tree.connect(watch_shot.bind(str(raider.name)))
+
+
+func watch_shot(shot: Node, shooter: String) -> void:
+	if shot is Node2D:
+		shot.tree_exiting.connect(func() -> void:
+			shots["%s/%s" % [shooter, shot.name]] = [shot.global_position.x, shot.global_position.y])
+
+
+func dummy() -> Node:
+	return game.get_node("TestRoom/Dummies/InFront")
 
 
 func report(raiders: Array[Node]) -> void:
@@ -60,4 +108,6 @@ func report(raiders: Array[Node]) -> void:
 		"me": str(multiplayer.get_unique_id()),
 		"since_complete": since_complete,
 		"raiders": positions,
+		"shots": shots,
+		"dummy_hurt": dummy().HurtTaken,
 	}))

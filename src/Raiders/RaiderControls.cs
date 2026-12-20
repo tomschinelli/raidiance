@@ -12,8 +12,10 @@ public sealed class RaiderControls(long playerId)
 
     public float Aim { get; private set; }
 
+    public bool TriggerHeld { get; private set; }
+
     /// <summary>The input comes from another computer, so nothing about it can be trusted.</summary>
-    public void Steer(long senderId, Vector2 move, float aim)
+    public void Steer(long senderId, Vector2 move, float aim, bool triggerHeld)
     {
         if (senderId != playerId || !move.IsFinite() || !float.IsFinite(aim))
         {
@@ -22,5 +24,6 @@ public sealed class RaiderControls(long playerId)
 
         Velocity = move.LimitLength() * Tiles.ToPixels(TilesPerSecond);
         Aim = aim;
+        TriggerHeld = triggerHeld;
     }
 }

@@ -1,12 +1,20 @@
 extends Node
 # Plays one part in check.py: runs the real game, takes up each pose, and reports what this player's
 # screen shows there. The host and the guest look at each other; "alone" looks at walls in the real window;
-# "sweeper" compares the rules with the picture all over the Room.
+# "sweeper" compares the rules with the picture all over the Room; "volley" does the same while five
+# Raiders fire at once.
 
 const SETTLE_SECONDS := 0.5
 const WALK_SECONDS := 1.0
 const GIVE_UP_AFTER := 60.0
 const SECOND_PLAYER := 999
+# Long enough before a picture is taken for the Shot to be fired, short enough for its Light to last.
+const FIRE_BEFORE_PICTURE := 0.05
+const HOLD_TRIGGER := 0.1
+const VOLLEY_SECONDS := 1.0
+const VOLLEY_PICTURES := 3
+const BETWEEN_VOLLEY_PICTURES := 0.2
+const FIRING := 4
 
 var poses: Array = JSON.parse_string(OS.get_environment("PROBE_POSES"))
 var part := OS.get_environment("PROBE_PART")
@@ -29,6 +37,8 @@ func _ready() -> void:
 		direct()
 	elif part == "sweeper":
 		sweep()
+	elif part == "volley":
+		volley()
 
 
 func _process(_delta: float) -> void:
@@ -96,7 +106,7 @@ func sweep() -> void:
 			spots.append({
 				"at": [spot.x, spot.y],
 				"exposed": view.Describe(other).begins_with("exposed"),
-				"seen": not view.Describe(viewer).contains("sees no one"),
+				"seen": view.Describe(viewer).contains(str(other.name)),
 				"brightness": color_at(picture, spot).get_luminance(),
 				"without_line_of_sight": color_at(unlimited, spot).get_luminance(),
 			})
@@ -104,20 +114,30 @@ func sweep() -> void:
 	get_tree().quit()
 
 
-# Brightness tells where Light reaches only on a floor without joints, cracks and rubble.
+# Brightness tells where Light reaches only on a floor without joints, cracks and rubble. It is laid in
+# pieces as large as the real floor's, because Godot lights each piece with only so many Lights.
 func lay_even_floor() -> void:
 	var room := game.get_node("TestRoom")
 	var floor_art: Node2D = room.get_node("Floor")
+	var piece := float(floor_art.get_child(0).rendering_quadrant_size * 32)
 	var size := Vector2(floor_art.SizeInTiles * 32)
-	var even := Polygon2D.new()
-	even.color = Color(0.36, 0.38, 0.44)
-	even.polygon = PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
-	floor_art.add_sibling(even)
+	for x in range(0, size.x, piece):
+		for y in range(0, size.y, piece):
+			var even := Polygon2D.new()
+			even.color = Color(0.36, 0.38, 0.44)
+			var corner := Vector2(x, y)
+			var far := (corner + Vector2(piece, piece)).min(size)
+			even.polygon = PackedVector2Array([corner, Vector2(far.x, y), far, Vector2(x, far.y)])
+			floor_art.add_sibling(even)
 	floor_art.hide()
+	# Nor do the dummies belong on it, with their writing.
+	for dummy in room.get_node("Dummies").get_children():
+		dummy.hide()
+		dummy.get_node("Writing").hide()
 
 
 # Everywhere on the floor that no wall or Light Source is drawn over.
-func open_spots(spacing: int) -> Array[Vector2]:
+func open_spots(spacing: int, within := Rect2(-1e9, -1e9, 2e9, 2e9)) -> Array[Vector2]:
 	var room := game.get_node("TestRoom")
 	var taken: Array[Rect2] = []
 	for wall in room.get_node("Walls").get_children():
@@ -128,9 +148,66 @@ func open_spots(spacing: int) -> Array[Vector2]:
 	for x in range(0, size.x, spacing):
 		for y in range(0, size.y, spacing):
 			var spot := Vector2(x, y)
-			if not taken.any(func(area: Rect2) -> bool: return area.has_point(spot)):
+			if within.has_point(spot) and not taken.any(func(area: Rect2) -> bool: return area.has_point(spot)):
 				spots.append(spot)
 	return spots
+
+
+# Five Raiders stand in a column in the dark and fire at the same wall. Every so often everything stops, and
+# the picture must show Light wherever the rules say someone would be exposed: Godot leaves out any Light
+# beyond the most it can draw on one piece of floor or wall.
+func volley() -> void:
+	while raiders().is_empty():
+		await get_tree().process_frame
+	# The probe goes on while the game is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	game.process_mode = Node.PROCESS_MODE_PAUSABLE
+	var shooters: Array[Node2D] = [raider_of("host")]
+	for number in FIRING:
+		shooters.append(game.get_node("RaiderSpawner").spawn([SECOND_PLAYER + 1 + number, Vector2.ZERO, number + 1]))
+	var spotter: Node2D = game.get_node("RaiderSpawner").spawn([SECOND_PLAYER, Vector2.ZERO, 0])
+	var view := game.get_node("LevelOverseerView")
+	for raider in raiders():
+		raider.get_node("Figure").hide()
+	raider_of("host").get_node("Crosshair").hide()
+	lay_even_floor()
+
+	var pose: Dictionary = poses[0]
+	spotter.position = to_vector(pose.parked)
+	for index in shooters.size():
+		shooters[index].position = to_vector(pose.at) + Vector2(0, pose.apart * index)
+	aim = Vector2.RIGHT
+	await get_tree().create_timer(SETTLE_SECONDS).timeout
+
+	Input.action_press("fire")
+	var hold_triggers := func() -> void:
+		for shooter in shooters.slice(1):
+			# Their players are not here to steer them, so the trigger is held for them; they aim right.
+			shooter.get_node("Gun").Hold(true, 0.0)
+	get_tree().physics_frame.connect(hold_triggers)
+	await get_tree().create_timer(VOLLEY_SECONDS).timeout
+	var area := Rect2(to_vector(pose.area[0]), to_vector(pose.area[1]) - to_vector(pose.area[0]))
+	for picture_number in VOLLEY_PICTURES:
+		get_tree().paused = true
+		var picture := await screenshot_without_cover(raider_of("host"))
+		var spots := []
+		for spot in open_spots(pose.spacing, area):
+			spotter.position = spot
+			spots.append({
+				"at": [spot.x, spot.y],
+				"exposed": view.Describe(spotter).begins_with("exposed"),
+				"without_line_of_sight": color_at(picture, spot).get_luminance(),
+			})
+		spotter.position = to_vector(pose.parked)
+		report({"pose": "%s, picture %d" % [pose.name, picture_number + 1], "spots": spots,
+			"weapon_lights": get_tree().get_nodes_in_group("light_sources").size() - 1})
+		get_tree().paused = false
+		await get_tree().create_timer(BETWEEN_VOLLEY_PICTURES).timeout
+	Input.action_release("fire")
+	get_tree().physics_frame.disconnect(hold_triggers)
+	# Godot reports a sound that still plays at exit as leaked.
+	await get_tree().create_timer(SETTLE_SECONDS).timeout
+	get_tree().quit()
 
 
 # Leaves only walls to limit what the Raider sees, so that it does not matter where the real mouse is.
@@ -169,6 +246,8 @@ func everyone(step: Callable) -> void:
 func take_pose(index: int) -> void:
 	var pose: Dictionary = poses[index][part]
 	aim = Vector2.from_angle(deg_to_rad(pose.aim))
+	if pose.get("fires", false):
+		get_tree().create_timer(SETTLE_SECONDS - FIRE_BEFORE_PICTURE).timeout.connect(fire_once)
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 
 	var shows := await how_much_other_shows()
@@ -180,6 +259,12 @@ func take_pose(index: int) -> void:
 		"rules": what_rules_say(),
 	})
 	done.rpc_id(1)
+
+
+func fire_once() -> void:
+	Input.action_press("fire")
+	await get_tree().create_timer(HOLD_TRIGGER).timeout
+	Input.action_release("fire")
 
 
 # The guest looks away while the host walks, then turns around and must see them at once.

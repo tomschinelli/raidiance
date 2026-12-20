@@ -1,0 +1,127 @@
+using System;
+using Godot;
+using Raidiance.Levels;
+
+namespace Raidiance.Weapons;
+
+/// <summary>
+/// Flies straight on, lighting up what it passes, and stops at the first thing it touches. Every player
+/// flies their own copy, but only the host's decides where it stops: the others are moved there when
+/// they hear of it.
+/// </summary>
+public partial class Shot : Node2D
+{
+    // A screen in about half a second.
+    private const float TilesPerSecond = 60;
+    // How long its Light stays where it stopped.
+    private const float LingerSeconds = 0.5f;
+    // Keeps its Light out of the wall it hit, where the wall would swallow it.
+    private const float StopShortInPixels = 2;
+    // Not a limit on its reach: only a way out for a Shot that has left the Level through a gap.
+    private const float LostAfterSeconds = 10;
+    private const float TrailInTiles = 0.75f;
+    private const float TrailWidth = 2;
+
+    private static readonly Color TrailColour = new(1, 0.95f, 0.8f);
+
+    [Export] private WeaponLight _light = null!;
+
+    private Vector2 _direction;
+    private Rid _shooter;
+    private Action<Vector2>? _stoppedOnHost;
+    private Vector2? _toldToStopAt;
+    private float _flownSeconds;
+
+    public bool IsFlying { get; private set; } = true;
+
+    /// <param name="stoppedOnHost">Given only on the host, which decides where every Shot stops.</param>
+    public void Prepare(Vector2 from, float direction, Rid shooter, Action<Vector2>? stoppedOnHost)
+    {
+        TopLevel = true;
+        GlobalPosition = from;
+        _direction = Vector2.FromAngle(direction);
+        _shooter = shooter;
+        _stoppedOnHost = stoppedOnHost;
+    }
+
+    public override void _Ready() => _light.Shine();
+
+    /// <summary>For everyone but the host: where the host's Shot stopped, which may be ahead or behind.</summary>
+    public void StopAt(Vector2 spot)
+    {
+        if (IsFlying && _direction.Dot(spot - GlobalPosition) > 0)
+        {
+            _toldToStopAt = spot;
+            return;
+        }
+
+        GlobalPosition = spot;
+        Stop();
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (!IsFlying)
+        {
+            return;
+        }
+
+        _flownSeconds += (float)delta;
+        var step = _direction * Tiles.ToPixels(TilesPerSecond) * (float)delta;
+        if (_toldToStopAt is { } told)
+        {
+            var reaches = _direction.Dot(told - GlobalPosition) <= step.Length();
+            GlobalPosition = reaches ? told : GlobalPosition + step;
+            if (reaches)
+            {
+                Stop();
+            }
+        }
+        else if (FirstInTheWay(GlobalPosition + step) is { } hit)
+        {
+            // Only a guess for everyone but the host, until they hear where it really stopped.
+            GlobalPosition = hit - _direction * StopShortInPixels;
+            Stop();
+        }
+        else if (_flownSeconds > LostAfterSeconds)
+        {
+            QueueFree();
+        }
+        else
+        {
+            GlobalPosition += step;
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!IsFlying && !_light.IsShining)
+        {
+            QueueFree();
+        }
+    }
+
+    public override void _Draw()
+    {
+        if (IsFlying)
+        {
+            DrawLine(Vector2.Zero, -_direction * Tiles.ToPixels(TrailInTiles), TrailColour, TrailWidth);
+        }
+    }
+
+    private Vector2? FirstInTheWay(Vector2 to)
+    {
+        using var ray = PhysicsRayQueryParameters2D.Create(GlobalPosition, to, (uint)PhysicsLayers.BlocksShots,
+            [_shooter]);
+        var hit = GetWorld2D().DirectSpaceState.IntersectRay(ray);
+        return hit.Count > 0 ? hit["position"].AsVector2() : null;
+    }
+
+    private void Stop()
+    {
+        IsFlying = false;
+        QueueRedraw();
+        _light.ShineFor(LingerSeconds);
+        _stoppedOnHost?.Invoke(GlobalPosition);
+    }
+}

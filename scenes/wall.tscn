@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/Levels/Wall.cs" id="1"]
 
 [node name="Wall" type="StaticBody2D" node_paths=PackedStringArray("_collision", "_occluder")]
-collision_layer = 13
+collision_layer = 29
 collision_mask = 0
 script = ExtResource("1")
 _collision = NodePath("Collision")

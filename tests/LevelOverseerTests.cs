@@ -186,6 +186,58 @@ public class LevelOverseerTests
         Assert.Equal(hurt, _levelOverseer.HurtTo(new TestCharacter { IsLightAverse = isLightAverse }));
     }
 
+    [Theory]
+    [InlineData(0, 12)]
+    [InlineData(1, 6)]
+    [InlineData(1.5f, 3)]
+    [InlineData(2, 0)]
+    [InlineData(3, 0)]
+    public void A_burst_hurts_more_the_closer_one_is_to_it(float tilesAway, float hurt)
+    {
+        var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12);
+
+        Assert.Equal(hurt, _levelOverseer.HurtBy(burst, LightAverseAt(tilesAway)), tolerance: 0.001f);
+    }
+
+    [Fact]
+    public void A_burst_does_not_hurt_behind_a_pillar_right_beside_it()
+    {
+        _surroundings.AddWallAt(x: 16);
+        var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12);
+
+        Assert.Equal(0, _levelOverseer.HurtBy(burst, LightAverseAt(tilesAway: 1)));
+    }
+
+    [Fact]
+    public void A_burst_never_hurts_a_Raider()
+    {
+        var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12);
+
+        Assert.Equal(0, _levelOverseer.HurtBy(burst, new TestCharacter()));
+    }
+
+    [Theory]
+    [InlineData(49, true)]
+    [InlineData(50, true)]
+    [InlineData(51, false)]
+    public void A_noise_is_Sensed_as_far_as_it_is_loud(float tilesAway, bool sensed)
+    {
+        var noise = new NoiseMade(new Vector2(Tiles.ToPixels(tilesAway), 0), LoudnessInTiles: 50);
+
+        Assert.Equal(sensed, _levelOverseer.CanSense(new TestCharacter(), noise));
+    }
+
+    [Fact]
+    public void Walls_do_not_muffle_a_noise()
+    {
+        _surroundings.AddWallAt(x: 160);
+
+        Assert.True(_levelOverseer.CanSense(new TestCharacter(), new NoiseMade(Spot, LoudnessInTiles: 50)));
+    }
+
+    private static TestCharacter LightAverseAt(float tilesAway) =>
+        new() { Centre = new Vector2(Tiles.ToPixels(tilesAway), 0), IsLightAverse = true };
+
     private sealed record TestCharacter : ICharacter
     {
         public Vector2 Centre { get; init; }

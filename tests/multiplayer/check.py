@@ -1,6 +1,6 @@
 """Plays a short scripted session with several real instances of the game, without windows.
 
-Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input and leaving.
+Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots and leaving.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -26,7 +26,10 @@ PARTS = {
     "walker": "move_left",
     "forger": "",
     "leaver": "",
+    "shooter": "",
 }
+# The shooter holds the trigger this long, and fires at once and then three times a second.
+LEAST_SHOTS = 5
 
 
 class Player:
@@ -115,12 +118,39 @@ def problems_in(players):
             expect(seen == set(ids.values()) - {ids["leaver"]},
                    f"{part} does not see exactly the Raiders who stayed")
 
+    problems += problems_with_shots(reports, ids)
+
     for part, player in players.items():
         errors = [line for line in player.lines() if "ERROR" in line]
         expect(not errors, f"{part} logged {len(errors)} errors, first: {errors[:1]}")
         if part not in ("host", "leaver"):
             expect("The connection to the host ended" in player.lines(),
                    f"{part} was not told that the host left")
+    return problems
+
+
+def problems_with_shots(reports, ids):
+    """Everyone must see the Shots stop where the host's did, and the dummy take what the host gave it."""
+    problems = []
+    decided = reports["host"][-1]["shots"]
+    if len(decided) < LEAST_SHOTS:
+        problems.append(f"the host saw only {len(decided)} Shots")
+    if any(not shot.startswith(ids["shooter"] + "/") for shot in decided):
+        problems.append(f"someone other than the shooter fired: {sorted(decided)}")
+    if not reports["host"][-1]["dummy_hurt"] > 0:
+        problems.append("no Shot hurt the dummy")
+
+    for part in PARTS:
+        if part in ("host", "leaver"):
+            continue
+        seen = reports[part][-1]["shots"]
+        if seen.keys() != decided.keys():
+            problems.append(f"{part} saw other Shots than the host: {sorted(seen)}")
+        elif any(math.dist(seen[shot], decided[shot]) > 1 for shot in decided):
+            problems.append(f"{part} saw Shots stop elsewhere than the host decided")
+        hurt, decided_hurt = reports[part][-1]["dummy_hurt"], reports["host"][-1]["dummy_hurt"]
+        if abs(hurt - decided_hurt) > 0.01:
+            problems.append(f"{part} saw the dummy take {hurt:.2f}, the host {decided_hurt:.2f}")
     return problems
 
 
