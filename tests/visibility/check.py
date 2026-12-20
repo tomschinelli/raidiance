@@ -1,4 +1,5 @@
-"""Checks what two players see of each other, on the pictures drawn in two real windows.
+"""Checks what two players see of each other, on the pictures drawn in two real windows, and then
+that Line of Sight lines up with the walls in a window that is stretched and zoomed.
 
 Needs a screen and a graphics card.
 Fails on any wrong picture and on any error an instance logs.
@@ -20,6 +21,11 @@ RIGHT, DOWN, LEFT, UP = 0, 90, 180, 270
 # How much a Raider changes the colour of the pixel it stands on, from 0 to 1.
 CLEARLY_VISIBLE = 0.1
 INVISIBLE = 0.004
+
+# How much of its brightness a lit spot keeps under Line of Sight, from 0 to 1.
+LOOKS_IN_VIEW = 0.9
+LOOKS_HIDDEN = 0.3
+CLEARLY_LIT = 0.1
 
 
 def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None):
@@ -52,28 +58,67 @@ POSES = [
     pose("looking right", (640, 640, RIGHT), (640, 400, UP), False, False, POINTS),
 ]
 
+# Large enough for the window to stretch its content and for the camera to zoom in.
+SCALED_WINDOW = (1700, 950)
+SCALED_ZOOM = 2
 
-def play(logs):
-    processes = {}
+
+def edge_pose(name, at, in_view, hidden):
+    return {"name": name, "at": at, "points": {"in view": in_view, "hidden": hidden}}
+
+
+# Each pair of lit points lies about 5 px to either side of where the pillar at (320, 480) to
+# (384, 544) ends the view, so that a mask 8 px (16 on the screen) off gets one of them wrong.
+EDGE_POSES = [
+    edge_pose("level sight edge", (260, 488), in_view=(430, 460), hidden=(430, 471)),
+    edge_pose("upright sight edge", (376, 420), in_view=(403, 580), hidden=(392, 580)),
+    # The other edges point at the Raider, so they stay put when the mask is scaled around them.
+    edge_pose("far side of the pillar", (260, 488), in_view=(379, 512), hidden=(389, 512)),
+    edge_pose("far side of the pillar, from below", (352, 600), in_view=(370, 485), hidden=(370, 475)),
+]
+
+
+def start(logs, part, size, position, poses, *options):
+    environment = os.environ | {"PROBE_PART": part, "PROBE_POSES": json.dumps(poses)}
+    with (logs / f"{part}.log").open("w") as output:
+        return subprocess.Popen(
+            [shutil.which("godot"), "--path", str(PROJECT), "--resolution", "{}x{}".format(*size),
+             "--position", "{},{}".format(*position), PROBE, "--", *options],
+            stdout=output, stderr=subprocess.STDOUT, env=environment)
+
+
+def run_together(logs, *instances):
+    processes = []
     try:
-        for number, part in enumerate(("host", "guest")):
-            options = ["--host"] if part == "host" else ["--join", "127.0.0.1"]
-            environment = os.environ | {"PROBE_PART": part, "PROBE_POSES": json.dumps(POSES)}
-            with (logs / f"{part}.log").open("w") as output:
-                processes[part] = subprocess.Popen(
-                    [shutil.which("godot"), "--path", str(PROJECT), "--resolution", "1152x648",
-                     "--position", f"{40 + 300 * number},{60 + 200 * number}", PROBE, "--", *options],
-                    stdout=output, stderr=subprocess.STDOUT, env=environment)
-        for process in processes.values():
+        for instance in instances:
+            processes.append(start(logs, *instance))
+        for process in processes:
             process.wait(TIMEOUT_SECONDS)
     finally:
-        for process in processes.values():
+        for process in processes:
             if process.poll() is None:
                 process.kill()
                 process.wait()
 
 
-def problems_in(logs):
+def play(logs):
+    run_together(
+        logs,
+        ("host", (1152, 648), (40, 60), POSES, "--host"),
+        ("guest", (1152, 648), (340, 260), POSES, "--join", "127.0.0.1"),
+    )
+    # Only now, because it hosts too.
+    run_together(logs, ("alone", SCALED_WINDOW, (40, 60), EDGE_POSES, "--host"))
+
+
+def read_log(logs, part):
+    lines = (logs / f"{part}.log").read_text(encoding="utf-8", errors="replace").splitlines()
+    errors = [line for line in lines if "ERROR" in line]
+    problems = [f"{part} logged {len(errors)} errors, first: {errors[:1]}"] if errors else []
+    return [json.loads(line[6:]) for line in lines if line.startswith("PROBE ")], problems
+
+
+def problems_between_players(logs):
     problems = []
 
     def expect(condition, problem):
@@ -81,10 +126,8 @@ def problems_in(logs):
             problems.append(problem)
 
     for part in ("host", "guest"):
-        lines = (logs / f"{part}.log").read_text(encoding="utf-8", errors="replace").splitlines()
-        errors = [line for line in lines if "ERROR" in line]
-        expect(not errors, f"{part} logged {len(errors)} errors, first: {errors[:1]}")
-        reports = [json.loads(line[6:]) for line in lines if line.startswith("PROBE ")]
+        reports, errors = read_log(logs, part)
+        problems += errors
         poses = {report["pose"]: report for report in reports if "pose" in report}
         walks = [report for report in reports if "walked" in report]
         if len(poses) != len(POSES) or not walks:
@@ -113,12 +156,34 @@ def problems_in(logs):
     return problems
 
 
+def problems_in_scaled_window(logs):
+    reports, problems = read_log(logs, "alone")
+    if len(reports) != len(EDGE_POSES):
+        return [*problems, "the scaled window did not finish"]
+
+    for report in reports:
+        size, stretch, zoom = report["window"], report["stretch"], report["zoom"]
+        if tuple(size) != SCALED_WINDOW or abs(stretch - 1) < 0.1 or abs(zoom - SCALED_ZOOM) > 0.01:
+            return [*problems, f"the window was not scaled as intended: {size}, stretch {stretch:.2f}, zoom {zoom:.2f}"]
+
+        for point, unlimited in report["without_line_of_sight"].items():
+            where = f"{report['pose']}, {point}"
+            if unlimited < CLEARLY_LIT:
+                problems.append(f"too dark to judge in the scaled window: {where} ({unlimited:.3f})")
+                continue
+            kept = report["brightness"][point] / unlimited
+            as_expected = kept > LOOKS_IN_VIEW if point == "in view" else kept < LOOKS_HIDDEN
+            if not as_expected:
+                problems.append(f"looks wrong in the scaled window: {where} (keeps {kept:.2f} of its brightness)")
+    return problems
+
+
 def main():
     subprocess.run(["dotnet", "build", "--verbosity", "quiet", "-nologo"], cwd=PROJECT, check=True)
     logs = Path(tempfile.mkdtemp(prefix="raidiance-visibility-"))
     try:
         play(logs)
-        problems = problems_in(logs)
+        problems = problems_between_players(logs) + problems_in_scaled_window(logs)
     except subprocess.TimeoutExpired:
         problems = ["gave up waiting for the game to stop"]
 
@@ -126,7 +191,7 @@ def main():
         print("FAILED", *problems, f"Logs: {logs}", sep="\n- ")
         return 1
     shutil.rmtree(logs)
-    print(f"Passed with {len(POSES)} poses")
+    print(f"Passed with {len(POSES)} poses and {len(EDGE_POSES)} in a scaled window")
     return 0
 
 

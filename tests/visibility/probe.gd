@@ -1,6 +1,6 @@
 extends Node
-# Plays the host or the guest in check.py: runs the real game, takes up each pose, and reports
-# what this player's screen shows there.
+# Plays one part in check.py: runs the real game, takes up each pose, and reports what this player's
+# screen shows there. The host and the guest look at each other; "alone" looks at walls in the real window.
 
 const SETTLE_SECONDS := 0.5
 const WALK_SECONDS := 1.0
@@ -9,30 +9,77 @@ const GIVE_UP_AFTER := 60.0
 var poses: Array = JSON.parse_string(OS.get_environment("PROBE_POSES"))
 var part := OS.get_environment("PROBE_PART")
 var game: Node
-# The main window only listens to the real mouse; this one can be told where the mouse is.
-var screen := SubViewport.new()
+var screen: Viewport
 var aim := Vector2.RIGHT
 var players_done := 0
 
 
 func _ready() -> void:
 	game = load("res://scenes/game.tscn").instantiate()
-	screen.size = get_window().size
-	screen.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	screen.add_child(game)
-	add_child(screen)
-	var picture := TextureRect.new()
-	picture.texture = screen.get_texture()
-	add_child(picture)
 	get_tree().create_timer(GIVE_UP_AFTER).timeout.connect(get_tree().quit)
+	if part == "alone":
+		screen = get_window()
+		add_child(game)
+		look_at_walls()
+		return
+	play_in_own_screen()
 	if part == "host":
 		direct()
 
 
 func _process(_delta: float) -> void:
+	if part == "alone":
+		return
 	var motion := InputEventMouseMotion.new()
 	motion.position = Vector2(screen.size) / 2 + aim * 200
 	screen.push_input(motion)
+
+
+# The main window only listens to the real mouse; this one can be told where the mouse is.
+func play_in_own_screen() -> void:
+	var own_screen := SubViewport.new()
+	own_screen.size = get_window().size
+	own_screen.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	own_screen.add_child(game)
+	add_child(own_screen)
+	screen = own_screen
+	var picture := TextureRect.new()
+	picture.texture = screen.get_texture()
+	add_child(picture)
+
+
+func look_at_walls() -> void:
+	while raiders().is_empty():
+		await get_tree().process_frame
+	var raider := raider_of("host")
+	see_in_all_directions(raider)
+	for pose in poses:
+		raider.position = to_vector(pose.at)
+		await get_tree().create_timer(SETTLE_SECONDS).timeout
+		var scale_of_stretch := screen.get_stretch_transform().get_scale().x
+		report({
+			"pose": pose.name,
+			"window": [screen.size.x, screen.size.y],
+			"stretch": scale_of_stretch,
+			"zoom": scale_of_stretch * screen.canvas_transform.get_scale().x,
+			"brightness": brightness_at(pose.points, await screenshot()),
+			"without_line_of_sight": brightness_at(pose.points, await screenshot_without_cover(raider)),
+		})
+	get_tree().quit()
+
+
+# Leaves only walls to limit what the Raider sees, so that it does not matter where the real mouse is.
+func see_in_all_directions(raider: Node2D) -> void:
+	var surface: CanvasItem = raider.get_node("LineOfSight/Eye/Surface")
+	surface.material.set_shader_parameter("half_angle", TAU)
+
+
+func screenshot_without_cover(raider: Node2D) -> Image:
+	var cover: CanvasItem = raider.get_node("LineOfSight/Screen/Cover")
+	cover.hide()
+	var picture := await screenshot()
+	cover.show()
+	return picture
 
 
 func direct() -> void:
@@ -61,13 +108,10 @@ func take_pose(index: int) -> void:
 
 	var shows := await how_much_other_shows()
 	var picture := await screenshot()
-	var brightness := {}
-	for point in pose.get("points", {}):
-		brightness[point] = color_at(picture, to_vector(pose.points[point])).get_luminance()
 	report({
 		"pose": poses[index].name,
 		"other_shows": shows,
-		"brightness": brightness,
+		"brightness": brightness_at(pose.get("points", {}), picture),
 	})
 	done.rpc_id(1)
 
@@ -141,8 +185,15 @@ func screenshot() -> Image:
 	return screen.get_texture().get_image()
 
 
+func brightness_at(points: Dictionary, picture: Image) -> Dictionary:
+	var brightness := {}
+	for point in points:
+		brightness[point] = color_at(picture, to_vector(points[point])).get_luminance()
+	return brightness
+
+
 func color_at(image: Image, world: Vector2) -> Color:
-	var pixel := Vector2i(screen.canvas_transform * world)
+	var pixel := Vector2i(screen.get_stretch_transform() * screen.canvas_transform * world)
 	if not Rect2i(Vector2i.ZERO, image.get_size()).has_point(pixel):
 		push_error("%s is not on the screen" % world)
 		return Color.MAGENTA
