@@ -25,14 +25,8 @@ public partial class SteadyHurt : Node
             return;
         }
 
-        foreach (var character in GetTree().GetNodesInGroup(Groups.Characters).Cast<ICharacter>())
-        {
-            if (character is IHurtable hurtable && LevelOverseer.HurtTo(character) * _secondsSinceHurt is > 0 and var hurt)
-            {
-                hurtable.Hurt(hurt);
-            }
-        }
-
+        IHurtable.HurtEach(GetTree().GetNodesInGroup(Groups.Characters).Cast<ICharacter>(),
+            character => LevelOverseer.HurtTo(character) * _secondsSinceHurt);
         _secondsSinceHurt = 0;
     }
 }
