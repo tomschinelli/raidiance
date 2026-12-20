@@ -7,7 +7,7 @@ A Godot game written in C#.
 Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come after `--`.
 
 - **Tests**: `dotnet test`. They cover the rules that need no scene.
-- **Multiplayer check**: `python tests/multiplayer/check.py`. Plays a scripted session with several instances and fails on any logged error. Run it after changing networking, spawning, movement or scenes; CI does not run it.
+- **Multiplayer check**: `python tests/multiplayer/check.py`. Plays a scripted session with several instances and fails on any logged error. Run it after changing networking, spawning, movement or scenes. CI runs it too.
 - **Visibility check**: `python tests/visibility/check.py`. Opens two windows and checks on the drawn picture what each player sees of the other. Run it after changing Light, Line of Sight, shaders or how characters and walls are drawn; it needs a graphics card, so CI does not run it.
 - **Agreed test seams**: the three checks above. Rules go in the tests, networking in the multiplayer check, anything drawn in the visibility check. Ask only when a ticket needs a fourth.
 - **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
