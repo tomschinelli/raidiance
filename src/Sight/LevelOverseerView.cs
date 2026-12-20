@@ -5,7 +5,7 @@ using Raidiance.Levels;
 namespace Raidiance.Sight;
 
 /// <summary>For development only: draws what the host decided over its screen. F3 shows and hides it.</summary>
-public partial class PerceptionView : CanvasLayer
+public partial class LevelOverseerView : CanvasLayer
 {
     private const Key Toggle = Key.F3;
     private const int AboveTheCover = 2;
@@ -19,7 +19,7 @@ public partial class PerceptionView : CanvasLayer
 
     private Node2D _drawing = null!;
 
-    public required Perception Perception { get; init; }
+    public required LevelOverseer LevelOverseer { get; init; }
 
     public override void _Ready()
     {
@@ -48,13 +48,13 @@ public partial class PerceptionView : CanvasLayer
         var character = (ICharacter)characterNode;
         var seen = SeenBy(character).Cast<Node>().Select(other => other.Name.ToString()).ToArray();
         return string.Join('\n',
-            Perception.IsExposed(character.Centre) ? "exposed" : "not exposed",
+            LevelOverseer.IsExposed(character.Centre) ? "exposed" : "not exposed",
             $"sees {(seen.Length > 0 ? string.Join(", ", seen) : "no one")}",
-            $"hurt {Perception.HurtTo(character):0.0}");
+            $"hurt {LevelOverseer.HurtTo(character):0.0}");
     }
 
     private ICharacter[] SeenBy(ICharacter viewer) =>
-        [.. Characters().Where(other => other != viewer && Perception.Sees(viewer, other))];
+        [.. Characters().Where(other => other != viewer && LevelOverseer.Sees(viewer, other))];
 
     private ICharacter[] Characters() =>
         [.. GetTree().GetNodesInGroup(Groups.Characters).Cast<ICharacter>()];
@@ -73,12 +73,12 @@ public partial class PerceptionView : CanvasLayer
 
         // No Raider is ever hurt, so this is how to look around inside a Hurt Radius.
         var mouse = _drawing.GetGlobalMousePosition();
-        Write(mouse, $"Light hurts {Perception.HurtAt(mouse):0.0} here", Hurting);
+        Write(mouse, $"Light hurts {LevelOverseer.HurtAt(mouse):0.0} here", Hurting);
     }
 
     private void DrawCharacter(ICharacter character)
     {
-        var color = Perception.IsExposed(character.Centre) ? Exposed : NotExposed;
+        var color = LevelOverseer.IsExposed(character.Centre) ? Exposed : NotExposed;
         DrawRing(character.Centre, RingRadiusInTiles, color);
         Write(character.Centre, Describe((Node)character), color);
 

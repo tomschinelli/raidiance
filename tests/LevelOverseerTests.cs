@@ -4,19 +4,19 @@ using Raidiance.Sight;
 
 namespace Raidiance.Tests;
 
-public class PerceptionTests
+public class LevelOverseerTests
 {
     private static readonly Vector2 Spot = new(320, 0);
 
     private readonly TestSurroundings _surroundings = new();
-    private readonly Perception _perception;
+    private readonly LevelOverseer _levelOverseer;
 
-    public PerceptionTests() => _perception = new Perception(_surroundings);
+    public LevelOverseerTests() => _levelOverseer = new LevelOverseer(_surroundings);
 
     [Fact]
     public void Without_a_Light_Source_no_one_is_exposed()
     {
-        Assert.False(_perception.IsExposed(Spot));
+        Assert.False(_levelOverseer.IsExposed(Spot));
     }
 
     [Theory]
@@ -26,7 +26,7 @@ public class PerceptionTests
     {
         _surroundings.Add(new TestLight { ReachInTiles = reachInTiles });
 
-        Assert.Equal(exposed, _perception.IsExposed(Spot));
+        Assert.Equal(exposed, _levelOverseer.IsExposed(Spot));
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class PerceptionTests
         _surroundings.Add(new TestLight { ReachInTiles = 20 });
         _surroundings.AddStandingLightSourceAt(x: 160);
 
-        Assert.False(_perception.IsExposed(Spot));
+        Assert.False(_levelOverseer.IsExposed(Spot));
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public class PerceptionTests
         _surroundings.AddWallAt(x: 160);
         _surroundings.Add(new TestLight { Centre = new Vector2(480, 0), ReachInTiles = 20 });
 
-        Assert.True(_perception.IsExposed(Spot));
+        Assert.True(_levelOverseer.IsExposed(Spot));
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public class PerceptionTests
     {
         var viewer = new TestCharacter { Aim = Mathf.DegToRad(aimInDegrees), FieldOfViewInDegrees = 90 };
 
-        Assert.Equal(inSight, _perception.IsInLineOfSight(viewer, Spot));
+        Assert.Equal(inSight, _levelOverseer.IsInLineOfSight(viewer, Spot));
     }
 
     [Theory]
@@ -75,7 +75,7 @@ public class PerceptionTests
             FieldOfViewInDegrees = fieldOfViewInDegrees,
         };
 
-        Assert.Equal(inSight, _perception.IsInLineOfSight(viewer, Spot));
+        Assert.Equal(inSight, _levelOverseer.IsInLineOfSight(viewer, Spot));
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public class PerceptionTests
     {
         var directions = Enumerable.Range(0, 360).Select(degrees => Mathf.DegToRad((float)degrees));
 
-        Assert.All(directions, direction => Assert.True(_perception.IsInLineOfSight(
+        Assert.All(directions, direction => Assert.True(_levelOverseer.IsInLineOfSight(
             new TestCharacter { Aim = direction + Mathf.Pi, FieldOfViewInDegrees = 360 },
             Vector2.FromAngle(direction) * 100)));
     }
@@ -93,7 +93,7 @@ public class PerceptionTests
     {
         _surroundings.AddWallAt(x: 160);
 
-        Assert.False(_perception.IsInLineOfSight(new TestCharacter(), Spot));
+        Assert.False(_levelOverseer.IsInLineOfSight(new TestCharacter(), Spot));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class PerceptionTests
     {
         _surroundings.AddStandingLightSourceAt(x: 160);
 
-        Assert.True(_perception.IsInLineOfSight(new TestCharacter(), Spot));
+        Assert.True(_levelOverseer.IsInLineOfSight(new TestCharacter(), Spot));
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public class PerceptionTests
     {
         _surroundings.Add(new TestLight { Centre = Spot, ReachInTiles = 2 });
 
-        Assert.True(_perception.Sees(new TestCharacter(), new TestCharacter { Centre = Spot }));
+        Assert.True(_levelOverseer.Sees(new TestCharacter(), new TestCharacter { Centre = Spot }));
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public class PerceptionTests
     {
         _surroundings.Add(new TestLight { ReachInTiles = 2 });
 
-        Assert.False(_perception.Sees(new TestCharacter(), new TestCharacter { Centre = Spot }));
+        Assert.False(_levelOverseer.Sees(new TestCharacter(), new TestCharacter { Centre = Spot }));
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class PerceptionTests
     {
         _surroundings.Add(new TestLight { ReachInTiles = 20 });
 
-        Assert.False(_perception.Sees(new TestCharacter { Aim = Mathf.Pi }, new TestCharacter { Centre = Spot }));
+        Assert.False(_levelOverseer.Sees(new TestCharacter { Aim = Mathf.Pi }, new TestCharacter { Centre = Spot }));
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class PerceptionTests
         _surroundings.AddWallAt(x: 160);
         _surroundings.Add(new TestLight { Centre = Spot, ReachInTiles = 2 });
 
-        Assert.False(_perception.Sees(new TestCharacter(), new TestCharacter { Centre = Spot }));
+        Assert.False(_levelOverseer.Sees(new TestCharacter(), new TestCharacter { Centre = Spot }));
     }
 
     [Theory]
@@ -147,7 +147,7 @@ public class PerceptionTests
     {
         _surroundings.Add(new TestLight { ReachInTiles = 10, HurtRadiusInTiles = 4, HurtPerSecondAtCentre = 8 });
 
-        Assert.Equal(hurt, _perception.HurtAt(new Vector2(Tiles.ToPixels(tilesAway), 0)), tolerance: 0.001f);
+        Assert.Equal(hurt, _levelOverseer.HurtAt(new Vector2(Tiles.ToPixels(tilesAway), 0)), tolerance: 0.001f);
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public class PerceptionTests
     {
         _surroundings.Add(new TestLight { ReachInTiles = 10, HurtRadiusInTiles = 0, HurtPerSecondAtCentre = 8 });
 
-        Assert.Equal(0, _perception.HurtAt(Vector2.Zero));
+        Assert.Equal(0, _levelOverseer.HurtAt(Vector2.Zero));
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public class PerceptionTests
         _surroundings.Add(new TestLight { ReachInTiles = 20, HurtRadiusInTiles = 15, HurtPerSecondAtCentre = 8 });
         _surroundings.AddStandingLightSourceAt(x: 160);
 
-        Assert.Equal(0, _perception.HurtAt(Spot));
+        Assert.Equal(0, _levelOverseer.HurtAt(Spot));
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class PerceptionTests
         _surroundings.Add(new TestLight { ReachInTiles = 10, HurtRadiusInTiles = 4, HurtPerSecondAtCentre = 8 });
         _surroundings.Add(new TestLight { ReachInTiles = 10, HurtRadiusInTiles = 2, HurtPerSecondAtCentre = 3 });
 
-        Assert.Equal(11, _perception.HurtAt(Vector2.Zero));
+        Assert.Equal(11, _levelOverseer.HurtAt(Vector2.Zero));
     }
 
     [Theory]
@@ -183,7 +183,7 @@ public class PerceptionTests
     {
         _surroundings.Add(new TestLight { ReachInTiles = 10, HurtRadiusInTiles = 4, HurtPerSecondAtCentre = 8 });
 
-        Assert.Equal(hurt, _perception.HurtTo(new TestCharacter { IsLightAverse = isLightAverse }));
+        Assert.Equal(hurt, _levelOverseer.HurtTo(new TestCharacter { IsLightAverse = isLightAverse }));
     }
 
     private sealed record TestCharacter : ICharacter
