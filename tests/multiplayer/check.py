@@ -110,7 +110,8 @@ def problems_in(players):
 
     for part in PARTS:
         if part != "leaver":
-            seen = set(reports[part][-1]["raiders"])
+            # One last report can fall just after the host left, when the Raiders are already gone.
+            seen = set(reports[part][-1]["raiders"] or reports[part][-2]["raiders"])
             expect(seen == set(ids.values()) - {ids["leaver"]},
                    f"{part} does not see exactly the Raiders who stayed")
 
