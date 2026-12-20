@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Raidiance.Levels;
 using Raidiance.Sight;
@@ -26,6 +28,7 @@ public partial class Raider : CharacterBody2D, ICharacter
 
     private RaiderControls _controls = null!;
     private LineOfSight? _lineOfSight;
+    private UsePrompt? _usePrompt;
     private Vector2 _shownPosition;
     private float _shownAim;
     private float _shownLegsDirection;
@@ -76,6 +79,8 @@ public partial class Raider : CharacterBody2D, ICharacter
             _lineOfSight = _lineOfSightScene.Instantiate<LineOfSight>();
             AddChild(_lineOfSight);
             AddChild(new Crosshair { Name = nameof(Crosshair) });
+            _usePrompt = new UsePrompt { Name = nameof(UsePrompt) };
+            AddChild(_usePrompt);
             // Sounds fade with distance in the Level, which the camera's zoom would change.
             _ears.MakeCurrent();
         }
@@ -121,6 +126,25 @@ public partial class Raider : CharacterBody2D, ICharacter
         _upperBody.GlobalRotation = _shownAim;
         ShowLegs((float)delta);
         _lineOfSight?.LookFrom(_shownPosition, _shownAim);
+        OfferUse();
+    }
+
+    private void OfferUse()
+    {
+        // Not IsOwn: once the connection to the host has ended, this computer takes the host's id, so the
+        // host's Raider would count as own too. Only the Raider that was own from the start has a prompt.
+        if (_usePrompt is null)
+        {
+            return;
+        }
+
+        var chosen = UseRange.Choose(GlobalPosition, Usables());
+        _usePrompt.PointAt(chosen);
+        // The host is told which thing was prompted, so that E acts on that one and no other.
+        if (chosen is Node thing && Input.IsActionJustPressed("use"))
+        {
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use, thing.GetPath());
+        }
     }
 
     private void ShowLegs(float seconds)
@@ -140,6 +164,22 @@ public partial class Raider : CharacterBody2D, ICharacter
             _controls.Steer(Multiplayer.GetRemoteSenderId(), move, aim, triggerHeld);
         }
     }
+
+    // The host's own E press arrives here too, with the host's id as the sender.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void Use(NodePath prompted)
+    {
+        if (Multiplayer.IsServer()
+            && _controls.MayUse(Multiplayer.GetRemoteSenderId())
+            && GetNodeOrNull(prompted) is IUsable thing and Node node
+            && node.IsInGroup(Groups.Usables)
+            && UseRange.MayStillUse(GlobalPosition, thing))
+        {
+            thing.Use();
+        }
+    }
+
+    private IEnumerable<IUsable> Usables() => GetTree().GetNodesInGroup(Groups.Usables).OfType<IUsable>();
 
     private float AimAtMouse() => GlobalPosition.AngleToPoint(GetGlobalMousePosition());
 

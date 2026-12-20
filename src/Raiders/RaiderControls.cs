@@ -26,4 +26,7 @@ public sealed class RaiderControls(long playerId)
         Aim = aim;
         TriggerHeld = triggerHeld;
     }
+
+    /// <summary>Whether pressing E, sent from another computer, may act for this Raider.</summary>
+    public bool MayUse(long senderId) => senderId == playerId;
 }

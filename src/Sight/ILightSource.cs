@@ -9,6 +9,9 @@ public interface ILightSource
 
     float ReachInTiles { get; }
 
+    /// <summary>All round, unless it is a cone.</summary>
+    Spread Spread => Spread.AllRound;
+
     /// <summary>Zero for Light that only reveals.</summary>
     float HurtRadiusInTiles { get; }
 

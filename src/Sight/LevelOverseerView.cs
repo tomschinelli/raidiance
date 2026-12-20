@@ -63,7 +63,7 @@ public partial class LevelOverseerView : CanvasLayer
     {
         foreach (var light in GetTree().GetNodesInGroup(Groups.LightSources).Cast<ILightSource>())
         {
-            DrawRing(light.Centre, light.HurtRadiusInTiles, Hurting);
+            DrawHurtRadius(light);
         }
 
         foreach (var character in Characters())
@@ -89,6 +89,9 @@ public partial class LevelOverseerView : CanvasLayer
             _drawing.DrawLine(character.Centre + aside, seen.Centre, Seeing);
         }
     }
+
+    private void DrawHurtRadius(ILightSource light) =>
+        _drawing.DrawSpreadOutline(light.Centre, light.Spread, Tiles.ToPixels(light.HurtRadiusInTiles), Hurting);
 
     private void DrawRing(Vector2 centre, float radiusInTiles, Color color) =>
         _drawing.DrawArc(centre, Tiles.ToPixels(radiusInTiles), 0, Mathf.Tau, pointCount: 48, color);

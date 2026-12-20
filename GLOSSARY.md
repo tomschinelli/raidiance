@@ -20,6 +20,20 @@ _Avoid_: Dead, knocked out, incapacitated
 The player whose game the rest of the Party joins. They alone start a Raid and can end it early, and when they leave it ends for everyone.
 _Avoid_: Server, leader, owner
 
+## Using
+
+**Usable**:
+Anything a Raider can act on with E when it is within their Use Range, such as a switchable Light Source. Only the one thing E would act on shows a prompt: a small "E" with the name of its Usage, visible in Darkness too.
+_Avoid_: Interactable, interactive object, trigger
+
+**Usage**:
+What E does to a Usable, named on its prompt: Switch now, and later Carry, Drag and Revive. With several Usables in range, E prefers the Usage that ranks first, Revive always first, then the nearest. A Usable can offer nothing, as an always-on Light Source does.
+_Avoid_: Action, interaction, verb
+
+**Use Range**:
+How close a Raider must be to a Usable to act on it with E, about one and a half tiles. It is not how far a Light Source's Light reaches.
+_Avoid_: Reach, interaction radius
+
 ## Structure
 
 **Lobby**:

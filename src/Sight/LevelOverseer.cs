@@ -49,7 +49,7 @@ public sealed class LevelOverseer(ISurroundings surroundings)
     }
 
     private float HurtFrom(ILightSource light, Vector2 spot) =>
-        IsWithinReach(light, spot) ? FallOff(light.Centre, light.HurtRadiusInTiles, light.HurtPerSecondAtCentre, spot) : 0;
+        IsWithinReachAndSpread(light, spot) ? FallOff(light.Centre, light.HurtRadiusInTiles, light.HurtPerSecondAtCentre, spot) : 0;
 
     /// <summary>Strongest at the centre, nothing at the edge of the Hurt Radius, and nothing in Shadow.</summary>
     private float FallOff(Vector2 centre, float hurtRadiusInTiles, float atCentre, Vector2 spot)
@@ -62,8 +62,8 @@ public sealed class LevelOverseer(ISurroundings surroundings)
     }
 
     private bool Reaches(ILightSource light, Vector2 spot) =>
-        IsWithinReach(light, spot) && !surroundings.IsLightBlocked(light.Centre, spot);
+        IsWithinReachAndSpread(light, spot) && !surroundings.IsLightBlocked(light.Centre, spot);
 
-    private static bool IsWithinReach(ILightSource light, Vector2 spot) =>
-        light.Centre.DistanceTo(spot) <= Tiles.ToPixels(light.ReachInTiles);
+    private static bool IsWithinReachAndSpread(ILightSource light, Vector2 spot) =>
+        light.Centre.DistanceTo(spot) <= Tiles.ToPixels(light.ReachInTiles) && light.Spread.Covers(spot - light.Centre);
 }

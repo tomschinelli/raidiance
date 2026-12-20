@@ -75,4 +75,16 @@ public class RaiderControlsTests
         Assert.Equal(new Vector2(240, 0), _controls.Velocity);
         Assert.Equal(1.5f, _controls.Aim);
     }
+
+    [Fact]
+    public void Its_own_player_uses_what_is_in_reach()
+    {
+        Assert.True(_controls.MayUse(Owner));
+    }
+
+    [Fact]
+    public void No_one_else_can_use_things_for_it()
+    {
+        Assert.False(_controls.MayUse(SomeoneElse));
+    }
 }

@@ -68,13 +68,7 @@ public partial class Gun : Weapon
     {
         Rpc(MethodName.ShotStopped, number, spot);
         var burst = new Burst(spot, BurstHurtRadiusInTiles, BurstHurtAtCentre);
-        foreach (var character in Characters())
-        {
-            if (character is IHurtable hurtable && Rules.HurtBy(burst, character) is > 0 and var hurt)
-            {
-                hurtable.Hurt(hurt);
-            }
-        }
+        IHurtable.HurtEach(Characters(), character => Rules.HurtBy(burst, character));
     }
 
     private void MakeNoise(NoiseMade noise)
