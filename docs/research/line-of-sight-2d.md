@@ -2,14 +2,16 @@
 
 Answers [#4](https://github.com/tomschinelli/raidiance/issues/4): in Godot 4.8 2D, how can each player's screen show only what their own Raider's Line of Sight reveals (walls block it; only exposed characters inside it are drawn), while the host still runs the rules? It covers shadows from `LightOccluder2D` and `PointLight2D`, visibility polygons from raycasts, shaders and masks, hiding remote nodes per client, and the cost with up to 5 Raiders and many Light Sources.
 
+**Status:** Option A was prototyped in [#13](https://github.com/tomschinelli/raidiance/issues/13) and built in `src/Sight/`, which is now the reference for how it works. #13 also records what this research missed, above all that the walls' occluders need the sight light's mask bit too.
+
 Assumed context, already decided: the game is pure 2D (Node2D, PointLight2D, LightOccluder2D, CanvasModulate for Darkness). Co-op is online and host-authoritative, with up to 5 Raiders. Each Raider has their own Line of Sight and does not share it. Every Level has a faint Twilight that shows walls and floor but reveals no one.
 
-Sources: the Godot 4.8 "stable" docs, and the Godot engine source on `master` at commit `a7f39f7` (December 2026). Source files are linked where a claim rests on reading code rather than docs. Anything marked **(verify)** is my reading of the source and has not been tested in a project.
+Sources: the Godot 4.8 "stable" docs, and the Godot engine source on `master` at commit `a7f39f7` (December 2026). Source files are linked where a claim rests on reading code rather than docs.
 
 ## Short answer
 
 1. **Separate the rules from the picture.** The host decides Exposure and Line of Sight with physics raycasts (`PhysicsDirectSpaceState2D.intersect_ray`) against the same wall shapes that the occluders use. The GPU's Light and Shadow pass produces pixels, not answers the game logic can read, so it cannot drive the rules. Each client renders only its *own* Raider's Line of Sight, locally, as a cosmetic layer.
-2. **Exposure on screen comes free from the light-only mode.** Give characters (Raiders, Enemies, the Boss) a material with `light_only` (`CanvasItemMaterial.LIGHT_MODE_LIGHT_ONLY` or `render_mode light_only`). In that mode CanvasModulate is skipped and alpha is multiplied by the summed light alpha. A character in Darkness or Twilight is therefore invisible, while the walls and floor still show in Twilight. To make Shadow hide them too, set each Light's shadow colour alpha to 0 **(verify)**; see the light-only section below.
+2. **Exposure on screen comes free from the light-only mode.** Give characters (Raiders, Enemies, the Boss) a material with `light_only` (`CanvasItemMaterial.LIGHT_MODE_LIGHT_ONLY` or `render_mode light_only`). In that mode CanvasModulate is skipped and alpha is multiplied by the summed light alpha. A character in Darkness or Twilight is therefore invisible, while the walls and floor still show in Twilight. To make Shadow hide them too, set each Light's shadow colour alpha to 0; see the light-only section below.
 3. **Draw Line of Sight as a screen-space mask.** A hidden "sight light" on the local Raider, a shadow-casting PointLight2D that lights only a mask layer, renders a white Line of Sight mask through the existing LightOccluder2Ds into a SubViewport. Character shaders multiply alpha by that mask. A full-screen composite pass turns everything outside it into Twilight plus faint glow. That fits the glossary: a lit area out of Line of Sight stays hidden even though its glow may be noticed. The fallback is a CPU visibility polygon (Red Blob Games sweep, or raycasts to wall corners) drawn into the same mask.
 4. **Don't use network visibility to hide characters per Line of Sight.** `MultiplayerSynchronizer` visibility filters can stop sending a node to a peer. With `MultiplayerSpawner` they also **despawn** the node on that peer, which causes pop-in when Line of Sight changes fast. For PvE co-op, send everything near each Raider and hide characters on the client. Keep filters for coarse, distance-based relevance.
 5. **Cost does not grow with the number of Raiders on any one screen.** Each client draws one Line of Sight, its own. The real costs are the **Light Sources with shadows**: each one redraws its own shadow map every frame. The hard caps are **256 lights per viewport render** and **15 lights per canvas item**; lights past either cap are silently dropped.
@@ -28,7 +30,7 @@ From the canvas shader ([`canvas.glsl`](https://github.com/godotengine/godot/blo
 
 - In `MODE_LIGHT_ONLY`, the line `color *= canvas_data.canvas_modulation` is **skipped**. The shader collects `light_only_alpha += light_color.a` for each light and ends with `color.a *= light_only_alpha`. A light-only character outside every light's texture has alpha 0. Twilight, the CanvasModulate, never makes them visible. That is exactly "Twilight reveals no one".
 - The [CanvasItemMaterial docs](https://docs.godotengine.org/en/stable/classes/class_canvasitemmaterial.html) describe it only as "Render the material as if there were only light." The `light_only` render mode is also available in custom `canvas_item` shaders ([`shader_types.cpp`](https://github.com/godotengine/godot/blob/a7f39f70ebe0a8a03018e136473c2d10f0d344a7/servers/rendering/shader_types.cpp)). Because of that, a character shader can use `light_only` and also sample the Line of Sight mask (section 3).
-- **Shadow caveat (verify):** `light_shadow_compute` returns `mix(light_color, shadow_color, shadow)` with `shadow_color.a *= light_color.a`. With the default shadow colour (opaque black), the alpha in Shadow stays at the light's alpha, so a light-only character standing in Shadow would still be drawn. Set each Light's **shadow colour to transparent black** (alpha 0) so that alpha falls to 0 in Shadow. For Add-mode lights, opaque black and transparent black add the same nothing to ordinary sprites (`color.rgb += light.rgb * light.a`), so the Level should look the same. A prototype must confirm this.
+- **Shadow caveat (confirmed in #13):** `light_shadow_compute` returns `mix(light_color, shadow_color, shadow)` with `shadow_color.a *= light_color.a`. With the default shadow colour (opaque black), the alpha in Shadow stays at the light's alpha, so a light-only character standing in Shadow would still be drawn. Set each Light's **shadow colour to transparent black** (alpha 0) so that alpha falls to 0 in Shadow. For Add-mode lights, opaque black and transparent black add the same nothing to ordinary sprites (`color.rgb += light.rgb * light.a`), so the Level looks the same.
 - Light-only also means a character's colour is "base + light" and is not affected by CanvasModulate. Tune character art for that.
 
 ## 3. Line of Sight on screen: a mask per client
@@ -51,11 +53,9 @@ This is the pattern of the community demo [jhlothamer/godot4_visibility_masking_
 - **Camera:** the mask viewport needs a camera that copies the main camera's transform each frame. The demo copies the limits as well.
 
 **Known pitfalls** (community reports, not confirmed in the engine's own docs):
-- The demo's README notes that Light2D nodes do not move to a shared World2D the way other visible nodes do. The workaround is to remove the light from the tree and add it back.
+- The demo's README notes that Light2D nodes do not move to a shared World2D the way other visible nodes do. The workaround, removing the light from the tree and adding it back, turned out not to be needed in 4.8.
 - A [forum thread](https://forum.godotengine.org/t/rendering-a-2d-light-to-a-subviewport/91774) reports that lights placed under a SubViewport do not interact with occluders outside it.
 - Engine issue [#64939](https://github.com/godotengine/godot/issues/64939) covers wrong shadows when light and occluder masks differ, fixed by PR [#98835](https://github.com/godotengine/godot/pull/98835) (2024). "In 4.x, we render all lights in the same draw call."
-
-Prototype this first; it is the riskiest part.
 
 **Cost:** one extra shadow-casting light and one extra 2D viewport pass per client. The viewport can run at reduced resolution because the mask is smooth.
 
@@ -98,9 +98,7 @@ From the engine source ([`renderer_canvas_render_rd.h`](https://github.com/godot
   - Filter `None` or `PCF5`.
   - Measure in a stress scene: 5 Raiders firing, 30+ Light Sources on screen.
 
-## Open questions for a prototype
+## Open questions
 
-1. Does a transparent-black shadow colour make light-only characters vanish in Shadow while leaving the Level's look unchanged?
-2. Does Option A's sight light work with a shared World2D in 4.8, and is the remove-and-re-add workaround still needed?
-3. At what light count do frame times drop on the target hardware?
-4. How far apart are the rules and the picture at corners when occlusion and physics share polygons?
+1. At what light count do frame times drop on the target hardware?
+2. How far apart are the rules and the picture at corners when occlusion and physics share polygons?
