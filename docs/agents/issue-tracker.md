@@ -36,7 +36,7 @@ Follow the sections of the matching template in `.github/ISSUE_TEMPLATE/` (use t
 
 - **Create an issue**: `gh issue create --title "..." --type <Type> --body "..."`. Use a heredoc for multi-line bodies. Add triage labels with extra `--label` flags.
 - **Change type**: `gh issue edit <number> --type <Type>`.
-- **Read an issue**: `gh issue view <number> --json number,title,body,labels,comments`.
+- **Read an issue**: `gh issue view <number> --json number,title,body,labels,comments`. To implement a ticket, also read its **Parent** and the rules it links to. The issues under **Blocked by** are already done, and those under **Used by** come later; the ticket says what it needs from either.
 - **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--state` filters. Filter by type with `--search "type:Bug"`.
 - **Make an issue a sub-issue of a parent**: `gh issue create --parent <parent> ...`, or `gh issue edit <parent> --add-sub-issue <child>` afterwards. Without sub-issues, put `Part of #<parent>` at the top of the child body.
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
