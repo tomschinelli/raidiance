@@ -1,10 +1,12 @@
 extends Node
 # Plays one part in check.py: runs the real game, takes up each pose, and reports what this player's
-# screen shows there. The host and the guest look at each other; "alone" looks at walls in the real window.
+# screen shows there. The host and the guest look at each other; "alone" looks at walls in the real window;
+# "sweeper" compares the rules with the picture all over the Room.
 
 const SETTLE_SECONDS := 0.5
 const WALK_SECONDS := 1.0
 const GIVE_UP_AFTER := 60.0
+const SECOND_PLAYER := 999
 
 var poses: Array = JSON.parse_string(OS.get_environment("PROBE_POSES"))
 var part := OS.get_environment("PROBE_PART")
@@ -25,6 +27,8 @@ func _ready() -> void:
 	play_in_own_screen()
 	if part == "host":
 		direct()
+	elif part == "sweeper":
+		sweep()
 
 
 func _process(_delta: float) -> void:
@@ -66,6 +70,54 @@ func look_at_walls() -> void:
 			"without_line_of_sight": brightness_at(pose.points, await screenshot_without_cover(raider)),
 		})
 	get_tree().quit()
+
+
+# Takes one picture per viewpoint without any Raider, then asks the rules about a second Raider all over it.
+func sweep() -> void:
+	while raiders().is_empty():
+		await get_tree().process_frame
+	var viewer := raider_of("host")
+	var other: Node2D = game.get_node("RaiderSpawner").spawn([SECOND_PLAYER, viewer.position])
+	var view := game.get_node("PerceptionView")
+	viewer.get_node("Figure").hide()
+	other.get_node("Figure").hide()
+	for pose in poses:
+		viewer.position = to_vector(pose.at)
+		aim = Vector2.from_angle(deg_to_rad(pose.aim))
+		await get_tree().create_timer(SETTLE_SECONDS).timeout
+		var picture := await screenshot()
+		var unlimited := await screenshot_without_cover(viewer)
+		var spots := []
+		for spot in open_spots(pose.spacing):
+			if not is_on_screen(picture, spot):
+				continue
+			other.position = spot
+			spots.append({
+				"at": [spot.x, spot.y],
+				"exposed": view.Describe(other).begins_with("exposed"),
+				"seen": not view.Describe(viewer).contains("sees no one"),
+				"brightness": color_at(picture, spot).get_luminance(),
+				"without_line_of_sight": color_at(unlimited, spot).get_luminance(),
+			})
+		report({"pose": pose.name, "spots": spots})
+	get_tree().quit()
+
+
+# Everywhere on the floor that no wall or Light Source is drawn over.
+func open_spots(spacing: int) -> Array[Vector2]:
+	var room := game.get_node("TestRoom")
+	var taken: Array[Rect2] = []
+	for wall in room.get_node("Walls").get_children():
+		taken.append(Rect2(wall.position, wall.SizeInTiles * 32).grow(1))
+	taken.append(Rect2(room.get_node("LightSource").position, Vector2.ZERO).grow(10))
+	var spots: Array[Vector2] = []
+	var size: Vector2i = room.get_node("Floor").SizeInTiles * 32
+	for x in range(0, size.x, spacing):
+		for y in range(0, size.y, spacing):
+			var spot := Vector2(x, y)
+			if not taken.any(func(area: Rect2) -> bool: return area.has_point(spot)):
+				spots.append(spot)
+	return spots
 
 
 # Leaves only walls to limit what the Raider sees, so that it does not matter where the real mouse is.
@@ -205,11 +257,18 @@ func brightness_at(points: Dictionary, picture: Image) -> Dictionary:
 
 
 func color_at(image: Image, world: Vector2) -> Color:
-	var pixel := Vector2i(screen.get_stretch_transform() * screen.canvas_transform * world)
-	if not Rect2i(Vector2i.ZERO, image.get_size()).has_point(pixel):
+	if not is_on_screen(image, world):
 		push_error("%s is not on the screen" % world)
 		return Color.MAGENTA
-	return image.get_pixelv(pixel)
+	return image.get_pixelv(pixel_of(world))
+
+
+func is_on_screen(image: Image, world: Vector2) -> bool:
+	return Rect2i(Vector2i.ZERO, image.get_size()).has_point(pixel_of(world))
+
+
+func pixel_of(world: Vector2) -> Vector2i:
+	return Vector2i(screen.get_stretch_transform() * screen.canvas_transform * world)
 
 
 func difference(a: Color, b: Color) -> float:

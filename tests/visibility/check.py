@@ -1,5 +1,5 @@
 """Checks what two players see of each other, on the pictures drawn in two real windows, that the
-host's rules say the same, and then that Line of Sight lines up with the walls in a window that is
+host's rules say the same there and all over the test Room, and then that Line of Sight lines up with the walls in a window that is
 stretched and zoomed.
 
 Needs a screen and a graphics card.
@@ -80,6 +80,26 @@ EDGE_POSES = [
 ]
 
 
+# In pixels between the spots where the rules are compared with the picture.
+SWEEP_SPACING = 12
+# Light, Shadow and the view all have soft edges, where the rules have to pick one side.
+SOFT_EDGE = 24
+# Between the floor in Twilight and the faintest Light, and halfway from hidden to in view.
+LOOKS_LIT = 0.022
+LOOKS_SEEN = 0.55
+# Below this, Twilight makes up too much of a lit spot to tell how far it is dimmed.
+TOO_FAINT = 0.04
+SWEEP_POSES = [
+    {"name": name, "at": at, "aim": aim, "spacing": SWEEP_SPACING}
+    for name, at, aim in [
+        ("middle, looking left", (640, 400), LEFT),
+        ("below, looking up and left", (600, 620), 225),
+        ("right, looking down and left", (860, 300), 135),
+        ("inside the corner, looking right", (300, 300), RIGHT),
+    ]
+]
+
+
 def start(logs, part, size, position, poses, *options):
     environment = os.environ | {"PROBE_PART": part, "PROBE_POSES": json.dumps(poses)}
     with (logs / f"{part}.log").open("w") as output:
@@ -111,6 +131,7 @@ def play(logs):
     )
     # Only now, because it hosts too.
     run_together(logs, ("alone", SCALED_WINDOW, (40, 60), EDGE_POSES, "--host"))
+    run_together(logs, ("sweeper", (1152, 648), (40, 60), SWEEP_POSES, "--host"))
 
 
 def read_log(logs, part):
@@ -193,12 +214,45 @@ def problems_in_scaled_window(logs):
     return problems
 
 
+def problems_in_sweep(logs):
+    reports, problems = read_log(logs, "sweeper")
+    if len(reports) != len(SWEEP_POSES):
+        return [*problems, "the sweep did not finish"]
+
+    for report in reports:
+        spots = {tuple(spot["at"]): spot for spot in report["spots"]}
+        for rule in ("exposed", "seen"):
+            answers = {at: spot[rule] for at, spot in spots.items()}
+            if min(list(answers.values()).count(answer) for answer in (True, False)) < 100:
+                problems.append(f"too few spots to judge {rule}: {report['pose']}")
+            wrong = [at for at, spot in spots.items()
+                     if looks(rule, spot) not in (answers[at], None) and not is_at_edge(at, answers)]
+            if wrong:
+                problems.append(f"the rules and the picture disagree on {rule} at {len(wrong)} of {len(spots)} spots, "
+                                f"first {wrong[0]}: {report['pose']}")
+    return problems
+
+
+def looks(rule, spot):
+    """What the picture says, or None where it cannot tell."""
+    unlimited = spot["without_line_of_sight"]
+    if rule == "exposed" or unlimited <= LOOKS_LIT:
+        return unlimited > LOOKS_LIT
+    return None if unlimited < TOO_FAINT else spot["brightness"] / unlimited > LOOKS_SEEN
+
+
+def is_at_edge(at, answers):
+    """Whether the rules give another answer close by."""
+    steps = range(-SOFT_EDGE, SOFT_EDGE + 1, SWEEP_SPACING)
+    return any(answers.get((at[0] + x, at[1] + y), answers[at]) != answers[at] for x in steps for y in steps)
+
+
 def main():
     subprocess.run(["dotnet", "build", "--verbosity", "quiet", "-nologo"], cwd=PROJECT, check=True)
     logs = Path(tempfile.mkdtemp(prefix="raidiance-visibility-"))
     try:
         play(logs)
-        problems = problems_between_players(logs) + problems_in_scaled_window(logs)
+        problems = problems_between_players(logs) + problems_in_scaled_window(logs) + problems_in_sweep(logs)
     except subprocess.TimeoutExpired:
         problems = ["gave up waiting for the game to stop"]
 
@@ -206,7 +260,8 @@ def main():
         print("FAILED", *problems, f"Logs: {logs}", sep="\n- ")
         return 1
     shutil.rmtree(logs)
-    print(f"Passed with {len(POSES)} poses and {len(EDGE_POSES)} in a scaled window")
+    print(f"Passed with {len(POSES)} poses and {len(EDGE_POSES)} in a scaled window, "
+          f"and a sweep from {len(SWEEP_POSES)} viewpoints")
     return 0
 
 
