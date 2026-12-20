@@ -58,6 +58,7 @@ public partial class Game : Node
         Multiplayer.MultiplayerPeer = peer;
         LevelOverseer = new LevelOverseer(new LevelSurroundings(this));
         _raiders.SpawnPartyAsItJoins();
+        AddChild(new SteadyHurt { Name = nameof(SteadyHurt), LevelOverseer = LevelOverseer });
 
         if (OS.IsDebugBuild())
         {

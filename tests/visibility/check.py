@@ -39,7 +39,8 @@ def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None, unlit
     }
 
 
-# The test Room's Light Source stands at (512, 384) and reaches 384 px.
+# The test Room's always-on Light Source stands at (512, 384) and reaches 384 px. The switchable one at
+# (640, 240) is off and only casts Shadow; the cone from the wall shines east of the divider.
 POINTS = {
     "lit floor": (420, 590),
     "wall top": (376, 500),
@@ -99,11 +100,13 @@ SWEEP_POSES = [
         ("below, looking up and left", (600, 620), 225),
         ("right, looking down and left", (860, 300), 135),
         ("inside the corner, looking right", (300, 300), RIGHT),
+        # Up at the cone from the north wall.
+        ("east, looking up", (1000, 340), UP),
     ]
 ]
 
 
-# East of the divider, where the test Room's Light Source does not reach, so that all Light comes from Shots.
+# Low down east of the divider, where none of the test Room's Light Sources reach, so that all Light comes from Shots.
 VOLLEY_POSES = [{
     "name": "five Raiders fire at the same wall",
     "at": (990, 552),

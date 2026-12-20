@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://src/Levels/Floor.cs" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/wall.tscn" id="2"]
 [ext_resource type="Script" path="res://src/Levels/Level.cs" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/light_source.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/standing_light_source.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/wall_light_source.tscn" id="9"]
 [ext_resource type="Script" path="res://src/Levels/Walls.cs" id="5"]
 [ext_resource type="TileSet" path="res://scenes/level_tiles.tres" id="6"]
 [ext_resource type="Shader" path="res://src/Levels/wall_front.gdshader" id="7"]
@@ -69,11 +70,29 @@ SizeInTiles = Vector2i(2, 2)
 position = Vector2(1056, 480)
 SizeInTiles = Vector2i(3, 1)
 
-[node name="LightSource" parent="." instance=ExtResource("4")]
+[node name="LightSources" type="Node2D" parent="."]
+
+[node name="AlwaysOn" parent="LightSources" instance=ExtResource("4")]
 position = Vector2(512, 384)
 ReachInTiles = 12.0
 HurtRadiusInTiles = 3.0
 HurtPerSecondAtCentre = 10.0
+
+[node name="Switchable" parent="LightSources" instance=ExtResource("4")]
+position = Vector2(640, 240)
+ReachInTiles = 5.0
+HurtRadiusInTiles = 2.0
+HurtPerSecondAtCentre = 4.0
+IsSwitchable = true
+IsOn = false
+
+[node name="ConeFromWall" parent="LightSources" instance=ExtResource("9")]
+position = Vector2(1040, 36)
+rotation = 1.5707964
+ReachInTiles = 8.0
+HurtRadiusInTiles = 7.0
+HurtPerSecondAtCentre = 2.0
+WidthInDegrees = 90.0
 
 [node name="Dummies" type="Node2D" parent="."]
 

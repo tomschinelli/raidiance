@@ -3,11 +3,26 @@ using Raidiance.Sight;
 
 namespace Raidiance.Levels;
 
-/// <summary>Fixed, always on and shining all round.</summary>
+/// <summary>
+/// Placed in a Level and set up there: how far it reaches and hurts, whether it is on at the start and can
+/// be switched, and whether it shines all round or as a cone the way it is turned. It never runs out and
+/// cannot be destroyed. Whether it stands in the Room or is set into a wall is up to its scene: a standing
+/// one has a body that blocks.
+/// </summary>
 [Tool]
 public partial class LightSource : PointLight2D, ILightSource
 {
+    // How far the sides of a cone fade on the screen, around the sharp edge the rules use.
+    private const float ConeSoftnessInDegrees = 4;
+    private const int ConeTextureSize = 256;
+    private static readonly Color ConeOutline = new(1, 0.85f, 0.6f, 0.6f);
+
+    [Export] private GradientTexture2D _falloff = null!;
+    [Export] private AnimatedSprite2D? _look;
+
     private float _reachInTiles = 1;
+    private float _widthInDegrees = 360;
+    private bool _isOn = true;
 
     [Export]
     public float ReachInTiles
@@ -16,24 +31,120 @@ public partial class LightSource : PointLight2D, ILightSource
         set
         {
             _reachInTiles = value;
-            if (IsNodeReady())
-            {
-                Resize();
-            }
+            Refresh();
         }
     }
 
+    /// <summary>Zero for one that only reveals.</summary>
     [Export] public float HurtRadiusInTiles { get; private set; }
 
     [Export] public float HurtPerSecondAtCentre { get; private set; }
 
-    public Vector2 Centre => GlobalPosition;
-
-    public override void _Ready()
+    /// <summary>All round at 360; less makes a cone that faces the way it is turned.</summary>
+    [Export(PropertyHint.Range, "1,360,1")]
+    public float WidthInDegrees
     {
-        AddToGroup(Groups.LightSources);
-        Resize();
+        get => _widthInDegrees;
+        set
+        {
+            _widthInDegrees = value;
+            Refresh();
+        }
     }
 
-    private void Resize() => TextureScale = 2 * Tiles.ToPixels(ReachInTiles) / Texture.GetWidth();
+    /// <summary>Whether a Raider can switch it; one that cannot is always on.</summary>
+    [Export] public bool IsSwitchable { get; private set; }
+
+    /// <summary>Set in the Level for the start; only Light Sources that are on count for the rules.</summary>
+    [Export]
+    public bool IsOn
+    {
+        get => _isOn;
+        set
+        {
+            _isOn = value;
+            Refresh();
+        }
+    }
+
+    public Vector2 Centre => GlobalPosition;
+
+    public float Facing => GlobalRotation;
+
+    public override void _Ready() => Refresh();
+
+    public override void _Draw()
+    {
+        // The editor shows the Light all round, so that the scene does not keep a texture made for the cone.
+        if (!Engine.IsEditorHint() || WidthInDegrees >= 360)
+        {
+            return;
+        }
+
+        var reach = Tiles.ToPixels(ReachInTiles);
+        var half = Mathf.DegToRad(WidthInDegrees / 2);
+        DrawLine(Vector2.Zero, Vector2.FromAngle(-half) * reach, ConeOutline);
+        DrawLine(Vector2.Zero, Vector2.FromAngle(half) * reach, ConeOutline);
+        DrawArc(Vector2.Zero, reach, -half, half, pointCount: 32, ConeOutline);
+    }
+
+    private void Refresh()
+    {
+        if (!IsNodeReady())
+        {
+            return;
+        }
+
+        QueueRedraw();
+        if (Engine.IsEditorHint())
+        {
+            return;
+        }
+
+        Texture = WidthInDegrees >= 360 ? _falloff : Cone();
+        TextureScale = 2 * Tiles.ToPixels(ReachInTiles) / Texture.GetWidth();
+        Enabled = IsOn;
+        if (IsOn)
+        {
+            AddToGroup(Groups.LightSources);
+        }
+        else
+        {
+            RemoveFromGroup(Groups.LightSources);
+        }
+
+        if (_look is not null)
+        {
+            _look.Modulate = IsOn ? Colors.White : Colors.DimGray;
+            if (IsOn)
+            {
+                _look.Play();
+            }
+            else
+            {
+                _look.Pause();
+            }
+        }
+    }
+
+    /// <summary>The same falloff as all round, cut to the width with a soft edge.</summary>
+    private ImageTexture Cone()
+    {
+        var image = Image.CreateEmpty(ConeTextureSize, ConeTextureSize, useMipmaps: false, Image.Format.Rgba8);
+        var half = Mathf.DegToRad(WidthInDegrees / 2);
+        var soft = Mathf.DegToRad(ConeSoftnessInDegrees);
+        for (var x = 0; x < ConeTextureSize; x++)
+        {
+            for (var y = 0; y < ConeTextureSize; y++)
+            {
+                // From the centre, where the edge of the reach is 1.
+                var offset = (new Vector2(x, y) + Vector2.One / 2) / ConeTextureSize * 2 - Vector2.One;
+                var colour = _falloff.Gradient.Sample(offset.Length());
+                colour.A *= Mathf.Clamp((half + soft / 2 - Mathf.Abs(offset.Angle())) / soft, 0, 1);
+                image.SetPixel(x, y, colour);
+            }
+        }
+
+        return ImageTexture.CreateFromImage(image);
+    }
 }

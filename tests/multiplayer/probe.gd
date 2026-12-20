@@ -110,4 +110,6 @@ func report(raiders: Array[Node]) -> void:
 		"raiders": positions,
 		"shots": shots,
 		"dummy_hurt": dummy().HurtTaken,
+		# Stands inside the Hurt Radius of the cone from the wall.
+		"lit_dummy_hurt": game.get_node("TestRoom/Dummies/Beside").HurtTaken,
 	}))

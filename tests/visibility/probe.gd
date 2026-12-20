@@ -142,7 +142,8 @@ func open_spots(spacing: int, within := Rect2(-1e9, -1e9, 2e9, 2e9)) -> Array[Ve
 	var taken: Array[Rect2] = []
 	for wall in room.get_node("Walls").get_children():
 		taken.append(Rect2(wall.position, wall.SizeInTiles * 32).grow(1))
-	taken.append(Rect2(room.get_node("LightSource").position, Vector2.ZERO).grow(14))
+	for light in room.get_node("LightSources").get_children():
+		taken.append(Rect2(light.position, Vector2.ZERO).grow(14))
 	var spots: Array[Vector2] = []
 	var size: Vector2i = room.get_node("Floor").SizeInTiles * 32
 	for x in range(0, size.x, spacing):
@@ -200,7 +201,7 @@ func volley() -> void:
 			})
 		spotter.position = to_vector(pose.parked)
 		report({"pose": "%s, picture %d" % [pose.name, picture_number + 1], "spots": spots,
-			"weapon_lights": get_tree().get_nodes_in_group("light_sources").size() - 1})
+			"weapon_lights": weapon_lights()})
 		get_tree().paused = false
 		await get_tree().create_timer(BETWEEN_VOLLEY_PICTURES).timeout
 	Input.action_release("fire")
@@ -208,6 +209,12 @@ func volley() -> void:
 	# Godot reports a sound that still plays at exit as leaked.
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	get_tree().quit()
+
+
+func weapon_lights() -> int:
+	var placed: Node = game.get_node("TestRoom/LightSources")
+	return get_tree().get_nodes_in_group("light_sources").filter(
+		func(light: Node) -> bool: return not placed.is_ancestor_of(light)).size()
 
 
 # Leaves only walls to limit what the Raider sees, so that it does not matter where the real mouse is.

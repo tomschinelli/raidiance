@@ -120,6 +120,11 @@ def problems_in(players):
 
     problems += problems_with_shots(reports, ids)
 
+    for part in PARTS:
+        if part != "leaver":
+            expect(reports[part][-1]["lit_dummy_hurt"] > 0,
+                   f"{part} never saw Light from a placed Light Source hurt the dummy inside its Hurt Radius")
+
     for part, player in players.items():
         errors = [line for line in player.lines() if "ERROR" in line]
         expect(not errors, f"{part} logged {len(errors)} errors, first: {errors[:1]}")
