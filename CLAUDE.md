@@ -49,6 +49,8 @@ The code is the source of truth. Markdown holds only what the code cannot say: a
 
 Issues live in GitHub Issues (`tomschinelli/raidiance`) via the `gh` CLI; every issue gets exactly one GitHub issue type (Spec, Epic, Feature, Bug, Task, Idea, Spike, Design, Art) and no type labels. See `docs/agents/issue-tracker.md`.
 
+**When `/implement` starts a ticket, move it to `In Progress` on the project board** before the first edit, with the commands under **Project board** in `docs/agents/issue-tracker.md`. New issues go on the board as `Todo`.
+
 ### Triage labels
 
 Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.

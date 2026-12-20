@@ -45,6 +45,21 @@ Follow the sections of the matching template in `.github/ISSUE_TEMPLATE/` (use t
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
+## Project board
+
+Open issues sit on the user project [raidiance](https://github.com/users/tomschinelli/projects/1) (number `1`, owner `tomschinelli`), whose **Status** is `Todo`, `In Progress` or `Done`. GitHub moves an issue to `Done` when it closes and adds sub-issues of issues already on the board; put any other new issue there yourself.
+
+- **Set a Status**: `item-add` returns the issue's item, also when it is already on the board.
+
+  ```sh
+  item=$(gh project item-add 1 --owner tomschinelli --url https://github.com/tomschinelli/raidiance/issues/<n> --format json --jq .id)
+  gh project item-edit --id "$item" --project-id PVT_kwHOAHFT0M4BwkOu --field-id PVTSSF_lAHOAHFT0M4BwkOuzhuf9rI --single-select-option-id <option>
+  ```
+
+  Options: `Todo` = `f75ad846`, `In Progress` = `47fc9ee4`, `Done` = `98236657`.
+- **New issue**: set it to `Todo`.
+- **`/implement` starts a ticket**: set it to `In Progress` right after reading it, before the first edit. `/implement-spec` does this for each ticket it hands to an implementer.
+
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
