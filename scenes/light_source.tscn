@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/Levels/LightSource.cs" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/always_on_light_source/always_on_light_source.tres" id="2"]
 
 [sub_resource type="Gradient" id="falloff"]
 interpolation_mode = 2
@@ -24,3 +25,8 @@ shadow_filter = 1
 shadow_filter_smooth = 1.5
 texture = SubResource("light")
 script = ExtResource("1")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2")
+animation = &"burning"
+autoplay = "burning"

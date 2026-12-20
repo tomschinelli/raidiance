@@ -1,0 +1,61 @@
+{
+  "always_on_light_source/always_on_light_source.aseprite": {
+    "exports": "animations",
+    "size": [
+      32,
+      32
+    ],
+    "animations": [
+      "burning"
+    ],
+    "fingerprint": "5f80494926799aa2f22c24ea1a41f65ccaaaf0353ccfb05da5d6246b9c6d1a05"
+  },
+  "floor/floor.aseprite": {
+    "exports": "picture",
+    "size": [
+      192,
+      64
+    ],
+    "fingerprint": "867d645cfed61edf357bfd090e2e7d94d58e31874c5e79340093eb222caa1213"
+  },
+  "palette.aseprite": {
+    "exports": "nothing",
+    "size": [
+      8,
+      4
+    ],
+    "fingerprint": "b67eb5f0d4fdea3b5935b62e75af7601811e6517e8e9d7e01d37a65771628ac3"
+  },
+  "raider/raider.aseprite": {
+    "exports": "animations",
+    "size": [
+      48,
+      48
+    ],
+    "animations": [
+      "legs_stand",
+      "legs_walk",
+      "hold",
+      "fire",
+      "carry",
+      "drag",
+      "revive",
+      "downed"
+    ],
+    "layers": [
+      "colour"
+    ],
+    "fingerprint": "d9320b66481989d4f2d8d8210c8763657d776adf971e275b3db656912a32d051"
+  },
+  "walls/walls.aseprite": {
+    "exports": "wall tiles",
+    "size": [
+      96,
+      64
+    ],
+    "layers": [
+      "front"
+    ],
+    "fingerprint": "4168ffd2afb930fa71066669ef335cfc5bd50fd983ff4994d722ac273493f210"
+  }
+}

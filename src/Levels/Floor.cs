@@ -1,15 +1,24 @@
+using System;
 using Godot;
 
 namespace Raidiance.Levels;
 
-/// <summary>A placeholder floor; its checks make movement visible.</summary>
+/// <summary>Any floor tile fits beside any other, so they are picked at random, the same way every time.</summary>
 [Tool]
 public partial class Floor : Node2D
 {
-    // Godot applies at most 15 lights to anything drawn as one piece, so the floor is drawn in small ones.
-    private const int PatchSizeInTiles = 5;
+    private const int FloorSource = 1;
+    private const int PlainRow = 0;
+    private const int LooseDetailsRow = 1;
+    private const int TilesPerRow = 6;
+    private const int TilesPerLooseDetail = 14;
+
+    private readonly TileLayer _plain = new();
+    private readonly TileLayer _looseDetails = new();
 
     private Vector2I _sizeInTiles = Vector2I.One;
+
+    [Export] private TileSet _tiles = null!;
 
     [Export]
     public Vector2I SizeInTiles
@@ -20,27 +29,38 @@ public partial class Floor : Node2D
             _sizeInTiles = value;
             if (IsNodeReady())
             {
-                LayPatches();
+                LayTiles();
             }
         }
     }
 
-    public override void _Ready() => LayPatches();
-
-    private void LayPatches()
+    public override void _Ready()
     {
-        foreach (var patch in GetChildren())
+        foreach (var layer in new[] { _plain, _looseDetails })
         {
-            patch.QueueFree();
+            layer.TileSet = _tiles;
+            AddChild(layer);
         }
 
-        var whole = new Rect2I(Vector2I.Zero, SizeInTiles);
-        for (var x = 0; x < SizeInTiles.X; x += PatchSizeInTiles)
+        LayTiles();
+    }
+
+    private void LayTiles()
+    {
+        _plain.Clear();
+        _looseDetails.Clear();
+
+        var random = new Random(Seed: 1);
+        for (var x = 0; x < SizeInTiles.X; x++)
         {
-            for (var y = 0; y < SizeInTiles.Y; y += PatchSizeInTiles)
+            for (var y = 0; y < SizeInTiles.Y; y++)
             {
-                var patch = new Rect2I(x, y, PatchSizeInTiles, PatchSizeInTiles);
-                AddChild(new FloorPatch { Area = patch.Intersection(whole) });
+                var cell = new Vector2I(x, y);
+                _plain.SetCell(cell, FloorSource, new Vector2I(random.Next(TilesPerRow), PlainRow));
+                if (random.Next(TilesPerLooseDetail) == 0)
+                {
+                    _looseDetails.SetCell(cell, FloorSource, new Vector2I(random.Next(TilesPerRow), LooseDetailsRow));
+                }
             }
         }
     }

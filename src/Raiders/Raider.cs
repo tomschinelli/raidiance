@@ -10,7 +10,12 @@ namespace Raidiance.Raiders;
 /// </summary>
 public partial class Raider : CharacterBody2D, ICharacter
 {
+    private static readonly StringName Standing = "legs_stand";
+    private static readonly StringName Walking = "legs_walk";
+
     [Export] private Node2D _figure = null!;
+    [Export] private TintedSprite _legs = null!;
+    [Export] private TintedSprite _upperBody = null!;
     [Export] private Camera2D _camera = null!;
     [Export] private PackedScene _lineOfSightScene = null!;
 
@@ -18,6 +23,7 @@ public partial class Raider : CharacterBody2D, ICharacter
     private LineOfSight? _lineOfSight;
     private Vector2 _shownPosition;
     private float _shownAim;
+    private float _shownLegsDirection;
 
     /// <summary>The direction it faces according to the host, in radians.</summary>
     [Export] public float Aim { get; private set; }
@@ -28,6 +34,9 @@ public partial class Raider : CharacterBody2D, ICharacter
 
     public bool IsLightAverse => false;
 
+    /// <summary>Which of the <see cref="RaiderColours"/> it wears.</summary>
+    public int ColourNumber { get; private set; }
+
     private long PlayerId { get; set; }
 
     private bool IsOwn => PlayerId == Multiplayer.GetUniqueId();
@@ -35,11 +44,12 @@ public partial class Raider : CharacterBody2D, ICharacter
     // The same for everyone, because messages find their Raider by its path.
     public static string NameFor(long playerId) => playerId.ToString();
 
-    public void Prepare(long playerId, Vector2 position)
+    public void Prepare(long playerId, Vector2 position, int colourNumber)
     {
         PlayerId = playerId;
         Name = NameFor(playerId);
         Position = position;
+        ColourNumber = colourNumber;
         _controls = new RaiderControls(playerId);
     }
 
@@ -48,6 +58,8 @@ public partial class Raider : CharacterBody2D, ICharacter
         AddToGroup(Groups.Characters);
         _shownPosition = GlobalPosition;
         _shownAim = Aim;
+        _shownLegsDirection = Aim;
+        _legs.Tint = _upperBody.Tint = RaiderColours.Get(ColourNumber);
         _camera.Enabled = IsOwn;
 
         if (IsOwn)
@@ -95,8 +107,16 @@ public partial class Raider : CharacterBody2D, ICharacter
         }
 
         _figure.GlobalPosition = _shownPosition;
-        _figure.GlobalRotation = _shownAim;
+        _upperBody.GlobalRotation = _shownAim;
+        ShowLegs((float)delta);
         _lineOfSight?.LookFrom(_shownPosition, _shownAim);
+    }
+
+    private void ShowLegs(float seconds)
+    {
+        _shownLegsDirection = Smoothing.Angle(_shownLegsDirection, Legs.Direction(Velocity, _shownAim), seconds);
+        _legs.GlobalRotation = _shownLegsDirection;
+        _legs.Play(Legs.IsWalking(Velocity) ? Walking : Standing);
     }
 
     // Sent every physics tick, so a lost message is made up for by the next one.
