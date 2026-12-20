@@ -47,3 +47,6 @@ desktop.ini
 
 # JetBrains run configurations
 .run/
+
+# Python
+__pycache__/
