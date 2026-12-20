@@ -77,10 +77,11 @@ func sweep() -> void:
 	while raiders().is_empty():
 		await get_tree().process_frame
 	var viewer := raider_of("host")
-	var other: Node2D = game.get_node("RaiderSpawner").spawn([SECOND_PLAYER, viewer.position])
+	var other: Node2D = game.get_node("RaiderSpawner").spawn([SECOND_PLAYER, viewer.position, 1])
 	var view := game.get_node("LevelOverseerView")
 	viewer.get_node("Figure").hide()
 	other.get_node("Figure").hide()
+	lay_even_floor()
 	for pose in poses:
 		viewer.position = to_vector(pose.at)
 		aim = Vector2.from_angle(deg_to_rad(pose.aim))
@@ -103,13 +104,25 @@ func sweep() -> void:
 	get_tree().quit()
 
 
+# Brightness tells where Light reaches only on a floor without joints, cracks and rubble.
+func lay_even_floor() -> void:
+	var room := game.get_node("TestRoom")
+	var floor_art: Node2D = room.get_node("Floor")
+	var size := Vector2(floor_art.SizeInTiles * 32)
+	var even := Polygon2D.new()
+	even.color = Color(0.36, 0.38, 0.44)
+	even.polygon = PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
+	floor_art.add_sibling(even)
+	floor_art.hide()
+
+
 # Everywhere on the floor that no wall or Light Source is drawn over.
 func open_spots(spacing: int) -> Array[Vector2]:
 	var room := game.get_node("TestRoom")
 	var taken: Array[Rect2] = []
 	for wall in room.get_node("Walls").get_children():
 		taken.append(Rect2(wall.position, wall.SizeInTiles * 32).grow(1))
-	taken.append(Rect2(room.get_node("LightSource").position, Vector2.ZERO).grow(10))
+	taken.append(Rect2(room.get_node("LightSource").position, Vector2.ZERO).grow(14))
 	var spots: Array[Vector2] = []
 	var size: Vector2i = room.get_node("Floor").SizeInTiles * 32
 	for x in range(0, size.x, spacing):

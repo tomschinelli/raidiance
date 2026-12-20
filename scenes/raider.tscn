@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://src/Raiders/Raider.cs" id="1"]
 [ext_resource type="Material" path="res://src/Sight/character.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/line_of_sight.tscn" id="3"]
+[ext_resource type="SpriteFrames" path="res://art/raider/raider.tres" id="4"]
+[ext_resource type="SpriteFrames" path="res://art/raider/raider_colour.tres" id="5"]
+[ext_resource type="Script" path="res://src/Raiders/TintedSprite.cs" id="6"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 14.0
@@ -14,13 +17,18 @@ properties/0/replication_mode = 1
 properties/1/path = NodePath(".:Aim")
 properties/1/spawn = true
 properties/1/replication_mode = 1
+properties/2/path = NodePath(".:velocity")
+properties/2/spawn = true
+properties/2/replication_mode = 1
 
-[node name="Raider" type="CharacterBody2D" node_paths=PackedStringArray("_figure", "_camera")]
+[node name="Raider" type="CharacterBody2D" node_paths=PackedStringArray("_figure", "_legs", "_upperBody", "_camera")]
 collision_layer = 2
 collision_mask = 3
 motion_mode = 1
 script = ExtResource("1")
 _figure = NodePath("Figure")
+_legs = NodePath("Figure/Legs")
+_upperBody = NodePath("Figure/UpperBody")
 _camera = NodePath("Camera")
 _lineOfSightScene = ExtResource("3")
 
@@ -30,15 +38,29 @@ shape = SubResource("body")
 [node name="Figure" type="Node2D" parent="."]
 material = ExtResource("2")
 
-[node name="Body" type="Polygon2D" parent="Figure"]
+[node name="Legs" type="AnimatedSprite2D" parent="Figure" node_paths=PackedStringArray("_colourLayer")]
 use_parent_material = true
-color = Color(0.35, 0.75, 0.95, 1)
-polygon = PackedVector2Array(14, 0, 12.9, 5.4, 9.9, 9.9, 5.4, 12.9, 0, 14, -5.4, 12.9, -9.9, 9.9, -12.9, 5.4, -14, 0, -12.9, -5.4, -9.9, -9.9, -5.4, -12.9, 0, -14, 5.4, -12.9, 9.9, -9.9, 12.9, -5.4)
+sprite_frames = ExtResource("4")
+animation = &"legs_stand"
+script = ExtResource("6")
+_colourLayer = NodePath("Colour")
 
-[node name="Gun" type="Polygon2D" parent="Figure"]
+[node name="Colour" type="AnimatedSprite2D" parent="Figure/Legs"]
 use_parent_material = true
-color = Color(0.85, 0.95, 1, 1)
-polygon = PackedVector2Array(4, -3, 20, -3, 20, 3, 4, 3)
+sprite_frames = ExtResource("5")
+animation = &"legs_stand"
+
+[node name="UpperBody" type="AnimatedSprite2D" parent="Figure" node_paths=PackedStringArray("_colourLayer")]
+use_parent_material = true
+sprite_frames = ExtResource("4")
+animation = &"hold"
+script = ExtResource("6")
+_colourLayer = NodePath("Colour")
+
+[node name="Colour" type="AnimatedSprite2D" parent="Figure/UpperBody"]
+use_parent_material = true
+sprite_frames = ExtResource("5")
+animation = &"hold"
 
 [node name="Camera" type="Camera2D" parent="."]
 enabled = false

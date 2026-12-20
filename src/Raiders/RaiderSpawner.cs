@@ -30,7 +30,7 @@ public partial class RaiderSpawner : MultiplayerSpawner
 
     private void SpawnRaider(long playerId)
     {
-        Spawn(new Godot.Collections.Array { playerId, FindFreeSpot() });
+        Spawn(new Godot.Collections.Array { playerId, FindFreeSpot(), FindFreeColour() });
     }
 
     private void RemoveRaider(long playerId)
@@ -38,12 +38,15 @@ public partial class RaiderSpawner : MultiplayerSpawner
         GetNode(SpawnPath).GetNode(Raider.NameFor(playerId)).QueueFree();
     }
 
-    private Node CreateRaider(Godot.Collections.Array playerIdAndPosition)
+    private Node CreateRaider(Godot.Collections.Array prepared)
     {
         var raider = _raiderScene.Instantiate<Raider>();
-        raider.Prepare(playerIdAndPosition[0].AsInt64(), playerIdAndPosition[1].AsVector2());
+        raider.Prepare(prepared[0].AsInt64(), prepared[1].AsVector2(), prepared[2].AsInt32());
         return raider;
     }
+
+    private int FindFreeColour() => RaiderColours.LeastWorn(
+        [.. GetNode(SpawnPath).GetChildren().Cast<Raider>().Select(raider => raider.ColourNumber)]);
 
     private Vector2 FindFreeSpot() =>
         SpotsAroundStart().Where(IsFree).DefaultIfEmpty(_start.GlobalPosition).First();

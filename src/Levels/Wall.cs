@@ -1,13 +1,13 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace Raidiance.Levels;
 
-/// <summary>A placeholder wall whose position is its top left corner.</summary>
+/// <summary>What a wall blocks. Its position is its top left corner, and <see cref="Walls"/> draws it.</summary>
 [Tool]
 public partial class Wall : StaticBody2D
 {
-    private static readonly Color Color = new(0.62f, 0.64f, 0.7f);
-
     private Vector2I _sizeInTiles = Vector2I.One;
 
     [Export] private CollisionShape2D _collision = null!;
@@ -27,11 +27,14 @@ public partial class Wall : StaticBody2D
         }
     }
 
+    public IEnumerable<Vector2I> Cells =>
+        from x in Enumerable.Range(0, SizeInTiles.X)
+        from y in Enumerable.Range(0, SizeInTiles.Y)
+        select (Vector2I)(Position / Tiles.PixelsPerTile).Round() + new Vector2I(x, y);
+
     private Vector2 Size => SizeInTiles * Tiles.PixelsPerTile;
 
     public override void _Ready() => Resize();
-
-    public override void _Draw() => DrawRect(new Rect2(Vector2.Zero, Size), Color);
 
     private void Resize()
     {
@@ -43,6 +46,5 @@ public partial class Wall : StaticBody2D
             // Only the far sides block, so the top of a wall stays visible from where it is seen or lit.
             CullMode = OccluderPolygon2D.CullModeEnum.CounterClockwise,
         };
-        QueueRedraw();
     }
 }

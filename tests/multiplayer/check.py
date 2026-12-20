@@ -126,6 +126,9 @@ def problems_in(players):
 
 def main():
     subprocess.run(["dotnet", "build", "--verbosity", "quiet", "-nologo"], cwd=PROJECT, check=True)
+    # A fresh clone has none of the art imported yet, and running the game does not import it.
+    subprocess.run([shutil.which("godot"), "--headless", "--path", str(PROJECT), "--import"],
+                   capture_output=True, check=True)
     logs = Path(tempfile.mkdtemp(prefix="raidiance-multiplayer-"))
     players = {}
     try:
