@@ -131,16 +131,19 @@ public partial class Raider : CharacterBody2D, ICharacter
 
     private void OfferUse()
     {
-        // Only the own Raider has a prompt; once the connection has ended, another may count as own.
+        // Not IsOwn: once the connection to the host has ended, this computer takes the host's id, so the
+        // host's Raider would count as own too. Only the Raider that was own from the start has a prompt.
         if (_usePrompt is null)
         {
             return;
         }
 
-        _usePrompt.Show(Reach.Choose(GlobalPosition, Usables()));
-        if (Input.IsActionJustPressed("use"))
+        var chosen = UseRange.Choose(GlobalPosition, Usables());
+        _usePrompt.PointAt(chosen);
+        // The host is told which thing was prompted, so that E acts on that one and no other.
+        if (chosen is Node thing && Input.IsActionJustPressed("use"))
         {
-            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use);
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use, thing.GetPath());
         }
     }
 
@@ -162,13 +165,17 @@ public partial class Raider : CharacterBody2D, ICharacter
         }
     }
 
-    // The host chooses again from where it has the Raider, so that the thing in reach is what it decides.
+    // The host's own E press arrives here too, with the host's id as the sender.
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void Use()
+    private void Use(NodePath prompted)
     {
-        if (Multiplayer.IsServer() && _controls.MayUse(Multiplayer.GetRemoteSenderId()))
+        if (Multiplayer.IsServer()
+            && _controls.MayUse(Multiplayer.GetRemoteSenderId())
+            && GetNodeOrNull(prompted) is IUsable thing and Node node
+            && node.IsInGroup(Groups.Usables)
+            && UseRange.MayStillUse(GlobalPosition, thing))
         {
-            Reach.Choose(GlobalPosition, Usables())?.Use();
+            thing.Use();
         }
     }
 

@@ -3,7 +3,7 @@ using Godot;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// A small "E" and what it would do, beside the one thing in the own Raider's reach. Drawn over everything,
+/// A small "E" and what it would do, beside the one thing in the own Raider's use range. Drawn over everything,
 /// Darkness included.
 /// </summary>
 public partial class UsePrompt : CanvasLayer
@@ -35,8 +35,8 @@ public partial class UsePrompt : CanvasLayer
         AddChild(_drawing);
     }
 
-    /// <summary>Nothing hides the prompt.</summary>
-    public void Show(IUsable? thing)
+    /// <summary>Shows the prompt beside the thing, or hides it when there is nothing to point at.</summary>
+    public void PointAt(IUsable? thing)
     {
         var usage = thing?.Offers;
         if (thing is not null)
