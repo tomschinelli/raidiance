@@ -20,7 +20,7 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 
 - **Tests**: `dotnet test`. They cover the rules that need no scene.
 - **Multiplayer check**: `python tests/multiplayer/check.py`. Plays a scripted session with several instances and fails on any logged error. Run it after changing networking, spawning, movement or scenes. CI runs it too.
-- **Visibility check**: `python tests/visibility/check.py`. Checks on the drawn picture what two players see of each other, that the host's rules agree with it there and across the whole test Room, and that Line of Sight lines up with the walls in a stretched and zoomed window. Leave the keyboard alone while its windows are open. Run it after changing Light, Line of Sight, their rules, shaders, window stretch, camera zoom or how characters and walls are drawn; it needs a graphics card, so CI does not run it.
+- **Visibility check**: `python tests/visibility/check.py`. Checks on the drawn picture what two players see of each other, that the host's rules agree with it there and across the whole test Room, and that Line of Sight lines up with the walls in a stretched and zoomed window. Leave the keyboard alone while its windows are open, and run only one at a time on this PC, also when subagents work in parallel. Run it after changing Light, Line of Sight, their rules, shaders, window stretch, camera zoom or how characters and walls are drawn; it needs a graphics card, so CI does not run it.
 - **Looking at pictures**, such as drawing art or checking screenshots: hand the draw, screenshot and look loop to a subagent that returns the file paths and its verdict, so the pictures stay out of the implementing session.
 - **Agreed test seams**: the three checks above. Rules go in the tests, networking in the multiplayer check, anything drawn in the visibility check. Ask only when a ticket needs a fourth.
 - **Art**: `python art/export.py` exports every `.aseprite` template to what the game uses and imports it into Godot. It needs Aseprite, which it finds in Steam. `art/templates.json` lists what each template must keep. A template whose fingerprint no longer matches is Tom's: ask before changing it. After creating or changing an untouched one, store its new fingerprint with `--record <template>`.
@@ -40,6 +40,8 @@ Avoid merge commits. This applies to local branch integration and to merging PRs
 - **Squash** when the branch's commits are messy (WIP, fixups, noise): `gh pr merge --squash`.
 - **Merge commit** only when conflicts are expected and rebasing would mean resolving them commit by commit.
 
+This holds when a skill says "merge" too: `/implement-spec`'s implementers rebase onto the integration branch, and its merger fast-forwards the integration branch to them.
+
 ## Documentation
 
 The code is the source of truth. Markdown holds only what the code cannot say: architecture overviews, the reasons behind decisions (`docs/adr/`), domain language (`GLOSSARY.md`) and conventions like this file. When code needs explaining, make the code clearer: better names, types and structure, or a short comment for a non-obvious *why*. A markdown file that walks through the code goes stale as soon as the code changes.
@@ -53,6 +55,8 @@ Issues live in GitHub Issues (`tomschinelli/raidiance`) via the `gh` CLI; every 
 **When `/implement` starts a ticket, move it to `In Progress` on the project board** before the first edit, with the commands under **Project board** in `docs/agents/issue-tracker.md`. New issues go on the board as `Todo`.
 
 **Before implementing a ticket, check that it fits one session**, with the signs under **Ticket size** in `docs/agents/issue-tracker.md`. If it does not, stop and propose sub-issues instead of starting. A ticket that has sub-issues is a group: implement its sub-issues, not the group.
+
+**To implement a whole group, run `/implement-spec #<group>`.** The group is the spec and its sub-issues are the tickets. It opens one PR whose body closes the group and every sub-issue.
 
 ### Triage labels
 
