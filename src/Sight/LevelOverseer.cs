@@ -29,22 +29,41 @@ public sealed class LevelOverseer(ISurroundings surroundings)
     public float HurtTo(ICharacter character) =>
         character.IsLightAverse ? HurtAt(character.Centre) : 0;
 
+    /// <summary>How much a burst hurts whoever this is, all at once.</summary>
+    public float HurtBy(Burst burst, ICharacter character) =>
+        character.IsLightAverse
+            ? FallOff(burst.Centre, burst.HurtRadiusInTiles, burst.HurtAtCentre, character.Centre)
+            : 0;
+
+    /// <summary>
+    /// The one place that decides who Senses a noise. For now it carries through walls as a plain distance;
+    /// noise that follows openings would replace only this.
+    /// </summary>
+    public bool CanSense(ICharacter listener, NoiseMade noise) =>
+        listener.Centre.DistanceTo(noise.At) <= Tiles.ToPixels(noise.LoudnessInTiles);
+
     private static bool IsInFieldOfView(ICharacter viewer, Vector2 spot)
     {
         var offAim = Vector2.FromAngle(viewer.Aim).AngleTo(spot - viewer.Centre);
         return Mathf.RadToDeg(Mathf.Abs(offAim)) <= viewer.FieldOfViewInDegrees / 2;
     }
 
-    private float HurtFrom(ILightSource light, Vector2 spot)
+    private float HurtFrom(ILightSource light, Vector2 spot) =>
+        IsWithinReach(light, spot) ? FallOff(light.Centre, light.HurtRadiusInTiles, light.HurtPerSecondAtCentre, spot) : 0;
+
+    /// <summary>Strongest at the centre, nothing at the edge of the Hurt Radius, and nothing in Shadow.</summary>
+    private float FallOff(Vector2 centre, float hurtRadiusInTiles, float atCentre, Vector2 spot)
     {
-        var radius = Tiles.ToPixels(light.HurtRadiusInTiles);
-        var distance = light.Centre.DistanceTo(spot);
-        return distance < radius && Reaches(light, spot)
-            ? light.HurtPerSecondAtCentre * (1 - distance / radius)
+        var radius = Tiles.ToPixels(hurtRadiusInTiles);
+        var distance = centre.DistanceTo(spot);
+        return distance < radius && !surroundings.IsLightBlocked(centre, spot)
+            ? atCentre * (1 - distance / radius)
             : 0;
     }
 
     private bool Reaches(ILightSource light, Vector2 spot) =>
-        light.Centre.DistanceTo(spot) <= Tiles.ToPixels(light.ReachInTiles)
-        && !surroundings.IsLightBlocked(light.Centre, spot);
+        IsWithinReach(light, spot) && !surroundings.IsLightBlocked(light.Centre, spot);
+
+    private static bool IsWithinReach(ILightSource light, Vector2 spot) =>
+        light.Centre.DistanceTo(spot) <= Tiles.ToPixels(light.ReachInTiles);
 }

@@ -1,0 +1,95 @@
+using System.Linq;
+using Godot;
+using Raidiance.Levels;
+using Raidiance.Sight;
+
+namespace Raidiance.Weapons;
+
+/// <summary>
+/// Fires Shots straight along its holder's aim for as long as the trigger is held, limited only by its fire
+/// rate. The host fires, decides where each Shot stops and what its burst hurts, and tells everyone.
+/// </summary>
+public partial class Gun : Weapon
+{
+    private const float ShotsPerSecond = 3;
+    // Long enough to expose the shooter to anyone looking their way.
+    private const float FlashSeconds = 0.3f;
+    // About two Rooms, measured in the Level so that zooming the camera does not change it.
+    private const float LoudnessInTiles = 50;
+    private const float BurstHurtRadiusInTiles = 1.5f;
+    private const float BurstHurtAtCentre = 10;
+
+    [Export] private PackedScene _shotScene = null!;
+    [Export] private WeaponLight _flash = null!;
+    [Export] private AudioStreamPlayer2D _bang = null!;
+
+    private readonly Trigger _trigger = new(ShotsPerSecond);
+
+    private ICharacter _holder = null!;
+    private Rid _holderBody;
+    private int _shotsFired;
+
+    public override void _Ready()
+    {
+        _holder = GetParent<ICharacter>();
+        _holderBody = GetParent<CollisionObject2D>().GetRid();
+        _bang.MaxDistance = Tiles.ToPixels(LoudnessInTiles);
+    }
+
+    public override void Hold(bool triggerHeld, float seconds)
+    {
+        if (!_trigger.Fires(triggerHeld, seconds))
+        {
+            return;
+        }
+
+        Rpc(MethodName.Fire, ++_shotsFired, _holder.Centre, _holder.Aim);
+        MakeNoise(new NoiseMade(_holder.Centre, LoudnessInTiles));
+    }
+
+    [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void Fire(int number, Vector2 from, float direction)
+    {
+        _flash.ShineFor(FlashSeconds);
+        _bang.Play();
+        var shot = _shotScene.Instantiate<Shot>();
+        shot.Name = ShotName(number);
+        shot.Prepare(from, direction, _holderBody, Multiplayer.IsServer() ? spot => Burst(number, spot) : null);
+        AddChild(shot);
+        EmitSignalFired();
+    }
+
+    // For everyone but the host, whose own Shot already stopped there.
+    [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ShotStopped(int number, Vector2 spot) => GetNodeOrNull<Shot>(ShotName(number))?.StopAt(spot);
+
+    private void Burst(int number, Vector2 spot)
+    {
+        Rpc(MethodName.ShotStopped, number, spot);
+        var burst = new Burst(spot, BurstHurtRadiusInTiles, BurstHurtAtCentre);
+        foreach (var character in Characters())
+        {
+            if (character is IHurtable hurtable && Rules.HurtBy(burst, character) is > 0 and var hurt)
+            {
+                hurtable.Hurt(hurt);
+            }
+        }
+    }
+
+    private void MakeNoise(NoiseMade noise)
+    {
+        foreach (var character in Characters())
+        {
+            if (character is ISensing listener && Rules.CanSense(character, noise))
+            {
+                listener.Sense(noise);
+            }
+        }
+    }
+
+    private LevelOverseer Rules => Game.Of(this).LevelOverseer!;
+
+    private ICharacter[] Characters() => [.. GetTree().GetNodesInGroup(Groups.Characters).Cast<ICharacter>()];
+
+    private static string ShotName(int number) => $"Shot{number}";
+}

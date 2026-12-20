@@ -10,4 +10,5 @@ public enum PhysicsLayers : uint
     Raiders = 1 << 1,
     CastsShadow = 1 << 2,
     BlocksLineOfSight = 1 << 3,
+    BlocksShots = 1 << 4,
 }

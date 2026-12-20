@@ -61,9 +61,11 @@ public partial class RaiderSpawner : MultiplayerSpawner
 
     private bool IsFree(Vector2 spot)
     {
-        var raiderSized = new PhysicsShapeQueryParameters2D
+        // Freed at once, or a shape still waiting for the garbage collector is reported as leaked at exit.
+        using var circle = new CircleShape2D { Radius = Tiles.ToPixels(SpotRadiusInTiles) };
+        using var raiderSized = new PhysicsShapeQueryParameters2D
         {
-            Shape = new CircleShape2D { Radius = Tiles.ToPixels(SpotRadiusInTiles) },
+            Shape = circle,
             Transform = new Transform2D(0, spot),
             CollisionMask = (uint)(PhysicsLayers.Walls | PhysicsLayers.Raiders),
         };

@@ -13,6 +13,20 @@ public partial class Game : Node
     /// <summary>Only the host has it, because only the host runs the rules.</summary>
     public LevelOverseer? LevelOverseer { get; private set; }
 
+    /// <summary>The Game that this node is part of.</summary>
+    public static Game Of(Node node)
+    {
+        for (var ancestor = node; ancestor is not null; ancestor = ancestor.GetParent())
+        {
+            if (ancestor is Game game)
+            {
+                return game;
+            }
+        }
+
+        throw new System.InvalidOperationException($"{node.GetPath()} is not part of a Game");
+    }
+
     public override void _Ready()
     {
         Multiplayer.ConnectionFailed += () => QuitWith("Could not reach the host");

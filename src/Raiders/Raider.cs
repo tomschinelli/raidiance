@@ -1,6 +1,7 @@
 using Godot;
 using Raidiance.Levels;
 using Raidiance.Sight;
+using Raidiance.Weapons;
 
 namespace Raidiance.Raiders;
 
@@ -12,12 +13,16 @@ public partial class Raider : CharacterBody2D, ICharacter
 {
     private static readonly StringName Standing = "legs_stand";
     private static readonly StringName Walking = "legs_walk";
+    private static readonly StringName Holding = "hold";
+    private static readonly StringName Firing = "fire";
 
     [Export] private Node2D _figure = null!;
     [Export] private TintedSprite _legs = null!;
     [Export] private TintedSprite _upperBody = null!;
     [Export] private Camera2D _camera = null!;
     [Export] private PackedScene _lineOfSightScene = null!;
+    [Export] private Weapon _weapon = null!;
+    [Export] private AudioListener2D _ears = null!;
 
     private RaiderControls _controls = null!;
     private LineOfSight? _lineOfSight;
@@ -61,6 +66,8 @@ public partial class Raider : CharacterBody2D, ICharacter
         _shownLegsDirection = Aim;
         _legs.Tint = _upperBody.Tint = RaiderColours.Get(ColourNumber);
         _camera.Enabled = IsOwn;
+        _weapon.Fired += () => _upperBody.Play(Firing);
+        _upperBody.AnimationFinished += () => _upperBody.Play(Holding);
 
         if (IsOwn)
         {
@@ -68,6 +75,9 @@ public partial class Raider : CharacterBody2D, ICharacter
             _figure.Material = null;
             _lineOfSight = _lineOfSightScene.Instantiate<LineOfSight>();
             AddChild(_lineOfSight);
+            AddChild(new Crosshair { Name = nameof(Crosshair) });
+            // Sounds fade with distance in the Level, which the camera's zoom would change.
+            _ears.MakeCurrent();
         }
     }
 
@@ -76,7 +86,7 @@ public partial class Raider : CharacterBody2D, ICharacter
         if (IsOwn)
         {
             var move = Input.GetVector("move_left", "move_right", "move_up", "move_down");
-            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Steer, move, AimAtMouse());
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Steer, move, AimAtMouse(), Input.IsActionPressed("fire"));
         }
 
         if (Multiplayer.IsServer())
@@ -89,6 +99,7 @@ public partial class Raider : CharacterBody2D, ICharacter
             }
 
             Aim = _controls.Aim;
+            _weapon.Hold(_controls.TriggerHeld, (float)delta);
         }
     }
 
@@ -122,11 +133,11 @@ public partial class Raider : CharacterBody2D, ICharacter
     // Sent every physics tick, so a lost message is made up for by the next one.
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true,
         TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]
-    private void Steer(Vector2 move, float aim)
+    private void Steer(Vector2 move, float aim, bool triggerHeld)
     {
         if (Multiplayer.IsServer())
         {
-            _controls.Steer(Multiplayer.GetRemoteSenderId(), move, aim);
+            _controls.Steer(Multiplayer.GetRemoteSenderId(), move, aim, triggerHeld);
         }
     }
 
