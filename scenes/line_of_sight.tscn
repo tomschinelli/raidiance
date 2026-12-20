@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Sight/LineOfSight.cs" id="1"]
+[ext_resource type="Shader" path="res://src/Sight/field_of_view.gdshader" id="2"]
+[ext_resource type="Shader" path="res://src/Sight/cover.gdshader" id="3"]
+[ext_resource type="Material" path="res://src/Sight/character.tres" id="4"]
+
+[sub_resource type="ShaderMaterial" id="field_of_view"]
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="cover"]
+shader = ExtResource("3")
+
+[sub_resource type="Gradient" id="white"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="light"]
+gradient = SubResource("white")
+
+[node name="LineOfSight" type="Node" node_paths=PackedStringArray("_mask", "_eye")]
+script = ExtResource("1")
+_mask = NodePath("Mask")
+_eye = NodePath("Eye")
+_fieldOfView = SubResource("field_of_view")
+_cover = SubResource("cover")
+_character = ExtResource("4")
+
+[node name="Mask" type="SubViewport" parent="."]
+disable_3d = true
+render_target_update_mode = 4
+
+[node name="Eye" type="Node2D" parent="."]
+visibility_layer = 524288
+
+[node name="Surface" type="Polygon2D" parent="Eye"]
+visibility_layer = 524288
+light_mask = 524288
+material = SubResource("field_of_view")
+polygon = PackedVector2Array(-2560, -2560, 2560, -2560, 2560, 2560, -2560, 2560)
+
+[node name="Light" type="PointLight2D" parent="Eye"]
+range_item_cull_mask = 524288
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 1)
+shadow_filter = 1
+shadow_filter_smooth = 1.5
+shadow_item_cull_mask = 524288
+texture = SubResource("light")
+texture_scale = 80.0
+
+[node name="Screen" type="CanvasLayer" parent="."]
+
+[node name="Cover" type="ColorRect" parent="Screen"]
+material = SubResource("cover")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
