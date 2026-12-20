@@ -78,7 +78,7 @@ func sweep() -> void:
 		await get_tree().process_frame
 	var viewer := raider_of("host")
 	var other: Node2D = game.get_node("RaiderSpawner").spawn([SECOND_PLAYER, viewer.position])
-	var view := game.get_node("PerceptionView")
+	var view := game.get_node("LevelOverseerView")
 	viewer.get_node("Figure").hide()
 	other.get_node("Figure").hide()
 	for pose in poses:
@@ -224,7 +224,7 @@ func other_figure() -> Node2D:
 
 # What the debug view says of each Raider, line by line; empty for a guest, who has no say in the rules.
 func what_rules_say() -> Dictionary:
-	var view := game.get_node_or_null("PerceptionView")
+	var view := game.get_node_or_null("LevelOverseerView")
 	if view == null:
 		return {}
 	return {
