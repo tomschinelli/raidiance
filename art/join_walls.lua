@@ -33,13 +33,16 @@ local function partFor(neighbours, right, bottom)
 end
 
 local source = app.open(app.params.parts)
-if app.params.layer then
+-- Either "only" or "without" may name a layer outside of any group.
+local named = app.params.only or app.params.without
+if named then
   local found = false
   for _, layer in ipairs(source.layers) do
-    layer.isVisible = layer.name == app.params.layer
-    found = found or layer.isVisible
+    local isNamed = layer.name == named
+    found = found or isNamed
+    if app.params.only then layer.isVisible = isNamed elseif isNamed then layer.isVisible = false end
   end
-  assert(found, "no layer named " .. app.params.layer .. " outside of a group")
+  assert(found, "no layer named " .. named .. " outside of a group")
 end
 local parts = Image(source.width, source.height, ColorMode.RGB)
 parts:drawSprite(source, 1)

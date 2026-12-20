@@ -38,10 +38,11 @@ public partial class RaiderSpawner : MultiplayerSpawner
         GetNode(SpawnPath).GetNode(Raider.NameFor(playerId)).QueueFree();
     }
 
-    private Node CreateRaider(Godot.Collections.Array prepared)
+    private Node CreateRaider(Godot.Collections.Array playerIdPositionAndColour)
     {
         var raider = _raiderScene.Instantiate<Raider>();
-        raider.Prepare(prepared[0].AsInt64(), prepared[1].AsVector2(), prepared[2].AsInt32());
+        raider.Prepare(playerIdPositionAndColour[0].AsInt64(), playerIdPositionAndColour[1].AsVector2(),
+            playerIdPositionAndColour[2].AsInt32());
         return raider;
     }
 
