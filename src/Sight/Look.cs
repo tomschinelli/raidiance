@@ -1,0 +1,24 @@
+using Godot;
+
+namespace Raidiance.Sight;
+
+/// <summary>How Darkness and Line of Sight look: every value to tune while playing.</summary>
+public static class Look
+{
+    /// <summary>For Levels that do not set their own.</summary>
+    public static readonly Color DefaultTwilight = new(0.04f, 0.0425f, 0.06f);
+
+    public const float FieldOfViewInDegrees = 90;
+
+    /// <summary>How far the sides fade, both inwards and outwards from the edge of the field of view.</summary>
+    public const float SideSoftnessInDegrees = 34;
+
+    /// <summary>Around the Raider's own centre, whichever way they face.</summary>
+    public const float AlwaysSeenRadiusInTiles = 0.8f;
+
+    /// <summary>How much of a lit area still glows outside Line of Sight, from 0 to 1.</summary>
+    public const float GlowOutside = 0.18f;
+
+    /// <summary>Dims everything outside Line of Sight, Twilight included; 0 is black.</summary>
+    public const float BrightnessOutside = 0.5f;
+}

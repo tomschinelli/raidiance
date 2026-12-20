@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Sight;
 
 namespace Raidiance.Raiders;
 
@@ -10,8 +11,10 @@ public partial class Raider : CharacterBody2D
 {
     [Export] private Node2D _figure = null!;
     [Export] private Camera2D _camera = null!;
+    [Export] private PackedScene _lineOfSightScene = null!;
 
     private RaiderControls _controls = null!;
+    private LineOfSight? _lineOfSight;
     private Vector2 _shownPosition;
     private float _shownAim;
 
@@ -38,6 +41,14 @@ public partial class Raider : CharacterBody2D
         _shownPosition = GlobalPosition;
         _shownAim = Aim;
         _camera.Enabled = IsOwn;
+
+        if (IsOwn)
+        {
+            // Players can always make out their own Raider, even in Darkness.
+            _figure.Material = null;
+            _lineOfSight = _lineOfSightScene.Instantiate<LineOfSight>();
+            AddChild(_lineOfSight);
+        }
     }
 
     public override void _PhysicsProcess(double delta)
@@ -77,6 +88,7 @@ public partial class Raider : CharacterBody2D
 
         _figure.GlobalPosition = _shownPosition;
         _figure.GlobalRotation = _shownAim;
+        _lineOfSight?.LookFrom(_shownPosition, _shownAim);
     }
 
     // Sent every physics tick, so a lost message is made up for by the next one.

@@ -2,9 +2,13 @@
 
 [ext_resource type="Script" path="res://src/Levels/Wall.cs" id="1"]
 
-[node name="Wall" type="StaticBody2D" node_paths=PackedStringArray("_collision")]
+[node name="Wall" type="StaticBody2D" node_paths=PackedStringArray("_collision", "_occluder")]
 collision_mask = 0
 script = ExtResource("1")
 _collision = NodePath("Collision")
+_occluder = NodePath("Occluder")
 
 [node name="Collision" type="CollisionShape2D" parent="."]
+
+[node name="Occluder" type="LightOccluder2D" parent="."]
+occluder_light_mask = 524289

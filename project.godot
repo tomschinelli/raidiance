@@ -121,6 +121,8 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 [layer_names]
 
+2d_render/layer_1="level"
+2d_render/layer_20="line_of_sight"
 2d_physics/layer_1="walls"
 2d_physics/layer_2="raiders"
 
@@ -132,3 +134,11 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 rendering_device/driver.windows="d3d12"
 lights_and_shadows/multi_bounce_occlusion/enabled=true
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)
+
+[shader_globals]
+
+twilight_intensity={
+"type": "float",
+"value": 0.0
+}

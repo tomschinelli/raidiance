@@ -6,8 +6,8 @@ namespace Raidiance.Levels;
 [Tool]
 public partial class Floor : Node2D
 {
-    private static readonly Color DarkCheck = new(0.15f, 0.16f, 0.2f);
-    private static readonly Color PaleCheck = new(0.17f, 0.18f, 0.22f);
+    // Godot applies at most 15 lights to anything drawn as one piece, so the floor is drawn in small ones.
+    private const int PatchSizeInTiles = 5;
 
     private Vector2I _sizeInTiles = Vector2I.One;
 
@@ -18,19 +18,29 @@ public partial class Floor : Node2D
         set
         {
             _sizeInTiles = value;
-            QueueRedraw();
+            if (IsNodeReady())
+            {
+                LayPatches();
+            }
         }
     }
 
-    public override void _Draw()
+    public override void _Ready() => LayPatches();
+
+    private void LayPatches()
     {
-        for (var x = 0; x < SizeInTiles.X; x++)
+        foreach (var patch in GetChildren())
         {
-            for (var y = 0; y < SizeInTiles.Y; y++)
+            patch.QueueFree();
+        }
+
+        var whole = new Rect2I(Vector2I.Zero, SizeInTiles);
+        for (var x = 0; x < SizeInTiles.X; x += PatchSizeInTiles)
+        {
+            for (var y = 0; y < SizeInTiles.Y; y += PatchSizeInTiles)
             {
-                var corner = new Vector2(x, y) * Tiles.PixelsPerTile;
-                var color = (x + y) % 2 == 0 ? DarkCheck : PaleCheck;
-                DrawRect(new Rect2(corner, Vector2.One * Tiles.PixelsPerTile), color);
+                var patch = new Rect2I(x, y, PatchSizeInTiles, PatchSizeInTiles);
+                AddChild(new FloorPatch { Area = patch.Intersection(whole) });
             }
         }
     }
