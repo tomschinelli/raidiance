@@ -32,6 +32,17 @@ The types are defined on the owner account (`tomschinelli`). A new kind becomes 
 
 Follow the sections of the matching template in `.github/ISSUE_TEMPLATE/` (use them as `### Heading` sections in the body). Titles carry no prefix such as `[Spike] `: the issue type already shows the kind.
 
+## Ticket size
+
+A ticket must fit one fresh agent session, including its checks. [Fire Shots](https://github.com/tomschinelli/raidiance/issues/24) did not: it held about eight behaviours, changed 47 files and filled the session. Check this when `/to-tickets` drafts a ticket and again before `/implement` starts one. Signs that a ticket is too big:
+
+- more than about five acceptance criteria, or more than about five bullets under "What to build"
+- work in more than two of the folders listed in `CLAUDE.md`
+- it needs both the multiplayer check and the visibility check
+- it adds several behaviours that could each be played or tested alone
+
+Split it into sub-issues of the ticket (`gh issue create --parent <n>`), each a vertical slice that can be played or tested alone, with blocking edges between them. The ticket stays in the epic as their group: it loses `ready-for-agent`, its own blockers gate its first sub-issues, and whoever closes its last sub-issue closes it too, so the tickets it blocks can start.
+
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --type <Type> --body "..."`. Use a heredoc for multi-line bodies. Add triage labels with extra `--label` flags.

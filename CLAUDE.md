@@ -52,6 +52,8 @@ Issues live in GitHub Issues (`tomschinelli/raidiance`) via the `gh` CLI; every 
 
 **When `/implement` starts a ticket, move it to `In Progress` on the project board** before the first edit, with the commands under **Project board** in `docs/agents/issue-tracker.md`. New issues go on the board as `Todo`.
 
+**Before implementing a ticket, check that it fits one session**, with the signs under **Ticket size** in `docs/agents/issue-tracker.md`. If it does not, stop and propose sub-issues instead of starting. A ticket that has sub-issues is a group: implement its sub-issues, not the group.
+
 ### Triage labels
 
 Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
