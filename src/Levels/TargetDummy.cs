@@ -11,7 +11,7 @@ namespace Raidiance.Levels;
 /// </summary>
 public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
 {
-    private const float ShowHeardSeconds = 0.5f;
+    private const float ShowSensedSeconds = 0.5f;
     private const int FontSize = 10;
 
     private static readonly Vector2 Beside = new(16, -12);
@@ -19,7 +19,7 @@ public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
     [Export] private Label _label = null!;
 
     private float _lastHurt;
-    private float _heardFor;
+    private float _sensedFor;
 
     public float HurtTaken { get; private set; }
 
@@ -40,15 +40,15 @@ public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
 
     public void Hurt(float amount) => Rpc(MethodName.ShowHurt, amount);
 
-    public void Sense(NoiseMade noise) => Rpc(MethodName.ShowHeard);
+    public void Sense(NoiseMade noise) => Rpc(MethodName.ShowSensed);
 
     public override void _Process(double delta)
     {
         // Over the cover, so that it can be read in Darkness too.
         _label.Position = GetGlobalTransformWithCanvas().Origin + Beside;
-        if (_heardFor > 0)
+        if (_sensedFor > 0)
         {
-            _heardFor -= (float)delta;
+            _sensedFor -= (float)delta;
             ShowTaken();
         }
     }
@@ -62,9 +62,9 @@ public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
     }
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ShowHeard()
+    private void ShowSensed()
     {
-        _heardFor = ShowHeardSeconds;
+        _sensedFor = ShowSensedSeconds;
         ShowTaken();
     }
 
@@ -72,7 +72,7 @@ public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
     {
         HurtTaken > 0 ? Number(-_lastHurt) : "",
         $"total {Number(HurtTaken)}",
-        _heardFor > 0 ? "heard" : "",
+        _sensedFor > 0 ? "sensed" : "",
     }.Where(line => line != ""));
 
     private static string Number(float value) => value.ToString("0.0", CultureInfo.InvariantCulture);

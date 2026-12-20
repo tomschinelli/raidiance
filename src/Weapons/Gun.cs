@@ -14,7 +14,8 @@ public partial class Gun : Weapon
     private const float ShotsPerSecond = 3;
     // Long enough to expose the shooter to anyone looking their way.
     private const float FlashSeconds = 0.3f;
-    // About two Rooms, measured in the Level so that zooming the camera does not change it.
+    // About two Rooms of the first Level, which are some 25 tiles across. Measured in the Level, so that
+    // zooming the camera does not change it.
     private const float LoudnessInTiles = 50;
     private const float BurstHurtRadiusInTiles = 1.5f;
     private const float BurstHurtAtCentre = 10;
@@ -54,7 +55,7 @@ public partial class Gun : Weapon
         _bang.Play();
         var shot = _shotScene.Instantiate<Shot>();
         shot.Name = ShotName(number);
-        shot.Prepare(from, direction, _holderBody, Multiplayer.IsServer() ? spot => Burst(number, spot) : null);
+        shot.Prepare(from, direction, _holderBody, Multiplayer.IsServer() ? spot => BurstAt(number, spot) : null);
         AddChild(shot);
         EmitSignalFired();
     }
@@ -63,7 +64,7 @@ public partial class Gun : Weapon
     [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ShotStopped(int number, Vector2 spot) => GetNodeOrNull<Shot>(ShotName(number))?.StopAt(spot);
 
-    private void Burst(int number, Vector2 spot)
+    private void BurstAt(int number, Vector2 spot)
     {
         Rpc(MethodName.ShotStopped, number, spot);
         var burst = new Burst(spot, BurstHurtRadiusInTiles, BurstHurtAtCentre);
