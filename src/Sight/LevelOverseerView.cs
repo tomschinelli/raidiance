@@ -63,7 +63,7 @@ public partial class LevelOverseerView : CanvasLayer
     {
         foreach (var light in GetTree().GetNodesInGroup(Groups.LightSources).Cast<ILightSource>())
         {
-            DrawRing(light.Centre, light.HurtRadiusInTiles, Hurting);
+            DrawHurtRadius(light);
         }
 
         foreach (var character in Characters())
@@ -87,6 +87,23 @@ public partial class LevelOverseerView : CanvasLayer
             // Starts beside the viewer, so that two who see each other get two lines.
             var aside = character.Centre.DirectionTo(seen.Centre).Orthogonal() * Tiles.ToPixels(0.15f);
             _drawing.DrawLine(character.Centre + aside, seen.Centre, Seeing);
+        }
+    }
+
+    private void DrawHurtRadius(ILightSource light)
+    {
+        var radius = Tiles.ToPixels(light.HurtRadiusInTiles);
+        if (light.WidthInDegrees >= 360)
+        {
+            DrawRing(light.Centre, light.HurtRadiusInTiles, Hurting);
+            return;
+        }
+
+        var half = Mathf.DegToRad(light.WidthInDegrees / 2);
+        _drawing.DrawArc(light.Centre, radius, light.Facing - half, light.Facing + half, pointCount: 24, Hurting);
+        foreach (var side in new[] { -half, half })
+        {
+            _drawing.DrawLine(light.Centre, light.Centre + Vector2.FromAngle(light.Facing + side) * radius, Hurting);
         }
     }
 

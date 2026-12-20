@@ -19,6 +19,10 @@ public partial class WeaponLight : PointLight2D, ILightSource
 
     public float HurtPerSecondAtCentre => 0;
 
+    public float Facing => 0;
+
+    public float WidthInDegrees => 360;
+
     public Vector2 Centre => GlobalPosition;
 
     public bool IsShining => _secondsLeft > 0;

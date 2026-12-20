@@ -65,5 +65,11 @@ public sealed class LevelOverseer(ISurroundings surroundings)
         IsWithinReach(light, spot) && !surroundings.IsLightBlocked(light.Centre, spot);
 
     private static bool IsWithinReach(ILightSource light, Vector2 spot) =>
-        light.Centre.DistanceTo(spot) <= Tiles.ToPixels(light.ReachInTiles);
+        light.Centre.DistanceTo(spot) <= Tiles.ToPixels(light.ReachInTiles) && IsWithinWidth(light, spot);
+
+    private static bool IsWithinWidth(ILightSource light, Vector2 spot)
+    {
+        var offFacing = Vector2.FromAngle(light.Facing).AngleTo(spot - light.Centre);
+        return Mathf.RadToDeg(Mathf.Abs(offFacing)) <= light.WidthInDegrees / 2;
+    }
 }
