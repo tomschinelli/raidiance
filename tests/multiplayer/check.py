@@ -36,6 +36,8 @@ LATECOMER = "latecomer"
 # The shooter holds the trigger this long, and fires at once and then three times a second.
 LEAST_SHOTS = 5
 
+ERROR_CONTEXT_LINES = 12
+
 
 class Player:
     def __init__(self, part, logs):
@@ -145,8 +147,11 @@ def problems_in(players):
         expect(prompts == wanted, f"{part} was prompted with {sorted(prompts)}, not {sorted(wanted)}")
 
     for part, player in players.items():
-        errors = [line for line in player.lines() if "ERROR" in line]
-        expect(not errors, f"{part} logged {len(errors)} errors, first: {errors[:1]}")
+        lines = player.lines()
+        errors = [index for index, line in enumerate(lines) if "ERROR" in line]
+        # With the lines after it, the first error shows its stack trace, so its log rarely needs opening.
+        expect(not errors, f"{part} logged {len(errors)} errors, first:\n" + "\n".join(
+            lines[errors[0]:errors[0] + ERROR_CONTEXT_LINES] if errors else []))
         if part not in ("host", "leaver", LATECOMER):
             expect("The connection to the host ended" in player.lines(),
                    f"{part} was not told that the host left")
