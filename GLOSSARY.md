@@ -110,8 +110,16 @@ _Avoid_: Bullet, projectile, beam
 Anyone standing in Light, whatever its source; only someone exposed, and within another's Line of Sight, can be seen. Being exposed does not by itself mean taking damage.
 _Avoid_: Visibility, aggro, detection
 
+**Health**:
+How much more hurt a Raider, an Enemy or the Boss can take. An Enemy's never comes back, and once it runs out the Enemy is dead for good.
+_Avoid_: Hit points, life
+
+**Health Circle**:
+The subtle red circle on the outline of a hurt Enemy or Boss that shows its Health, shrinking to an arc as that drops. There is none at full Health. It is not Light, and shows only where they can be seen.
+_Avoid_: Health bar, health ring
+
 **Stagger**:
-What a Shot that hurts an Enemy does to it: it stops in its tracks for a moment, and the Raider who fired the Shot becomes the one it goes for. Steady damage from a Light Source does not stagger.
+What a Shot that hurts an Enemy does to it: it stops in its tracks for a moment, and the Raider who fired the Shot becomes the one it goes for, even if it has to Search where they fired from first. Steady damage from a Light Source does not stagger.
 _Avoid_: Stun, flinch
 
 **Retreat**:
