@@ -11,7 +11,8 @@ Read the folders that your ticket needs:
 - `src/Raiders`: a Raider's controls, movement, spawning and camera.
 - `src/Enemies`: an Enemy's body, and how each kind, such as the Stalker, decides what to do.
 - `src/Weapons`: Weapons, their Shots and the brief Light they make.
-- `src/Connecting`: hosting and joining.
+- `src/Connecting`: hosting and joining, the names in the Party, launch options.
+- `src/Menus`: the main menu and the Lobby. `src/Main.cs` switches between them and the Raid (`src/Game.cs`).
 - `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
 - `tests/`: the rule tests; `tests/multiplayer`, `tests/visibility` and `tests/performance` hold the three checks that run the game.
 
@@ -21,15 +22,16 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 
 - **Tests**: `dotnet test`. They cover the rules that need no scene.
 - **Format**: `dotnet format raidiance.sln`. Run it before committing C#, because CI fails on anything it would change.
-- **Multiplayer check**: `python tests/multiplayer/check.py`. Plays a scripted session with several instances and fails on any logged error. Run it after changing networking, spawning, movement or scenes. CI runs it too. After changing the check itself, run it with `--repeat 10` to find random failures; `--keep-logs` keeps the logs of runs that pass.
+- **Multiplayer check**: `python tests/multiplayer/check.py`. Plays two scripted sessions with several instances, one from the menu through the Lobby and one with launch options, and fails on any logged error. Run it after changing networking, menus, spawning, movement or scenes. CI runs it too. After changing the check itself, run it with `--repeat 10` to find random failures; `--keep-logs` keeps the logs of runs that pass.
 - **Visibility check**: `python tests/visibility/check.py`. Checks on the drawn picture what two players see of each other, that the host's rules agree with it there and across the whole test Room, and that Line of Sight lines up with the walls in a stretched and zoomed window. Leave the keyboard alone while its windows are open, and run only one at a time on this PC, also when subagents work in parallel. Run it after changing Light, Line of Sight, their rules, shaders, window stretch, camera zoom or how characters and walls are drawn; it needs a graphics card, so CI does not run it. While trying things out, `--only PART` checks one part. To photograph one spot instead, add `--shoot X,Y`, also with a hurt Stalker or enlarged; `--help` lists the options. It prints where the PNG went.
 - **Performance check**: `python tests/performance/check.py`. Measures for 2 minutes how long the host's ticks take with 6 Stalkers after a Raider, and fails if a tick or a garbage collection pause takes longer than a frame at 60 per second. Run it after changing what runs in every tick, such as Enemies, the rules on Light and Line of Sight, or how they read the Level. Run it alone, because other work on the PC changes the timings; CI does not run it for the same reason. While trying things out, `--seconds 25` is quicker, but garbage collections are rare.
 - **Looking at pictures**, such as drawing art or checking screenshots: hand the draw, screenshot and look loop to a subagent that returns the file paths and its verdict, so the pictures stay out of the implementing session.
 - **Agreed test seams**: the four checks above. Rules go in the tests, networking in the multiplayer check, anything drawn in the visibility check, tick times and garbage collection in the performance check. Ask only when a ticket needs a fifth.
 - **Art**: `python art/export.py` exports every `.aseprite` template to what the game uses and imports it into Godot. It needs Aseprite, which it finds in Steam. `art/templates.json` lists what each template must keep. A template whose fingerprint no longer matches is Tom's: ask before changing it. After creating or changing an untouched one, store its new fingerprint with `--record <template>`.
 - **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
-- **Host**, which is also how to play alone: `godot --path . -- --host`
-- **Join**: `godot --path . -- --join 127.0.0.1`
+- **Play from the menu**: `godot --path .`
+- **Host** a Raid at once, which is also the quickest way to play alone: `godot --path . -- --host`
+- **Join** such a Raid: `godot --path . -- --join 127.0.0.1`
 - **Debug view**: F3 on the host shows who is exposed, who sees whom, the Hurt Radii, and each Enemy's state, Sighting and field of view, as the rules decide them. Debug builds only.
 - **Several instances on one PC**: start one host, then one joining instance per extra Raider, each in its own terminal or in the background. `--resolution 960x540 --position 0,0` before the `--` places a window.
 

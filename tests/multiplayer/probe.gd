@@ -57,13 +57,21 @@ var interrupting_light: Node2D
 
 
 func _ready() -> void:
-	game = load("res://scenes/game.tscn").instantiate()
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	main.child_entered_tree.connect(prepare)
+	play_in_own_screen(main)
+	dummy().position = DUMMY_AT
+	switchable().position = SWITCHABLE_AT
+
+
+# The launch options start the game as soon as the main node is there. Its Level has not started yet at this point.
+func prepare(screen: Node) -> void:
+	if screen.name != "Game":
+		return
+	game = screen
 	place_stalkers()
 	crate().position = CRATE_AT
 	crate().SizeInTiles = CRATE_SIZE_IN_TILES
-	play_in_own_screen()
-	dummy().position = DUMMY_AT
-	switchable().position = SWITCHABLE_AT
 
 
 # Before the game starts, because a Stalker looks and wanders from where it is placed.
@@ -91,10 +99,10 @@ func add_still_stalker(its_name: String, at: Vector2) -> void:
 
 # The main window only listens to the real mouse; this one can be told where the mouse is. Everyone plays
 # in one, so that the game's nodes have the same paths everywhere.
-func play_in_own_screen() -> void:
+func play_in_own_screen(main: Node) -> void:
 	var own_screen := SubViewport.new()
 	own_screen.size = get_window().size
-	own_screen.add_child(game)
+	own_screen.add_child(main)
 	add_child(own_screen)
 
 

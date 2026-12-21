@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Main.cs" id="1"]
+[ext_resource type="Script" path="res://src/Connecting/Party.cs" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/main_menu.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/lobby.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/game.tscn" id="5"]
+
+[node name="Main" type="Node" node_paths=PackedStringArray("_party")]
+script = ExtResource("1")
+_menuScene = ExtResource("3")
+_lobbyScene = ExtResource("4")
+_gameScene = ExtResource("5")
+_party = NodePath("Party")
+
+[node name="Party" type="Node" parent="."]
+script = ExtResource("2")

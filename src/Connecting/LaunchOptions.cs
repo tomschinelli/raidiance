@@ -3,15 +3,20 @@ using System;
 namespace Raidiance.Connecting;
 
 /// <summary>
-/// Tells <see cref="Game"/> how to start: host a Raid or join one. It reads this from the text after <c>--</c> on the
-/// command line.
+/// Tells <see cref="Main"/> how to start: show the menu, host a Raid or join one. It reads this from the text after
+/// <c>--</c> on the command line.
 /// </summary>
 public abstract record LaunchOptions
 {
-    public const string Usage = "use --host, or --join <address>";
+    public const string Usage = "use --host, or --join <address>, or nothing for the menu";
 
     /// <summary>
-    /// The player hosts the Raid. This is also how you play alone.
+    /// There are no options. The player chooses in the main menu.
+    /// </summary>
+    public sealed record Menu : LaunchOptions;
+
+    /// <summary>
+    /// The player hosts, and the Raid starts immediately. Others can join it while it runs.
     /// </summary>
     public sealed record Host : LaunchOptions;
 
@@ -25,10 +30,10 @@ public abstract record LaunchOptions
     /// </summary>
     public sealed record Invalid(string Reason) : LaunchOptions;
 
-    // There is no menu yet, so starting without options hosts, which is also how one plays alone.
     public static LaunchOptions Parse(string[] arguments) => arguments switch
     {
-        [] or ["--host"] => new Host(),
+        [] => new Menu(),
+        ["--host"] => new Host(),
         ["--join", var address] when !address.StartsWith('-') => new Join(address),
         _ => new Invalid($"Cannot start with \"{string.Join(' ', arguments)}\": {Usage}"),
     };

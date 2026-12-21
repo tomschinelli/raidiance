@@ -1,6 +1,5 @@
 using System;
 using Godot;
-using Raidiance.Connecting;
 using Raidiance.Enemies;
 using Raidiance.Levels;
 using Raidiance.Raiders;
@@ -9,7 +8,7 @@ using Raidiance.Sight;
 namespace Raidiance;
 
 /// <summary>
-/// The main node of the game. It starts a Raid as the Host, or it connects to the Raid of a different player.
+/// One Raid: the Level and the Raiders in it. <see cref="Main"/> makes it when the Raid starts.
 /// </summary>
 /// <remarks>
 /// <para>The computer of the Host runs the rules. It makes the shared objects for them:
@@ -23,6 +22,12 @@ public partial class Game : Node
 
     /// <summary>Whether Stalkers attack a Raider one at a time rather than all at once. Only to change by trying it out.</summary>
     [Export] private bool _stalkersTakeTurns = true;
+
+    /// <summary>
+    /// How many Raiders the Party had when the Raid started. Everyone has the same number, and it stays the same when
+    /// Raiders leave.
+    /// </summary>
+    public int PartySize { get; private set; }
 
     /// <summary>Only the host has it, because only the host runs the rules.</summary>
     public LevelOverseer? LevelOverseer { get; private set; }
@@ -47,75 +52,29 @@ public partial class Game : Node
         throw new InvalidOperationException($"{node.GetPath()} is not part of a Game");
     }
 
+    /// <summary>To be called before it enters the tree, so that the whole Level can rely on it from the start.</summary>
+    public void Prepare(int partySize) => PartySize = partySize;
+
     public override void _Ready()
     {
-        Multiplayer.ConnectionFailed += () => QuitWith("Could not reach the host");
-        Multiplayer.ServerDisconnected += () => QuitWith("The connection to the host ended");
-
-        switch (LaunchOptions.Parse(OS.GetCmdlineUserArgs()))
+        if (Multiplayer.IsServer())
         {
-            case LaunchOptions.Host:
-                Host();
-                break;
-            case LaunchOptions.Join(var address):
-                Join(address);
-                break;
-            case LaunchOptions.Invalid(var reason):
-                QuitWith(reason);
-                break;
+            RunRules();
         }
     }
 
-    /// <summary>
-    /// Collects garbage now, because if that happens a moment later, while Godot shuts down, it lets go of textures
-    /// too late for Godot to free them, which it then logs as an error.
-    /// </summary>
-    public override void _ExitTree()
+    private void RunRules()
     {
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-    }
-
-    private void Host()
-    {
-        var error = DirectConnection.Host(out var peer);
-        if (error != Error.Ok)
-        {
-            QuitWith($"Could not host on UDP port {DirectConnection.UdpPort}: {error}");
-            return;
-        }
-
-        Multiplayer.MultiplayerPeer = peer;
         var surroundings = new LevelSurroundings(this);
         LevelOverseer = new LevelOverseer(surroundings);
         Paths = new Paths(surroundings);
         StrikeTurns = new StrikeTurns(_stalkersTakeTurns);
-        _raiders.SpawnPartyAsItJoins();
+        _raiders.SpawnParty();
         AddChild(new SteadyHurt { Name = nameof(SteadyHurt), LevelOverseer = LevelOverseer });
 
         if (OS.IsDebugBuild())
         {
             AddChild(new LevelOverseerView { Name = nameof(LevelOverseerView), LevelOverseer = LevelOverseer });
         }
-    }
-
-    private void Join(string address)
-    {
-        var error = DirectConnection.Join(address, out var peer);
-        if (error != Error.Ok)
-        {
-            QuitWith($"Could not join {address}: {error}");
-            return;
-        }
-
-        Multiplayer.MultiplayerPeer = peer;
-    }
-
-    private void QuitWith(string reason)
-    {
-        GD.PrintErr(reason);
-        // The Raiders run for one more frame and must not use a connection that has ended.
-        Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
-        GetTree().Quit(exitCode: 1);
     }
 }

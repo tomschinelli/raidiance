@@ -37,9 +37,9 @@ public partial class Probe : Node
 
     public override void _Ready()
     {
-        var game = GD.Load<PackedScene>("res://scenes/game.tscn").Instantiate();
-        PlaceStalkers(game.GetNode("TestRoom/Stalkers"));
-        AddChild(game);
+        var main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
+        main.ChildEnteredTree += PlaceStalkersIn;
+        AddChild(main);
         // After everything else, so that a tick covers all that the game does, up to this node's own turn.
         ProcessPriority = int.MaxValue;
         GetTree().PhysicsFrame += StartTick;
@@ -57,6 +57,15 @@ public partial class Probe : Node
         {
             Report();
             GetTree().Quit();
+        }
+    }
+
+    // The launch options start the game as soon as the main node is there. Its Level has not started yet at this point.
+    private void PlaceStalkersIn(Node screen)
+    {
+        if (screen is Game)
+        {
+            PlaceStalkers(screen.GetNode("TestRoom/Stalkers"));
         }
     }
 
