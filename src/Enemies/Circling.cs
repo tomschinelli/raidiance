@@ -20,8 +20,10 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     /// </summary>
     public const float ClosestInTiles = 1.9f;
 
-    // As far from the Raider as it looks for the edge of the Light.
-    private const float FurthestInTiles = 16;
+    // How far from the Raider it looks for the edge of the Light, unless it is further away itself: then that far
+    // and a bit, as the Raider may be on the far side of a large Light.
+    private const float LooksWithinInTiles = 16;
+    private const float FurtherOutInTiles = 2;
     private const float OutsideTheEdgeInTiles = 0.5f;
     // How far ahead on its way round it picks the next spot, and how much closer that may be.
     private const float LeadInTiles = 0.5f;
@@ -120,7 +122,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     {
         var direction = raider.Centre.DirectionTo(self.Centre);
         if (self.Centre.DistanceTo(raider.Centre) <= Tiles.ToPixels(ClosestInTiles + FarInTiles)
-            || FirstSpotAlong(raider, direction, ClosestInTiles, avoid) is not { } spot
+            || FirstSpotAlong(self, raider, direction, ClosestInTiles, avoid) is not { } spot
             || self.Centre.DistanceTo(raider.Centre) - spot.DistanceTo(raider.Centre) <= Tiles.ToPixels(FarInTiles)
             || !CouldGoOnFrom(spot, raider, _side, avoid)
             || (paths.IsOpen(self.Centre, spot) && AvoidsAllTheWay(self.Centre, spot, avoid)))
@@ -177,17 +179,17 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
         var direction = fromRaider.Normalized().Rotated(side * LeadInTiles / distance);
         var closer = Mathf.Max(distance - CloserInTiles, ClosestInTiles);
         var isOpen = CouldGoOnFrom(raider.Centre + direction * Tiles.ToPixels(closer), raider, side, avoid);
-        var spot = FirstSpotAlong(raider, direction, isOpen ? closer : Mathf.Min(distance, FurthestFrom(raider)), avoid);
+        var spot = FirstSpotAlong(self, raider, direction, isOpen ? closer : Mathf.Min(distance, FurthestFrom(self, raider)), avoid);
         return spot is not null && AvoidsAllTheWay(self.Centre, spot.Value, avoid) ? spot : null;
     }
 
     /// <summary>The first spot this way that is not right at the edge of what to avoid, unless a wall comes first.</summary>
-    private Vector2? FirstSpotAlong(ICharacter raider, Vector2 direction, float fromTiles, Predicate<Vector2> avoid)
+    private Vector2? FirstSpotAlong(ICharacter self, ICharacter raider, Vector2 direction, float fromTiles, Predicate<Vector2> avoid)
     {
         Vector2 SpotAt(float tiles) => raider.Centre + direction * Tiles.ToPixels(tiles);
         bool Avoids(float tiles) => !avoid(SpotAt(tiles));
 
-        if (FirstAvoiding(Avoids, fromTiles, FurthestFrom(raider)) is not { } first)
+        if (FirstAvoiding(Avoids, fromTiles, FurthestFrom(self, raider)) is not { } first)
         {
             return null;
         }
@@ -196,8 +198,9 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     }
 
     // Further away than this, it would lose track of a Raider in Darkness.
-    private float FurthestFrom(ICharacter raider) =>
-        levelOverseer.IsInLastingLight(raider.Centre) ? FurthestInTiles : ClosestInTiles;
+    private float FurthestFrom(ICharacter self, ICharacter raider) => levelOverseer.IsInLastingLight(raider.Centre)
+        ? Mathf.Max(LooksWithinInTiles, self.Centre.DistanceTo(raider.Centre) / Tiles.PixelsPerTile + FurtherOutInTiles)
+        : ClosestInTiles;
 
     private static float? FirstAvoiding(Predicate<float> avoids, float from, float furthest)
     {
