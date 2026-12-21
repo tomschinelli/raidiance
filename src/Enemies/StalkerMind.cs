@@ -10,7 +10,7 @@ namespace Raidiance.Enemies;
 
 /// <summary>
 /// Decides what a Stalker does: it wanders until it notices a Raider, then turns to them and circles them from the dark.
-/// Where it Sensed a noise or lost track of its Raider, it goes to look.
+/// Where it Sensed a noise or lost track of its Raider, it Searches there.
 /// It relies only on what it sees and Senses itself, never on what other Enemies know.
 /// </summary>
 public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpot, Random random)
@@ -18,22 +18,23 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpo
     public const float FieldOfViewInDegrees = 120;
 
     private const float TilesPerSecond = RaiderControls.TilesPerSecond * 0.85f;
+    private const float ChasingTilesPerSecond = RaiderControls.TilesPerSecond * 1.1f;
     private const float TurnPerSecond = Mathf.Tau;
     // Between the centres, so about two and a half Raider widths.
     private const float SensingRangeInTiles = 2.2f;
 
     private readonly Wandering _wandering = new(levelOverseer, startingSpot, random);
     private readonly Circling _circling = new(levelOverseer, random);
-    private Errand? _toSighting;
+    private Searching? _searching;
 
     /// <summary>The nearest Raider it saw or Sensed, kept for as long as it sees or Senses them.</summary>
     public ICharacter? Noticed { get; private set; }
 
-    /// <summary>Where it last saw or Sensed someone, until it has been there.</summary>
-    public Vector2? Sighting => _toSighting?.Goal;
+    /// <summary>Where it last saw or Sensed someone, until it has Searched there.</summary>
+    public Vector2? Sighting => _searching?.Sighting;
 
     /// <summary>A noise tells it only where to go, never who made it, and does not draw it away from its Raider.</summary>
-    public void Sense(NoiseMade noise) => _toSighting = new Errand(noise.At);
+    public void Sense(NoiseMade noise) => _searching = SearchAt(noise.At);
 
     public Intent Decide(ICharacter self, IEnumerable<ICharacter> raiders, float seconds)
     {
@@ -41,19 +42,23 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpo
         if (Noticed is not null)
         {
             _wandering.Interrupt();
-            _toSighting = new Errand(Noticed.Centre);
-            return Go(self, _circling.Heading(self, Noticed, seconds), facing: self.Centre.DirectionTo(Noticed.Centre), seconds);
+            _searching = SearchAt(Noticed.Centre);
+            var heading = _circling.Heading(self, Noticed, seconds);
+            var speed = _circling.IsClosingIn ? ChasingTilesPerSecond : TilesPerSecond;
+            return Go(self, heading, speed, facing: self.Centre.DirectionTo(Noticed.Centre), seconds);
         }
 
-        if (_toSighting is not null && !_toSighting.IsOver(self, seconds))
+        if (_searching is { IsOver: false })
         {
             _wandering.Interrupt();
-            return Walk(self, self.Centre.DirectionTo(_toSighting.Goal), seconds);
+            return Walk(self, _searching.Heading(self, seconds), seconds);
         }
 
-        _toSighting = null;
+        _searching = null;
         return Walk(self, _wandering.Heading(self, seconds), seconds);
     }
+
+    private Searching SearchAt(Vector2 sighting) => new(levelOverseer, sighting, random);
 
     private bool IsAwareOf(ICharacter self, ICharacter raider) =>
         levelOverseer.Sees(self, raider) || levelOverseer.SensesNearby(self, raider, SensingRangeInTiles);
@@ -64,9 +69,9 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpo
         ?? raiders.MinBy(raider => self.Centre.DistanceSquaredTo(raider.Centre));
 
     private static Intent Walk(ICharacter self, Vector2 heading, float seconds) =>
-        Go(self, heading, facing: heading, seconds);
+        Go(self, heading, TilesPerSecond, facing: heading, seconds);
 
-    private static Intent Go(ICharacter self, Vector2 heading, Vector2 facing, float seconds) => new(
-        heading * Tiles.ToPixels(TilesPerSecond),
+    private static Intent Go(ICharacter self, Vector2 heading, float tilesPerSecond, Vector2 facing, float seconds) => new(
+        heading * Tiles.ToPixels(tilesPerSecond),
         facing.IsZeroApprox() ? self.Aim : Mathf.RotateToward(self.Aim, facing.Angle(), TurnPerSecond * seconds));
 }

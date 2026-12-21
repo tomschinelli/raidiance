@@ -234,9 +234,11 @@ def problems_between_players(logs):
 
 def problems_with_stalker(logs):
     reports, problems = read_log(logs, "watcher")
-    if len(reports) != len(STALKER_POSES) + 1:
+    if len(reports) != len(STALKER_POSES) + 2:
         return [*problems, "the Stalker did not finish"]
     gap = reports.pop()["gap"]
+    if not reports.pop()["sighting_shows"]:
+        problems.append("the debug view does not mark the Sighting")
     if not 27 <= gap <= 31:
         problems.append(f"a Raider who walks into the Stalker should touch it, but is {gap:.1f} px away")
 

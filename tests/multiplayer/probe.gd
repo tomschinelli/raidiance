@@ -187,6 +187,7 @@ func report(raiders: Array[Node]) -> void:
 		"stalker_rules": rules_on(stalker()),
 		"listener": [listener().position.x, listener().position.y],
 		"listener_state": listener().State,
+		"listener_rules": rules_on(listener()),
 		"listener_heard_at": heard_at(listener()),
 		"switchable_on": switchable().IsOn,
 		"prompt": prompt(),

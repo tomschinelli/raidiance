@@ -56,12 +56,8 @@ public sealed class Wandering(LevelOverseer levelOverseer, Vector2 startingSpot,
     }
 
     private Vector2? FindDarkSpot() => Enumerable.Range(0, SpotsToTry)
-        .Select(_ => (Vector2?)AnySpotAround())
+        .Select(_ => (Vector2?)random.SpotAround(startingSpot, RadiusInTiles))
         .FirstOrDefault(spot => !levelOverseer.IsExposed(spot!.Value));
-
-    // The root spreads the spots evenly instead of crowding them in the middle.
-    private Vector2 AnySpotAround() => startingSpot + Vector2.FromAngle(random.NextSingle() * Mathf.Tau)
-        * Tiles.ToPixels(RadiusInTiles) * Mathf.Sqrt(random.NextSingle());
 
     private bool WouldEnterLight(ICharacter self, Vector2 goal) =>
         self.Centre.DistanceTo(startingSpot) <= Tiles.ToPixels(RadiusInTiles)

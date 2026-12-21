@@ -8,8 +8,9 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Wanders in the Darkness, circles the Raiders it notices and goes to the noises it Senses, as its
-/// <see cref="StalkerMind"/> decides. Nothing shows in Darkness, so its sound is all that warns of it there.
+/// Wanders in the Darkness, circles the Raiders it notices and Searches where it lost track of them or
+/// Sensed a noise, as its <see cref="StalkerMind"/> decides. Nothing shows in Darkness, so its sound is all
+/// that warns of it there.
 /// </summary>
 public partial class Stalker : Enemy
 {
@@ -25,6 +26,8 @@ public partial class Stalker : Enemy
 
     // Kept as text, because a Raider who leaves may be gone before the next decision.
     public override string State => _state;
+
+    public override Vector2? Sighting => _mind?.Sighting;
 
     /// <summary>Whether it circles a Raider according to the host, who tells everyone so that they hear it.</summary>
     [Export] public bool IsCircling { get; private set; }
@@ -59,7 +62,7 @@ public partial class Stalker : Enemy
     private static string Describe(StalkerMind mind) => mind switch
     {
         { Noticed: Node raider } => $"circling {raider.Name}",
-        { Sighting: not null } => "going to a Sighting",
+        { Sighting: not null } => "Searching",
         _ => "wandering",
     };
 }
