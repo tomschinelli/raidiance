@@ -18,6 +18,10 @@ const BETWEEN_VOLLEY_PICTURES := 0.2
 const FIRING := 4
 # Enough for a Stalker to notice someone, too few for it to turn or walk away.
 const TICKS_TO_NOTICE := 3
+# In pixels from a Stalker's middle: on its health circle, at the top where the arc starts, and where a
+# circle two thirds full has its gap.
+const CIRCLE_ARC_SPOT := Vector2(0, -22)
+const CIRCLE_GAP_SPOT := Vector2(-19, -11)
 # Out of the way of what the debug view draws around a Sighting.
 const ASIDE := Vector2(0, 100)
 # In pixels, a bit further than the ring around a Sighting reaches.
@@ -87,6 +91,8 @@ func watch_stalker() -> void:
 	var raider := raider_of("host")
 	var stalker: Node2D = game.get_node("TestRoom/Stalkers").get_child(0)
 	stalker.process_mode = Node.PROCESS_MODE_DISABLED
+	# A third of its health gone leaves an arc of two thirds of a circle, with its gap towards the upper left.
+	stalker.Hurt(stalker.HealthLeft / 3)
 	for pose in poses:
 		raider.position = to_vector(pose.raider)
 		aim = raider.position.direction_to(to_vector(pose.stalker))
@@ -104,6 +110,8 @@ func watch_stalker() -> void:
 			"state": stalker.State,
 			"rules": game.get_node("LevelOverseerView").Describe(stalker).split("\n"),
 			"shows": await how_much_shows(stalker.get_node("Figure")),
+			"circle_shows": await how_much_shows(stalker.get_node("HealthCircle"), CIRCLE_ARC_SPOT),
+			"circle_gap_shows": await how_much_shows(stalker.get_node("HealthCircle"), CIRCLE_GAP_SPOT),
 		})
 	report({"sighting_shows": await sighting_shows(raider, to_vector(poses.back().raider))})
 	# The last pose has them face each other in Light, the Stalker to the right. It has to stand
@@ -441,12 +449,13 @@ func how_much_other_shows() -> float:
 	return await how_much_shows(other_figure())
 
 
-func how_much_shows(figure: Node2D) -> float:
+func how_much_shows(figure: CanvasItem, offset := Vector2.ZERO) -> float:
 	var with_other := await screenshot()
-	var spot := figure.global_position
+	var spot: Vector2 = figure.global_position + offset
+	var was_visible := figure.visible
 	figure.hide()
 	var without_other := await screenshot()
-	figure.show()
+	figure.visible = was_visible
 	return difference(color_at(with_other, spot), color_at(without_other, spot))
 
 

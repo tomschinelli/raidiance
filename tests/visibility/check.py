@@ -27,6 +27,8 @@ RIGHT, DOWN, LEFT, UP = 0, 90, 180, 270
 # How much a Raider changes the colour of the pixel it stands on, from 0 to 1.
 CLEARLY_VISIBLE = 0.1
 INVISIBLE = 0.004
+# The health circle is meant to be subtle.
+CIRCLE_VISIBLE = 0.03
 
 # How much of its brightness a lit spot keeps under Line of Sight, from 0 to 1.
 LOOKS_IN_VIEW = 0.9
@@ -250,6 +252,13 @@ def problems_with_stalker(logs):
         if not (report["shows"] > CLEARLY_VISIBLE if wanted["shows"] else report["shows"] < INVISIBLE):
             problems.append(f"the Stalker {'hardly ' if wanted['shows'] else ''}shows: "
                             f"{wanted['name']} ({report['shows']:.3f})")
+        # The Stalker is hurt in every pose, and its health circle shows exactly where the Stalker does.
+        circle = report["circle_shows"]
+        if not (circle > CIRCLE_VISIBLE if wanted["shows"] else circle < INVISIBLE):
+            problems.append(f"the health circle {'hardly ' if wanted['shows'] else ''}shows: "
+                            f"{wanted['name']} ({circle:.3f})")
+        if wanted["shows"] and report["circle_gap_shows"] > INVISIBLE:
+            problems.append(f"the health circle should have a gap where health is gone: {wanted['name']}")
     return problems
 
 
