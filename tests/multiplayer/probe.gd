@@ -13,6 +13,11 @@ const SWITCHABLE_AT := Vector2(720, 384)
 const STALKER_AT := Vector2(640, 100)
 # Behind the wall in the dark, where it can only Sense the Shots; the same as in check.py.
 const LISTENER_AT := Vector2(1000, 640)
+# Along the wall behind the listener, until the host moves it across the listener's way to the Shots. That leaves
+# one tile free, at the far end from where the listener has to go. The same as in check.py.
+const CRATE_SIZE_IN_TILES := Vector2i(8, 1)
+const CRATE_AT := Vector2(960, 704)
+const CRATE_MOVED_TO := Vector2(960, 448)
 const LEAVE_AT := 4.0
 const HOST_LEAVES_AT := 8.0
 const GIVE_UP_AFTER := 40.0
@@ -35,6 +40,8 @@ var switched := false
 func _ready() -> void:
 	game = load("res://scenes/game.tscn").instantiate()
 	place_stalkers()
+	crate().position = CRATE_AT
+	crate().SizeInTiles = CRATE_SIZE_IN_TILES
 	play_in_own_screen()
 	dummy().position = DUMMY_AT
 	switchable().position = SWITCHABLE_AT
@@ -64,6 +71,8 @@ func _process(delta: float) -> void:
 		since_complete += delta
 	elif raiders.size() == party_size:
 		since_complete = 0.0
+		if part == "host":
+			crate().position = CRATE_MOVED_TO
 		party.assign(raiders.map(func(raider: Node) -> StringName: return raider.name))
 
 	if since_complete > ACT_FROM:
@@ -142,6 +151,11 @@ func prompt() -> String:
 
 func switchable() -> Node:
 	return game.get_node("TestRoom/LightSources/Switchable")
+
+
+# There are no crates yet, but a wall that moves is in the way just like one.
+func crate() -> Node:
+	return game.get_node("TestRoom/Walls/Block")
 
 
 func stalker() -> Node:

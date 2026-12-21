@@ -13,7 +13,7 @@ namespace Raidiance.Enemies;
 /// Where it Sensed a noise or lost track of its Raider, it Searches there.
 /// It relies only on what it sees and Senses itself, never on what other Enemies know.
 /// </summary>
-public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpot, Random random)
+public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random)
 {
     public const float FieldOfViewInDegrees = 120;
 
@@ -22,10 +22,13 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpo
     private const float TurnPerSecond = Mathf.Tau;
     // Between the centres, so about two and a half Raider widths.
     private const float SensingRangeInTiles = 2.2f;
+    // How soon it notices that something was moved or switched.
+    private const float SecondsBetweenRefreshes = 0.25f;
 
-    private readonly Wandering _wandering = new(levelOverseer, startingSpot, random);
-    private readonly Circling _circling = new(levelOverseer, random);
+    private readonly Wandering _wandering = new(levelOverseer, paths, startingSpot, random);
+    private readonly Circling _circling = new(levelOverseer, paths, random);
     private Searching? _searching;
+    private float _secondsUntilRefresh;
 
     /// <summary>The nearest Raider it saw or Sensed, kept for as long as it sees or Senses them.</summary>
     public ICharacter? Noticed { get; private set; }
@@ -38,6 +41,14 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpo
 
     public Intent Decide(ICharacter self, IEnumerable<ICharacter> raiders, float seconds)
     {
+        _secondsUntilRefresh -= seconds;
+        // Right away when it hurts, or it could walk deeper into a Hurt Radius that was just switched on.
+        if (_secondsUntilRefresh <= 0 || levelOverseer.HurtTo(self) > 0)
+        {
+            _secondsUntilRefresh = SecondsBetweenRefreshes;
+            paths.Refresh();
+        }
+
         Noticed = Choose(self, [.. raiders.Where(raider => IsAwareOf(self, raider))]);
         if (Noticed is not null)
         {
@@ -58,7 +69,7 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpo
         return Walk(self, _wandering.Heading(self, seconds), seconds);
     }
 
-    private Searching SearchAt(Vector2 sighting) => new(levelOverseer, sighting, random);
+    private Searching SearchAt(Vector2 sighting) => new(levelOverseer, paths, sighting, random);
 
     private bool IsAwareOf(ICharacter self, ICharacter raider) =>
         levelOverseer.Sees(self, raider) || levelOverseer.SensesNearby(self, raider, SensingRangeInTiles);
@@ -68,10 +79,16 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpo
         raiders.FirstOrDefault(raider => raider == Noticed)
         ?? raiders.MinBy(raider => self.Centre.DistanceSquaredTo(raider.Centre));
 
-    private static Intent Walk(ICharacter self, Vector2 heading, float seconds) =>
+    private Intent Walk(ICharacter self, Vector2 heading, float seconds) =>
         Go(self, heading, TilesPerSecond, facing: heading, seconds);
 
-    private static Intent Go(ICharacter self, Vector2 heading, float tilesPerSecond, Vector2 facing, float seconds) => new(
-        heading * Tiles.ToPixels(tilesPerSecond),
-        facing.IsZeroApprox() ? self.Aim : Mathf.RotateToward(self.Aim, facing.Angle(), TurnPerSecond * seconds));
+    private Intent Go(ICharacter self, Vector2 heading, float tilesPerSecond, Vector2 facing, float seconds)
+    {
+        var velocity = heading * Tiles.ToPixels(tilesPerSecond);
+        // Its paths keep out of Hurt Radii, but one may be switched on or moved right in front of it.
+        var isStopped = levelOverseer.IsStepIntoHurtRadius(self.Centre, self.Centre + velocity * seconds);
+        return new Intent(
+            isStopped ? Vector2.Zero : velocity,
+            facing.IsZeroApprox() ? self.Aim : Mathf.RotateToward(self.Aim, facing.Angle(), TurnPerSecond * seconds));
+    }
 }

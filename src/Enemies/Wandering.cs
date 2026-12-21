@@ -8,9 +8,10 @@ namespace Raidiance.Enemies;
 
 /// <summary>
 /// How an Enemy that knows of no Raider passes the time: from one dark spot around its starting spot to the
-/// next, with a rest in between. From further away it first comes back, through Light if need be.
+/// next, with a rest in between. From further away it first comes back, through Light if need be. Where Light is
+/// switched on over it, it leaves.
 /// </summary>
-public sealed class Wandering(LevelOverseer levelOverseer, Vector2 startingSpot, Random random)
+public sealed class Wandering(LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random)
 {
     public const float RadiusInTiles = 4;
 
@@ -18,28 +19,37 @@ public sealed class Wandering(LevelOverseer levelOverseer, Vector2 startingSpot,
     private const float MostRestSeconds = 2;
     // How many spots to look at before resting where it is, when most of what is around it is lit.
     private const int SpotsToTry = 10;
-    private const float LookAheadInTiles = 0.5f;
 
+    private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
     private Errand? _errand;
     private float _restSeconds;
 
     /// <summary>The direction to walk in, or zero to rest.</summary>
     public Vector2 Heading(ICharacter self, float seconds)
     {
+        // On its way through Light into the dark it just goes on.
+        if (paths.IsLit(self.Centre) && (_errand is null || paths.IsLit(_errand.Goal)))
+        {
+            Interrupt();
+            return _leavingLight.Heading(self, seconds, isGoodSpot: _ => true) ?? Vector2.Zero;
+        }
+
         if (_restSeconds > 0)
         {
             _restSeconds -= seconds;
             return Vector2.Zero;
         }
 
-        _errand ??= FindDarkSpot() is { } spot ? new Errand(spot) : null;
-        if (_errand is null || _errand.IsOver(self, seconds) || WouldEnterLight(self, _errand.Goal))
+        _errand ??= FindDarkSpot() is { } spot ? new Errand(paths, spot, Paths.ShunsLight) : null;
+        if (_errand is null
+            || (IsAtHome(self) && _errand.PathFor(self).EntersLight)
+            || _errand.Heading(self, seconds) is not { } heading)
         {
             Rest();
             return Vector2.Zero;
         }
 
-        return self.Centre.DirectionTo(_errand.Goal);
+        return heading;
     }
 
     /// <summary>Forgets where it was going, for when something else has moved it since.</summary>
@@ -57,10 +67,10 @@ public sealed class Wandering(LevelOverseer levelOverseer, Vector2 startingSpot,
 
     private Vector2? FindDarkSpot() => Enumerable.Range(0, SpotsToTry)
         .Select(_ => (Vector2?)random.SpotAround(startingSpot, RadiusInTiles))
-        .FirstOrDefault(spot => !levelOverseer.IsExposed(spot!.Value));
+        .FirstOrDefault(spot => !paths.IsLit(spot!.Value)
+            && paths.HasRoom(spot.Value)
+            // There is room outside of the Level too.
+            && levelOverseer.IsClear(startingSpot, spot.Value));
 
-    private bool WouldEnterLight(ICharacter self, Vector2 goal) =>
-        self.Centre.DistanceTo(startingSpot) <= Tiles.ToPixels(RadiusInTiles)
-        && !levelOverseer.IsExposed(self.Centre)
-        && levelOverseer.IsExposed(self.Centre.MoveToward(goal, Tiles.ToPixels(LookAheadInTiles)));
+    private bool IsAtHome(ICharacter self) => self.Centre.DistanceTo(startingSpot) <= Tiles.ToPixels(RadiusInTiles);
 }

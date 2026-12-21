@@ -57,7 +57,7 @@ The single enemy that guards a Level and must be defeated to complete it. Like E
 _Avoid_: Final enemy, guardian
 
 **Enemy**:
-Any hostile creature in a Level other than the Boss. Enemies are light-averse: they shun Light and never make it, but can still cross it at the cost of being hurt.
+Any hostile creature in a Level other than the Boss. Enemies are light-averse: they shun Light and never make it. They walk around it where they can and cross it to Search or when there is no other way, but walk around a Hurt Radius even then. The brief Light of a Shot does not turn them back.
 _Avoid_: Mob, monster, minion, creep
 
 **Stalker**:

@@ -56,7 +56,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 
         var intent = Decide(levelOverseer, [.. Characters().OfType<Raider>()], (float)delta);
         Aim = intent.Aim;
-        Velocity = intent.Velocity + Crowding.PushApart(Centre, OtherEnemies().Select(enemy => enemy.Centre));
+        Velocity = intent.Velocity + PushFromOthers(levelOverseer, intent.Velocity, (float)delta);
         // Standing still, it would be nudged along by whoever walks into it.
         if (!Velocity.IsZeroApprox())
         {
@@ -70,6 +70,15 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
         _shownAim = Smoothing.Angle(_shownAim, Aim, (float)delta);
         _figure.GlobalPosition = _shownPosition;
         _figure.GlobalRotation = _shownAim;
+    }
+
+    /// <summary>Nothing where it would push it into a Hurt Radius.</summary>
+    private Vector2 PushFromOthers(LevelOverseer levelOverseer, Vector2 velocity, float seconds)
+    {
+        var push = Crowding.PushApart(Centre, OtherEnemies().Select(enemy => enemy.Centre));
+        return !push.IsZeroApprox() && levelOverseer.IsStepIntoHurtRadius(Centre, Centre + (velocity + push) * seconds)
+            ? Vector2.Zero
+            : push;
     }
 
     private IEnumerable<Enemy> OtherEnemies() => Characters().OfType<Enemy>().Where(enemy => enemy != this);

@@ -21,6 +21,8 @@ public partial class WeaponLight : PointLight2D, ILightSource
 
     public Vector2 Centre => GlobalPosition;
 
+    public bool IsBrief => true;
+
     public bool IsShining => _secondsLeft > 0;
 
     public override void _Ready()

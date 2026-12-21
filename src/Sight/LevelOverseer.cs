@@ -13,6 +13,10 @@ public sealed class LevelOverseer(ISurroundings surroundings)
 {
     public bool IsExposed(Vector2 spot) => surroundings.LightSources.Any(light => Reaches(light, spot));
 
+    /// <summary>The same without the brief Light from Shots, which Enemies ignore when they pick where to go.</summary>
+    public bool IsInLastingLight(Vector2 spot) =>
+        surroundings.LightSources.Any(light => !light.IsBrief && Reaches(light, spot));
+
     /// <summary>Whether it is in front of the viewer with nothing in the way, be it lit or not.</summary>
     public bool IsInLineOfSight(ICharacter viewer, Vector2 spot) =>
         IsInFieldOfView(viewer, spot) && IsClear(viewer.Centre, spot);
@@ -28,7 +32,10 @@ public sealed class LevelOverseer(ISurroundings surroundings)
     public float HurtAt(Vector2 spot) =>
         surroundings.LightSources.Sum(light => HurtFrom(light, spot));
 
-    /// <summary>The same for whoever this is, which is nothing at all for a Raider.</summary>
+    /// <summary>Whether someone stepping from one spot to the other gets into a Hurt Radius.</summary>
+    public bool IsStepIntoHurtRadius(Vector2 from, Vector2 to) => HurtAt(to) > 0 && HurtAt(from) == 0;
+
+    /// <summary>How strongly Light hurts whoever this is, which is nothing at all for a Raider.</summary>
     public float HurtTo(ICharacter character) =>
         character.IsLightAverse ? HurtAt(character.Centre) : 0;
 

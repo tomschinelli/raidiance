@@ -1,0 +1,146 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Raidiance.Levels;
+using Raidiance.Sight;
+
+namespace Raidiance.Enemies;
+
+/// <summary>
+/// What the Level is like to walk in, looked up only where someone asks and remembered until a wall, a crate or a
+/// Light Source changes. It is a grid of spots half a tile apart, so that one is in the middle of every tile.
+/// The brief Light of Shots is left out.
+/// </summary>
+internal sealed class Ground(ISurroundings surroundings)
+{
+    public const float SpacingInTiles = 0.5f;
+
+    // A little more than the body of an Enemy, and less than half a tile, so that it fits through gaps of one tile.
+    private const float RoomInTiles = 0.47f;
+
+    private readonly Dictionary<Vector2I, bool> _room = [];
+    private readonly Dictionary<Vector2I, Light> _light = [];
+    private IReadOnlyList<Obstacle> _obstacles = [];
+    private LastingLight _lastingLight = new([], []);
+
+    /// <summary>Goes up with every change.</summary>
+    public int Version { get; private set; }
+
+    public static Vector2 Centre(Vector2I spot) => (Vector2)spot * Tiles.ToPixels(SpacingInTiles);
+
+    public static Vector2I Nearest(Vector2 place) => (Vector2I)(place / Tiles.ToPixels(SpacingInTiles)).Round();
+
+    /// <summary>Notices what changed since the last time.</summary>
+    public void Refresh()
+    {
+        var obstacles = surroundings.Obstacles;
+        LightWithMargin[] lights = [.. surroundings.LightSources.Where(light => !light.IsBrief).Select(LightWithMargin.Around)];
+        var isMoved = !obstacles.SequenceEqual(_obstacles);
+        if (Version > 0 && !isMoved && lights.SequenceEqual(_lastingLight.LightSources))
+        {
+            return;
+        }
+
+        if (isMoved)
+        {
+            _obstacles = obstacles;
+            _room.Clear();
+        }
+
+        _lastingLight = new LastingLight(lights, [.. obstacles.Where(obstacle => obstacle.CastsShadow)]);
+        _light.Clear();
+        Version++;
+    }
+
+    public bool HasRoom(Vector2I spot)
+    {
+        if (!_room.TryGetValue(spot, out var hasRoom))
+        {
+            _room[spot] = hasRoom = HasRoomAt(Centre(spot));
+        }
+
+        return hasRoom;
+    }
+
+    public bool IsLit(Vector2I spot) => LightAt(spot).IsLit;
+
+    /// <summary>How strongly Light hurts there, as damage per second.</summary>
+    public float HurtAt(Vector2I spot) => LightAt(spot).Hurt;
+
+    private bool HasRoomAt(Vector2 place)
+    {
+        foreach (var obstacle in _obstacles)
+        {
+            if (obstacle.IsInTheWay && obstacle.IsWithin(place, Tiles.ToPixels(RoomInTiles)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private Light LightAt(Vector2I spot)
+    {
+        if (!_light.TryGetValue(spot, out var light))
+        {
+            var isLit = _lastingLight.Overseer.IsExposed(Centre(spot));
+            _light[spot] = light = new Light(isLit, isLit ? _lastingLight.Overseer.HurtAt(Centre(spot)) : 0);
+        }
+
+        return light;
+    }
+
+    private readonly record struct Light(bool IsLit, float Hurt);
+
+    /// <summary>A Light Source as it was, taken to reach a little further, so that no one walks right along its edge.</summary>
+    private sealed record LightWithMargin(
+        Vector2 Centre, float ReachInTiles, Spread Spread, float HurtRadiusInTiles, float HurtPerSecondAtCentre) : ILightSource
+    {
+        private const float MarginInTiles = 0.25f;
+        private const float MarginInDegrees = 6;
+
+        public static LightWithMargin Around(ILightSource light) => new(
+            light.Centre,
+            light.ReachInTiles + MarginInTiles,
+            light.Spread with { WidthInDegrees = light.Spread.WidthInDegrees + MarginInDegrees },
+            light.HurtRadiusInTiles > 0 ? light.HurtRadiusInTiles + MarginInTiles : 0,
+            light.HurtPerSecondAtCentre);
+    }
+
+    /// <summary>These Light Sources and what casts Shadow in them, for the same rules on Light as everywhere else.</summary>
+    private sealed class LastingLight : ISurroundings
+    {
+        private readonly LightWithMargin[] _lights;
+        private readonly Obstacle[] _castingShadow;
+
+        public LastingLight(LightWithMargin[] lights, Obstacle[] castingShadow)
+        {
+            (_lights, _castingShadow) = (lights, castingShadow);
+            Overseer = new LevelOverseer(this);
+        }
+
+        public LevelOverseer Overseer { get; }
+
+        public IEnumerable<ILightSource> LightSources => _lights;
+
+        public IReadOnlyList<Obstacle> Obstacles => _castingShadow;
+
+        public bool IsLightBlocked(Vector2 from, Vector2 to)
+        {
+            foreach (var obstacle in _castingShadow)
+            {
+                if (obstacle.IsBetween(from, to))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // It is only asked about Light.
+        public bool IsLineOfSightBlocked(Vector2 from, Vector2 to) => throw new NotSupportedException();
+    }
+}
