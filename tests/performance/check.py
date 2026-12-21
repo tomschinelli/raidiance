@@ -63,7 +63,7 @@ def describe(measured):
         f"{measured['stalkers']} Stalkers were " + ", ".join(f"{state} {count / decisions:.1%}" for state, count in doing),
         f"{len(ticks)} ticks: median {statistics.median(ticks):.2f} ms, longest {max(ticks):.1f} ms",
         f"{len(pauses)} garbage collections" + (
-            f": longest pause {max(pauses):.1f} ms, up to {max(waiting)} objects waiting for a finalizer" if pauses else ""),
+            f": longest pause {max(pauses):.1f} ms, up to {max(waiting)} objects waiting for a finalizer" if pauses else ", so this says nothing about their pauses"),
         f"{measured['allocated_bytes'] / len(ticks) / 1024:.1f} KB allocated per tick",
     ]
 

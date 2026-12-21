@@ -16,9 +16,9 @@ namespace Raidiance.Tests.Performance;
 public partial class Probe : Node
 {
     // In the dark all around the Light that the Raider starts in, with a clear view of them.
-    private static readonly Vector2[] _stalkersAt =
+    private static readonly Vector2[] StalkersAt =
         [new(840, 100), new(880, 200), new(880, 680), new(780, 700), new(200, 700), new(300, 60)];
-    private static readonly Vector2 _raiderAt = new(640, 384);
+    private static readonly Vector2 RaiderAt = new(640, 384);
 
     private readonly double _warmUpSeconds = Setting("PROBE_WARM_UP_SECONDS");
     private readonly double _measureSeconds = Setting("PROBE_SECONDS");
@@ -64,16 +64,16 @@ public partial class Probe : Node
     private void PlaceStalkers(Node parent)
     {
         var scene = GD.Load<PackedScene>("res://scenes/stalker.tscn");
-        while (parent.GetChildCount() < _stalkersAt.Length)
+        while (parent.GetChildCount() < StalkersAt.Length)
         {
             parent.AddChild(scene.Instantiate());
         }
 
         _stalkers = [.. parent.GetChildren().Cast<Stalker>()];
-        foreach (var (stalker, at) in _stalkers.Zip(_stalkersAt))
+        foreach (var (stalker, at) in _stalkers.Zip(StalkersAt))
         {
             stalker.Position = at;
-            stalker.Rotation = at.AngleToPoint(_raiderAt);
+            stalker.Rotation = at.AngleToPoint(RaiderAt);
         }
     }
 

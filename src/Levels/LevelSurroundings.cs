@@ -97,7 +97,7 @@ public sealed class LevelSurroundings : ISurroundings
     // Godot leaves out the shape a ray starts in, so a Light Source casts no Shadow from its own Light.
     private static bool IsAnyBetween(Vector2 from, Vector2 to, RayCast2D ray)
     {
-        ray.Position = from;
+        ray.GlobalPosition = from;
         ray.TargetPosition = to - from;
         ray.ForceRaycastUpdate();
         return ray.IsColliding();
