@@ -19,6 +19,8 @@ jobs:
     # tools/export.py tries the build out, which only Windows can.
     runs-on: windows-latest
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.next.outputs.new_version }}
     env:
       # Has to match the version of Godot.NET.Sdk in raidiance.csproj.
       GODOT_VERSION: 4.8-stable
@@ -86,3 +88,30 @@ jobs:
         env:
           VERSION: ${{ steps.next.outputs.new_version }}
           GH_TOKEN: ${{ github.token }}
+
+  # A job of its own, so that a failed upload can run again without another release.
+  itch:
+    needs: windows
+    # Such as name/raidiance, from the address name.itch.io/raidiance.
+    if: vars.ITCH_GAME != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.windows.outputs.version }}
+    steps:
+      - name: Download the release
+        run: |
+          gh release download "v$VERSION" --pattern "raidiance-v$VERSION-windows.zip"
+          unzip -q "raidiance-v$VERSION-windows.zip"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+      - uses: remarkablegames/setup-butler@v3.0.4
+      # itch.io takes the platform from the name of the channel, windows.
+      - name: Upload to itch.io
+        run: butler push raidiance "$ITCH_GAME:windows" --userversion "$VERSION"
+        env:
+          ITCH_GAME: ${{ vars.ITCH_GAME }}
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
