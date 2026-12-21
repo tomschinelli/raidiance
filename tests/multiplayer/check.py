@@ -220,9 +220,9 @@ def problems_with_stalker(reports):
     for part in PARTS:
         if part in ("host", "leaver"):
             continue
-        # It never stands still for long. The last report may be from after the host's last.
-        seen = reports[part][-2]
-        if not is_on_the_way(seen, reports["host"][-10:]):
+        # It never stands still for long. The last report may be from after the host's last, and another one from
+        # where it turned back between two of the host's.
+        if not any(is_on_the_way(seen, reports["host"][-10:]) for seen in reports[part][-4:-1]):
             problems.append(f"{part} saw the Stalker elsewhere than the host decided")
         heard = [report for report in reports[part] if report["stalker_heard_at"]]
         if not heard or math.dist(heard[-1]["stalker_heard_at"], heard[-1]["stalker"]) > HEARD_WITHIN:
