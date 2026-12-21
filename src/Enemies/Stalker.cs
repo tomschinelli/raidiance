@@ -174,7 +174,7 @@ public partial class Stalker : Enemy, IHurtable
 
         if (Mind.Struck is Raider struck)
         {
-            struck.TakeStrike();
+            struck.TakeStrike(from: GlobalPosition);
         }
 
         _state = Describe(Mind);

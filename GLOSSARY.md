@@ -111,7 +111,7 @@ Anyone standing in Light, whatever its source; only someone exposed, and within 
 _Avoid_: Visibility, aggro, detection
 
 **Health**:
-How much more hurt a Raider, an Enemy or the Boss can take. An Enemy's never comes back, and once it runs out the Enemy is dead for good.
+How much more hurt a Raider, an Enemy or the Boss can take. An Enemy's never comes back, and once it runs out the Enemy is dead for good. A Raider's health runs out after three Strikes, but comes back by itself, from empty to full in about 10 seconds, once they have gone about 8 seconds unhurt. Each player sees only their own, as a small bar and a red edge of the screen.
 _Avoid_: Hit points, life
 
 **Health Circle**:

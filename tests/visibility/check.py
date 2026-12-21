@@ -1,7 +1,8 @@
 """Checks what two players see of each other, on the pictures drawn in two real windows, that the
 host's rules say the same there and all over the test Room, also while five Raiders fire at once, whom a
 Stalker notices, when it shows and that it blocks a Raider, and then that Line of Sight lines up with the
-walls in a window that is stretched and zoomed.
+walls in a window that is stretched and zoomed. A Raider who is struck must see the red edge and the health bar
+without any pixel getting darker.
 
 Needs a screen and a graphics card.
 Fails on any wrong picture and on any error an instance logs.
@@ -31,6 +32,12 @@ RIGHT, DOWN, LEFT, UP = 0, 90, 180, 270
 # How much a Raider changes the colour of the pixel it stands on, from 0 to 1.
 CLEARLY_VISIBLE = 0.1
 INVISIBLE = 0.004
+# The most that any pixel may get darker, in the 255 steps of a colour, for the pictures to count as the same.
+NOT_DARKER = 0.005
+# What the red edge adds to its edge's red, on average: at its strongest, at its weakest and when only faint.
+FLASH_RED = 0.2
+FLASH_FAR_SIDE_AT_MOST = 0.5
+FAINT_RED = 0.05
 # The health circle is meant to be subtle.
 CIRCLE_VISIBLE = 0.03
 
@@ -180,7 +187,7 @@ def read_log(logs, part):
 
 def problems_with_rules(wanted, rules):
     problems = []
-    for part, (exposure, sight, _) in rules.items():
+    for part, (exposure, sight, *_) in rules.items():
         if (exposure == "exposed") != (part not in wanted["unlit"]):
             problems.append(f"the rules say {part} is {exposure}: {wanted['name']}")
         if (sight != "sees no one") != wanted["expected"][part]:
@@ -256,6 +263,34 @@ def problems_with_stalker(logs):
                             f"{wanted['name']} ({circle:.3f})")
         if wanted["shows"] and report["circle_gap_shows"] > INVISIBLE:
             problems.append(f"the health circle should have a gap where health is gone: {wanted['name']}")
+    return problems
+
+
+def problems_with_health_display(logs):
+    reports, problems = read_log(logs, "sufferer")
+    if len(reports) != 3:
+        return [*problems, "the Raider did not finish being struck"]
+
+    full, flash, faint = reports
+    for report in reports:
+        if report["darkest"] > NOT_DARKER:
+            problems.append(f"the health display darkens the view by {report['darkest']:.3f}: {report['pose']}")
+        if abs(report["middle"]) > NOT_DARKER:
+            problems.append(f"the health display changes the middle of the view: {report['pose']}")
+    if not CLEARLY_VISIBLE / 4 < full["bar"] < CLEARLY_VISIBLE * 2:
+        problems.append(f"the bar should be there but dim at full health ({full['bar']:.3f})")
+    if flash["bar"] <= full["bar"]:
+        problems.append("the bar should show more clearly once hurt")
+    if any(red > NOT_DARKER for red in full["edges"].values()):
+        problems.append(f"the edge should not be red at full health: {full['edges']}")
+
+    towards, away = flash["edges"]["right"], flash["edges"]["left"]
+    if towards < FLASH_RED:
+        problems.append(f"the edge hardly flashes towards the Strike ({towards:.3f})")
+    if away > towards * FLASH_FAR_SIDE_AT_MOST:
+        problems.append(f"the edge should flash less on the far side: {flash['edges']}")
+    if any(red < FAINT_RED or red > towards for red in faint["edges"].values()):
+        problems.append(f"the edge should be faintly red all round in the last third: {faint['edges']}")
     return problems
 
 
@@ -340,6 +375,7 @@ PARTS = {
         ("guest", (1152, 648), (340, 260), POSES, "--join", "127.0.0.1"),
     ], problems_between_players),
     "stalker": ([("watcher", (1152, 648), (40, 60), STALKER_POSES, "--host")], problems_with_stalker),
+    "health": ([("sufferer", (1152, 648), (40, 60), [], "--host")], problems_with_health_display),
     "scaled": ([("alone", SCALED_WINDOW, (40, 60), EDGE_POSES, "--host")], problems_in_scaled_window),
     "sweep": ([("sweeper", (1152, 648), (40, 60), SWEEP_POSES, "--host")], problems_in_sweep),
     "volley": ([("volley", (1152, 648), (40, 60), VOLLEY_POSES, "--host")], problems_in_volley),
