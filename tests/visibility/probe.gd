@@ -101,8 +101,11 @@ func watch_stalker() -> void:
 			"rules": game.get_node("LevelOverseerView").Describe(stalker).split("\n"),
 			"shows": await how_much_shows(stalker.get_node("Figure")),
 		})
-	# The last pose has them face each other in Light, the Stalker to the right.
+	# The last pose has them face each other in Light, the Stalker to the right. It has to stand
+	# right in the Raider's way instead of circling, or they would slide past it.
+	stalker.position = to_vector(poses.back().stalker)
 	stalker.process_mode = Node.PROCESS_MODE_INHERIT
+	stalker.set_physics_process(false)
 	Input.action_press("move_right")
 	await get_tree().create_timer(WALK_SECONDS).timeout
 	report({"gap": stalker.position.x - raider.position.x})

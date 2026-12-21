@@ -9,7 +9,7 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Decides what a Stalker does: it wanders until it notices a Raider, then turns to them and comes close.
+/// Decides what a Stalker does: it wanders until it notices a Raider, then turns to them and circles them from the dark.
 /// Where it Sensed a noise or lost track of its Raider, it goes to look.
 /// It relies only on what it sees and Senses itself, never on what other Enemies know.
 /// </summary>
@@ -21,10 +21,9 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpo
     private const float TurnPerSecond = Mathf.Tau;
     // Between the centres, so about two and a half Raider widths.
     private const float SensingRangeInTiles = 2.2f;
-    // Between the centres, so about four Raider widths.
-    private const float KeptDistanceInTiles = 3.5f;
 
     private readonly Wandering _wandering = new(levelOverseer, startingSpot, random);
+    private readonly Circling _circling = new(levelOverseer, random);
     private Errand? _toSighting;
 
     /// <summary>The nearest Raider it saw or Sensed, kept for as long as it sees or Senses them.</summary>
@@ -43,7 +42,7 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpo
         {
             _wandering.Interrupt();
             _toSighting = new Errand(Noticed.Centre);
-            return ComeCloseTo(self, Noticed.Centre, seconds);
+            return Go(self, _circling.Heading(self, Noticed, seconds), facing: self.Centre.DirectionTo(Noticed.Centre), seconds);
         }
 
         if (_toSighting is not null && !_toSighting.IsOver(self, seconds))
@@ -54,13 +53,6 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Vector2 startingSpo
 
         _toSighting = null;
         return Walk(self, _wandering.Heading(self, seconds), seconds);
-    }
-
-    private static Intent ComeCloseTo(ICharacter self, Vector2 raider, float seconds)
-    {
-        var isFar = self.Centre.DistanceTo(raider) > Tiles.ToPixels(KeptDistanceInTiles);
-        var towards = self.Centre.DirectionTo(raider);
-        return Go(self, isFar ? towards : Vector2.Zero, facing: towards, seconds);
     }
 
     private bool IsAwareOf(ICharacter self, ICharacter raider) =>

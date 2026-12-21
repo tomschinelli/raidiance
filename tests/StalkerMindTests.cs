@@ -219,21 +219,135 @@ public class StalkerMindTests
     }
 
     [Fact]
-    public void It_comes_to_a_few_Raider_widths_away_and_no_closer()
+    public void A_Raider_in_Light_is_circled_just_outside_it()
     {
-        var raider = LitRaiderAt(tilesAway: 10);
-
+        var raider = RaiderAt(tilesAway: 15);
+        var light = new TestLight { Centre = raider.Centre, ReachInTiles = 5, HurtRadiusInTiles = 2 };
+        _surroundings.Add(light);
         var stalker = After(seconds: 5, StalkerFacing(degrees: 0), raider);
 
-        Assert.InRange(stalker.Centre.DistanceTo(raider.Centre) / RaiderWidth, 2, 5);
+        var spots = SpotsWithin(seconds: 20, stalker, raider);
+
+        Assert.All(spots, spot => Assert.InRange(spot.DistanceTo(light.Centre), Tiles.ToPixels(5), Tiles.ToPixels(6)));
+        AssertGoesAllTheWayRound(raider, spots);
+        Assert.Same(raider, _mind.Noticed);
     }
 
     [Fact]
-    public void It_is_slightly_slower_than_a_Raider()
+    public void A_thin_Shadow_across_the_Light_does_not_lure_it_in()
     {
-        var stalker = After(seconds: 1, StalkerFacing(degrees: 0), LitRaiderAt(tilesAway: 20));
+        var raider = RaiderAt(tilesAway: 15);
+        _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = 6, Spread = new Spread(0, 340) });
+        _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = 1 });
 
-        Assert.InRange(stalker.Centre.X / Tiles.ToPixels(RaiderControls.TilesPerSecond), 0.7f, 0.95f);
+        var spots = SpotsWithin(seconds: 25, StalkerFacing(degrees: 0), raider);
+
+        Assert.All(spots, spot => Assert.True(spot.DistanceTo(raider.Centre) > Tiles.ToPixels(5.5f)));
+        AssertGoesAllTheWayRound(raider, spots);
+    }
+
+    [Fact]
+    public void A_Raider_in_Darkness_is_circled_at_a_few_Raider_widths_without_losing_track_of_them()
+    {
+        var raider = RaiderAt(tilesAway: 2);
+        var spots = new List<Vector2>();
+        var stalker = StalkerFacing(degrees: 0);
+
+        for (var tick = 0; tick < 600; tick++)
+        {
+            stalker = After(Tick, stalker, raider);
+            spots.Add(stalker.Centre);
+            Assert.Same(raider, _mind.Noticed);
+        }
+
+        Assert.All(spots, spot => Assert.InRange(spot.DistanceTo(raider.Centre) / RaiderWidth, 2, 3));
+        AssertGoesAllTheWayRound(raider, spots);
+    }
+
+    [Fact]
+    public void Light_beside_a_Raider_in_Darkness_makes_it_turn_back()
+    {
+        var raider = RaiderAt(tilesAway: 2);
+        _surroundings.Add(new TestLight { Centre = RaiderAt(tilesAway: 5).Centre, ReachInTiles = 2.5f });
+
+        var spots = SpotsWithin(seconds: 20, StalkerFacing(degrees: 0), raider);
+
+        Assert.Same(raider, _mind.Noticed);
+        Assert.All(spots, spot => Assert.True(spot.DistanceTo(RaiderAt(tilesAway: 5).Centre) > Tiles.ToPixels(2.5f)));
+        Assert.Contains(spots, spot => spot.Y > Tiles.ToPixels(1));
+        Assert.Contains(spots, spot => spot.Y < Tiles.ToPixels(-1));
+    }
+
+    [Fact]
+    public void A_wall_in_its_way_round_makes_it_turn_back()
+    {
+        var raider = RaiderAt(tilesAway: 10);
+        _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = 5 });
+        var wall = Tiles.ToPixels(12);
+        _surroundings.AddWallAt(wall);
+        var stalker = After(seconds: 3, StalkerFacing(degrees: 0), raider);
+
+        var spots = SpotsWithin(seconds: 30, stalker, raider);
+
+        Assert.Same(raider, _mind.Noticed);
+        Assert.All(spots, spot => Assert.True(spot.X < wall));
+        Assert.Contains(spots, spot => spot.Y > Tiles.ToPixels(4));
+        Assert.Contains(spots, spot => spot.Y < Tiles.ToPixels(-4));
+    }
+
+    [Fact]
+    public void Held_up_on_its_way_round_it_turns_back()
+    {
+        var stalker = StalkerFacing(degrees: 0);
+
+        var sides = Enumerable.Range(0, 60)
+            .Select(_ => Mathf.Sign(_mind.Decide(stalker, [RaiderAt(tilesAway: 2)], Tick).Velocity.Y))
+            .Distinct();
+
+        Assert.Equal(2, sides.Count());
+    }
+
+    [Fact]
+    public void In_Light_with_a_wall_behind_it_it_finds_another_way_into_the_dark()
+    {
+        var raider = RaiderAt(tilesAway: 10);
+        _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = 11.5f });
+        _surroundings.AddWallAt(Tiles.ToPixels(-1));
+
+        var spots = SpotsWithin(seconds: 3, StalkerFacing(degrees: 0), raider);
+
+        Assert.All(spots, spot => Assert.True(spot.X > Tiles.ToPixels(-1)));
+        Assert.True(spots[^1].DistanceTo(raider.Centre) > Tiles.ToPixels(11.5f));
+    }
+
+    [Fact]
+    public void Where_everything_is_lit_it_circles_just_outside_the_Hurt_Radius()
+    {
+        var raider = RaiderAt(tilesAway: 10);
+        _surroundings.Add(new TestLight
+        {
+            Centre = raider.Centre,
+            ReachInTiles = 50,
+            HurtRadiusInTiles = 3,
+            HurtPerSecondAtCentre = 1,
+        });
+        var stalker = After(seconds: 3, StalkerFacing(degrees: 0), raider);
+
+        var spots = SpotsWithin(seconds: 20, stalker, raider);
+
+        Assert.All(spots, spot => Assert.InRange(spot.DistanceTo(raider.Centre), Tiles.ToPixels(3), Tiles.ToPixels(4)));
+        AssertGoesAllTheWayRound(raider, spots);
+    }
+
+    [Fact]
+    public void It_circles_slightly_slower_than_a_Raider_walks()
+    {
+        var raider = RaiderAt(tilesAway: 2);
+
+        var spots = SpotsWithin(seconds: 5, StalkerFacing(degrees: 0), raider);
+
+        var walked = spots.Zip(spots.Skip(1), (from, to) => from.DistanceTo(to)).Sum();
+        Assert.InRange(walked / 5 / Tiles.ToPixels(RaiderControls.TilesPerSecond), 0.7f, 0.95f);
     }
 
     [Fact]
@@ -290,12 +404,18 @@ public class StalkerMindTests
         Assert.All(SpotsWithin(seconds: 10, StalkerFacing(degrees: 0)), spot => Assert.Equal(Vector2.Zero, spot));
     }
 
-    private List<Vector2> SpotsWithin(float seconds, TestCharacter stalker)
+    private static void AssertGoesAllTheWayRound(ICharacter raider, List<Vector2> spots)
+    {
+        var quarters = spots.Select(spot => (spot - raider.Centre).Sign()).Where(sign => sign.X * sign.Y != 0);
+        Assert.Equal(4, quarters.Distinct().Count());
+    }
+
+    private List<Vector2> SpotsWithin(float seconds, TestCharacter stalker, params ICharacter[] raiders)
     {
         List<Vector2> spots = [];
         for (var tick = 0; tick < Mathf.RoundToInt(seconds / Tick); tick++)
         {
-            stalker = After(Tick, stalker);
+            stalker = After(Tick, stalker, raiders);
             spots.Add(stalker.Centre);
         }
 

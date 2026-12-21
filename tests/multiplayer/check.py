@@ -1,7 +1,7 @@
 """Plays a short scripted session with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
-Source, a Stalker noticing someone, one Sensing Shots and leaving.
+Source, a Stalker circling someone, one Sensing Shots and leaving.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -37,8 +37,11 @@ LATECOMER = "latecomer"
 LEAST_SHOTS = 5
 # In pixels, and the same as in the probe.
 STALKER_AT = (640, 100)
-RAIDER_WIDTH = 28
 LISTENER_AT = (1000, 640)
+# In seconds, from noticing someone in the middle of the Light.
+REACHES_DARKNESS_WITHIN = 4
+# In pixels, as the figure and its sound glide after where the host has it.
+HEARD_WITHIN = 40
 # As far as a Stalker wanders from its starting spot, and a bit.
 WANDERS_WITHIN = 4 * 32 + 5
 
@@ -57,11 +60,21 @@ class Player:
         }
         with self.log.open("w") as output:
             self.process = subprocess.Popen(
-                [shutil.which("godot"), "--headless", "--path", str(PROJECT), PROBE, "--", *options],
+                [shutil.which("godot"), "--headless", "--verbose", "--path", str(PROJECT), PROBE, "--", *options],
                 stdout=output, stderr=subprocess.STDOUT, env=environment)
 
     def lines(self):
         return self.log.read_text(encoding="utf-8", errors="replace").splitlines()
+
+    def errors(self):
+        """The index of each line that logs one."""
+        lines = self.lines()
+        # Godot reports a sound that still plays when the game quits as a leak, which is no fault of the game.
+        # Only --verbose names what leaked, so that anything else still counts.
+        leaked = [line for line in lines if line.startswith("Resource still in use: ")]
+        only_sounds = leaked and all("res://sounds/" in line for line in leaked)
+        return [index for index, line in enumerate(lines) if "ERROR" in line
+                and not (only_sounds and f"ERROR: {len(leaked)} resources still in use at exit" in line)]
 
     def reports(self):
         # The last line may still be half written.
@@ -156,7 +169,7 @@ def problems_in(players):
 
     for part, player in players.items():
         lines = player.lines()
-        errors = [index for index, line in enumerate(lines) if "ERROR" in line]
+        errors = player.errors()
         # With the lines after it, the first error shows its stack trace, so its log rarely needs opening.
         expect(not errors, f"{part} logged {len(errors)} errors, first:\n" + "\n".join(
             lines[errors[0]:errors[0] + ERROR_CONTEXT_LINES] if errors else []))
@@ -192,25 +205,48 @@ def problems_with_shots(reports, ids):
 
 
 def problems_with_stalker(reports):
-    """It must have noticed a Raider, come close to them but not too close, and be in the same place for everyone."""
+    """It must circle a Raider from outside the Light, and be seen and heard in the same place by everyone."""
     problems = []
     decided = reports["host"][-1]
-    if not decided["stalker_state"].startswith("noticed "):
+    if not decided["stalker_state"].startswith("circling "):
         problems.append(f"the Stalker noticed no one: {decided['stalker_state']}")
         return problems
     if math.dist(decided["stalker"], STALKER_AT) < 50:
-        problems.append("the Stalker did not come to the Raider it noticed")
-    away = min(math.dist(decided["stalker"], raider) for raider in decided["raiders"].values()) / RAIDER_WIDTH
-    if not 2 <= away <= 5:
-        problems.append(f"the Stalker should be a few Raider widths away, but is {away:.1f}")
+        problems.append("the Stalker did not leave its starting spot for the Raider it noticed")
+    later = [report for report in reports["host"] if report["since_complete"] > REACHES_DARKNESS_WITHIN]
+    if any("exposed" in report["stalker_rules"] for report in later):
+        problems.append("the Stalker went into the Light while circling")
 
     for part in PARTS:
         if part in ("host", "leaver"):
             continue
-        seen = reports[part][-1]
-        if math.dist(seen["stalker"], decided["stalker"]) > 1 or abs(seen["stalker_aim"] - decided["stalker_aim"]) > 0.01:
+        # It never stands still for long. The last report may be from after the host's last.
+        seen = reports[part][-2]
+        if not is_on_the_way(seen, reports["host"][-10:]):
             problems.append(f"{part} saw the Stalker elsewhere than the host decided")
+        heard = [report for report in reports[part] if report["stalker_heard_at"]]
+        if not heard or math.dist(heard[-1]["stalker_heard_at"], heard[-1]["stalker"]) > HEARD_WITHIN:
+            problems.append(f"{part} did not hear the Stalker circle from where it is")
     return problems
+
+
+def is_on_the_way(seen, decided):
+    """Whether the Stalker was seen somewhere between two spots the host reported, facing as it did there."""
+    for before, after in zip(decided, decided[1:]):
+        (from_x, from_y), (to_x, to_y), (x, y) = before["stalker"], after["stalker"], seen["stalker"]
+        length = math.dist(before["stalker"], after["stalker"])
+        along = ((x - from_x) * (to_x - from_x) + (y - from_y) * (to_y - from_y)) / length ** 2 if length else 0
+        along = min(max(along, 0), 1)
+        off_the_way = math.dist((x, y), (from_x + along * (to_x - from_x), from_y + along * (to_y - from_y)))
+        turned = turn_between(before["stalker_aim"], after["stalker_aim"])
+        off_aim = turn_between(before["stalker_aim"] + along * turned, seen["stalker_aim"])
+        if off_the_way <= 5 and abs(off_aim) <= 0.05:
+            return True
+    return False
+
+
+def turn_between(from_aim, to_aim):
+    return math.remainder(to_aim - from_aim, math.tau)
 
 
 def problems_with_listener(reports):
@@ -220,6 +256,8 @@ def problems_with_listener(reports):
     # Until the host's first physics tick, it has not decided anything yet.
     if any(report["listener_state"] not in ("", "wandering") for report in before):
         problems.append("the Stalker behind the wall knew of someone before any Shot")
+    if any(report["listener_heard_at"] for report in before):
+        problems.append("the Stalker behind the wall sounded as if it circled someone before any Shot")
     if not any(report["listener_state"] == "going to a Sighting" for report in reports):
         problems.append("the Stalker behind the wall did not Sense the Shots")
     furthest = max(math.dist(report["listener"], LISTENER_AT) for report in reports)

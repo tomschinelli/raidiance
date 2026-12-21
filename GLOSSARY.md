@@ -122,6 +122,10 @@ _Avoid_: Aggro, spot, detect
 What an Enemy that knows of no Raider does: it goes slowly from place to place around the spot where the Level put it, its starting spot, and keeps out of Light.
 _Avoid_: Patrol, idle, roam
 
+**Circle**:
+What a Stalker does once it has noticed a Raider: it goes round them from the dark, just outside the Light, or a few Raider widths away if the Raider is in Darkness. It turns back where Light or a wall is in its way, and can be heard doing it.
+_Avoid_: Orbit, stalk, strafe
+
 **Sighting**:
 A short-lived memory of the spot where someone was last seen while exposed, or last Sensed; it shows only that spot, not where they went next, and fades after a few seconds.
 _Avoid_: Last known position, ping, marker
