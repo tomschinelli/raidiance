@@ -19,13 +19,8 @@ public sealed class Wandering(LevelOverseer levelOverseer, Vector2 startingSpot,
     // How many spots to look at before resting where it is, when most of what is around it is lit.
     private const int SpotsToTry = 10;
     private const float LookAheadInTiles = 0.5f;
-    private const float ArrivedWithinInTiles = 0.25f;
-    // Without coming any closer for this long, something is in the way.
-    private const float HeldUpSeconds = 0.5f;
 
-    private Vector2? _goal;
-    private float _closestToGoal;
-    private float _secondsHeldUp;
+    private Errand? _errand;
     private float _restSeconds;
 
     /// <summary>The direction to walk in, or zero to rest.</summary>
@@ -37,32 +32,26 @@ public sealed class Wandering(LevelOverseer levelOverseer, Vector2 startingSpot,
             return Vector2.Zero;
         }
 
-        if (_goal is null)
-        {
-            _goal = FindDarkSpot();
-            _closestToGoal = float.PositiveInfinity;
-            _secondsHeldUp = 0;
-        }
-
-        if (_goal is not { } goal || HasArrived(self, goal) || IsHeldUp(self, goal, seconds) || WouldEnterLight(self, goal))
+        _errand ??= FindDarkSpot() is { } spot ? new Errand(spot) : null;
+        if (_errand is null || _errand.IsOver(self, seconds) || WouldEnterLight(self, _errand.Goal))
         {
             Rest();
             return Vector2.Zero;
         }
 
-        return self.Centre.DirectionTo(goal);
+        return self.Centre.DirectionTo(_errand.Goal);
     }
 
     /// <summary>Forgets where it was going, for when something else has moved it since.</summary>
     public void Interrupt()
     {
-        _goal = null;
+        _errand = null;
         _restSeconds = 0;
     }
 
     private void Rest()
     {
-        _goal = null;
+        _errand = null;
         _restSeconds = Mathf.Lerp(LeastRestSeconds, MostRestSeconds, random.NextSingle());
     }
 
@@ -73,22 +62,6 @@ public sealed class Wandering(LevelOverseer levelOverseer, Vector2 startingSpot,
     // The root spreads the spots evenly instead of crowding them in the middle.
     private Vector2 AnySpotAround() => startingSpot + Vector2.FromAngle(random.NextSingle() * Mathf.Tau)
         * Tiles.ToPixels(RadiusInTiles) * Mathf.Sqrt(random.NextSingle());
-
-    private static bool HasArrived(ICharacter self, Vector2 goal) =>
-        self.Centre.DistanceTo(goal) <= Tiles.ToPixels(ArrivedWithinInTiles);
-
-    private bool IsHeldUp(ICharacter self, Vector2 goal, float seconds)
-    {
-        var distance = self.Centre.DistanceTo(goal);
-        if (distance < _closestToGoal - 1)
-        {
-            _closestToGoal = distance;
-            _secondsHeldUp = 0;
-        }
-
-        _secondsHeldUp += seconds;
-        return _secondsHeldUp > HeldUpSeconds;
-    }
 
     private bool WouldEnterLight(ICharacter self, Vector2 goal) =>
         self.Centre.DistanceTo(startingSpot) <= Tiles.ToPixels(RadiusInTiles)
