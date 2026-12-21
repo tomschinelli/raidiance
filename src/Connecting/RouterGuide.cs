@@ -3,7 +3,7 @@ namespace Raidiance.Connecting;
 /// <summary>
 /// The short guide for a Host whose router the game could not open. It tells the Host what to do by hand.
 /// </summary>
-/// <remarks><see cref="Menus.Lobby"/> shows it when <see cref="PortOpening"/> reports a problem.</remarks>
+/// <remarks><see cref="RouterStatus"/> adds it when <see cref="PortOpening"/> reports a problem that it can solve.</remarks>
 public static class RouterGuide
 {
     public static string For(int port, string? localAddress)

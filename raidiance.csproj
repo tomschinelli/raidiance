@@ -13,8 +13,9 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
 
-  <!-- Only for tests/performance/check.py, and never part of an exported game. -->
+  <!-- Only for the checks that need C#, and never part of an exported game. -->
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
     <Compile Include="tests/performance/*.cs" />
+    <Compile Include="tests/multiplayer/*.cs" />
   </ItemGroup>
 </Project>

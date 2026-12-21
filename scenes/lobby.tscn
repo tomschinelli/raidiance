@@ -2,12 +2,15 @@
 
 [ext_resource type="Script" path="res://src/Menus/Lobby.cs" id="1"]
 
-[node name="Lobby" type="CanvasLayer" node_paths=PackedStringArray("_names", "_forHost", "_address", "_copy", "_routerQuestion", "_routerYes", "_routerNo", "_routerStatus", "_start", "_waiting", "_leave")]
+[node name="Lobby" type="CanvasLayer" node_paths=PackedStringArray("_names", "_forHost", "_address", "_copy", "_forInternet", "_internetAddress", "_copyInternet", "_routerQuestion", "_routerYes", "_routerNo", "_routerStatus", "_start", "_waiting", "_leave")]
 script = ExtResource("1")
 _names = NodePath("Middle/Rows/List/Names")
 _forHost = NodePath("Middle/Rows/ForHost")
 _address = NodePath("Middle/Rows/ForHost/Address")
 _copy = NodePath("Middle/Rows/ForHost/Copy")
+_forInternet = NodePath("Middle/Rows/ForInternet")
+_internetAddress = NodePath("Middle/Rows/ForInternet/Address")
+_copyInternet = NodePath("Middle/Rows/ForInternet/Copy")
 _routerQuestion = NodePath("Middle/Rows/RouterQuestion")
 _routerYes = NodePath("Middle/Rows/RouterQuestion/Buttons/Yes")
 _routerNo = NodePath("Middle/Rows/RouterQuestion/Buttons/No")
@@ -22,7 +25,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Rows" type="VBoxContainer" parent="Middle"]
-custom_minimum_size = Vector2(400, 0)
+custom_minimum_size = Vector2(480, 0)
 theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Middle/Rows"]
@@ -39,6 +42,18 @@ text = "Your local address:"
 size_flags_horizontal = 3
 
 [node name="Copy" type="Button" parent="Middle/Rows/ForHost"]
+custom_minimum_size = Vector2(80, 0)
+text = "Copy"
+
+[node name="ForInternet" type="HBoxContainer" parent="Middle/Rows"]
+
+[node name="Caption" type="Label" parent="Middle/Rows/ForInternet"]
+text = "Your internet address:"
+
+[node name="Address" type="Label" parent="Middle/Rows/ForInternet"]
+size_flags_horizontal = 3
+
+[node name="Copy" type="Button" parent="Middle/Rows/ForInternet"]
 custom_minimum_size = Vector2(80, 0)
 text = "Copy"
 
@@ -64,7 +79,7 @@ custom_minimum_size = Vector2(400, 0)
 autowrap_mode = 3
 
 [node name="List" type="ScrollContainer" parent="Middle/Rows"]
-custom_minimum_size = Vector2(0, 240)
+custom_minimum_size = Vector2(0, 180)
 horizontal_scroll_mode = 0
 
 [node name="Names" type="Label" parent="Middle/Rows/List"]
