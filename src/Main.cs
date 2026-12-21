@@ -90,6 +90,7 @@ public partial class Main : Node
     {
         var menu = _menuScene.Instantiate<MainMenu>();
         menu.Message = message ?? "";
+        menu.Version = _connection.Version;
         menu.HostChosen += name => Host(name, thenShow: ShowLobby);
         menu.JoinChosen += (name, address) => Join(name, address, thenShow: ShowLobby);
         menu.QuitChosen += () => GetTree().Quit();

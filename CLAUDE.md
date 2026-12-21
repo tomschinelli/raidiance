@@ -29,6 +29,7 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 - **Agreed test seams**: the four checks above. Rules go in the tests, networking in the multiplayer check, anything drawn in the visibility check, tick times and garbage collection in the performance check. Ask only when a ticket needs a fifth.
 - **Art**: `python art/export.py` exports every `.aseprite` template to what the game uses and imports it into Godot. It needs Aseprite, which it finds in Steam. `art/templates.json` lists what each template must keep. A template whose fingerprint no longer matches is Tom's: ask before changing it. After creating or changing an untouched one, store its new fingerprint with `--record <template>`.
 - **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
+- **Windows build for friends**: `python tools/export.py`. It writes a folder to zip and send to `builds/raidiance`, which stays out of git. The menu shows its version, and only players with the same version can join each other: a game started from the code has the version `dev`, so play with friends from the build too. Its `raidiance.exe` takes the same launch options, also after `--`.
 - **Play from the menu**: `godot --path .`
 - **Host** a Raid at once, which is also the quickest way to play alone: `godot --path . -- --host`
 - **Join** such a Raid: `godot --path . -- --join 127.0.0.1`

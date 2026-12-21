@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/Menus/MainMenu.cs" id="1"]
 
-[node name="MainMenu" type="CanvasLayer" node_paths=PackedStringArray("_name", "_address", "_host", "_join", "_quit", "_message")]
+[node name="MainMenu" type="CanvasLayer" node_paths=PackedStringArray("_name", "_address", "_host", "_join", "_quit", "_message", "_version")]
 script = ExtResource("1")
 _name = NodePath("Middle/Rows/Name")
 _address = NodePath("Middle/Rows/Joining/Address")
@@ -10,6 +10,21 @@ _host = NodePath("Middle/Rows/Host")
 _join = NodePath("Middle/Rows/Joining/Join")
 _quit = NodePath("Middle/Rows/Quit")
 _message = NodePath("Middle/Rows/Message")
+_version = NodePath("Version")
+
+[node name="Version" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0.5)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -12.0
+offset_top = -8.0
+offset_right = -12.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
 
 [node name="Middle" type="CenterContainer" parent="."]
 anchors_preset = 15
