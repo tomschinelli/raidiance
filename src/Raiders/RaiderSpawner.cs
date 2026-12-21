@@ -6,7 +6,7 @@ using Raidiance.Levels;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Makes a Raider for each player who connects, and removes it when the player disconnects.
+/// Makes a Raider for each player in the Party, and removes it when the player disconnects.
 /// </summary>
 /// <remarks>
 /// It also finds a free spot near the start and a color for the new <see cref="Raider"/>. Only the Host does this.
@@ -27,11 +27,22 @@ public partial class RaiderSpawner : MultiplayerSpawner
     }
 
     /// <summary>For the host only: everyone else is sent the Raiders.</summary>
-    public void SpawnPartyAsItJoins()
+    public void SpawnParty()
     {
+        SpawnRaider(Multiplayer.GetUniqueId());
+        foreach (var playerId in Multiplayer.GetPeers())
+        {
+            SpawnRaider(playerId);
+        }
+
+        // Only a Raid started with the launch options lets others in later.
         Multiplayer.PeerConnected += SpawnRaider;
         Multiplayer.PeerDisconnected += RemoveRaider;
-        SpawnRaider(Multiplayer.GetUniqueId());
+        TreeExiting += () =>
+        {
+            Multiplayer.PeerConnected -= SpawnRaider;
+            Multiplayer.PeerDisconnected -= RemoveRaider;
+        };
     }
 
     private void SpawnRaider(long playerId)

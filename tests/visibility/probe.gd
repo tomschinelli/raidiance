@@ -47,18 +47,15 @@ var players_done := 0
 
 
 func _ready() -> void:
-	game = load("res://scenes/game.tscn").instantiate()
-	if part == "watcher" or part == "photographer" and poses[0].stalker:
-		keep_stalkers(1)
-	elif part != "photographer":
-		keep_stalkers(0)
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	main.child_entered_tree.connect(prepare)
 	get_tree().create_timer(GIVE_UP_AFTER).timeout.connect(get_tree().quit)
 	if part == "alone":
 		screen = get_window()
-		add_child(game)
+		add_child(main)
 		look_at_walls()
 		return
-	play_in_own_screen()
+	play_in_own_screen(main)
 	if part == "host":
 		direct()
 	elif part == "watcher":
@@ -73,6 +70,17 @@ func _ready() -> void:
 		photograph()
 
 
+# The launch options start the game as soon as the main node is there. Its Level has not started yet at this point.
+func prepare(shown: Node) -> void:
+	if shown.name != "Game":
+		return
+	game = shown
+	if part == "watcher" or part == "photographer" and poses[0].stalker:
+		keep_stalkers(1)
+	elif part != "photographer":
+		keep_stalkers(0)
+
+
 func _process(_delta: float) -> void:
 	if part == "alone":
 		return
@@ -82,11 +90,11 @@ func _process(_delta: float) -> void:
 
 
 # The main window only listens to the real mouse; this one can be told where the mouse is.
-func play_in_own_screen() -> void:
+func play_in_own_screen(main: Node) -> void:
 	var own_screen := SubViewport.new()
 	own_screen.size = get_window().size
 	own_screen.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	own_screen.add_child(game)
+	own_screen.add_child(main)
 	add_child(own_screen)
 	screen = own_screen
 	var picture := TextureRect.new()

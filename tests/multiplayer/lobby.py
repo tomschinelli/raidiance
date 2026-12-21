@@ -1,0 +1,88 @@
+"""From the menu into a Raid: some host and join by name, one leaves the Lobby, the others play until the host quits."""
+
+import time
+
+from player import Player, wait_until
+
+PROBE = "res://tests/multiplayer/lobby_probe.tscn"
+TIMEOUT_SECONDS = 45
+
+# In joining order. The names are typed into the menu, and the spaces around one are not part of it.
+NAMES = {
+    "lobby_host": " Anna ",
+    "lobby_guest": "Ben",
+    # Presses Leave in the Lobby once everyone is there.
+    "lobby_leaver": "Cleo",
+    # Closes the game during the Raid.
+    "raid_leaver": "",
+}
+EVERYONE = ["Anna", "Ben", "Cleo", "Raider"]
+STAYED = ["Anna", "Ben", "Raider"]
+ADDRESS = "127.0.0.1"
+
+
+def play(logs, players, is_slow):
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    for count, (part, name) in enumerate(NAMES.items(), start=1):
+        own_folder = logs / f"{part}-files"
+        own_folder.mkdir()
+        players[part] = Player(part, logs, is_slow, PROBE, environment={
+            "PROBE_NAME": name,
+            "PROBE_ADDRESS": ADDRESS,
+            "PROBE_EVERYONE": str(len(NAMES)),
+            # Where Godot remembers the name and address, on Windows and on Linux: not those of whoever runs this.
+            "APPDATA": str(own_folder),
+            "XDG_DATA_HOME": str(own_folder),
+        })
+        host = players["lobby_host"]
+        wait_until(lambda: any(len(report["names"]) == count for report in host.reports())
+                   or host.process.poll() is not None, f"{part} to appear in the Lobby", deadline)
+        if host.process.poll() is not None:
+            raise RuntimeError("the host stopped early; is another game using its port?")
+    for player in players.values():
+        wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
+
+
+def problems_in(players):
+    problems = []
+
+    def expect(condition, problem):
+        if not condition:
+            problems.append(problem)
+
+    for part, player in players.items():
+        reports = player.reports()
+        is_host = part == "lobby_host"
+        first = reports[0]
+        lobby = [report for report in reports if report["screen"] == "Lobby"]
+        raid = [report for report in reports if report["screen"] == "Game"]
+        last = reports[-1]
+
+        expect(first["screen"] == "MainMenu", f"{part} did not start in the menu")
+        expect((first["name"], first["address"]) == ("", ""), f"{part} was not given empty fields at the first start")
+        expect(any(report["names"] == EVERYONE for report in lobby), f"{part} never saw everyone in the Lobby")
+        expect(all(report["may_start"] == is_host for report in lobby), f"{part} should {'' if is_host else 'not '}have the start button")
+        expect(all(bool(report["own_address"]) == is_host for report in lobby),
+               f"{part} should {'' if is_host else 'not '}see a local address")
+
+        if part == "lobby_leaver":
+            expect(not raid, "whoever left the Lobby still got into the Raid")
+            expect(last["screen"] == "MainMenu", "whoever left the Lobby is not back in the menu")
+        else:
+            expect(lobby[-1]["names"] == STAYED, f"{part} does not see exactly who stayed: {lobby[-1]['names']}")
+            expect(any(report["raiders"] == len(STAYED) for report in raid), f"{part} never saw all Raiders")
+            expect({report["party_size"] for report in raid} == {len(STAYED)},
+                   f"{part} did not have a Party of {len(STAYED)} for the whole Raid")
+            expect(not any(report["overlap"] for report in raid), f"{part} saw Raiders start inside each other")
+        if part in ("lobby_host", "lobby_guest"):
+            expect(any(report["raiders"] == len(STAYED) - 1 for report in raid), f"{part} still sees the Raider who left")
+        if part == "lobby_guest":
+            expect(last["screen"] == "MainMenu", "the guest is not back in the menu after the host left")
+        if part in ("lobby_guest", "lobby_leaver"):
+            expect((last["name"], last["address"]) == (NAMES[part], ADDRESS), f"{part}'s name and address were not remembered")
+
+        errors = player.errors()
+        lines = player.lines()
+        expect(not errors, f"{part} logged {len(errors)} errors, first:\n" + "\n".join(
+            lines[errors[0]:errors[0] + 12] if errors else []))
+    return problems

@@ -1,15 +1,13 @@
-"""Plays a short scripted session with several real instances of the game, without windows.
+"""Plays two short scripted sessions with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
 Source, steady Light hurting a Stalker and stopping a wind-up, one circling and Striking someone, one Sensing Shots and walking around what
-was moved into its way, and leaving.
+was moved into its way, and leaving. Before that, a session that goes from the menu through the Lobby into a Raid.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
 import argparse
-import json
 import math
-import os
 import re
 import shutil
 import subprocess
@@ -18,7 +16,9 @@ import tempfile
 import time
 from pathlib import Path
 
-PROJECT = Path(__file__).resolve().parents[2]
+import lobby
+from player import PROJECT, SLOW_FRAMES_PER_SECOND, Player, wait_until
+
 PROBE = "res://tests/multiplayer/probe.tscn"
 TIMEOUT_SECONDS = 45
 
@@ -50,58 +50,21 @@ WANDERS_WITHIN = 4 * 32 + 5
 # Anyone further up has walked around what the host moved into the listener's way just before the Shots.
 CRATE_TOP = 448
 
-# As slow as a busy CI machine can get, which shows what happens in the wrong order only when frames are far apart.
-SLOW_FRAMES_PER_SECOND = 10
-
 ERROR_CONTEXT_LINES = 12
 
 
-class Player:
-    def __init__(self, part, logs, is_slow):
-        self.part = part
-        self.log = logs / f"{part}.log"
-        options = ["--host"] if part == "host" else ["--join", "127.0.0.1"]
-        pace = ["--max-fps", str(SLOW_FRAMES_PER_SECOND)] if is_slow else []
-        environment = os.environ | {
-            "PROBE_PART": part,
-            "PROBE_KEYS": PARTS.get(part, ""),
-            "PROBE_PARTY_SIZE": str(len(PARTS)),
-        }
-        with self.log.open("w") as output:
-            self.process = subprocess.Popen(
-                [shutil.which("godot"), "--headless", "--verbose", *pace, "--path", str(PROJECT), PROBE, "--", *options],
-                stdout=output, stderr=subprocess.STDOUT, env=environment)
-
-    def lines(self):
-        return self.log.read_text(encoding="utf-8", errors="replace").splitlines()
-
-    def errors(self):
-        """The index of each line that logs one."""
-        lines = self.lines()
-        # Godot reports a sound that still plays when the game quits as a leak, which is no fault of the game.
-        # Only --verbose names what leaked, so that anything else still counts.
-        leaked = [line for line in lines if line.startswith("Resource still in use: ")]
-        only_sounds = leaked and all("res://sounds/" in line for line in leaked)
-        return [index for index, line in enumerate(lines) if "ERROR" in line
-                and not (only_sounds and f"ERROR: {len(leaked)} resources still in use at exit" in line)]
-
-    def reports(self):
-        # The last line may still be half written.
-        return [json.loads(line[6:]) for line in self.lines()
-                if line.startswith("PROBE ") and line.endswith("}")]
-
-
-def wait_until(condition, what, deadline):
-    while not condition():
-        if time.monotonic() > deadline:
-            raise TimeoutError(f"gave up waiting for {what}")
-        time.sleep(0.05)
+def start(part, logs, is_slow):
+    options = ["--host"] if part == "host" else ["--join", "127.0.0.1"]
+    return Player(part, logs, is_slow, PROBE, options, {
+        "PROBE_KEYS": PARTS.get(part, ""),
+        "PROBE_PARTY_SIZE": str(len(PARTS)),
+    })
 
 
 def play(logs, players, is_slow):
     deadline = time.monotonic() + TIMEOUT_SECONDS
     for count, part in enumerate(PARTS, start=1):
-        players[part] = Player(part, logs, is_slow)
+        players[part] = start(part, logs, is_slow)
         host = players["host"]
         wait_until(
             lambda: any(len(report["raiders"]) == count for report in host.reports())
@@ -111,7 +74,7 @@ def play(logs, players, is_slow):
             raise RuntimeError("the host stopped early; is another game using its port?")
     wait_until(lambda: any(report["switchable_on"] for report in players["host"].reports()),
                "the host to switch the Light Source on", deadline)
-    players[LATECOMER] = Player(LATECOMER, logs, is_slow)
+    players[LATECOMER] = start(LATECOMER, logs, is_slow)
     for player in players.values():
         wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
 
@@ -395,28 +358,35 @@ def main():
 
 def passes(keeps_logs, is_slow):
     logs = Path(tempfile.mkdtemp(prefix="raidiance-multiplayer-"))
-    players = {}
-    try:
-        play(logs, players, is_slow)
-        problems = problems_in(players)
-    except (TimeoutError, RuntimeError) as error:
-        problems = [str(error)]
-    finally:
-        for player in players.values():
-            if player.process.poll() is None:
-                player.process.kill()
-                player.process.wait()
+    lobby_problems, lobby_count = problems_after(lobby.play, lobby.problems_in, logs, is_slow)
+    raid_problems, raid_count = problems_after(play, problems_in, logs, is_slow)
+    problems = lobby_problems + raid_problems
 
     pace = f" at {SLOW_FRAMES_PER_SECOND} frames per second" if is_slow else ""
     if problems:
         print(f"FAILED{pace}", *problems, f"Logs: {logs}", sep="\n- ", flush=True)
         return False
-    print(f"Passed with {len(PARTS)} instances{pace}", flush=True)
+    print(f"Passed with {lobby_count} instances from the menu and {raid_count} with launch options{pace}", flush=True)
     if keeps_logs:
         print(f"Logs: {logs}", flush=True)
     else:
         shutil.rmtree(logs)
     return True
+
+
+def problems_after(play_session, find_problems, logs, is_slow):
+    """What went wrong in a session, and how many instances played it."""
+    players = {}
+    try:
+        play_session(logs, players, is_slow)
+        return find_problems(players), len(players)
+    except (TimeoutError, RuntimeError) as error:
+        return [str(error)], len(players)
+    finally:
+        for player in players.values():
+            if player.process.poll() is None:
+                player.process.kill()
+                player.process.wait()
 
 
 if __name__ == "__main__":

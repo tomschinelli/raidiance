@@ -17,9 +17,9 @@ public class LaunchOptionsTests
     }
 
     [Fact]
-    public void Without_options_the_player_hosts_alone()
+    public void Without_options_the_player_gets_the_menu()
     {
-        Assert.Equal(new LaunchOptions.Host(), LaunchOptions.Parse([]));
+        Assert.Equal(new LaunchOptions.Menu(), LaunchOptions.Parse([]));
     }
 
     [Theory]
