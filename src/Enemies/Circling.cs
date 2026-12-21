@@ -9,8 +9,8 @@ namespace Raidiance.Enemies;
 /// <summary>
 /// How an Enemy goes round the Raider it noticed, from the dark: just outside the Light, or close by a Raider in
 /// Darkness. Where the Light or a wall is in its way it turns back, so it may end up pacing or waiting in a dark corner.
-/// From far away it first finds a path to where it can circle. Where there is no Darkness to go to,
-/// it keeps just outside the Hurt Radii instead.
+/// From far away it first finds a path to where it can circle. Where there is no Darkness to go to, it does not circle
+/// but goes straight for them. Only if they are in a Hurt Radius or out of reach, it goes round just outside of that.
 /// </summary>
 public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random random)
 {
@@ -44,6 +44,8 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     private readonly OffLimits _light = new(levelOverseer.IsInLastingLight, Paths.ShunsLight);
     private readonly OffLimits _hurtRadii = new(spot => levelOverseer.HurtAt(spot) > 0, lightCost: 1);
     private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
+    private readonly ClosingIn _closingIn = new(levelOverseer, paths);
+    private bool _isClosingIn;
     // 1 or -1 for which way round.
     private int _side = random.Next(2) * 2 - 1;
     private Vector2? _walkedFrom;
@@ -64,9 +66,19 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
 
         IsChasing = false;
         _secondsUntilLook -= seconds;
-        var heading = InTheDark(self, raider, seconds) ?? OutsideHurtRadii(self, raider, seconds);
+        var heading = InTheDark(self, raider, seconds) ?? InTheOpen(self, raider, seconds);
         _walkedFrom = heading.IsZeroApprox() ? null : self.Centre;
         return heading;
+    }
+
+    /// <summary>Forgets where it was going, for when something else has moved it since.</summary>
+    public void Interrupt()
+    {
+        _approach = null;
+        _secondsUntilLook = 0;
+        _walkedFrom = null;
+        _leavingLight.Interrupt();
+        StopClosingIn();
     }
 
     private bool IsHeldUp(ICharacter self, float seconds)
@@ -86,18 +98,36 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     /// <summary>Nothing if it stands in Light without a way out.</summary>
     private Vector2? InTheDark(ICharacter self, ICharacter raider, float seconds)
     {
-        if (_light.Contains(self.Centre) && _approach is null)
+        // A sliver of Shadow that it crosses while closing in is no place to stay.
+        var isLit = _light.Contains(self.Centre) || (_isClosingIn && paths.IsInOrNearLight(self.Centre));
+        if (isLit && _approach is null)
         {
             // Somewhere it still sees the Raider, or it would come right back into the Light to look for them.
             return _leavingLight.Heading(self, seconds, spot => levelOverseer.IsClear(raider.Centre, spot));
         }
 
         _leavingLight.Interrupt();
+        StopClosingIn();
         return GoRound(new Round(self, raider, _light), seconds);
     }
 
-    private Vector2 OutsideHurtRadii(ICharacter self, ICharacter raider, float seconds) =>
-        GoRound(new Round(self, raider, _hurtRadii), seconds);
+    private Vector2 InTheOpen(ICharacter self, ICharacter raider, float seconds)
+    {
+        if (_closingIn.Heading(self, raider, seconds) is { } towards)
+        {
+            _isClosingIn = IsChasing = true;
+            return towards;
+        }
+
+        StopClosingIn();
+        return GoRound(new Round(self, raider, _hurtRadii), seconds);
+    }
+
+    private void StopClosingIn()
+    {
+        _isClosingIn = false;
+        _closingIn.Interrupt();
+    }
 
     private Vector2 GoRound(Round round, float seconds)
     {

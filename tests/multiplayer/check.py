@@ -1,7 +1,8 @@
 """Plays a short scripted session with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
-Source, a Stalker circling someone, one Sensing Shots and walking around what was moved into its way, and leaving.
+Source, steady Light hurting a Stalker, one circling someone, one Sensing Shots and walking around what was moved
+into its way, and leaving.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -155,6 +156,7 @@ def problems_in(players):
     problems += problems_with_stalker(reports)
     problems += problems_with_listener(reports["host"], ids["shooter"])
     problems += problems_with_victim(reports)
+    problems += problems_with_burning(reports)
 
     for part in PARTS:
         if part != "leaver":
@@ -272,6 +274,20 @@ def problems_with_victim(reports):
         seen = reports[part][-1]
         if seen["victim_health"] != 0 or seen["victim_layer"] != 0:
             problems.append(f"{part} still sees the Stalker alive: {seen['victim_health']} health left")
+    return problems
+
+
+def problems_with_burning(reports):
+    """Steady Light takes a Stalker's health for everyone, but only a Shot makes one flinch."""
+    problems = []
+    for part in PARTS:
+        if part == "leaver":
+            continue
+        seen = reports[part][-1]
+        if not 0 < seen["burning_health"] < reports[part][0]["burning_health"]:
+            problems.append(f"{part} did not see steady Light hurt the Stalker in it: {seen['burning_health']} health left")
+        if seen["flinched"] != ["Victim"]:
+            problems.append(f"{part} saw {seen['flinched']} flinch, not just the Stalker that Shots hit")
     return problems
 
 

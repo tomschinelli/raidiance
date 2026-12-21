@@ -57,9 +57,10 @@ public sealed class Paths(ISurroundings surroundings)
 
     /// <summary>The best way there, or as close as one can get.</summary>
     /// <param name="lightCost">How many tiles in the dark are as good as one in Light.</param>
-    public Path Find(Vector2 from, Vector2 to, float lightCost)
+    /// <param name="mayEndHurt">Whether to go right there even in a Hurt Radius, instead of to the nearest spot outside.</param>
+    public Path Find(Vector2 from, Vector2 to, float lightCost, bool mayEndHurt = false)
     {
-        var goal = StandInFor(to);
+        var goal = mayEndHurt ? Ground.Nearest(to) : StandInFor(to);
         var found = Search(StartFrom(from), lightCost, spot => spot == goal, goal);
         // Without the spot of the grid it stands beside if that is behind it, or it would turn back each time it looks.
         var isPastFirst = found.Spots.Count > 1
@@ -80,6 +81,13 @@ public sealed class Paths(ISurroundings surroundings)
 
     /// <summary>The nearest spot to walk to outside every Hurt Radius.</summary>
     public Vector2? NearestUnhurtSpot(Vector2 from) => NearestSpot(from, spot => _ground.HurtAt(spot) == 0);
+
+    /// <summary>For one that no Hurt Radius lets out: where it hurts least of all it can walk to without going deeper.</summary>
+    public Vector2 LeastHarmfulSpot(Vector2 from)
+    {
+        Search(StartFrom(from), lightCost: 1, isGoal: _ => false, towards: null);
+        return Ground.Centre(_reached.Keys.MinBy(_ground.HurtAt));
+    }
 
     private Vector2? NearestSpot(Vector2 from, Predicate<Vector2I> isGoal)
     {

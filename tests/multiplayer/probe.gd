@@ -15,6 +15,8 @@ const STALKER_AT := Vector2(640, 100)
 const LISTENER_AT := Vector2(1000, 640)
 # In the way of the shooter's Shots, short of the dummy: the third Shot kills it and the rest go on to the dummy.
 const VICTIM_AT := Vector2(790, 344)
+# In the Hurt Radius of the cone from the wall, far enough from its middle to outlive the session.
+const BURNING_AT := Vector2(990, 170)
 # Along the wall behind the listener, until the host moves it across the listener's way to the Shots. That leaves
 # one tile free, at the far end from where the listener has to go. The same as in check.py.
 const CRATE_SIZE_IN_TILES := Vector2i(8, 1)
@@ -37,6 +39,8 @@ var next_report := 0.0
 var shots := {}
 var watched_guns := {}
 var switched := false
+# The names of the Stalkers that ever looked or sounded as if a Shot had hit them.
+var flinched := {}
 
 
 func _ready() -> void:
@@ -52,14 +56,19 @@ func _ready() -> void:
 # Before the game starts, because a Stalker looks and wanders from where it is placed.
 func place_stalkers() -> void:
 	listener().position = LISTENER_AT
-	var victim: Node2D = load("res://scenes/stalker.tscn").instantiate()
-	victim.name = "Victim"
-	victim.position = VICTIM_AT
-	# It stays where it is, so that nothing but the Shots decides what happens to it.
-	victim.ready.connect(func() -> void: victim.set_physics_process(false))
-	game.get_node("TestRoom/Stalkers").add_child(victim)
+	add_still_stalker("Victim", VICTIM_AT)
+	add_still_stalker("Burning", BURNING_AT)
 	stalker().position = STALKER_AT
 	stalker().rotation = PI / 2
+
+
+# It stays where it is, so that nothing but the Shots or the Light there decides what happens to it.
+func add_still_stalker(its_name: String, at: Vector2) -> void:
+	var still: Node2D = load("res://scenes/stalker.tscn").instantiate()
+	still.name = its_name
+	still.position = at
+	still.ready.connect(func() -> void: still.set_physics_process(false))
+	game.get_node("TestRoom/Stalkers").add_child(still)
 
 
 # The main window only listens to the real mouse; this one can be told where the mouse is. Everyone plays
@@ -75,6 +84,7 @@ func _process(delta: float) -> void:
 	running += delta
 	var raiders := game.get_node("Raiders").get_children()
 	watch_shots(raiders)
+	watch_flinching()
 	if since_complete >= 0.0:
 		since_complete += delta
 	elif raiders.size() == party_size:
@@ -155,6 +165,12 @@ func watch_shot(shot: Node, shooter: String) -> void:
 			shots["%s/%s" % [shooter, shot.name]] = [shot.global_position.x, shot.global_position.y])
 
 
+func watch_flinching() -> void:
+	for enemy: Node in [victim(), burning()]:
+		if enemy.get_node("Figure/HitSound").playing or enemy.get_node("Figure").modulate.r > 1.0:
+			flinched[enemy.name] = true
+
+
 func prompt() -> String:
 	var own: Node = game.get_node_or_null("Raiders/%s/UsePrompt" % multiplayer.get_unique_id())
 	return own.Word if own else ""
@@ -175,6 +191,10 @@ func stalker() -> Node:
 
 func victim() -> Node:
 	return game.get_node("TestRoom/Stalkers/Victim")
+
+
+func burning() -> Node:
+	return game.get_node("TestRoom/Stalkers/Burning")
 
 
 func listener() -> Node:
@@ -217,6 +237,8 @@ func report(raiders: Array[Node]) -> void:
 		"victim_health": victim().HealthLeft,
 		"victim_state": victim().State,
 		"victim_layer": victim().collision_layer,
+		"burning_health": burning().HealthLeft,
+		"flinched": flinched.keys(),
 		"listener": [listener().position.x, listener().position.y],
 		"listener_state": listener().State,
 		"listener_rules": rules_on(listener()),

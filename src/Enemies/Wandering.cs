@@ -16,7 +16,7 @@ public sealed class Wandering(LevelOverseer levelOverseer, Paths paths, Vector2 
     private const float MostRestSeconds = 2;
 
     private readonly DarkSpots _darkSpots = new(levelOverseer, paths, random);
-    private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
+    private readonly LeavingLight _leavingLight = new(levelOverseer, paths, settlesForLessHarm: true);
     private Errand? _errand;
     private bool _isComingBack;
     private float _restSeconds;
@@ -28,7 +28,7 @@ public sealed class Wandering(LevelOverseer levelOverseer, Paths paths, Vector2 
         if (paths.IsInOrNearLight(self.Centre) && (_errand is null || paths.IsInOrNearLight(_errand.Goal)))
         {
             Interrupt();
-            return _leavingLight.Heading(self, seconds, isGoodSpot: _ => true) ?? Vector2.Zero;
+            return _leavingLight.Heading(self, seconds, _ => true) ?? Vector2.Zero;
         }
 
         if (_restSeconds > 0)
