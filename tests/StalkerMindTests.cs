@@ -354,6 +354,22 @@ public class StalkerMindTests
         Assert.Same(raider, _mind.Noticed);
     }
 
+    [Theory]
+    [InlineData(6, 0)]
+    [InlineData(11, 0)]
+    [InlineData(8, 6)]
+    public void A_Raider_on_the_far_side_of_a_large_Light_is_circled_all_the_way_round_it(float x, float y)
+    {
+        var raider = new TestCharacter { Centre = new Vector2(Tiles.ToPixels(x), Tiles.ToPixels(y)) };
+        _surroundings.Add(new TestLight { ReachInTiles = 12 });
+
+        var spots = SpotsWithin(seconds: 25, StalkerAt(RaiderAt(tilesAway: -13).Centre), raider);
+
+        Assert.All(spots, spot => Assert.InRange(spot.Length(), Tiles.ToPixels(12), Tiles.ToPixels(14)));
+        AssertGoesAllTheWayRound(Vector2.Zero, spots);
+        Assert.Same(raider, _mind.Noticed);
+    }
+
     [Fact]
     public void A_thin_Shadow_across_the_Light_does_not_lure_it_in()
     {
