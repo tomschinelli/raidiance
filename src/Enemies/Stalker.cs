@@ -106,6 +106,7 @@ public partial class Stalker : Enemy, IHurtable
 
         if (IsDead)
         {
+            Mind.Leave();
             Rpc(MethodName.Die);
         }
         else if (shooter is not null)
@@ -183,7 +184,8 @@ public partial class Stalker : Enemy, IHurtable
 
     // Made when first needed, which only the host does, and where it started.
     private StalkerMind Mind => _mind ??= new StalkerMind(
-        Game.Of(this).LevelOverseer!, Game.Of(this).Paths!, startingSpot: _startingSpot, Random.Shared);
+        Game.Of(this).LevelOverseer!, Game.Of(this).Paths!, startingSpot: _startingSpot, Random.Shared,
+        turns: Game.Of(this).StrikeTurns);
 
     private void SoundLikeCircling(float seconds)
     {

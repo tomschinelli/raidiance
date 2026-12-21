@@ -11,7 +11,7 @@ namespace Raidiance.Enemies;
 /// and lunges. The way it lunges is set when it winds up, so that a Raider can step aside. The first Raider it touches
 /// is struck, and a wall stops it.
 /// </summary>
-public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random random)
+public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random random, StrikeTurns turns)
 {
     private const float ShortestWaitSeconds = 1;
     private const float LongestWaitSeconds = 3;
@@ -59,6 +59,7 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
         _lungePixelsLeft = 0;
         _shouldBeAt = null;
         IsClosingIn = false;
+        turns.Release(this);
     }
 
     /// <summary>To be called every tick in which it is close enough to a Raider to look for an opening.</summary>
@@ -75,7 +76,8 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
     public Vector2? CloseIn(ICharacter self, ICharacter raider)
     {
         IsClosingIn = false;
-        if (_secondsToWait > 0)
+        // It keeps circling until the one who attacks them is done.
+        if (_secondsToWait > 0 || turns.IsTakenFromBy(raider, this))
         {
             return null;
         }
@@ -96,6 +98,7 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
             return _direction;
         }
 
+        turns.TryTake(raider, this);
         _windUpSecondsLeft = WindUpSeconds;
         _lungePixelsLeft = from.DistanceTo(to) + Tiles.ToPixels(PastThemInTiles);
         return Vector2.Zero;
