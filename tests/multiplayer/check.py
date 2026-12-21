@@ -272,8 +272,10 @@ def problems_with_victim(reports):
         if part in ("host", "leaver") or not reports[part]:
             continue
         seen = reports[part][-1]
-        if seen["victim_health"] != 0 or seen["victim_layer"] != 0:
+        if seen["victim_health"] != 0:
             problems.append(f"{part} still sees the Stalker alive: {seen['victim_health']} health left")
+        elif seen["victim_layer"] != 0:
+            problems.append(f"{part} can still hit the dead Stalker: collision layer {seen['victim_layer']}")
     return problems
 
 

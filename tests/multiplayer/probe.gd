@@ -108,10 +108,10 @@ func _process(delta: float) -> void:
 		report(raiders)
 
 	# Joins after the Light Source was switched and the Stalker killed, and must find them as everyone else left
-	# them. The Stalker only counts as dead for it once the host's health has reached it, so that it does not
-	# leave before that, and gives up and fails after a while if it never does.
+	# them. The Stalker only counts as dead for it once the host's health has reached it and it has vanished
+	# (which takes a frame more), so that it does not leave before that, and gives up and fails after a while if it never does.
 	var latecomer_saw_it: bool = part == "latecomer" and has_own_raider(raiders) and switchable().IsOn \
-			and (victim().HealthLeft == 0.0 or running > GIVE_UP_AFTER - 5.0)
+			and ((victim().HealthLeft == 0.0 and victim().collision_layer == 0) or running > GIVE_UP_AFTER - 5.0)
 	if latecomer_saw_it:
 		report(raiders)
 	if latecomer_saw_it \
