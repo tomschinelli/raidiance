@@ -17,6 +17,8 @@ namespace Raidiance.Connecting;
 /// </remarks>
 public partial class PartyConnection : Node
 {
+    public const string HostOutOfReach = "Could not reach the host";
+
     private readonly PartyNames _names = new();
     private string _ownName = "";
     private bool _skipsLobby;
@@ -49,7 +51,7 @@ public partial class PartyConnection : Node
         };
         Multiplayer.ConnectedToServer += SayOwnName;
         Multiplayer.ConnectedToServer += () => DirectConnection.WaitAsUsual(Multiplayer.MultiplayerPeer);
-        Multiplayer.ConnectionFailed += () => Lose("Could not reach the host");
+        Multiplayer.ConnectionFailed += () => Lose(HostOutOfReach);
         Multiplayer.ServerDisconnected += () => Lose("The connection to the host ended");
         Multiplayer.PeerDisconnected += ForgetName;
     }

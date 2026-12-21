@@ -88,7 +88,9 @@ func use_menu() -> void:
 		["latecomer", _]:
 			touch("PROBE_DONE_FILE")
 			get_tree().quit()
-		[_, 1]:
+		["unreachable", 1]:
+			join(OS.get_environment("PROBE_WRONG_ADDRESS"))
+		["unreachable", 2], [_, 1]:
 			join()
 		_:
 			press("Quit")
