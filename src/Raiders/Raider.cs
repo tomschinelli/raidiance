@@ -18,6 +18,14 @@ public partial class Raider : CharacterBody2D, ICharacter
     private static readonly StringName Holding = "hold";
     private static readonly StringName Firing = "fire";
 
+    // Kept, because a new one for every question in every tick is a lot of work for the garbage collector.
+    private static readonly StringName MoveLeft = "move_left";
+    private static readonly StringName MoveRight = "move_right";
+    private static readonly StringName MoveUp = "move_up";
+    private static readonly StringName MoveDown = "move_down";
+    private static readonly StringName Fire = "fire";
+    private static readonly StringName UseKey = "use";
+
     [Export] private Node2D _figure = null!;
     [Export] private TintedSprite _legs = null!;
     [Export] private TintedSprite _upperBody = null!;
@@ -63,7 +71,7 @@ public partial class Raider : CharacterBody2D, ICharacter
 
     public override void _Ready()
     {
-        AddToGroup(Groups.Characters);
+        Groups.Characters.Add(this);
         _shownPosition = GlobalPosition;
         _shownAim = Aim;
         _shownLegsDirection = Aim;
@@ -90,8 +98,8 @@ public partial class Raider : CharacterBody2D, ICharacter
     {
         if (IsOwn)
         {
-            var move = Input.GetVector("move_left", "move_right", "move_up", "move_down");
-            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Steer, move, AimAtMouse(), Input.IsActionPressed("fire"));
+            var move = Input.GetVector(MoveLeft, MoveRight, MoveUp, MoveDown);
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Steer, move, AimAtMouse(), Input.IsActionPressed(Fire));
         }
 
         if (Multiplayer.IsServer())
@@ -133,10 +141,10 @@ public partial class Raider : CharacterBody2D, ICharacter
             return;
         }
 
-        var chosen = UseRange.Choose(GlobalPosition, Usables());
+        var chosen = UseRange.Choose(GlobalPosition, Groups.Usables.Members(GetTree()));
         _usePrompt.PointAt(chosen);
         // The host is told which thing was prompted, so that E acts on that one and no other.
-        if (chosen is Node thing && Input.IsActionJustPressed("use"))
+        if (chosen is Node thing && Input.IsActionJustPressed(UseKey))
         {
             RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use, thing.GetPath());
         }
@@ -167,14 +175,12 @@ public partial class Raider : CharacterBody2D, ICharacter
         if (Multiplayer.IsServer()
             && _controls.MayUse(Multiplayer.GetRemoteSenderId())
             && GetNodeOrNull(prompted) is IUsable thing and Node node
-            && node.IsInGroup(Groups.Usables)
+            && Groups.Usables.Has(node)
             && UseRange.MayStillUse(GlobalPosition, thing))
         {
             thing.Use();
         }
     }
-
-    private IEnumerable<IUsable> Usables() => GetTree().GetNodesInGroup(Groups.Usables).OfType<IUsable>();
 
     private float AimAtMouse() => GlobalPosition.AngleToPoint(GetGlobalMousePosition());
 

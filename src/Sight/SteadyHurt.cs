@@ -1,4 +1,3 @@
-using System.Linq;
 using Godot;
 using Raidiance.Levels;
 
@@ -25,7 +24,7 @@ public partial class SteadyHurt : Node
             return;
         }
 
-        var characters = GetTree().GetNodesInGroup(Groups.Characters).Cast<ICharacter>();
+        var characters = Groups.Characters.Members(GetTree());
         foreach (var (hurtable, amount) in IHurtable.HurtAmong(characters, character => LevelOverseer.HurtTo(character) * _secondsSinceHurt))
         {
             hurtable.Hurt(amount);

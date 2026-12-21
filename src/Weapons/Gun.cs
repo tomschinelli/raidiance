@@ -1,4 +1,4 @@
-using System.Linq;
+using System.Collections.Generic;
 using Godot;
 using Raidiance.Levels;
 using Raidiance.Sight;
@@ -87,7 +87,7 @@ public partial class Gun : Weapon
 
     private LevelOverseer Rules => Game.Of(this).LevelOverseer!;
 
-    private ICharacter[] Characters() => [.. GetTree().GetNodesInGroup(Groups.Characters).Cast<ICharacter>()];
+    private IReadOnlyList<ICharacter> Characters() => Groups.Characters.Members(GetTree());
 
     private static string ShotName(int number) => $"Shot{number}";
 }

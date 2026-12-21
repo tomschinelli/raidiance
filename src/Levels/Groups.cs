@@ -1,16 +1,14 @@
-using Godot;
+using Raidiance.Raiders;
+using Raidiance.Sight;
 
 namespace Raidiance.Levels;
 
 /// <summary>How the rules find what is in a Level, whatever kind it is.</summary>
 public static class Groups
 {
-    /// <summary>For every <see cref="Sight.ILightSource"/>.</summary>
-    public static readonly StringName LightSources = "light_sources";
+    public static readonly Group<ILightSource> LightSources = new("light_sources");
 
-    /// <summary>For every <see cref="Sight.ICharacter"/>.</summary>
-    public static readonly StringName Characters = "characters";
+    public static readonly Group<ICharacter> Characters = new("characters");
 
-    /// <summary>For every <see cref="Raiders.IUsable"/>.</summary>
-    public static readonly StringName Usables = "usables";
+    public static readonly Group<IUsable> Usables = new("usables");
 }

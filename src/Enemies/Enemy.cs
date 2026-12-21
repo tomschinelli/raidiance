@@ -44,7 +44,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 
     public override void _Ready()
     {
-        AddToGroup(Groups.Characters);
+        Groups.Characters.Add(this);
         Aim = GlobalRotation;
         _shownPosition = GlobalPosition;
         _shownAim = Aim;
@@ -82,5 +82,5 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 
     private IEnumerable<Enemy> OtherEnemies() => Characters().OfType<Enemy>().Where(enemy => enemy != this);
 
-    private IEnumerable<Node> Characters() => GetTree().GetNodesInGroup(Groups.Characters);
+    private IReadOnlyList<ICharacter> Characters() => Groups.Characters.Members(GetTree());
 }
