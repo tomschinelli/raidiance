@@ -57,5 +57,22 @@ public class JoinRulesTests
     public void Something_else_than_a_request_to_join_is_refused()
     {
         Assert.Null(JoinRules.Joiner.Read([1, 2, 3]));
+        Assert.Null(JoinRules.Joiner.Read([0xFF, 0xFE]));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("A Raid is running")]
+    public void What_the_Host_answers_arrives_as_it_was(string? reasonToRefuse)
+    {
+        var sent = new JoinRules.Answer(reasonToRefuse);
+
+        Assert.Equal(sent, JoinRules.Answer.Read(sent.ToBytes()));
+    }
+
+    [Fact]
+    public void Something_else_than_an_answer_lets_nobody_in()
+    {
+        Assert.Null(JoinRules.Answer.Read([1, 2, 3]));
     }
 }

@@ -11,6 +11,8 @@ PROJECT = Path(__file__).resolve().parents[2]
 # As slow as a busy CI machine can get, which shows what happens in the wrong order only when frames are far apart.
 SLOW_FRAMES_PER_SECOND = 10
 
+ERROR_CONTEXT_LINES = 12
+
 
 class Player:
     def __init__(self, part, logs, is_slow, probe, options=(), environment=None):
@@ -35,6 +37,14 @@ class Player:
         only_sounds = leaked and all("res://sounds/" in line for line in leaked)
         return [index for index, line in enumerate(lines) if "ERROR" in line
                 and not (only_sounds and f"ERROR: {len(leaked)} resources still in use at exit" in line)]
+
+    def problems_with_errors(self):
+        errors = self.errors()
+        if not errors:
+            return []
+        # With the lines after it, the first error shows its stack trace, so its log rarely needs opening.
+        first = self.lines()[errors[0]:errors[0] + ERROR_CONTEXT_LINES]
+        return [f"{self.part} logged {len(errors)} errors, first:\n" + "\n".join(first)]
 
     def reports(self):
         # The last line may still be half written.

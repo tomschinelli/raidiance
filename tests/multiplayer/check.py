@@ -50,8 +50,6 @@ WANDERS_WITHIN = 4 * 32 + 5
 # Anyone further up has walked around what the host moved into the listener's way just before the Shots.
 CRATE_TOP = 448
 
-ERROR_CONTEXT_LINES = 12
-
 
 def start(part, logs, is_slow):
     options = ["--host"] if part == "host" else ["--join", "127.0.0.1"]
@@ -144,11 +142,7 @@ def problems_in(players):
         expect(prompts == wanted, f"{part} was prompted with {sorted(prompts)}, not {sorted(wanted)}")
 
     for part, player in players.items():
-        lines = player.lines()
-        errors = player.errors()
-        # With the lines after it, the first error shows its stack trace, so its log rarely needs opening.
-        expect(not errors, f"{part} logged {len(errors)} errors, first:\n" + "\n".join(
-            lines[errors[0]:errors[0] + ERROR_CONTEXT_LINES] if errors else []))
+        problems += player.problems_with_errors()
         if part not in ("host", "leaver", LATECOMER):
             expect("The connection to the host ended" in player.lines(),
                    f"{part} was not told that the host left")

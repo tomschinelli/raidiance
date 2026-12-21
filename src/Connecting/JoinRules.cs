@@ -1,4 +1,3 @@
-using System;
 using System.Text;
 
 namespace Raidiance.Connecting;
@@ -7,8 +6,8 @@ namespace Raidiance.Connecting;
 /// Decides whether the Host lets a player join the Party, and says why not if the answer is no.
 /// </summary>
 /// <remarks>
-/// <para><see cref="Party"/> asks it when a player connects, before the player counts as joined. A player is refused
-/// when the version of the game is not the same, or when a Raid is running and the player comes from the menu.</para>
+/// <para><see cref="PartyConnection"/> asks it before a player counts as joined. The Host refuses a player with another
+/// version of the game. The Host also refuses a player from the menu while a Raid runs.</para>
 /// <para>A player who joins with a launch option may enter a Raid that a launch option started. Those Raids have no
 /// Lobby, and the test sessions of the game depend on this.</para>
 /// </remarks>
@@ -30,20 +29,30 @@ public static class JoinRules
         /// <summary>Nothing if the bytes are not from a player of this game.</summary>
         public static Joiner? Read(byte[] bytes)
         {
-            string[] parts;
-            try
-            {
-                parts = Encoding.UTF8.GetString(bytes).Split(Separator, 2);
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-
-            return parts switch
+            return Encoding.UTF8.GetString(bytes).Split(Separator, 2) switch
             {
                 ["launch", var version] => new Joiner(version, SkipsLobby: true),
                 ["menu", var version] => new Joiner(version, SkipsLobby: false),
+                _ => null,
+            };
+        }
+    }
+
+    /// <summary>What the Host answers: the reason to refuse the player, or nothing if the player may join.</summary>
+    public sealed record Answer(string? ReasonToRefuse)
+    {
+        private const char Separator = '\n';
+
+        public byte[] ToBytes() =>
+            Encoding.UTF8.GetBytes(ReasonToRefuse is null ? "welcome" : $"refused{Separator}{ReasonToRefuse}");
+
+        /// <summary>Nothing if the bytes are not from a Host of this game.</summary>
+        public static Answer? Read(byte[] bytes)
+        {
+            return Encoding.UTF8.GetString(bytes).Split(Separator, 2) switch
+            {
+                ["welcome"] => new Answer(ReasonToRefuse: null),
+                ["refused", var reason] => new Answer(reason),
                 _ => null,
             };
         }

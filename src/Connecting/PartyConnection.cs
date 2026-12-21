@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using Godot;
 
 namespace Raidiance.Connecting;
@@ -16,10 +15,8 @@ namespace Raidiance.Connecting;
 /// <see cref="JoinRules"/> decides who may join. The Host decides before Godot lets the new player into the game.
 /// Thus, a refused player never gets the Raiders, and gets the reason before the connection closes.</para>
 /// </remarks>
-public partial class Party : Node
+public partial class PartyConnection : Node
 {
-    private const string Accepted = "ok";
-
     private readonly PartyNames _names = new();
     private string _ownName = "";
     private bool _skipsLobby;
@@ -112,7 +109,7 @@ public partial class Party : Node
         Rpc(MethodName.BeginRaid, Multiplayer.GetPeers().Length + 1);
     }
 
-    // The Host answers each joiner with "ok" or with the reason. The joiner closes the connection after it.
+    // The Host answers each joiner. A refused joiner closes the connection.
     private void HandleAuthentication(long peerId, byte[] data)
     {
         var id = (int)peerId;
@@ -123,7 +120,7 @@ public partial class Party : Node
             var reason = joiner is null
                 ? JoinRules.WrongVersion
                 : JoinRules.ReasonToRefuse(new JoinRules.Host(Version, _skipsLobby, _raidRunning), joiner);
-            authentication.SendAuth(id, Encoding.UTF8.GetBytes(reason ?? Accepted));
+            authentication.SendAuth(id, new JoinRules.Answer(reason).ToBytes());
             if (reason is null)
             {
                 authentication.CompleteAuth(id);
@@ -131,14 +128,14 @@ public partial class Party : Node
         }
         else
         {
-            var answer = Encoding.UTF8.GetString(data);
-            if (answer == Accepted)
+            var answer = JoinRules.Answer.Read(data) ?? new JoinRules.Answer(JoinRules.WrongVersion);
+            if (answer.ReasonToRefuse is null)
             {
                 authentication.CompleteAuth(id);
             }
             else
             {
-                Lose(answer);
+                Lose(answer.ReasonToRefuse);
             }
         }
     }

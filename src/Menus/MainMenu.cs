@@ -8,7 +8,8 @@ namespace Raidiance.Menus;
 /// The first screen of the game. The player types a name, and then hosts, joins a Host at an address, or quits.
 /// </summary>
 /// <remarks>
-/// It also shows why the player is back, if a connection failed. It only tells <see cref="Main"/> what the player chose. <see cref="Remembered"/> keeps the name and the address.
+/// It also shows why the player is back, if a connection failed. It only tells <see cref="Main"/> what the player chose.
+/// <see cref="Remembered"/> keeps the name and the address.
 /// </remarks>
 public partial class MainMenu : CanvasLayer
 {

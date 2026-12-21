@@ -19,7 +19,7 @@ NAMES = {
 EVERYONE = ["Anna", "Ben", "Cleo", "Raider"]
 STAYED = ["Anna", "Ben", "Raider"]
 ADDRESS = "127.0.0.1"
-# Nobody answers here. It is for a Raider whose Host is out of reach.
+# Nobody answers here. It is for a player whose Host is out of reach.
 NOBODY_HOME = "10.255.255.1"
 # Join the Party once the Raid runs, and must not get in.
 LATECOMER = "latecomer"
@@ -28,6 +28,7 @@ UNREACHABLE = "unreachable"
 MOST_WAITING_FOR_NOBODY = 8
 REFUSED_FOR_VERSION = "Your version does not match the host's"
 REFUSED_FOR_RAID = "A Raid is running, try again when it is over"
+OUT_OF_REACH = "Could not reach the host"
 PORT_IN_USE = "Could not host: UDP port 7000 is in use"
 
 
@@ -70,6 +71,7 @@ def problems_in(players):
             problems.append(problem)
 
     for part, player in players.items():
+        problems += player.problems_with_errors()
         reports = player.reports()
         is_host = part == "lobby_host"
         first = reports[0]
@@ -86,11 +88,10 @@ def problems_in(players):
                 expect(messages[1].startswith(PORT_IN_USE), f"{part} did not see that the port is in use: {messages[1:2]}")
                 expect(messages[-1] == REFUSED_FOR_RAID, f"{part} could not join again after hosting failed: {messages[-1:]}")
             else:
-                expect(messages[:1] == ["Could not reach the host"], f"{part} was not told that the host is out of reach: {messages[:1]}")
+                expect(messages[-1:] == [OUT_OF_REACH],
+                       f"{part} was not told that the host is out of reach: {messages[-1:]}")
                 waited = max(report["waited"] for report in reports)
                 expect(0 <= waited <= MOST_WAITING_FOR_NOBODY, f"{part} waited {waited} seconds for nobody")
-            expect(not player.errors(), f"{part} logged errors, first:\n" + "\n".join(
-                player.lines()[player.errors()[0]:player.errors()[0] + 12] if player.errors() else []))
             continue
 
         if part == "lobby_guest":
@@ -119,8 +120,4 @@ def problems_in(players):
         if part in ("lobby_guest", "lobby_leaver"):
             expect((last["name"], last["address"]) == (NAMES[part], ADDRESS), f"{part}'s name and address were not remembered")
 
-        errors = player.errors()
-        lines = player.lines()
-        expect(not errors, f"{part} logged {len(errors)} errors, first:\n" + "\n".join(
-            lines[errors[0]:errors[0] + 12] if errors else []))
     return problems

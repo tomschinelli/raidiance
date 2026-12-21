@@ -7,8 +7,8 @@ namespace Raidiance.Connecting;
 /// The names of all players in the Party, in the order in which they joined.
 /// </summary>
 /// <remarks>
-/// Only the Host keeps this list. <see cref="Party"/> sends the names to the other players. A name comes from a
-/// different computer. Thus, this class makes sure that each name fits on one line.
+/// Only the Host keeps this list. <see cref="PartyConnection"/> sends the names to the other players. A name comes
+/// from a different computer. Thus, this class makes sure that each name fits on one line.
 /// </remarks>
 public sealed class PartyNames
 {
