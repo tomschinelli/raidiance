@@ -16,6 +16,8 @@ NAMES = {
     # Closes the game during the Raid.
     "raid_leaver": "",
 }
+# Has the host's permission to join, but gets it only once the host has pressed Start, and must not get in either.
+STRAGGLER = "straggler"
 EVERYONE = ["Anna", "Ben", "Cleo", "Raider"]
 STAYED = ["Anna", "Ben", "Raider"]
 ADDRESS = "127.0.0.1"
@@ -41,6 +43,8 @@ def start(part, name, address, logs, is_slow):
         "PROBE_NAME": name,
         "PROBE_ADDRESS": address,
         "PROBE_WRONG_ADDRESS": NO_ADDRESS,
+        "PROBE_ANSWERED_FILE": str(logs / "straggler-answered"),
+        "PROBE_STARTED_FILE": str(logs / "host-pressed-start"),
         "PROBE_EVERYONE": str(len(NAMES)),
         # The host stays until the latecomer has tried to join.
         "PROBE_DONE_FILE": str(logs / "latecomer-done"),
@@ -59,6 +63,7 @@ def play(logs, players, is_slow):
                    or host.process.poll() is not None, f"{part} to appear in the Lobby", deadline)
         if host.process.poll() is not None:
             raise RuntimeError("the host stopped early; is another game using its port?")
+    players[STRAGGLER] = start(STRAGGLER, "Finn", ADDRESS, logs, is_slow)
     wait_until(lambda: any(report["screen"] == "Game" for report in host.reports()), "the Raid to start", deadline)
     players[LATECOMER] = start(LATECOMER, "Dora", ADDRESS, logs, is_slow)
     players[UNREACHABLE] = start(UNREACHABLE, "Emil", NOBODY_HOME, logs, is_slow)
@@ -83,10 +88,12 @@ def problems_in(players):
         last = reports[-1]
         messages = [report["message"] for report in reports if report["message"]]
 
-        if part in (LATECOMER, UNREACHABLE):
+        if part in (STRAGGLER, LATECOMER, UNREACHABLE):
             expect(not raid, f"{part} got into the Raid")
             expect(all(len(report["names"]) == 0 for report in lobby), f"{part} was listed in a Lobby")
-            if part == LATECOMER:
+            if part == STRAGGLER:
+                expect(messages[:1] == [REFUSED_FOR_RAID], f"{part} was not refused for the Raid: {messages[:1]}")
+            elif part == LATECOMER:
                 expect(messages[0] == REFUSED_FOR_RAID, f"{part} was not refused for the Raid: {messages[:1]}")
                 expect(messages[1].startswith(PORT_IN_USE), f"{part} did not see that the port is in use: {messages[1:2]}")
                 expect(messages[-1] == REFUSED_FOR_RAID, f"{part} could not join again after hosting failed: {messages[-1:]}")

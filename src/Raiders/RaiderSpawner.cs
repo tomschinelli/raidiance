@@ -35,7 +35,7 @@ public partial class RaiderSpawner : MultiplayerSpawner
             SpawnRaider(playerId);
         }
 
-        // Only a Raid started with the launch options lets others in later.
+        // Only a Raid started with the launch options lets others in later. PartyConnection makes sure of that.
         Multiplayer.PeerConnected += SpawnRaider;
         Multiplayer.PeerDisconnected += RemoveRaider;
         TreeExiting += () =>

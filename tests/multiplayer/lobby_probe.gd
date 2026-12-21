@@ -22,15 +22,24 @@ var menu_visits := 0
 var waited_for_message := -1.0
 var joined_at := 0.0
 var real_version := ""
+# What the host answered, for the straggler, who takes it only once the host has pressed Start.
+var held_answer := []
+var take_answer: Callable
 
 
 func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	real_version = main.get_node("PartyConnection").Version
+	if part == "straggler":
+		take_answer = multiplayer.auth_callback
+		multiplayer.auth_callback = hold_answer
 
 
 func _process(delta: float) -> void:
+	if not held_answer.is_empty() and FileAccess.file_exists(OS.get_environment("PROBE_STARTED_FILE")):
+		take_answer.callv(held_answer)
+		held_answer = []
 	running += delta
 	unchanged_for += delta
 	var seen := look()
@@ -46,6 +55,11 @@ func _process(delta: float) -> void:
 		act(seen)
 
 
+func hold_answer(from: int, answer: PackedByteArray) -> void:
+	held_answer = [from, answer]
+	touch("PROBE_ANSWERED_FILE")
+
+
 func touch(file_variable: String) -> void:
 	FileAccess.open(OS.get_environment(file_variable), FileAccess.WRITE).close()
 
@@ -57,8 +71,9 @@ func act(seen: Dictionary) -> void:
 			use_menu()
 		"Lobby" when part == "lobby_leaver" and saw_everyone:
 			press("Leave")
-		"Lobby" when part == "lobby_host" and saw_everyone and seen.names.size() == everyone - 1:
+		"Lobby" when part == "lobby_host" and saw_everyone and seen.names.size() == everyone - 1 and FileAccess.file_exists(OS.get_environment("PROBE_ANSWERED_FILE")):
 			press("Start")
+			touch("PROBE_STARTED_FILE")
 		"Game" when part == "raid_leaver" and seen.raiders == everyone - 1:
 			get_tree().quit()
 		# The latecomer is refused while this Raid runs.
