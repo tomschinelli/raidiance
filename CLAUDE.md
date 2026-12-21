@@ -20,6 +20,7 @@ Read the folders that your ticket needs:
 Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come after `--`.
 
 - **Tests**: `dotnet test`. They cover the rules that need no scene.
+- **Format**: `dotnet format raidiance.sln`. Run it before committing C#, because CI fails on anything it would change.
 - **Multiplayer check**: `python tests/multiplayer/check.py`. Plays a scripted session with several instances and fails on any logged error. Run it after changing networking, spawning, movement or scenes. CI runs it too. After changing the check itself, run it with `--repeat 10` to find random failures; `--keep-logs` keeps the logs of runs that pass.
 - **Visibility check**: `python tests/visibility/check.py`. Checks on the drawn picture what two players see of each other, that the host's rules agree with it there and across the whole test Room, and that Line of Sight lines up with the walls in a stretched and zoomed window. Leave the keyboard alone while its windows are open, and run only one at a time on this PC, also when subagents work in parallel. Run it after changing Light, Line of Sight, their rules, shaders, window stretch, camera zoom or how characters and walls are drawn; it needs a graphics card, so CI does not run it. To photograph one spot instead, add `--shoot X,Y [--press ACTION] [--out PATH]`; it prints where the PNG went.
 - **Looking at pictures**, such as drawing art or checking screenshots: hand the draw, screenshot and look loop to a subagent that returns the file paths and its verdict, so the pictures stay out of the implementing session.
@@ -34,6 +35,8 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 ## Git
 
 **Work on a new branch.** Before the first edit of any implementation, create one from an up-to-date `main` (`git switch -c <type>/<short-topic>`) and commit there, also when a skill says to commit to the current branch. `main` changes only through a PR.
+
+**Push a branch that has a PR with `python tools/push.py`.** It waits for the checks of that commit and, if they fail, prints why and downloads CI's logs. Find the cause in those logs before fixing it.
 
 **Commit messages follow [Conventional Commits](https://www.conventionalcommits.org)**, so that they map to semantic versions: `<type>[(scope)]: <summary>`, such as `feat(enemies): let a Stalker chase its Raider`. PR titles do too, because a squash merge turns them into the commit message.
 
@@ -54,6 +57,8 @@ This holds when a skill says "merge" too: `/implement-spec`'s implementers rebas
 
 The code is the source of truth. Markdown holds only what the code cannot say: architecture overviews, the reasons behind decisions (`docs/adr/`), domain language (`GLOSSARY.md`) and conventions like this file. When code needs explaining, make the code clearer: better names, types and structure, or a short comment for a non-obvious *why*. A markdown file that walks through the code goes stale as soon as the code changes.
 
+When reviewing, also read `CODING_STANDARDS.md`.
+
 ## Agent skills
 
 ### Issue tracker
@@ -64,7 +69,7 @@ Issues live in GitHub Issues (`tomschinelli/raidiance`) via the `gh` CLI; every 
 
 **Before implementing a ticket, check that it fits one session**, with the signs under **Ticket size** in `docs/agents/issue-tracker.md`. If it does not, stop and propose sub-issues instead of starting. A ticket that has sub-issues is a group: implement its sub-issues, not the group.
 
-**To implement a whole group, run `/implement-spec #<group>`.** The group is the spec and its sub-issues are the tickets. It opens one PR whose body closes the group and every sub-issue. After each push to it, wait until the checks of that commit have appeared and finished, and give a failure to the next implementer.
+**To implement a whole group, run `/implement-spec #<group>`.** The group is the spec and its sub-issues are the tickets. It opens one PR whose body closes the group and every sub-issue. Start the next implementer only when the checks of the last push have finished, and give it any failure.
 
 **Judge whether Sonnet fits whenever a ticket gets `ready-for-agent`**, and label it `model:sonnet` if so. Implementers of labelled tickets run on Sonnet, all others on Opus. The signs and the fallback are under **Model for a ticket** in `docs/agents/issue-tracker.md`.
 
