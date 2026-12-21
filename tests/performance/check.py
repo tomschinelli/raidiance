@@ -26,7 +26,7 @@ BUILD_WITHIN_SECONDS = 180
 # For starting and quitting, on top of what is measured.
 SPARE_SECONDS = 30
 # The first word of each state. Only a Strike makes them retreat here, as no one shoots them.
-AFTER_RAIDER = ("chasing", "circling", "closing", "winding", "lunging", "retreating")
+AFTER_RAIDER = ("chasing", "circling", "approaching", "winding", "lunging", "retreating")
 # Now and then one loses sight of the Raider for a moment.
 LEAST_AFTER_RAIDER = 0.9
 

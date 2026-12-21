@@ -16,17 +16,8 @@ public sealed class StrikeTurns(bool isOneAtATime = true)
     public bool IsTakenFromBy(ICharacter raider, object attacker) =>
         isOneAtATime && _attackers.TryGetValue(raider, out var holder) && holder != attacker;
 
-    /// <summary>Whether the attacker now has the turn on the Raider, which is not so if someone else has it.</summary>
-    public bool TryTake(ICharacter raider, object attacker)
-    {
-        if (IsTakenFromBy(raider, attacker))
-        {
-            return false;
-        }
-
-        _attackers[raider] = attacker;
-        return true;
-    }
+    /// <summary>To be called when the attacker starts to wind up, which it may not while someone else has the turn.</summary>
+    public void Take(ICharacter raider, object attacker) => _attackers[raider] = attacker;
 
     /// <summary>To be called when the attacker is done, interrupted, dead or gone.</summary>
     public void Release(object attacker)

@@ -30,6 +30,21 @@ public class ObstacleTests
         Assert.Equal(expected, Round.IsWithin(new Vector2(x, y), 5));
 
     [Theory]
+    // Past the corner on the right, or the side of the circle there, which are both 10 away from the origin.
+    [InlineData(14, -50, 14, 50, true)]
+    [InlineData(16, -50, 16, 50, false)]
+    // Right through, with both ends far away.
+    [InlineData(-50, 0, 50, 0, true)]
+    // Stops short of it.
+    [InlineData(-50, 0, -16, 0, false)]
+    [InlineData(-50, 0, -14, 0, true)]
+    public void A_line_comes_within_5_of_both(float fromX, float fromY, float toX, float toY, bool expected)
+    {
+        Assert.Equal(expected, Turned.IsWithin(new Vector2(fromX, fromY), new Vector2(toX, toY), 5));
+        Assert.Equal(expected, Round.IsWithin(new Vector2(fromX, fromY), new Vector2(toX, toY), 5));
+    }
+
+    [Theory]
     [InlineData(-20, 0, 20, 0, true)]
     [InlineData(-20, 0, -11, 0, false)]
     // Ends or starts inside.

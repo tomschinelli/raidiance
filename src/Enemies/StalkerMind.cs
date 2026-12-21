@@ -16,7 +16,7 @@ namespace Raidiance.Enemies;
 /// </summary>
 /// <param name="strikes">Whether it Strikes; without that one can watch it circle for as long as one likes.</param>
 public sealed class StalkerMind(
-    LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random, bool strikes = true, StrikeTurns? turns = null)
+    LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random, StrikeTurns turns, bool strikes = true)
 {
     public const float FieldOfViewInDegrees = 120;
 
@@ -36,7 +36,7 @@ public sealed class StalkerMind(
     private readonly Wandering _wandering = new(levelOverseer, paths, startingSpot, random);
     private readonly Circling _circling = new(levelOverseer, paths, random);
     private readonly Retreating _retreating = new(levelOverseer, paths);
-    private readonly Striking _striking = new(levelOverseer, paths, random, turns ?? new StrikeTurns(isOneAtATime: false));
+    private readonly Striking _striking = new(levelOverseer, paths, random, turns);
     private Searching? _searching;
     private float _secondsUntilRefresh;
     private float _secondsOfTheOther;
@@ -69,7 +69,7 @@ public sealed class StalkerMind(
     public bool IsLunging => _striking.IsLunging;
 
     /// <summary>Whether it left the dark to come within reach of the Raider it noticed, to Strike them.</summary>
-    public bool IsClosingIn => _striking.IsClosingIn;
+    public bool IsApproaching => _striking.IsApproaching;
 
     /// <summary>The Raider whom its Strike hit in the last tick, if any.</summary>
     public ICharacter? Struck => _striking.Struck;
@@ -195,14 +195,15 @@ public sealed class StalkerMind(
                 _striking.Interrupt();
             }
 
-            if (CloseIn(self, Noticed, seconds) is { } closingIn)
+            if (Approach(self, Noticed, seconds) is { } approaching)
             {
-                return closingIn;
+                return approaching;
             }
 
             var heading = _circling.Heading(self, Noticed, seconds);
             TellCirclingFromChasing(atOnce: !wasAfterSomeone, seconds);
-            if (IsCircling || _circling.IsGoingStraight)
+            // Also while it chases them that close, or it would never Strike one who keeps walking.
+            if (IsCircling || _circling.IsGoingStraight || Striking.IsWithinReach(self, Noticed))
             {
                 _striking.Wait(self, Noticed, seconds);
             }
@@ -223,9 +224,9 @@ public sealed class StalkerMind(
     }
 
     /// <summary>Nothing unless it is time to Strike and it can get to the Raider.</summary>
-    private Intent? CloseIn(ICharacter self, ICharacter raider, float seconds)
+    private Intent? Approach(ICharacter self, ICharacter raider, float seconds)
     {
-        if (!strikes || _striking.CloseIn(self, raider) is not { } heading)
+        if (!strikes || _striking.Approach(self, raider) is not { } heading)
         {
             return null;
         }

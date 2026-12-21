@@ -31,9 +31,9 @@ If there is no Darkness it can get to, it does not Circle but goes straight for 
 
 ## Striking
 
-Once it has Circled for a short, varying while, it Strikes. That while is shorter if the Raider is in Darkness or looks away. Circling a Raider in a large Light it may be too far away; then it first comes closer through the Light, without a sound.
+Once it has Circled for a short, varying while, it Strikes. The time it Chases a Raider close enough to lunge at counts too, so walking on does not keep one safe. That while is shorter if the Raider is in Darkness or looks away. Circling a Raider in a large Light it may be too far away; then it first approaches through the Light, without a sound.
 
-It winds up with a growl and stands still for a moment, then lunges to a little past where the Raider stood **when it growled**. So whoever hears the growl can step aside. The first Raider it touches is struck, whoever it was after. A wall stops it, and so does a Shot that hurts it, during the wind-up as well.
+It winds up with a growl and stands still for a moment, then lunges to a little past where the Raider stood **when it growled**. So whoever hears the growl can step aside. The first Raider it touches is struck, whoever it was after. A wall stops it, and so does a Shot that hurts it, during the wind-up as well. Steady Light that hurts it stops only the wind-up. If it does not lunge after all, the growl breaks off.
 
 It Strikes only where it has a straight way to the Raider. A Hurt Radius is part of that way only for the lunge itself, so a Raider deep enough inside a large one is just Circled. Steady Light does not stop a lunge under way, but makes it Retreat once that is over.
 

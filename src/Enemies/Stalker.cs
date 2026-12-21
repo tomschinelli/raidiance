@@ -130,6 +130,10 @@ public partial class Stalker : Enemy, IHurtable
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Growl() => _growlSound.Play();
 
+    /// <summary>It wound up but does not lunge after all, so there is nothing left to warn of.</summary>
+    [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void StopGrowling() => _growlSound.Stop();
+
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Die()
     {
@@ -172,6 +176,10 @@ public partial class Stalker : Enemy, IHurtable
         {
             Rpc(MethodName.Growl);
         }
+        else if (wasWindingUp && !Mind.IsWindingUp && !Mind.IsLunging)
+        {
+            Rpc(MethodName.StopGrowling);
+        }
 
         if (Mind.Struck is Raider struck)
         {
@@ -185,7 +193,7 @@ public partial class Stalker : Enemy, IHurtable
     // Made when first needed, which only the host does, and where it started.
     private StalkerMind Mind => _mind ??= new StalkerMind(
         Game.Of(this).LevelOverseer!, Game.Of(this).Paths!, startingSpot: _startingSpot, Random.Shared,
-        turns: Game.Of(this).StrikeTurns);
+        Game.Of(this).StrikeTurns!);
 
     private void SoundLikeCircling(float seconds)
     {
@@ -219,7 +227,7 @@ public partial class Stalker : Enemy, IHurtable
         { IsRetreating: true } => "retreating",
         { IsWindingUp: true } => "winding up",
         { IsLunging: true } => "lunging",
-        { IsClosingIn: true, Noticed: { } raider } => $"closing in on {NameOf(raider)}",
+        { IsApproaching: true, Noticed: { } raider } => $"approaching {NameOf(raider)}",
         { Noticed: { } raider } => $"{(mind.IsCircling ? "circling" : "chasing")} {NameOf(raider)}",
         { Sighting: not null } => "Searching",
         _ => "wandering",

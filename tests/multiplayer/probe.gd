@@ -17,6 +17,10 @@ const LISTENER_AT := Vector2(1000, 640)
 const VICTIM_AT := Vector2(790, 344)
 # In the Hurt Radius of the cone from the wall, far enough from its middle to outlive the session.
 const BURNING_AT := Vector2(990, 170)
+# In the dark below the Raiders, looking up at them.
+const INTERRUPTED_AT := Vector2(800, 690)
+# How far into its wind-up Light stops it, so that even with few frames per second everyone hears it growl first.
+const INTERRUPT_AFTER := 0.15
 # Along the wall behind the listener, until the host moves it across the listener's way to the Shots. That leaves
 # one tile free, at the far end from where the listener has to go. The same as in check.py.
 const CRATE_SIZE_IN_TILES := Vector2i(8, 1)
@@ -44,6 +48,12 @@ var hits_shown := {}
 # For each time the Stalker growled, how far from it that sounded when it began.
 var growls: Array[float] = []
 var was_growling := false
+# Whether the Stalker that Light stops while it winds up was heard to growl, and to growl to the end.
+var interrupted_growled := false
+var interrupted_growled_to_the_end := false
+var interrupted_wound_up_for := 0.0
+# The Light that stops it, which only the host needs.
+var interrupting_light: Node2D
 
 
 func _ready() -> void:
@@ -61,6 +71,11 @@ func place_stalkers() -> void:
 	listener().position = LISTENER_AT
 	add_still_stalker("Victim", VICTIM_AT)
 	add_still_stalker("Burning", BURNING_AT)
+	add_still_stalker("Interrupted", INTERRUPTED_AT)
+	interrupted().rotation = -PI * 0.6
+	# Not emitted when something stops the sound.
+	interrupted().get_node("Figure/GrowlSound").finished.connect(
+			func() -> void: interrupted_growled_to_the_end = true)
 	stalker().position = STALKER_AT
 	stalker().rotation = PI / 2
 
@@ -89,12 +104,15 @@ func _process(delta: float) -> void:
 	watch_shots(raiders)
 	watch_hits_shown()
 	watch_growls()
+	if part == "host":
+		interrupt_wind_up(delta)
 	if since_complete >= 0.0:
 		since_complete += delta
 	elif raiders.size() == party_size:
 		since_complete = 0.0
 		if part == "host":
 			crate().position = CRATE_MOVED_TO
+			interrupted().set_physics_process(true)
 		party.assign(raiders.map(func(raider: Node) -> StringName: return raider.name))
 
 	if since_complete > ACT_FROM:
@@ -180,6 +198,26 @@ func watch_growls() -> void:
 	if sound.playing and not was_growling:
 		growls.append(sound.global_position.distance_to(stalker().position))
 	was_growling = sound.playing
+	interrupted_growled = interrupted_growled or interrupted().get_node("Figure/GrowlSound").playing
+
+
+# Holds it still in its wind-up for a moment, then puts Light on it until that has stopped it.
+func interrupt_wind_up(delta: float) -> void:
+	if interrupting_light:
+		if interrupted().State != "winding up":
+			interrupted().set_physics_process(false)
+			interrupting_light.get_parent().remove_child(interrupting_light)
+			interrupting_light.free()
+			interrupting_light = null
+	elif interrupted().State == "winding up":
+		interrupted_wound_up_for += delta
+		interrupted().set_physics_process(interrupted_wound_up_for > INTERRUPT_AFTER)
+		if interrupted_wound_up_for > INTERRUPT_AFTER:
+			interrupting_light = load("res://scenes/wall_light_source.tscn").instantiate()
+			interrupting_light.position = interrupted().position
+			interrupting_light.HurtRadiusInTiles = 1.0
+			interrupting_light.HurtPerSecondAtCentre = 1.0
+			game.get_node("TestRoom/LightSources").add_child(interrupting_light)
 
 
 func prompt() -> String:
@@ -206,6 +244,10 @@ func victim() -> Node:
 
 func burning() -> Node:
 	return game.get_node("TestRoom/Stalkers/Burning")
+
+
+func interrupted() -> Node:
+	return game.get_node("TestRoom/Stalkers/Interrupted")
 
 
 func listener() -> Node:
@@ -260,6 +302,9 @@ func report(raiders: Array[Node]) -> void:
 		"stalker_heard_at": heard_at(stalker()),
 		"stalker_rules": rules_on(stalker()),
 		"growls": growls,
+		"interrupted_state": interrupted().State,
+		"interrupted_growled": interrupted_growled,
+		"interrupted_growled_to_the_end": interrupted_growled_to_the_end,
 		"raider_rules": rules_on_each(raiders),
 		# How often the host has told this player about each Raider's health.
 		"health_messages": health_messages(raiders),

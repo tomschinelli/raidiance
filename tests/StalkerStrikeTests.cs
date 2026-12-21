@@ -10,6 +10,7 @@ public class StalkerStrikeTests
 {
     private const float Tick = StalkerWalk.Tick;
     private const float Touching = 28;
+    private const float BodyWidth = 28;
 
     private readonly TestSurroundings _surroundings = new();
     private readonly LevelOverseer _levelOverseer;
@@ -22,7 +23,7 @@ public class StalkerStrikeTests
     private StalkerStrikeTests(int seed)
     {
         _levelOverseer = new LevelOverseer(_surroundings);
-        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed));
+        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed), new StrikeTurns());
     }
 
     [Fact]
@@ -118,6 +119,70 @@ public class StalkerStrikeTests
         Assert.DoesNotContain(Watch(StalkerAt(0), 8, raider), after => after.IsStriking);
     }
 
+    /// <summary>As far from the middle as there is room for them, or a little, which is where one usually walks.</summary>
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(1, 0.5f)]
+    [InlineData(1, 1)]
+    [InlineData(1, 2)]
+    [InlineData(1.5f, 10)]
+    [InlineData(2, 18)]
+    public void A_Raider_in_a_narrow_passage_is_struck_wherever_they_stand_in_it(float widthInTiles, float pixelsOffCentre)
+    {
+        _surroundings.AddBox(x: -30, y: -widthInTiles / 2 - 3, width: 60, height: 3);
+        _surroundings.AddBox(x: -30, y: widthInTiles / 2, width: 60, height: 3);
+        var raider = RaiderAt(2) with { Centre = At(2, 0) + new Vector2(0, pixelsOffCentre) };
+        var roomToEitherSide = (Tiles.ToPixels(widthInTiles) - BodyWidth) / 2;
+
+        var strikes = 0;
+        var stalker = StalkerAt(0);
+        for (var passed = 0f; passed < 15; passed += Tick)
+        {
+            stalker = _mind.Walk(stalker, Tick, [raider], (from, step) =>
+                new Vector2(from.X + step.X, Mathf.Clamp(from.Y + step.Y, -roomToEitherSide, roomToEitherSide)))[^1];
+            strikes += _mind.Struck is null ? 0 : 1;
+        }
+
+        Assert.InRange(strikes, 3, 10);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(45)]
+    [InlineData(90)]
+    [InlineData(180)]
+    public void A_Raider_who_keeps_walking_in_Darkness_is_struck_at_by_a_Stalker_right_behind_them(float turnedInDegrees)
+    {
+        var raider = RaiderAt(2);
+        var stalker = StalkerAt(0);
+        var walk = Vector2.Right.Rotated(Mathf.DegToRad(turnedInDegrees)) * Tiles.ToPixels(RaiderControls.TilesPerSecond) * Tick;
+
+        // At least the shortest wait, halved because of the Darkness.
+        for (var seconds = 0f; !_mind.IsWindingUp; seconds += Tick)
+        {
+            Assert.True(seconds < 3.5f, "It never wound up");
+            raider = raider with { Centre = raider.Centre + walk };
+            stalker = Next(stalker, [], raider);
+            Assert.True(!_mind.IsWindingUp || seconds > 0.45f, "It wound up without any wait");
+        }
+    }
+
+    [Fact]
+    public void A_Raider_who_walks_on_in_Darkness_through_a_Strike_can_get_away()
+    {
+        var raider = RaiderAt(2);
+        var stalker = UntilItWindsUp(StalkerAt(0), raider);
+        var walk = stalker.Centre.DirectionTo(raider.Centre).Orthogonal() * Tiles.ToPixels(RaiderControls.TilesPerSecond) * Tick;
+
+        for (var seconds = 0f; seconds < 1.5f; seconds += Tick)
+        {
+            raider = raider with { Centre = raider.Centre + walk };
+            stalker = Next(stalker, [], raider);
+        }
+
+        Assert.Null(_mind.Noticed);
+    }
+
     [Fact]
     public void A_Shot_during_the_wind_up_stops_the_Strike()
     {
@@ -141,6 +206,18 @@ public class StalkerStrikeTests
 
         Assert.False(_mind.IsLunging);
         Assert.Equal(Vector2.Zero, intent.Velocity);
+    }
+
+    [Fact]
+    public void Steady_Light_stops_the_wind_up_without_a_lunge()
+    {
+        var raider = LitRaiderAt(5);
+        var stalker = Until(() => _mind.IsWindingUp, StalkerAt(0), out _, raider);
+        _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = 6, HurtRadiusInTiles = 6, HurtPerSecondAtCentre = 1 });
+
+        _mind.Decide(stalker, [raider], Tick);
+
+        Assert.False(_mind.IsWindingUp || _mind.IsLunging);
     }
 
     [Fact]
