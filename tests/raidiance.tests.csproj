@@ -11,6 +11,7 @@
   <!-- Part of the game's debug build. -->
   <ItemGroup>
     <Compile Remove="performance/**" />
+    <Compile Remove="multiplayer/**" />
   </ItemGroup>
 
   <ItemGroup>

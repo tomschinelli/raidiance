@@ -4,7 +4,8 @@ namespace Raidiance.Connecting;
 /// What the router said when the game asked it to open a port. The Problem is only there when the port is not open.
 /// </summary>
 /// <param name="IsOpen">Friends on the internet can now reach the port, if the router has a public address.</param>
-/// <param name="InternetAddress">The address of the router on the internet, when the router told it.</param>
+/// <param name="InternetAddress">The address of the router on the internet, when the router told it, also if the port is not open.
+/// <see cref="Connecting.InternetAddress"/> tells whether it is a public one.</param>
 /// <param name="Problem">Why the port is not open, in words for the player.</param>
 public record RouterAnswer(bool IsOpen, string? InternetAddress, string? Problem);
 

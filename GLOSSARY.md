@@ -20,6 +20,10 @@ _Avoid_: Dead, knocked out, incapacitated
 The player whose game the rest of the Party joins. They alone start a Raid and can end it early, and when they leave it ends for everyone.
 _Avoid_: Server, leader, owner
 
+**Port Check**:
+The Host's game trying to reach itself through its internet address, to learn whether the router lets friends in. An answer confirms it. No answer proves nothing, because many routers never allow this, so the port is then not confirmed and never called closed.
+_Avoid_: Port test, port scan
+
 ## Using
 
 **Usable**:

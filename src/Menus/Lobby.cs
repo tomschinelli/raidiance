@@ -5,12 +5,13 @@ using Raidiance.Connecting;
 namespace Raidiance.Menus;
 
 /// <summary>
-/// The screen of the Lobby. It shows the names in the Party. The Host also sees the address for friends and the button
-/// that starts the Raid.
+/// The screen of the Lobby. It shows the names in the Party. The Host also sees the addresses for friends and the
+/// button that starts the Raid.
 /// </summary>
 /// <remarks>
-/// <see cref="PartyConnection"/> has the names and starts the Raid. <see cref="LocalAddress"/> finds the address. If the Host agrees, the Lobby asks the router to open the port
-/// and shows the answer, or <see cref="RouterGuide"/> when that failed.
+/// <see cref="PartyConnection"/> has the names and starts the Raid. <see cref="LocalAddress"/> finds the address on the
+/// local network. If the Host agrees, the connection asks the router to open the port. The Lobby then shows the
+/// internet address of the router and the <see cref="RouterStatus"/>.
 /// </remarks>
 public partial class Lobby : CanvasLayer
 {
@@ -18,6 +19,9 @@ public partial class Lobby : CanvasLayer
     [Export] private Control _forHost = null!;
     [Export] private Label _address = null!;
     [Export] private Button _copy = null!;
+    [Export] private Control _forInternet = null!;
+    [Export] private Label _internetAddress = null!;
+    [Export] private Button _copyInternet = null!;
     [Export] private Control _routerQuestion = null!;
     [Export] private Button _routerYes = null!;
     [Export] private Button _routerNo = null!;
@@ -39,7 +43,10 @@ public partial class Lobby : CanvasLayer
         _waiting.Visible = !isHost;
         if (isHost)
         {
-            ShowAddress(LocalAddress.Find());
+            _address.Text = LocalAddress.Find() ?? "none, this PC is on no network";
+            _copy.Disabled = LocalAddress.Find() is null;
+            _copy.Pressed += () => Copy(_address, _copy);
+            _copyInternet.Pressed += () => Copy(_internetAddress, _copyInternet);
             _routerYes.Pressed += AskRouter;
             _routerNo.Pressed += () => _routerQuestion.Visible = false;
             _connection.RouterAnswered += ShowRouterAnswer;
@@ -49,7 +56,7 @@ public partial class Lobby : CanvasLayer
             _routerQuestion.Visible = false;
         }
 
-        _routerStatus.Visible = false;
+        _routerStatus.Visible = _forInternet.Visible = false;
 
         _start.Pressed += _connection.StartRaid;
         _leave.Pressed += () => LeaveChosen?.Invoke();
@@ -71,19 +78,19 @@ public partial class Lobby : CanvasLayer
         _connection.OpenRouter();
     }
 
-    private void ShowRouterAnswer(RouterAnswer answer) => _routerStatus.Text = answer.IsOpen
-        ? $"Your router opened UDP port {DirectConnection.UdpPort}."
-        : $"Warning: {answer.Problem}.\n{RouterGuide.For(DirectConnection.UdpPort, LocalAddress.Find())}";
-
-    private void ShowAddress(string? address)
+    private void ShowRouterAnswer(RouterAnswer answer, PortCheckState check)
     {
-        _address.Text = address ?? "none, this PC is on no network";
-        _copy.Disabled = address is null;
-        _copy.Pressed += () =>
-        {
-            DisplayServer.ClipboardSet(address);
-            _copy.Text = "Copied";
-        };
+        _routerStatus.Text = RouterStatus.For(answer, check, DirectConnection.UdpPort, LocalAddress.Find());
+
+        // Only a public one, because friends cannot use any other.
+        _forInternet.Visible = InternetAddress.KindOf(answer.InternetAddress) == InternetAddressKind.Public;
+        _internetAddress.Text = answer.InternetAddress ?? "";
+    }
+
+    private static void Copy(Label address, Button button)
+    {
+        DisplayServer.ClipboardSet(address.Text);
+        button.Text = "Copied";
     }
 
     private void ShowNames()

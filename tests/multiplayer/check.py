@@ -1,8 +1,9 @@
-"""Plays two short scripted sessions with several real instances of the game, without windows.
+"""Plays three short scripted sessions with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
 Source, steady Light hurting a Stalker and stopping a wind-up, one circling and Striking someone, one Sensing Shots and walking around what
-was moved into its way, and leaving. Before that, a session that goes from the menu through the Lobby into a Raid.
+was moved into its way, and leaving. Before that, a session that goes from the menu through the Lobby into a Raid, and
+one where a Host opens a fake router and runs the Port Check.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -17,6 +18,7 @@ import time
 from pathlib import Path
 
 import lobby
+import router
 from player import PROJECT, SLOW_FRAMES_PER_SECOND, Player, wait_until
 
 PROBE = "res://tests/multiplayer/probe.tscn"
@@ -353,14 +355,15 @@ def main():
 def passes(keeps_logs, is_slow):
     logs = Path(tempfile.mkdtemp(prefix="raidiance-multiplayer-"))
     lobby_problems, lobby_count = problems_after(lobby.play, lobby.problems_in, logs, is_slow)
+    router_problems, _ = problems_after(router.play, router.problems_in, logs, is_slow)
     raid_problems, raid_count = problems_after(play, problems_in, logs, is_slow)
-    problems = lobby_problems + raid_problems
+    problems = lobby_problems + router_problems + raid_problems
 
     pace = f" at {SLOW_FRAMES_PER_SECOND} frames per second" if is_slow else ""
     if problems:
         print(f"FAILED{pace}", *problems, f"Logs: {logs}", sep="\n- ", flush=True)
         return False
-    print(f"Passed with {lobby_count} instances from the menu and {raid_count} with launch options{pace}", flush=True)
+    print(f"Passed with {lobby_count} instances from the menu, one with a fake router and {raid_count} with launch options{pace}", flush=True)
     if keeps_logs:
         print(f"Logs: {logs}", flush=True)
     else:

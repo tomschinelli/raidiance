@@ -18,6 +18,8 @@ namespace Raidiance.Connecting;
 /// <para>A player can be between the answer of the Host and the Lobby when the Host starts the Raid. The Host then
 /// refuses that player after all, and the Raid starts when that player is gone. If it started before, Godot would send
 /// the Raiders to a player who has no Raid to put them in.</para>
+/// <para>If the Host agrees, <see cref="PortOpening"/> opens the port in the router and <see cref="PortCheck"/> tries
+/// whether the port can be reached.</para>
 /// </remarks>
 public partial class PartyConnection : Node
 {
@@ -32,6 +34,8 @@ public partial class PartyConnection : Node
     private readonly Dictionary<long, JoinRules.Joiner> _joining = [];
     private bool _raidWaitsForJoining;
     private PortOpening? _portOpening;
+    private RouterAnswer? _routerAnswer;
+    private PortCheck? _portCheck;
     private readonly RouterCalls _routerCalls = new();
 
     // Quitting waits this long for all requests to the router, also from earlier hosting, and then gives up.
@@ -42,11 +46,20 @@ public partial class PartyConnection : Node
 
     public event Action? NamesChanged;
 
-    /// <summary>The router answered the request of <see cref="OpenRouter"/>. It comes on the main thread.</summary>
-    public event Action<RouterAnswer>? RouterAnswered;
+    /// <summary>
+    /// The router answered the request of <see cref="OpenRouter"/>. If the Port Check is still running then, the same
+    /// answer comes again with the result of the check. It comes on the main thread.
+    /// </summary>
+    public event Action<RouterAnswer, PortCheckState>? RouterAnswered;
 
     /// <summary>The router of the Host. Tests use a fake one, so that no check changes the real router.</summary>
     public IRouter Router { get; set; } = new UpnpRouter();
+
+    /// <summary>
+    /// Where the Port Check knocks instead of at the internet address. Only tests set it, so that they send nothing to
+    /// the internet.
+    /// </summary>
+    public string? PortCheckAddress { get; set; }
 
     /// <summary>The connection failed or ended for this reason, without the player leaving.</summary>
     public event Action<string>? ConnectionLost;
@@ -64,7 +77,11 @@ public partial class PartyConnection : Node
         authentication.AuthCallback = Callable.From<long, byte[]>(HandleAuthentication);
         authentication.PeerAuthenticating += id =>
         {
-            if (!Multiplayer.IsServer())
+            if (Multiplayer.IsServer())
+            {
+                _portCheck?.HearKnock(id);
+            }
+            else
             {
                 authentication.SendAuth((int)id, new JoinRules.Joiner(Version, _skipsLobby).ToBytes());
             }
@@ -83,8 +100,38 @@ public partial class PartyConnection : Node
     {
         if (_portOpening?.TakeAnswer() is { } answer)
         {
-            RouterAnswered?.Invoke(answer);
+            _routerAnswer = answer;
+            CheckPort(answer);
         }
+
+        if (_portCheck is { } check)
+        {
+            check.Poll();
+            if (check.State != PortCheckState.Running)
+            {
+                _portCheck = null;
+                RouterAnswered?.Invoke(_routerAnswer!, check.State);
+            }
+        }
+    }
+
+    private void CheckPort(RouterAnswer answer)
+    {
+        // Once the Raid runs, no one can join and no Lobby shows the result.
+        if (_raidRunning || InternetAddress.KindOf(answer.InternetAddress) != InternetAddressKind.Public)
+        {
+            RouterAnswered?.Invoke(answer, PortCheckState.NotPossible);
+            return;
+        }
+
+        _portCheck = new PortCheck(PortCheckAddress ?? answer.InternetAddress!);
+        RouterAnswered?.Invoke(answer, PortCheckState.Running);
+    }
+
+    private void StopPortCheck()
+    {
+        _portCheck?.Stop();
+        _portCheck = null;
     }
 
     /// <summary>Quitting closes the port too, also when the window closes and no one leaves the Lobby.</summary>
@@ -144,6 +191,7 @@ public partial class PartyConnection : Node
     {
         _portOpening?.Stop();
         _portOpening = null;
+        StopPortCheck();
         _raidWaitsForJoining = false;
         _joining.Clear();
 
@@ -170,6 +218,7 @@ public partial class PartyConnection : Node
         {
             _raidRunning = true;
             _raidWaitsForJoining = true;
+            StopPortCheck();
             BeginRaidUnlessSomeoneJoins();
         }
     }
