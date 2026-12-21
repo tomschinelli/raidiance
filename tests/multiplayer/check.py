@@ -49,14 +49,18 @@ WANDERS_WITHIN = 4 * 32 + 5
 # Anyone further up has walked around what the host moved into the listener's way just before the Shots.
 CRATE_TOP = 448
 
+# As slow as a busy CI machine can get, which shows what happens in the wrong order only when frames are far apart.
+SLOW_FRAMES_PER_SECOND = 10
+
 ERROR_CONTEXT_LINES = 12
 
 
 class Player:
-    def __init__(self, part, logs):
+    def __init__(self, part, logs, is_slow):
         self.part = part
         self.log = logs / f"{part}.log"
         options = ["--host"] if part == "host" else ["--join", "127.0.0.1"]
+        pace = ["--max-fps", str(SLOW_FRAMES_PER_SECOND)] if is_slow else []
         environment = os.environ | {
             "PROBE_PART": part,
             "PROBE_KEYS": PARTS.get(part, ""),
@@ -64,7 +68,7 @@ class Player:
         }
         with self.log.open("w") as output:
             self.process = subprocess.Popen(
-                [shutil.which("godot"), "--headless", "--verbose", "--path", str(PROJECT), PROBE, "--", *options],
+                [shutil.which("godot"), "--headless", "--verbose", *pace, "--path", str(PROJECT), PROBE, "--", *options],
                 stdout=output, stderr=subprocess.STDOUT, env=environment)
 
     def lines(self):
@@ -93,10 +97,10 @@ def wait_until(condition, what, deadline):
         time.sleep(0.05)
 
 
-def play(logs, players):
+def play(logs, players, is_slow):
     deadline = time.monotonic() + TIMEOUT_SECONDS
     for count, part in enumerate(PARTS, start=1):
-        players[part] = Player(part, logs)
+        players[part] = Player(part, logs, is_slow)
         host = players["host"]
         wait_until(
             lambda: any(len(report["raiders"]) == count for report in host.reports())
@@ -106,7 +110,7 @@ def play(logs, players):
             raise RuntimeError("the host stopped early; is another game using its port?")
     wait_until(lambda: any(report["switchable_on"] for report in players["host"].reports()),
                "the host to switch the Light Source on", deadline)
-    players[LATECOMER] = Player(LATECOMER, logs)
+    players[LATECOMER] = Player(LATECOMER, logs, is_slow)
     for player in players.values():
         wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
 
@@ -326,7 +330,8 @@ def sighting_in(rules):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--repeat", metavar="N", type=int, default=1, help="play it N times, to find random failures")
+    parser.add_argument("--repeat", metavar="N", type=int, default=1,
+                        help="play it N times, every other time with few frames per second, to find random failures")
     parser.add_argument("--keep-logs", action="store_true", help="keep the logs of a run that passes too")
     options = parser.parse_args()
     if options.repeat < 1:
@@ -336,17 +341,17 @@ def main():
     # A fresh clone has none of the art imported yet, and running the game does not import it.
     subprocess.run([shutil.which("godot"), "--headless", "--path", str(PROJECT), "--import"],
                    capture_output=True, check=True)
-    failed = sum(not passes(options.keep_logs) for _ in range(options.repeat))
+    failed = sum(not passes(options.keep_logs, is_slow=run % 2 == 1) for run in range(options.repeat))
     if options.repeat > 1:
         print(f"{failed} of {options.repeat} runs failed")
     return 1 if failed else 0
 
 
-def passes(keeps_logs):
+def passes(keeps_logs, is_slow):
     logs = Path(tempfile.mkdtemp(prefix="raidiance-multiplayer-"))
     players = {}
     try:
-        play(logs, players)
+        play(logs, players, is_slow)
         problems = problems_in(players)
     except (TimeoutError, RuntimeError) as error:
         problems = [str(error)]
@@ -356,10 +361,11 @@ def passes(keeps_logs):
                 player.process.kill()
                 player.process.wait()
 
+    pace = f" at {SLOW_FRAMES_PER_SECOND} frames per second" if is_slow else ""
     if problems:
-        print("FAILED", *problems, f"Logs: {logs}", sep="\n- ", flush=True)
+        print(f"FAILED{pace}", *problems, f"Logs: {logs}", sep="\n- ", flush=True)
         return False
-    print(f"Passed with {len(PARTS)} instances", flush=True)
+    print(f"Passed with {len(PARTS)} instances{pace}", flush=True)
     if keeps_logs:
         print(f"Logs: {logs}", flush=True)
     else:
