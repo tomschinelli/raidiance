@@ -5,11 +5,11 @@ using Godot;
 namespace Raidiance.Connecting;
 
 /// <summary>
-/// How far the Port Check is. There is no state for a closed port, because no answer does not prove that.
+/// How far the Port Check is. No state says that the port is closed, because the game cannot prove that.
 /// </summary>
 public enum PortCheckState
 {
-    /// <summary>The game knows no public address to send to.</summary>
+    /// <summary>The game does not check. It knows no public address to send to, or the Raid already runs.</summary>
     NotPossible,
 
     Running,
@@ -27,7 +27,7 @@ public enum PortCheckState
 /// </summary>
 /// <remarks>
 /// <para>It knocks like a player who joins, with <see cref="DirectConnection"/>, because the game that hosts already
-/// uses the port. Each connection has a random number, its id. <see cref="PartyConnection"/> reports each id that
+/// uses the port. Each connection has a random number, its id. <see cref="InternetAccess"/> reports each id that
 /// reaches the Host, and only the id of this check confirms the port. An answer from a different PC does not
 /// count.</para>
 /// <para>The check never says which version it has. Thus, the Host never allows it to join, and it is never in the

@@ -8,6 +8,7 @@ PROBE = "res://tests/multiplayer/router_probe.tscn"
 TIMEOUT_SECONDS = 45
 HOST = "router_host"
 INTERNET_ADDRESS = "198.51.100.7"
+# SAID and CALLS follow Visits in RouterProbe.cs, so change them together.
 # What the Lobby must say in each visit, in this order, and whether it shows the internet address with it.
 SAID = [
     [("Checking", True), ("Confirmed", True)],

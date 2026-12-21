@@ -10,8 +10,8 @@ namespace Raidiance.Menus;
 /// </summary>
 /// <remarks>
 /// <see cref="PartyConnection"/> has the names and starts the Raid. <see cref="LocalAddress"/> finds the address on the
-/// local network. If the Host agrees, the connection asks the router to open the port. The Lobby then shows the
-/// internet address of the router and the <see cref="RouterStatus"/>.
+/// local network. If the Host agrees, <see cref="InternetAccess"/> asks the router to open the port. The Lobby then
+/// shows the internet address of the router and the <see cref="RouterStatus"/>.
 /// </remarks>
 public partial class Lobby : CanvasLayer
 {
@@ -31,6 +31,7 @@ public partial class Lobby : CanvasLayer
     [Export] private Button _leave = null!;
 
     private PartyConnection _connection = null!;
+    private string? _localAddress;
 
     public event Action? LeaveChosen;
 
@@ -43,13 +44,14 @@ public partial class Lobby : CanvasLayer
         _waiting.Visible = !isHost;
         if (isHost)
         {
-            _address.Text = LocalAddress.Find() ?? "none, this PC is on no network";
-            _copy.Disabled = LocalAddress.Find() is null;
+            _localAddress = LocalAddress.Find();
+            _address.Text = _localAddress ?? "none, this PC is on no network";
+            _copy.Disabled = _localAddress is null;
             _copy.Pressed += () => Copy(_address, _copy);
             _copyInternet.Pressed += () => Copy(_internetAddress, _copyInternet);
             _routerYes.Pressed += AskRouter;
             _routerNo.Pressed += () => _routerQuestion.Visible = false;
-            _connection.RouterAnswered += ShowRouterAnswer;
+            _connection.Internet.RouterAnswered += ShowRouterAnswer;
         }
         else
         {
@@ -67,7 +69,7 @@ public partial class Lobby : CanvasLayer
     public override void _ExitTree()
     {
         _connection.NamesChanged -= ShowNames;
-        _connection.RouterAnswered -= ShowRouterAnswer;
+        _connection.Internet.RouterAnswered -= ShowRouterAnswer;
     }
 
     private void AskRouter()
@@ -75,15 +77,15 @@ public partial class Lobby : CanvasLayer
         _routerQuestion.Visible = false;
         _routerStatus.Visible = true;
         _routerStatus.Text = "Asking your router to open the port...";
-        _connection.OpenRouter();
+        _connection.Internet.OpenRouter();
     }
 
     private void ShowRouterAnswer(RouterAnswer answer, PortCheckState check)
     {
-        _routerStatus.Text = RouterStatus.For(answer, check, DirectConnection.UdpPort, LocalAddress.Find());
+        _routerStatus.Text = RouterStatus.For(answer, check, DirectConnection.UdpPort, _localAddress);
 
         // Only a public one, because friends cannot use any other.
-        _forInternet.Visible = InternetAddress.KindOf(answer.InternetAddress) == InternetAddressKind.Public;
+        _forInternet.Visible = answer.AddressKind == InternetAddressKind.Public;
         _internetAddress.Text = answer.InternetAddress ?? "";
     }
 

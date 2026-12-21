@@ -8,7 +8,8 @@ namespace Raidiance.Connecting;
 /// Makes the network connection between the computers of the Party, on a local network or on the internet.
 /// </summary>
 /// <remarks>
-/// <see cref="PartyConnection"/> uses this class to host and to join. The other classes only know the
+/// <see cref="PartyConnection"/> uses this class to host and to join, and <see cref="PortCheck"/> uses it to knock at
+/// the internet address of the Host. The other classes only know the
 /// <see cref="MultiplayerPeer"/>. Thus, you can add a different type of connection and not change them.
 /// </remarks>
 public static class DirectConnection
