@@ -28,6 +28,9 @@ public sealed class Searching(LevelOverseer levelOverseer, Paths paths, Vector2 
 
     public Vector2 Sighting => sighting;
 
+    /// <summary>Whether it is at the Sighting, or as close as it could get.</summary>
+    public bool IsLookingAround => _searchedAround is not null;
+
     /// <summary>Whether it has looked for long enough.</summary>
     public bool IsOver => _secondsLeft <= 0;
 

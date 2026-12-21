@@ -70,13 +70,94 @@ public class StalkerHitTests
     [Fact]
     public void A_Shot_from_the_Darkness_sends_it_to_Search_where_the_Raider_stood()
     {
-        var shooter = new TestCharacter { Centre = new Vector2(Tiles.ToPixels(8), 0) };
+        var shooter = DarkRaiderAt(tilesAway: 8);
 
         _mind.Stagger(shooter);
         _mind.Decide(Stalker(), [shooter], Tick);
 
         Assert.Null(_mind.Noticed);
         Assert.Equal(shooter.Centre, _mind.Sighting);
+    }
+
+    [Fact]
+    public void A_lit_shooter_behind_it_stays_the_one_it_goes_for_with_another_Raider_in_front()
+    {
+        var shooter = LitRaiderAt(tilesAway: -12);
+        var other = LitRaiderAt(tilesAway: 6);
+        _mind.Decide(Stalker(), [other, shooter], Tick);
+        _mind.Stagger(shooter);
+
+        var noticed = NoticedWhileWalking(seconds: 5, shooter, other);
+
+        Assert.DoesNotContain(other, noticed);
+        Assert.Same(shooter, noticed[^1]);
+    }
+
+    [Fact]
+    public void It_Searches_where_a_shooter_in_Darkness_stood_before_it_goes_for_another_Raider()
+    {
+        var shooter = DarkRaiderAt(tilesAway: 12);
+        // Further on the same way, so that it has them in view all along.
+        var other = LitRaiderAt(tilesAway: 22);
+        _mind.Stagger(shooter);
+        // They walked off since.
+        ICharacter[] raiders = [shooter with { Centre = new Vector2(0, Tiles.ToPixels(60)) }, other];
+
+        var stalker = Stalker();
+        while (_mind.Noticed is null && stalker.Centre.X < other.Centre.X)
+        {
+            Assert.Equal(shooter.Centre, _mind.Sighting);
+            stalker = _mind.Walk(stalker, Tick, raiders)[^1];
+        }
+
+        Assert.Same(other, _mind.Noticed);
+        Assert.True(TilesBetween(stalker, shooter) < 1);
+    }
+
+    [Fact]
+    public void Seeing_the_shooter_only_by_the_Light_of_their_Shot_it_still_goes_for_them()
+    {
+        var shooter = DarkRaiderAt(tilesAway: 12);
+        var other = LitRaiderAt(tilesAway: 8, y: 60);
+        var flash = new TestLight { Centre = shooter.Centre, ReachInTiles = 1, IsBrief = true };
+        _surroundings.Add(flash);
+        _mind.Stagger(shooter);
+        var staggered = _mind.Walk(Stalker(), 0.2f, [shooter, other]);
+        _surroundings.Remove(flash);
+
+        _mind.Walk(staggered[^1], 1, [shooter, other]);
+
+        Assert.Null(_mind.Noticed);
+        Assert.Equal(shooter.Centre, _mind.Sighting);
+    }
+
+    [Fact]
+    public void Another_Raiders_noise_does_not_draw_it_away_from_the_shooter_but_their_Shot_does()
+    {
+        var shooter = DarkRaiderAt(tilesAway: 12);
+        var other = DarkRaiderAt(tilesAway: -15);
+        _mind.Stagger(shooter);
+
+        _mind.Sense(new NoiseMade(other.Centre, LoudnessInTiles: 50));
+        _mind.Decide(Stalker(), [shooter, other], Tick);
+        Assert.Equal(shooter.Centre, _mind.Sighting);
+
+        _mind.Stagger(other);
+        _mind.Decide(Stalker(), [shooter, other], Tick);
+        Assert.Equal(other.Centre, _mind.Sighting);
+    }
+
+    [Fact]
+    public void A_shooter_who_left_the_Raid_is_Searched_for_and_then_forgotten()
+    {
+        var other = LitRaiderAt(tilesAway: 22);
+        _mind.Stagger(DarkRaiderAt(tilesAway: 12));
+
+        _mind.Decide(Stalker(), [other], Tick);
+        Assert.Null(_mind.Noticed);
+        _mind.Walk(Stalker(), 8, [other]);
+
+        Assert.Same(other, _mind.Noticed);
     }
 
     [Fact]
@@ -95,7 +176,7 @@ public class StalkerHitTests
     [Fact]
     public void Shot_from_the_Darkness_it_retreats_too_before_it_Searches_where_the_Raider_stood()
     {
-        var shooter = new TestCharacter { Centre = new Vector2(Tiles.ToPixels(8), 0) };
+        var shooter = DarkRaiderAt(tilesAway: 8);
         _mind.Stagger(shooter);
 
         var retreat = _mind.Walk(Stalker(), StalkerMind.StaggerSeconds + 1.5f, [shooter]);
@@ -149,6 +230,20 @@ public class StalkerHitTests
         Assert.Contains(after, stalker => TilesBetween(stalker, raider) < 3);
     }
 
+    /// <summary>Whom it has noticed after each tick.</summary>
+    private List<ICharacter?> NoticedWhileWalking(float seconds, params ICharacter[] raiders)
+    {
+        List<ICharacter?> noticed = [];
+        var stalker = Stalker();
+        for (var tick = 0; tick < seconds / Tick; tick++)
+        {
+            stalker = _mind.Walk(stalker, Tick, raiders)[^1];
+            noticed.Add(_mind.Noticed);
+        }
+
+        return noticed;
+    }
+
     private static float TilesBetween(TestCharacter one, TestCharacter other) =>
         one.Centre.DistanceTo(other.Centre) / Tiles.PixelsPerTile;
 
@@ -157,6 +252,8 @@ public class StalkerHitTests
         FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees,
         IsLightAverse = true,
     };
+
+    private static TestCharacter DarkRaiderAt(float tilesAway) => new() { Centre = new Vector2(Tiles.ToPixels(tilesAway), 0) };
 
     private TestCharacter LitRaiderAt(float tilesAway, float y = 0)
     {

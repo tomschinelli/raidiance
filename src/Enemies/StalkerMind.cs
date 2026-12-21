@@ -38,8 +38,13 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
     private float _secondsOfTheOther;
     private float _staggeredFor;
     private Vector2? _shotFrom;
+    // Whoever shot it last, until it has noticed them or got to where they shot from.
+    private ICharacter? _unnoticedShooter;
 
-    /// <summary>The nearest Raider it saw or Sensed, kept for as long as it sees or Senses them.</summary>
+    /// <summary>
+    /// The nearest Raider it saw or Sensed, or whoever shot it, kept for as long as it sees or Senses them. No one
+    /// while it is after a shooter it has not noticed yet.
+    /// </summary>
     public ICharacter? Noticed { get; private set; }
 
     /// <summary>Whether it circles the Raider it noticed, rather than chasing them. A short dash does not count.</summary>
@@ -49,7 +54,7 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
     public Vector2? Sighting => _searching?.Sighting;
 
     /// <summary>A noise tells it only where to go, never who made it, and does not draw it away from its Raider.</summary>
-    public void Sense(NoiseMade noise) => _searching = SearchAt(noise.At);
+    public void Sense(NoiseMade noise) => _searching = _unnoticedShooter is null ? SearchAt(noise.At) : _searching;
 
     /// <summary>Whether a Shot has stopped it in its tracks, and it cannot move yet.</summary>
     public bool IsStaggered => _staggeredFor > 0;
@@ -58,14 +63,15 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
     public bool IsRetreating => !IsStaggered && !_retreating.IsOver;
 
     /// <summary>
-    /// A Shot hurt it: it stops for a moment and then retreats, and the Raider who fired it becomes the one it goes for,
-    /// for as long as it sees or Senses them. If it does not, it Searches where they stood.
+    /// A Shot hurt it: it stops for a moment and then retreats, and the Raider who fired it becomes the one it goes for.
+    /// If it neither sees nor Senses them, it goes to where they stood, and no one else draws it away before it is there.
     /// </summary>
     public void Stagger(ICharacter shooter)
     {
         _staggeredFor = StaggerSeconds;
         _shotFrom = shooter.Centre;
-        Noticed = shooter;
+        Noticed = null;
+        _unnoticedShooter = shooter;
         _searching = SearchAt(shooter.Centre);
     }
 
@@ -173,9 +179,19 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
         levelOverseer.Sees(self, raider) || levelOverseer.SensesNearby(self, raider, SensingRangeInTiles);
 
     // Only looks the kept one up, because whoever left the Raid is gone and cannot be asked anything.
-    private ICharacter? Choose(ICharacter self, IReadOnlyCollection<ICharacter> raiders) =>
-        raiders.FirstOrDefault(raider => raider == Noticed)
-        ?? raiders.MinBy(raider => self.Centre.DistanceSquaredTo(raider.Centre));
+    private ICharacter? Choose(ICharacter self, IReadOnlyCollection<ICharacter> raiders)
+    {
+        var kept = raiders.FirstOrDefault(raider => raider == (_unnoticedShooter ?? Noticed));
+        // The flash of the Shot itself shows the shooter too, but goes out before the stagger wears off.
+        if (!IsStaggered && (kept is not null || _searching is not { IsLookingAround: false }))
+        {
+            _unnoticedShooter = null;
+        }
+
+        return kept ?? (_unnoticedShooter is null
+            ? raiders.MinBy(raider => self.Centre.DistanceSquaredTo(raider.Centre))
+            : null);
+    }
 
     private Intent Walk(ICharacter self, Vector2 heading, float seconds) =>
         Go(self, heading, TilesPerSecond, facing: heading, seconds);
