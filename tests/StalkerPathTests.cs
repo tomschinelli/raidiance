@@ -28,7 +28,7 @@ public class StalkerPathTests
     private StalkerPathTests(int seed)
     {
         _levelOverseer = new LevelOverseer(_surroundings);
-        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed));
+        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed), strikes: false);
     }
 
     [Fact]

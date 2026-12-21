@@ -41,6 +41,9 @@ var watched_guns := {}
 var switched := false
 # The names of the Stalkers that ever looked or sounded as if a Shot had hit them.
 var hits_shown := {}
+# For each time the Stalker growled, how far from it that sounded when it began.
+var growls: Array[float] = []
+var was_growling := false
 
 
 func _ready() -> void:
@@ -85,6 +88,7 @@ func _process(delta: float) -> void:
 	var raiders := game.get_node("Raiders").get_children()
 	watch_shots(raiders)
 	watch_hits_shown()
+	watch_growls()
 	if since_complete >= 0.0:
 		since_complete += delta
 	elif raiders.size() == party_size:
@@ -171,6 +175,13 @@ func watch_hits_shown() -> void:
 			hits_shown[enemy.name] = true
 
 
+func watch_growls() -> void:
+	var sound: AudioStreamPlayer2D = stalker().get_node("Figure/GrowlSound")
+	if sound.playing and not was_growling:
+		growls.append(sound.global_position.distance_to(stalker().position))
+	was_growling = sound.playing
+
+
 func prompt() -> String:
 	var own: Node = game.get_node_or_null("Raiders/%s/UsePrompt" % multiplayer.get_unique_id())
 	return own.Word if own else ""
@@ -234,6 +245,8 @@ func report(raiders: Array[Node]) -> void:
 		"stalker_state": stalker().State,
 		"stalker_heard_at": heard_at(stalker()),
 		"stalker_rules": rules_on(stalker()),
+		"growls": growls,
+		"raider_rules": raiders.map(rules_on),
 		"victim_health": victim().HealthLeft,
 		"victim_state": victim().State,
 		"victim_layer": victim().collision_layer,

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
-<title id="t">A Stalker Wanders or Searches until it sees or Senses a Raider, then Chases and Circles them until it loses track; Light that hurts it makes it Stagger and Retreat, or kills it</title>
+<title id="t">A Stalker Wanders or Searches until it sees or Senses a Raider, then Chases, Circles and Strikes them until it loses track; Light that hurts it makes it Stagger and Retreat, or kills it</title>
 <defs>
 <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
 <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
@@ -17,12 +17,15 @@
 <rect x="110" y="340" width="230" height="70" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
 <text x="225.0" y="370" text-anchor="middle" fill="#1f2933" font-size="16" font-weight="600">Search</text>
 <text x="225.0" y="392" text-anchor="middle" fill="#52606d" font-size="13">goes to a Sighting, looks around</text>
-<rect x="665" y="110" width="240" height="70" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="785.0" y="140" text-anchor="middle" fill="#1f2933" font-size="16" font-weight="600">Chase</text>
-<text x="785.0" y="162" text-anchor="middle" fill="#52606d" font-size="13">goes after them, without a sound</text>
-<rect x="665" y="340" width="240" height="70" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
-<text x="785.0" y="370" text-anchor="middle" fill="#1f2933" font-size="16" font-weight="600">Circle</text>
-<text x="785.0" y="392" text-anchor="middle" fill="#52606d" font-size="13">goes round them, from the dark</text>
+<rect x="665" y="95" width="240" height="70" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="785.0" y="125" text-anchor="middle" fill="#1f2933" font-size="16" font-weight="600">Chase</text>
+<text x="785.0" y="147" text-anchor="middle" fill="#52606d" font-size="13">goes after them, without a sound</text>
+<rect x="665" y="245" width="240" height="70" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="785.0" y="275" text-anchor="middle" fill="#1f2933" font-size="16" font-weight="600">Circle</text>
+<text x="785.0" y="297" text-anchor="middle" fill="#52606d" font-size="13">goes round them, can be heard</text>
+<rect x="665" y="395" width="240" height="70" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="785.0" y="425" text-anchor="middle" fill="#1f2933" font-size="16" font-weight="600">Strike</text>
+<text x="785.0" y="447" text-anchor="middle" fill="#52606d" font-size="13">growls, winds up and lunges</text>
 <path d="M340 145H588" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#s)"/>
 <text x="464" y="133" text-anchor="middle" fill="#7c3aed" font-size="14">sees or Senses a Raider</text>
 <path d="M340 360H588" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#s)"/>
@@ -37,14 +40,18 @@
 <text x="292" y="273" text-anchor="start" fill="#52606d" font-size="14">no one</text>
 <path d="M260 410V440Q260 450 250 450H200Q190 450 190 440V412" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
 <text x="225" y="474" text-anchor="middle" fill="#52606d" font-size="14">Senses another noise: starts over there</text>
-<path d="M740 180V338" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#s)"/>
-<text x="728" y="255" text-anchor="end" fill="#7c3aed" font-size="14">close</text>
-<text x="728" y="273" text-anchor="end" fill="#7c3aed" font-size="14">enough</text>
-<path d="M830 340V182" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#s)"/>
-<text x="842" y="255" text-anchor="start" fill="#7c3aed" font-size="14">the Raider</text>
-<text x="842" y="273" text-anchor="start" fill="#7c3aed" font-size="14">gets away</text>
-<g fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round"><path d="M684 440a9 9 0 0 1 0 14"/><path d="M691 434a17 17 0 0 1 0 26"/><path d="M698 428a25 25 0 0 1 0 38"/></g><circle cx="677" cy="447" r="4" fill="#7c3aed"/>
-<text x="716" y="452" text-anchor="start" fill="#7c3aed" font-size="14">can be heard all the while</text>
+<path d="M740 165V243" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#s)"/>
+<text x="728" y="202" text-anchor="end" fill="#7c3aed" font-size="14">close</text>
+<text x="728" y="220" text-anchor="end" fill="#7c3aed" font-size="14">enough</text>
+<path d="M830 245V167" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#s)"/>
+<text x="842" y="202" text-anchor="start" fill="#7c3aed" font-size="14">the Raider</text>
+<text x="842" y="220" text-anchor="start" fill="#7c3aed" font-size="14">gets away</text>
+<path d="M740 315V393" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#s)"/>
+<text x="728" y="352" text-anchor="end" fill="#7c3aed" font-size="14">after a</text>
+<text x="728" y="370" text-anchor="end" fill="#7c3aed" font-size="14">short wait</text>
+<path d="M830 395V317" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#s)"/>
+<text x="842" y="352" text-anchor="start" fill="#7c3aed" font-size="14">hit or miss: back</text>
+<text x="842" y="370" text-anchor="start" fill="#7c3aed" font-size="14">out of the Light</text>
 <rect x="20" y="510" width="960" height="220" rx="12" fill="#fdf0ee"/>
 <text x="40" y="540" fill="#1f2933" font-size="17" font-weight="600">Hurt by Light, whatever it was doing</text>
 <rect x="170" y="595" width="190" height="70" rx="8" fill="#ffffff" stroke="#c0392b" stroke-width="1.5"/>

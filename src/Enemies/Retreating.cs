@@ -7,19 +7,24 @@ namespace Raidiance.Enemies;
 
 /// <summary>
 /// How an Enemy that was hurt falls back: into the dark, away from the Raider who shot it if it was a Shot, where it
-/// stays for a moment. Without any Darkness to go to, it does not retreat.
+/// stays for a moment. After a Strike it only pulls back out of the Light. Without any Darkness to go to, it does neither.
 /// </summary>
 public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
 {
     // Once it is in the dark, however long it took to get there.
     private const float Seconds = 2;
+    private const float SecondsAfterStrike = 0.25f;
     private const float FurtherAwayInTiles = 5;
 
     private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
     private float _secondsLeft;
+    private bool _isFromHurt;
     private Predicate<Vector2>[] _goodSpots = [];
 
     public bool IsOver => _secondsLeft <= 0;
+
+    /// <summary>Whether it retreats because Light hurt it, and not just after a Strike.</summary>
+    public bool IsFromHurt => !IsOver && _isFromHurt;
 
     /// <summary>Starts to retreat from whoever shot it, which may cut an earlier retreat short.</summary>
     public void StartAwayFrom(Vector2 shooter, Vector2 self)
@@ -28,16 +33,21 @@ public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
         // Not past the shooter, unless that is the only way into the dark.
         bool IsAway(Vector2 spot) => spot.DistanceTo(shooter) >= farEnough && spot.DistanceTo(self) < spot.DistanceTo(shooter);
 
-        _secondsLeft = Seconds;
-        _goodSpots = [IsAway, _ => true];
+        Start(Seconds, isFromHurt: true, IsAway, _ => true);
         _leavingLight.Interrupt();
     }
 
     /// <summary>Starts to retreat from the steady Light it stands in, to wherever it is dark.</summary>
-    public void StartFromLight()
+    public void StartFromLight() => Start(Seconds, isFromHurt: true, _ => true);
+
+    /// <summary>Starts to get out of the Light after a Strike, to come back as soon as it is out.</summary>
+    public void PullBack() => Start(SecondsAfterStrike, isFromHurt: false, _ => true);
+
+    private void Start(float seconds, bool isFromHurt, params Predicate<Vector2>[] goodSpots)
     {
-        _secondsLeft = Seconds;
-        _goodSpots = [_ => true];
+        _secondsLeft = seconds;
+        _isFromHurt = isFromHurt;
+        _goodSpots = goodSpots;
     }
 
     /// <summary>The direction to walk in, zero to stay in the dark, or nothing once it is over.</summary>

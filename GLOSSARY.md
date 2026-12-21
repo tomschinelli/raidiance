@@ -65,7 +65,7 @@ A kind of Enemy that circles a Raider at the edge of the Light and lunges in to 
 _Avoid_: Lurker, hunter
 
 **Strike**:
-A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light.
+A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light. A Stalker growls and winds up for a moment, then lunges in a direction that no longer changes, so a Raider who hears it can step aside; a Shot that hurts it stops it.
 _Avoid_: Melee, hit, bite, claw
 
 **Ward**:
@@ -123,7 +123,7 @@ What a Shot that hurts an Enemy does to it: it stops in its tracks for a moment,
 _Avoid_: Stun, flinch
 
 **Retreat**:
-What an Enemy does once Light has hurt it, after the Stagger if it was a Shot: it falls back into Darkness for a couple of seconds, then goes on with what it was after. How hurt it is changes nothing. A Stalker without any Darkness or Shadow to go to does not Retreat or Circle, but goes straight for the Raider.
+What an Enemy does once Light has hurt it, after the Stagger if it was a Shot: it falls back into Darkness for a couple of seconds, then goes on with what it was after. How hurt it is changes nothing. After a Strike it does the same, but only until it is out of the Light. A Stalker without any Darkness or Shadow to go to does not Retreat or Circle, but goes straight for the Raider.
 _Avoid_: Flee, run away
 
 **Hurt Radius**:

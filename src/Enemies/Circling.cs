@@ -45,7 +45,6 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     private readonly OffLimits _hurtRadii = OffLimits.HurtRadii(levelOverseer);
     private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
     private readonly GoingStraight _goingStraight = new(levelOverseer, paths);
-    private bool _isGoingStraight;
     // 1 or -1 for which way round.
     private int _side = random.Next(2) * 2 - 1;
     private Vector2? _walkedFrom;
@@ -55,6 +54,9 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
 
     /// <summary>Whether it goes to the Raider right now, who is further away than it needs to be, instead of round them.</summary>
     public bool IsChasing { get; private set; }
+
+    /// <summary>Whether it goes straight for the Raider or is right beside them, for want of any Darkness to circle in.</summary>
+    public bool IsGoingStraight { get; private set; }
 
     /// <summary>The direction to walk in, or zero to wait. To be asked once every tick.</summary>
     public Vector2 Heading(ICharacter self, ICharacter raider, float seconds)
@@ -99,7 +101,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     private Vector2? InTheDark(ICharacter self, ICharacter raider, float seconds)
     {
         // A sliver of Shadow that it crosses while going straight for them is no place to stay.
-        var isLit = _light.Contains(self.Centre) || (_isGoingStraight && paths.IsInOrNearLight(self.Centre));
+        var isLit = _light.Contains(self.Centre) || (IsGoingStraight && paths.IsInOrNearLight(self.Centre));
         if (isLit && _approach is null)
         {
             // Somewhere it still sees the Raider, or it would come right back into the Light to look for them.
@@ -115,7 +117,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     {
         if (_goingStraight.Heading(self, raider, seconds) is { } towards)
         {
-            _isGoingStraight = IsChasing = true;
+            IsGoingStraight = IsChasing = true;
             return towards;
         }
 
@@ -125,7 +127,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
 
     private void StopGoingStraight()
     {
-        _isGoingStraight = false;
+        IsGoingStraight = false;
         _goingStraight.Interrupt();
     }
 
