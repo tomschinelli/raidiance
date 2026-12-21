@@ -6,8 +6,12 @@ walls in a window that is stretched and zoomed.
 Needs a screen and a graphics card.
 Fails on any wrong picture and on any error an instance logs.
 
+With --only PART it checks just that part, for trying things out; run all of them before you are done.
+
 With --shoot X,Y it only photographs one spot instead: one Raider stands at X,Y of the test Room, presses
 --press ACTION if given, and the window is saved as a PNG to --out PATH or a temporary file.
+--stalker X,Y,DEGREES stands a Stalker there, facing that way (0 is right, 90 down), for the Raider to look at,
+and --health SHARE hurts it until that share is left, such as 0.4. --close-up enlarges the Stalker, or else the Raider.
 """
 
 import argparse
@@ -165,19 +169,6 @@ def run_together(logs, *instances):
             if process.poll() is None:
                 process.kill()
                 process.wait()
-
-
-def play(logs):
-    run_together(
-        logs,
-        ("host", (1152, 648), (40, 60), POSES, "--host"),
-        ("guest", (1152, 648), (340, 260), POSES, "--join", "127.0.0.1"),
-    )
-    # Only now, because it hosts too.
-    run_together(logs, ("alone", SCALED_WINDOW, (40, 60), EDGE_POSES, "--host"))
-    run_together(logs, ("watcher", (1152, 648), (40, 60), STALKER_POSES, "--host"))
-    run_together(logs, ("sweeper", (1152, 648), (40, 60), SWEEP_POSES, "--host"))
-    run_together(logs, ("volley", (1152, 648), (40, 60), VOLLEY_POSES, "--host"))
 
 
 def read_log(logs, part):
@@ -342,12 +333,24 @@ def is_at_edge(at, answers):
     return any(answers.get((at[0] + x, at[1] + y), answers[at]) != answers[at] for x in steps for y in steps)
 
 
-def shoot(logs, at, press, out):
+# Each part's instances and what judges their logs. One after the other, because each part hosts.
+PARTS = {
+    "players": ([
+        ("host", (1152, 648), (40, 60), POSES, "--host"),
+        ("guest", (1152, 648), (340, 260), POSES, "--join", "127.0.0.1"),
+    ], problems_between_players),
+    "stalker": ([("watcher", (1152, 648), (40, 60), STALKER_POSES, "--host")], problems_with_stalker),
+    "scaled": ([("alone", SCALED_WINDOW, (40, 60), EDGE_POSES, "--host")], problems_in_scaled_window),
+    "sweep": ([("sweeper", (1152, 648), (40, 60), SWEEP_POSES, "--host")], problems_in_sweep),
+    "volley": ([("volley", (1152, 648), (40, 60), VOLLEY_POSES, "--host")], problems_in_volley),
+}
+
+
+def shoot(logs, pose, out):
     out = Path(out or logs.with_name(f"{logs.name}.png")).resolve()
     out.unlink(missing_ok=True)
-    pose = {"at": at, "press": press or "", "out": str(out)}
     try:
-        run_together(logs, ("photographer", (1152, 648), (40, 60), [pose], "--host"))
+        run_together(logs, ("photographer", (1152, 648), (40, 60), [pose | {"out": str(out)}], "--host"))
     except subprocess.TimeoutExpired:
         pass
     _, problems = read_log(logs, "photographer")
@@ -359,10 +362,31 @@ def shoot(logs, at, press, out):
     return 0
 
 
+def numbers(count):
+    def parse(text):
+        values = [float(number) for number in text.split(",")]
+        if len(values) != count:
+            raise ValueError
+        return values
+    parse.__name__ = f"list of {count} numbers"
+    return parse
+
+
+def share(text):
+    value = float(text)
+    if not 0 < value <= 1:
+        raise ValueError
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--shoot", metavar="X,Y", type=lambda pair: [float(n) for n in pair.split(",")])
-    parser.add_argument("--press", metavar="ACTION")
+    parser.add_argument("--only", metavar="PART", choices=PARTS, help=", ".join(PARTS))
+    parser.add_argument("--shoot", metavar="X,Y", type=numbers(2))
+    parser.add_argument("--press", metavar="ACTION", default="")
+    parser.add_argument("--stalker", metavar="X,Y,DEGREES", type=numbers(3))
+    parser.add_argument("--health", metavar="SHARE", type=share, default=1)
+    parser.add_argument("--close-up", action="store_true")
     parser.add_argument("--out", metavar="PATH")
     arguments = parser.parse_args()
 
@@ -372,11 +396,14 @@ def main():
                    capture_output=True, check=True)
     logs = Path(tempfile.mkdtemp(prefix="raidiance-visibility-"))
     if arguments.shoot:
-        return shoot(logs, arguments.shoot, arguments.press, arguments.out)
+        pose = {"at": arguments.shoot, "press": arguments.press, "stalker": arguments.stalker,
+                "health": arguments.health, "close_up": arguments.close_up}
+        return shoot(logs, pose, arguments.out)
+    parts = {arguments.only: PARTS[arguments.only]} if arguments.only else PARTS
     try:
-        play(logs)
-        problems = (problems_between_players(logs) + problems_with_stalker(logs)
-                    + problems_in_scaled_window(logs) + problems_in_sweep(logs) + problems_in_volley(logs))
+        for instances, _ in parts.values():
+            run_together(logs, *instances)
+        problems = [problem for _, problems_in in parts.values() for problem in problems_in(logs)]
     except subprocess.TimeoutExpired:
         problems = ["gave up waiting for the game to stop"]
 
@@ -384,6 +411,9 @@ def main():
         print("FAILED", *problems, f"Logs: {logs}", sep="\n- ")
         return 1
     shutil.rmtree(logs)
+    if arguments.only:
+        print(f"Passed, but only the part {arguments.only}")
+        return 0
     print(f"Passed with {len(POSES)} poses, {len(STALKER_POSES)} with a Stalker and {len(EDGE_POSES)} in a scaled window, "
           f"and a sweep from {len(SWEEP_POSES)} viewpoints, also during a volley")
     return 0

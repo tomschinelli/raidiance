@@ -28,6 +28,8 @@ const AROUND_STALKER := 26
 const ASIDE := Vector2(0, 100)
 # In pixels, a bit further than the ring around a Sighting reaches.
 const AROUND_SIGHTING := 10
+# In pixels of the window, which a close-up enlarges to four times their size.
+const CLOSE_UP := Vector2i(320, 180)
 
 var poses: Array = JSON.parse_string(OS.get_environment("PROBE_POSES"))
 var part := OS.get_environment("PROBE_PART")
@@ -39,8 +41,10 @@ var players_done := 0
 
 func _ready() -> void:
 	game = load("res://scenes/game.tscn").instantiate()
-	if part != "photographer":
-		keep_stalkers(1 if part == "watcher" else 0)
+	if part == "watcher" or part == "photographer" and poses[0].stalker:
+		keep_stalkers(1)
+	elif part != "photographer":
+		keep_stalkers(0)
 	get_tree().create_timer(GIVE_UP_AFTER).timeout.connect(get_tree().quit)
 	if part == "alone":
 		screen = get_window()
@@ -200,12 +204,22 @@ func sweep() -> void:
 	get_tree().quit()
 
 
-# Stands at one spot, presses an action if asked to, and saves what the screen shows there.
+# Stands at one spot, looks at a Stalker and presses an action if asked to, and saves what the screen shows there.
 func photograph() -> void:
 	while raiders().is_empty():
 		await get_tree().process_frame
 	var pose: Dictionary = poses[0]
-	raider_of("host").position = to_vector(pose.at)
+	var middle := to_vector(pose.at)
+	raider_of("host").position = middle
+	if pose.stalker:
+		var stalker: Node2D = game.get_node("TestRoom/Stalkers").get_child(0)
+		# It decides nothing, so it stays and keeps facing the same way, but its figure still follows it.
+		stalker.set_physics_process(false)
+		aim = middle.direction_to(to_vector(pose.stalker))
+		middle = to_vector(pose.stalker)
+		stalker.position = middle
+		stalker.Aim = deg_to_rad(pose.stalker[2])
+		stalker.Hurt(stalker.HealthLeft * (1 - pose.health))
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	if pose.press:
 		# As an event, so that the game sees the action as just pressed on a whole frame.
@@ -213,8 +227,19 @@ func photograph() -> void:
 		await get_tree().create_timer(HOLD_TRIGGER).timeout
 		press(pose.press, false)
 		await get_tree().create_timer(SETTLE_SECONDS).timeout
-	(await screenshot()).save_png(pose.out)
+	var picture := await screenshot()
+	if pose.close_up:
+		picture = close_up_of(picture, middle)
+	picture.save_png(pose.out)
 	get_tree().quit()
+
+
+func close_up_of(picture: Image, world: Vector2) -> Image:
+	var most := picture.get_size() - CLOSE_UP
+	var corner := (pixel_of(world) - CLOSE_UP / 2).clamp(Vector2i.ZERO, most)
+	var part_of_it := picture.get_region(Rect2i(corner, CLOSE_UP))
+	part_of_it.resize(CLOSE_UP.x * 4, CLOSE_UP.y * 4, Image.INTERPOLATE_NEAREST)
+	return part_of_it
 
 
 func press(action: String, pressed: bool) -> void:
