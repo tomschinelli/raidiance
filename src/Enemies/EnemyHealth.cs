@@ -3,7 +3,7 @@ using Godot;
 namespace Raidiance.Enemies;
 
 /// <summary>What is left of an Enemy's health. It never comes back, and once it has run out the Enemy stays dead.</summary>
-public sealed class Health(float left)
+public sealed class EnemyHealth(float left)
 {
     public float Current { get; private set; } = left;
 

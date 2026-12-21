@@ -56,7 +56,10 @@ public partial class Raider : CharacterBody2D, ICharacter
     /// </summary>
     public float HealthFraction => _health.Fraction;
 
-    /// <summary>How many times the host has told this computer about its health. Only the owner's Raider is ever told.</summary>
+    /// <summary>
+    /// How many times the host has told this computer about its health. Only there for the multiplayer check, which
+    /// makes sure that no one but the owner is ever told.
+    /// </summary>
     public int HealthMessagesReceived { get; private set; }
 
     /// <summary>Which of the <see cref="RaiderColours"/> it wears.</summary>

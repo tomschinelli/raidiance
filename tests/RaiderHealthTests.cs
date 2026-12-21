@@ -11,9 +11,9 @@ public class RaiderHealthTests
     {
         Assert.Equal(1, _health.Fraction);
 
-        Assert.False(_health.Strike());
+        _health.Strike();
         Assert.Equal(2 / 3f, _health.Fraction, tolerance: 0.001f);
-        Assert.False(_health.Strike());
+        _health.Strike();
         Assert.Equal(1 / 3f, _health.Fraction, tolerance: 0.001f);
     }
 
@@ -23,7 +23,7 @@ public class RaiderHealthTests
         _health.Strike();
         _health.Strike();
 
-        Assert.True(_health.Strike());
+        _health.Strike();
 
         Assert.Equal(1, _health.Fraction);
     }

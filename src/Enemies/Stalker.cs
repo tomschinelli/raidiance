@@ -37,7 +37,7 @@ public partial class Stalker : Enemy, IHurtable
 
     private float _fullVolume;
     private StalkerMind? _mind;
-    private Health _health = new(MaxHealth);
+    private EnemyHealth _health = new(MaxHealth);
     private bool _isGone;
     private Vector2 _startingSpot;
     private string _state = "";
@@ -55,7 +55,7 @@ public partial class Stalker : Enemy, IHurtable
     /// What is left of its health according to the host, who tells everyone, those who join late included. It never
     /// goes up, and once it is gone the Stalker stays dead.
     /// </summary>
-    [Export] public float HealthLeft { get => _health.Current; private set => _health = new Health(value); }
+    [Export] public float HealthLeft { get => _health.Current; private set => _health = new EnemyHealth(value); }
 
     public bool IsDead => _health.IsDead;
 
