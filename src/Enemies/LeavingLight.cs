@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using Raidiance.Sight;
 
@@ -8,7 +9,8 @@ namespace Raidiance.Enemies;
 /// How an Enemy gets out of the Light it stands in: to the nearest dark spot. Where there is none in reach, it at
 /// least leaves the Hurt Radius.
 /// </summary>
-public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths)
+/// <param name="settlesForLessHarm">Whether it goes where it hurts least if there is no way out of the Hurt Radius either.</param>
+public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths, bool settlesForLessHarm = false)
 {
     // Looking all around for Darkness in vain is a lot of work.
     private const float SecondsBetweenLooks = 1;
@@ -18,15 +20,15 @@ public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths)
     private int _knownVersion;
 
     /// <summary>The direction to walk in, or nothing if there is no better spot. To be asked every tick it is in Light.</summary>
-    /// <param name="isGoodSpot">What else the dark spot has to be.</param>
-    public Vector2? Heading(ICharacter self, float seconds, Predicate<Vector2> isGoodSpot)
+    /// <param name="goodSpots">What else the dark spot has to be; each further one only counts if no spot fits the ones before.</param>
+    public Vector2? Heading(ICharacter self, float seconds, params Predicate<Vector2>[] goodSpots)
     {
         _secondsUntilLook -= seconds;
         if (_knownVersion != paths.Version || (_errand is null && _secondsUntilLook <= 0))
         {
             _knownVersion = paths.Version;
             _secondsUntilLook = SecondsBetweenLooks;
-            _errand = FindSpot(self, isGoodSpot) is { } spot ? new Errand(paths, spot, Paths.ShunsLight) : null;
+            _errand = FindErrand(self.Centre, goodSpots);
         }
 
         var heading = _errand?.Heading(self, seconds);
@@ -41,7 +43,18 @@ public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths)
         _secondsUntilLook = 0;
     }
 
-    private Vector2? FindSpot(ICharacter self, Predicate<Vector2> isGoodSpot) =>
-        paths.NearestDarkSpot(self.Centre, isGoodSpot)
-        ?? (levelOverseer.HurtAt(self.Centre) > 0 ? paths.NearestUnhurtSpot(self.Centre) : null);
+    private Errand? FindErrand(Vector2 self, Predicate<Vector2>[] goodSpots)
+    {
+        var isHurt = levelOverseer.HurtAt(self) > 0;
+        var outside = goodSpots.Select(isGood => paths.NearestDarkSpot(self, isGood)).FirstOrDefault(spot => spot is not null)
+            ?? (isHurt ? paths.NearestUnhurtSpot(self) : null);
+        if (outside is { } spot)
+        {
+            return new Errand(paths, spot, Paths.ShunsLight);
+        }
+
+        return isHurt && settlesForLessHarm
+            ? new Errand(paths, paths.LeastHarmfulSpot(self), Paths.ShunsLight, mayEndHurt: true)
+            : null;
+    }
 }

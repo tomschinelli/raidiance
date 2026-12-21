@@ -9,8 +9,8 @@ using Raidiance.Weapons;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Wanders in the Darkness, chases and circles the Raiders it notices and Searches where it lost track of them or
-/// Sensed a noise, as its <see cref="StalkerMind"/> decides. Nothing shows in Darkness, so its sound is all
+/// Wanders in the Darkness, chases and circles the Raiders it notices, Searches where it lost track of them or
+/// Sensed a noise and retreats when Light hurts it, as its <see cref="StalkerMind"/> decides. Nothing shows in Darkness, so its sound is all
 /// that warns of it there.
 /// </summary>
 public partial class Stalker : Enemy, IHurtable
@@ -83,7 +83,7 @@ public partial class Stalker : Enemy, IHurtable
 
     public override void Sense(NoiseMade noise) => _mind?.Sense(noise);
 
-    /// <summary>For the host only: steady Light takes health but neither staggers it nor stops it.</summary>
+    /// <summary>For the host only: steady Light takes health and drives it back, but neither staggers it nor makes it flinch.</summary>
     public void Hurt(float amount) => Take(amount, shooter: null);
 
     /// <summary>For the host only: every Shot that hurts it staggers it, and its Raider becomes the one it goes for.</summary>
@@ -103,7 +103,14 @@ public partial class Stalker : Enemy, IHurtable
             MindOf().Stagger(shooter);
         }
 
-        Rpc(_health.IsDead ? MethodName.Die : MethodName.Flinch);
+        if (_health.IsDead)
+        {
+            Rpc(MethodName.Die);
+        }
+        else if (shooter is not null)
+        {
+            Rpc(MethodName.Flinch);
+        }
     }
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -178,6 +185,8 @@ public partial class Stalker : Enemy, IHurtable
 
     private static string Describe(StalkerMind mind) => mind switch
     {
+        { IsStaggered: true } => "staggered",
+        { IsRetreating: true } => "retreating",
         { Noticed: Node raider } => $"{(mind.IsCircling ? "circling" : "chasing")} {raider.Name}",
         { Sighting: not null } => "Searching",
         _ => "wandering",

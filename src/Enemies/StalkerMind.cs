@@ -10,7 +10,7 @@ namespace Raidiance.Enemies;
 
 /// <summary>
 /// Decides what a Stalker does: it wanders until it notices a Raider, then chases them and circles them from the dark.
-/// Where it Sensed a noise or lost track of its Raider, it Searches there.
+/// Where it Sensed a noise or lost track of its Raider, it Searches there. When Light hurts it, it first retreats.
 /// It relies only on what it sees and Senses itself, never on what other Enemies know.
 /// </summary>
 public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random)
@@ -32,10 +32,12 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
 
     private readonly Wandering _wandering = new(levelOverseer, paths, startingSpot, random);
     private readonly Circling _circling = new(levelOverseer, paths, random);
+    private readonly Retreating _retreating = new(levelOverseer, paths);
     private Searching? _searching;
     private float _secondsUntilRefresh;
     private float _secondsOfTheOther;
     private float _staggeredFor;
+    private Vector2? _shotFrom;
 
     /// <summary>The nearest Raider it saw or Sensed, kept for as long as it sees or Senses them.</summary>
     public ICharacter? Noticed { get; private set; }
@@ -52,30 +54,22 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
     /// <summary>Whether a Shot has stopped it in its tracks, and it cannot move yet.</summary>
     public bool IsStaggered => _staggeredFor > 0;
 
+    /// <summary>Whether it was hurt and falls back into the dark, before it goes on with what it was after.</summary>
+    public bool IsRetreating => !IsStaggered && !_retreating.IsOver;
+
     /// <summary>
-    /// A Shot hurt it: it stops for a moment, and the Raider who fired it becomes the one it goes for, for as long as
-    /// it sees or Senses them. If it does not, it Searches where they stood.
+    /// A Shot hurt it: it stops for a moment and then retreats, and the Raider who fired it becomes the one it goes for,
+    /// for as long as it sees or Senses them. If it does not, it Searches where they stood.
     /// </summary>
     public void Stagger(ICharacter shooter)
     {
         _staggeredFor = StaggerSeconds;
+        _shotFrom = shooter.Centre;
         Noticed = shooter;
         _searching = SearchAt(shooter.Centre);
     }
 
     public Intent Decide(ICharacter self, IEnumerable<ICharacter> raiders, float seconds)
-    {
-        var intent = Think(self, raiders, seconds);
-        if (!IsStaggered)
-        {
-            return intent;
-        }
-
-        _staggeredFor -= seconds;
-        return intent with { Velocity = Vector2.Zero };
-    }
-
-    private Intent Think(ICharacter self, IEnumerable<ICharacter> raiders, float seconds)
     {
         _secondsUntilRefresh -= seconds;
         // Right away when it hurts, or it could walk deeper into a Hurt Radius that was just switched on.
@@ -87,10 +81,64 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
 
         var wasAfterSomeone = Noticed is not null;
         Noticed = Choose(self, [.. raiders.Where(raider => IsAwareOf(self, raider))]);
+        _searching = Noticed is null ? _searching : SearchAt(Noticed.Centre);
+        return Reel(self, seconds) ?? Retreat(self, seconds) ?? GoAfterSomeone(self, wasAfterSomeone, seconds);
+    }
+
+    /// <summary>Nothing unless it is staggered.</summary>
+    private Intent? Reel(ICharacter self, float seconds)
+    {
+        if (_shotFrom is { } shooter)
+        {
+            _shotFrom = null;
+            _retreating.StartFrom(self.Centre, shooter);
+        }
+
+        if (!IsStaggered)
+        {
+            return null;
+        }
+
+        InterruptAll();
+        _staggeredFor -= seconds;
+        return FacingTheSighting(self, Vector2.Zero, seconds);
+    }
+
+    /// <summary>Nothing unless it retreats, as steady Light makes it do too.</summary>
+    private Intent? Retreat(ICharacter self, float seconds)
+    {
+        if (_retreating.IsOver && levelOverseer.HurtTo(self) > 0)
+        {
+            _retreating.StartFromLight();
+        }
+
+        if (_retreating.IsOver || _retreating.Heading(self, seconds) is not { } heading)
+        {
+            return null;
+        }
+
+        InterruptAll();
+        return FacingTheSighting(self, heading, seconds);
+    }
+
+    /// <summary>Backs away from whoever it is after, so as not to lose track of them.</summary>
+    private Intent FacingTheSighting(ICharacter self, Vector2 heading, float seconds) =>
+        Go(self, heading, ChasingTilesPerSecond, Sighting is { } sighting ? self.Centre.DirectionTo(sighting) : heading, seconds);
+
+    /// <summary>Whatever it was up to, it is about to be somewhere else, from where it has to start over.</summary>
+    private void InterruptAll()
+    {
+        IsCircling = false;
+        _circling.Interrupt();
+        _wandering.Interrupt();
+        _searching = Sighting is { } sighting ? SearchAt(sighting) : null;
+    }
+
+    private Intent GoAfterSomeone(ICharacter self, bool wasAfterSomeone, float seconds)
+    {
         if (Noticed is not null)
         {
             _wandering.Interrupt();
-            _searching = SearchAt(Noticed.Centre);
             var heading = _circling.Heading(self, Noticed, seconds);
             TellCirclingFromChasing(atOnce: !wasAfterSomeone, seconds);
             var speed = _circling.IsChasing ? ChasingTilesPerSecond : TilesPerSecond;

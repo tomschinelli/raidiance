@@ -10,7 +10,8 @@ namespace Raidiance.Enemies;
 /// closer. Looks for another way whenever the Level changes.
 /// </summary>
 /// <param name="lightCost">As for <see cref="Paths.Find"/>.</param>
-public sealed class Errand(Paths paths, Vector2 goal, float lightCost)
+/// <param name="mayEndHurt">As for <see cref="Paths.Find"/>.</param>
+public sealed class Errand(Paths paths, Vector2 goal, float lightCost, bool mayEndHurt = false)
 {
     private const float ArrivedWithinInTiles = 0.25f;
     // More than it walks in a tick, but close enough not to cut the corner.
@@ -59,7 +60,7 @@ public sealed class Errand(Paths paths, Vector2 goal, float lightCost)
 
     private void SetOut(ICharacter self)
     {
-        _path = paths.Find(self.Centre, goal, lightCost);
+        _path = paths.Find(self.Centre, goal, lightCost, mayEndHurt);
         _knownVersion = paths.Version;
         _distanceAtStart = self.Centre.DistanceTo(goal);
         _corner = 0;

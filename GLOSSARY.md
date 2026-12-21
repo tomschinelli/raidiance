@@ -114,6 +114,10 @@ _Avoid_: Visibility, aggro, detection
 What a Shot that hurts an Enemy does to it: it stops in its tracks for a moment, and the Raider who fired the Shot becomes the one it goes for. Steady damage from a Light Source does not stagger.
 _Avoid_: Stun, flinch
 
+**Retreat**:
+What an Enemy does once Light has hurt it, after the Stagger if it was a Shot: it falls back into Darkness for a couple of seconds, then goes on with what it was after. How hurt it is changes nothing. A Stalker without any Darkness or Shadow to go to does not Retreat or Circle, but goes straight for the Raider.
+_Avoid_: Flee, run away
+
 **Hurt Radius**:
 The area around a Light Source where its Light damages Enemies and the Boss, growing stronger the closer one gets to the source. It is smaller than the area the Light reveals, so one can be exposed without being hurt.
 _Avoid_: Damage zone, kill zone, burn radius

@@ -27,7 +27,11 @@ The flash of a gun counts as Light here: whoever fires can be seen for a moment,
 
 The Light around a Raider keeps the Stalker at a distance. In Darkness nothing does, but it has to stay close, because there it can only Sense them.
 
-If there is no Darkness it can get to, it settles for staying outside the Hurt Radii.
+If there is no Darkness it can get to, it does not Circle but goes straight for the Raider. Only a Raider inside a Hurt Radius is still Circled, just outside of it.
+
+## Retreating
+
+Light that hurts a Stalker interrupts whatever it was doing. A Shot first Staggers it, and then it Retreats away from whoever fired. Steady Light makes it Retreat at once, to the nearest Darkness. It backs away facing the Raider, stays in the dark for a moment, and then goes on after them. Without any Darkness to go to, it does not Retreat at all.
 
 ## Searching
 
@@ -41,7 +45,7 @@ The Sighting is only a spot. A Raider who moves on in Darkness, out of its reach
 
 Light is a cost, not a wall. A Stalker weighs the Light on a way against the detour around it, and a Search makes it much more willing to cross. Otherwise it does so only when the detour would be very long, or to get back to its starting spot.
 
-A Hurt Radius is a wall: it never walks into one, and if one is switched on over it, it leaves.
+A Hurt Radius is a wall: it never walks into one, and if one is switched on over it, it Retreats. If there is no way out, it goes for the Raider all the same, or to where it hurts least if it knows of none.
 
 The brief Light of Shots changes none of this, so firing does not clear a way.
 

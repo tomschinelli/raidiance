@@ -17,7 +17,7 @@ public sealed class Searching(LevelOverseer levelOverseer, Paths paths, Vector2 
     private const float WaitSeconds = 0.5f;
 
     private readonly DarkSpots _darkSpots = new(levelOverseer, paths, random);
-    private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
+    private readonly LeavingLight _leavingLight = new(levelOverseer, paths, settlesForLessHarm: true);
     private Errand _toSighting = new(paths, sighting, Paths.MindsLight);
     private bool _couldGetThere = true;
     private int _knownVersion;
@@ -80,7 +80,7 @@ public sealed class Searching(LevelOverseer levelOverseer, Paths paths, Vector2 
 
     private Vector2 WaitInTheDark(ICharacter self, float seconds) =>
         paths.IsInOrNearLight(self.Centre)
-            ? _leavingLight.Heading(self, seconds, isGoodSpot: _ => true) ?? Vector2.Zero
+            ? _leavingLight.Heading(self, seconds, _ => true) ?? Vector2.Zero
             : Vector2.Zero;
 
     private Errand? FindErrand(ICharacter self, Vector2 around)

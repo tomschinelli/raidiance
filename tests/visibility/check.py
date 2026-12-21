@@ -73,15 +73,15 @@ def stalker_pose(name, raider, stalker, notices, shows):
     return {"name": name, "raider": raider, "stalker": stalker[:2], "aim": stalker[2], "notices": notices, "shows": shows}
 
 
-# The Raider always looks at the Stalker.
+# The Raider always looks at the Stalker, which stands outside of any Hurt Radius, or it would retreat.
 STALKER_POSES = [
     stalker_pose("Stalker in Darkness faces a lit Raider", (640, 420), (860, 640, 225), notices=True, shows=False),
     stalker_pose("Stalker has its back to a lit Raider", (640, 420), (860, 640, 45), notices=False, shows=False),
     stalker_pose("lit Stalker faces a Raider in Darkness", (860, 640), (640, 420, 45), notices=False, shows=True),
     stalker_pose("Stalker has a Raider in Darkness close behind it", (860, 640), (920, 640, RIGHT), notices=True, shows=False),
-    stalker_pose("lit Stalker has its back to a lit Raider", (440, 420), (600, 420, RIGHT), notices=False, shows=True),
-    stalker_pose("lit Stalker has a lit Raider close behind it", (440, 420), (500, 420, RIGHT), notices=True, shows=True),
-    stalker_pose("lit Stalker faces a lit Raider", (440, 420), (600, 420, LEFT), notices=True, shows=True),
+    stalker_pose("lit Stalker has its back to a lit Raider", (440, 420), (620, 420, RIGHT), notices=False, shows=True),
+    stalker_pose("lit Stalker has a lit Raider close behind it", (600, 420), (660, 420, RIGHT), notices=True, shows=True),
+    stalker_pose("lit Stalker faces a lit Raider", (440, 420), (620, 420, LEFT), notices=True, shows=True),
 ]
 
 # Large enough for the window to stretch its content and for the camera to zoom in.
