@@ -23,6 +23,8 @@ var party_size := int(OS.get_environment("PROBE_PARTY_SIZE"))
 var game: Node
 var running := 0.0
 var since_complete := -1.0
+# The Raiders who were there once the Party was complete.
+var party: Array[StringName] = []
 var next_report := 0.0
 # Where each Shot was when it went away, by the Raider who fired it and its name.
 var shots := {}
@@ -62,6 +64,7 @@ func _process(delta: float) -> void:
 		since_complete += delta
 	elif raiders.size() == party_size:
 		since_complete = 0.0
+		party.assign(raiders.map(func(raider: Node) -> StringName: return raider.name))
 
 	if since_complete > ACT_FROM:
 		if keys != "":
@@ -100,9 +103,10 @@ func has_own_raider(raiders: Array[Node]) -> bool:
 	return raiders.any(func(raider: Node) -> bool: return raider.name == str(multiplayer.get_unique_id()))
 
 
+# Not for the latecomer, who leaves meanwhile: input for a Raider the host just removed is an error there.
 func forge_input(raiders: Array[Node]) -> void:
 	for raider in raiders:
-		if raider.name != str(multiplayer.get_unique_id()):
+		if raider.name in party and raider.name != str(multiplayer.get_unique_id()):
 			raider.rpc_id(1, "Steer", Vector2.DOWN, 1.0, true)
 
 
