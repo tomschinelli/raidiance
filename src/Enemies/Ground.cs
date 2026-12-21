@@ -63,6 +63,7 @@ internal sealed class Ground(ISurroundings surroundings)
         return hasRoom;
     }
 
+    /// <summary>Whether lasting Light reaches it, with a margin around the Light.</summary>
     public bool IsLit(Vector2I spot) => LightAt(spot).IsLit;
 
     /// <summary>How strongly Light hurts there, as damage per second.</summary>

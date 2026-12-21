@@ -8,7 +8,7 @@ namespace Raidiance.Tests;
 
 public class StalkerMindTests
 {
-    private const float Tick = 1 / 60f;
+    private const float Tick = StalkerWalk.Tick;
     private const float RaiderWidth = 28;
 
     private readonly TestSurroundings _surroundings = new();
@@ -162,7 +162,7 @@ public class StalkerMindTests
         var stalker = After(seconds: 15, StalkerFacing(degrees: 0));
 
         Assert.Null(_mind.Sighting);
-        Assert.InRange(stalker.Centre.Length(), 0, Tiles.ToPixels(Wandering.RadiusInTiles));
+        Assert.InRange(stalker.Centre.Length(), 0, Tiles.ToPixels(DarkSpots.WithinInTiles));
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public class StalkerMindTests
 
         var stalker = After(seconds: 7, StalkerAt(searched[^1]));
         Assert.Null(_mind.Sighting);
-        Assert.InRange(stalker.Centre.Length(), 0, Tiles.ToPixels(Wandering.RadiusInTiles));
+        Assert.InRange(stalker.Centre.Length(), 0, Tiles.ToPixels(DarkSpots.WithinInTiles));
     }
 
     [Fact]
@@ -517,7 +517,7 @@ public class StalkerMindTests
     {
         var spots = SpotsWithin(seconds: 120, StalkerFacing(degrees: 0));
 
-        Assert.All(spots, spot => Assert.InRange(spot.Length(), 0, Tiles.ToPixels(Wandering.RadiusInTiles)));
+        Assert.All(spots, spot => Assert.InRange(spot.Length(), 0, Tiles.ToPixels(DarkSpots.WithinInTiles)));
         Assert.Contains(spots, spot => spot.X > Tiles.ToPixels(1));
         Assert.Contains(spots, spot => spot.X < Tiles.ToPixels(-1));
     }
@@ -542,7 +542,7 @@ public class StalkerMindTests
 
         var stalker = After(seconds: 10, StalkerFacing(degrees: 0) with { Centre = RaiderAt(tilesAway: 25).Centre });
 
-        Assert.InRange(stalker.Centre.Length(), 0, Tiles.ToPixels(Wandering.RadiusInTiles));
+        Assert.InRange(stalker.Centre.Length(), 0, Tiles.ToPixels(DarkSpots.WithinInTiles));
     }
 
     [Fact]
@@ -578,29 +578,12 @@ public class StalkerMindTests
         return walked / ((spots.Count - 1) * Tick) / Tiles.ToPixels(RaiderControls.TilesPerSecond);
     }
 
-    private List<Vector2> SpotsWithin(float seconds, TestCharacter stalker, params ICharacter[] raiders)
-    {
-        List<Vector2> spots = [];
-        for (var tick = 0; tick < Mathf.RoundToInt(seconds / Tick); tick++)
-        {
-            stalker = After(Tick, stalker, raiders);
-            spots.Add(stalker.Centre);
-        }
-
-        return spots;
-    }
+    private List<Vector2> SpotsWithin(float seconds, TestCharacter stalker, params ICharacter[] raiders) =>
+        [.. _mind.Walk(stalker, seconds, raiders).Select(walked => walked.Centre)];
 
     /// <summary>Does what it decides for this long, with nothing to hold it up.</summary>
-    private TestCharacter After(float seconds, TestCharacter stalker, params ICharacter[] raiders)
-    {
-        for (var tick = 0; tick < Mathf.RoundToInt(seconds / Tick); tick++)
-        {
-            var intent = _mind.Decide(stalker, raiders, Tick);
-            stalker = stalker with { Centre = stalker.Centre + intent.Velocity * Tick, Aim = intent.Aim };
-        }
-
-        return stalker;
-    }
+    private TestCharacter After(float seconds, TestCharacter stalker, params ICharacter[] raiders) =>
+        _mind.Walk(stalker, seconds, raiders).LastOrDefault(stalker);
 
     /// <summary>It sees them for a moment before their Light goes out; returns where that was.</summary>
     private Vector2 LoseTrackOfRaiderAt(float tilesAway)
