@@ -154,6 +154,7 @@ def problems_in(players):
     problems += problems_with_shots(reports, ids)
     problems += problems_with_stalker(reports)
     problems += problems_with_listener(reports["host"], ids["shooter"])
+    problems += problems_with_victim(reports)
 
     for part in PARTS:
         if part != "leaver":
@@ -250,6 +251,28 @@ def is_on_the_way(seen, decided):
 
 def turn_between(from_aim, to_aim):
     return math.remainder(to_aim - from_aim, math.tau)
+
+
+def problems_with_victim(reports):
+    """Three direct Shots kill a Stalker for everyone, a late joiner included, and it stays dead."""
+    problems = []
+    decided = reports["host"][-1]
+    if decided["victim_health"] != 0 or decided["victim_state"] != "dead":
+        problems.append(f"the Shots did not kill the Stalker in their way: {decided['victim_health']} health left")
+        return problems
+    health = [report["victim_health"] for report in reports["host"]]
+    if health != sorted(health, reverse=True):
+        problems.append("the health of the Stalker in the way of the Shots went up")
+    if decided["victim_layer"] != 0:
+        problems.append("the dead Stalker can still be hit")
+
+    for part in [*PARTS, LATECOMER]:
+        if part in ("host", "leaver") or not reports[part]:
+            continue
+        seen = reports[part][-1]
+        if seen["victim_health"] != 0 or seen["victim_layer"] != 0:
+            problems.append(f"{part} still sees the Stalker alive: {seen['victim_health']} health left")
+    return problems
 
 
 def problems_with_listener(reports, shooter):

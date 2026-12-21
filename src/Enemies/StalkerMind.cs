@@ -17,6 +17,9 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
 {
     public const float FieldOfViewInDegrees = 120;
 
+    /// <summary>How long a Shot that hurts it stops it in its tracks.</summary>
+    public const float StaggerSeconds = 0.6f;
+
     private const float TilesPerSecond = RaiderControls.TilesPerSecond * 0.85f;
     private const float ChasingTilesPerSecond = RaiderControls.TilesPerSecond * 1.1f;
     private const float TurnPerSecond = Mathf.Tau;
@@ -32,6 +35,7 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
     private Searching? _searching;
     private float _secondsUntilRefresh;
     private float _secondsOfTheOther;
+    private float _staggeredFor;
 
     /// <summary>The nearest Raider it saw or Sensed, kept for as long as it sees or Senses them.</summary>
     public ICharacter? Noticed { get; private set; }
@@ -45,7 +49,33 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
     /// <summary>A noise tells it only where to go, never who made it, and does not draw it away from its Raider.</summary>
     public void Sense(NoiseMade noise) => _searching = SearchAt(noise.At);
 
+    /// <summary>Whether a Shot has stopped it in its tracks, and it cannot move yet.</summary>
+    public bool IsStaggered => _staggeredFor > 0;
+
+    /// <summary>
+    /// A Shot hurt it: it stops for a moment, and the Raider who fired it becomes the one it goes for, for as long as
+    /// it sees or Senses them. If it does not, it Searches where they stood.
+    /// </summary>
+    public void Stagger(ICharacter shooter)
+    {
+        _staggeredFor = StaggerSeconds;
+        Noticed = shooter;
+        _searching = SearchAt(shooter.Centre);
+    }
+
     public Intent Decide(ICharacter self, IEnumerable<ICharacter> raiders, float seconds)
+    {
+        var intent = Think(self, raiders, seconds);
+        if (!IsStaggered)
+        {
+            return intent;
+        }
+
+        _staggeredFor -= seconds;
+        return intent with { Velocity = Vector2.Zero };
+    }
+
+    private Intent Think(ICharacter self, IEnumerable<ICharacter> raiders, float seconds)
     {
         _secondsUntilRefresh -= seconds;
         // Right away when it hurts, or it could walk deeper into a Hurt Radius that was just switched on.

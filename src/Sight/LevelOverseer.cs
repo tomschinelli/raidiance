@@ -39,11 +39,11 @@ public sealed class LevelOverseer(ISurroundings surroundings)
     public float HurtTo(ICharacter character) =>
         character.IsLightAverse ? HurtAt(character.Centre) : 0;
 
-    /// <summary>How much a burst hurts whoever this is, all at once.</summary>
+    /// <summary>How much a burst hurts whoever this is, all at once. Whoever it struck directly takes all of it.</summary>
     public float HurtBy(Burst burst, ICharacter character) =>
-        character.IsLightAverse
-            ? FallOff(burst.Centre, burst.HurtRadiusInTiles, burst.HurtAtCentre, character.Centre)
-            : 0;
+        !character.IsLightAverse ? 0
+        : ReferenceEquals(character, burst.Struck) ? burst.HurtAtCentre
+        : FallOff(burst.Centre, burst.HurtRadiusInTiles, burst.HurtAtCentre, character.Centre);
 
     /// <summary>
     /// The one place that decides who Senses a noise. For now it carries through walls as a plain distance;

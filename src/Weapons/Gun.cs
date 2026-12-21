@@ -18,7 +18,7 @@ public partial class Gun : Weapon
     // zooming the camera does not change it.
     private const float LoudnessInTiles = 50;
     private const float BurstHurtRadiusInTiles = 1.5f;
-    private const float BurstHurtAtCentre = 10;
+    public const float BurstHurtAtCentre = 10;
 
     [Export] private PackedScene _shotScene = null!;
     [Export] private WeaponLight _flash = null!;
@@ -55,7 +55,7 @@ public partial class Gun : Weapon
         _bang.Play();
         var shot = _shotScene.Instantiate<Shot>();
         shot.Name = ShotName(number);
-        shot.Prepare(from, direction, _holderBody, Multiplayer.IsServer() ? spot => BurstAt(number, spot) : null);
+        shot.Prepare(from, direction, _holderBody, Multiplayer.IsServer() ? (spot, struck) => BurstAt(number, spot, struck) : null);
         AddChild(shot);
         EmitSignalFired();
     }
@@ -64,11 +64,11 @@ public partial class Gun : Weapon
     [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ShotStopped(int number, Vector2 spot) => GetNodeOrNull<Shot>(ShotName(number))?.StopAt(spot);
 
-    private void BurstAt(int number, Vector2 spot)
+    private void BurstAt(int number, Vector2 spot, ICharacter? struck)
     {
         Rpc(MethodName.ShotStopped, number, spot);
-        var burst = new Burst(spot, BurstHurtRadiusInTiles, BurstHurtAtCentre);
-        IHurtable.HurtEach(Characters(), character => Rules.HurtBy(burst, character));
+        var burst = new Burst(spot, BurstHurtRadiusInTiles, BurstHurtAtCentre, struck);
+        IHurtable.HurtEach(Characters(), character => Rules.HurtBy(burst, character), shooter: _holder);
     }
 
     private void MakeNoise(NoiseMade noise)
