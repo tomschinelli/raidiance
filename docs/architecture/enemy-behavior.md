@@ -6,11 +6,11 @@ The Stalker is the only kind of Enemy so far. It does not Strike yet.
 
 ## What a Stalker is doing
 
-![A Stalker Wanders until it notices a Raider, then Chases or Circles them, and Searches when it loses track of them or Senses a noise](assets/enemy-behavior-states.svg)
+![A Stalker Wanders until it notices a Raider, then Chases or Circles them, and Searches when it loses track of them or Senses a noise; Light that hurts it makes it Stagger and Retreat, or kills it](assets/enemy-behavior-states.svg)
 
-- **It goes after one Raider at a time.** It picks the nearest one it is aware of and stays with them for as long as it sees or Senses them, even if another comes closer.
-- **Chase or Circle is a matter of distance.** It Chases slightly faster than a Raider walks, and does everything else slightly slower. So a Raider can outwalk a Stalker that Circles, but not one that Chases.
-- **Only Circling makes a sound.** A Stalker that goes silent may have left, or may be on its way to you.
+- **It goes after one Raider at a time.** It picks the nearest one it is aware of and stays with them for as long as it sees or Senses them, even if another comes closer. Only a Shot that hurts it changes that: then it goes for whoever fired. If it is not aware of them, it goes to where they fired from, and no other Raider or noise draws it away before it is there.
+- **Chase or Circle is a matter of distance.** It Chases slightly faster than a Raider walks, and Circles slightly slower. So a Raider can outwalk a Stalker that Circles, but not one that Chases. It Retreats as fast as it Chases, and Wanders and Searches as slowly as it Circles.
+- **Of all it does by itself, only Circling makes a sound.** A Stalker that goes silent may have left, or may be on its way to you. Besides that, it can be heard when a Shot hurts it and when it dies; steady Light hurts it silently.
 - **Each Stalker decides alone.** It never learns what another one knows, but a loud noise can draw several to the same spot.
 
 ## How it becomes aware of someone
@@ -31,7 +31,7 @@ If there is no Darkness it can get to, it does not Circle but goes straight for 
 
 ## Retreating
 
-Light that hurts a Stalker interrupts whatever it was doing. A Shot first Staggers it, and then it Retreats away from whoever fired. Steady Light makes it Retreat at once, to the nearest Darkness. It backs away facing the Raider, stays in the dark for a moment, and then goes on after them. Without any Darkness to go to, it does not Retreat at all.
+Light that hurts a Stalker interrupts whatever it was doing. A Shot first Staggers it, and then it Retreats away from whoever fired. Steady Light makes it Retreat at once, to the nearest Darkness. It backs away facing the Raider, stays in the dark for a moment, and then goes on after them. If someone or something blocks its way, it looks for another one. Only without any Darkness to go to, it does not Retreat at all.
 
 ## Searching
 
@@ -51,6 +51,6 @@ The brief Light of Shots changes none of this, so firing does not clear a way.
 
 ## Who decides
 
-Only the Host's computer runs any of this. Everyone else gets the Stalker's position, its aim and whether it is Circling, and sees a figure that glides after them, as with [Raiders](raider-movement.md).
+Only the Host's computer runs any of this. Everyone else gets the Stalker's position, its aim, whether it is Circling and how much health it has left, and sees a figure that glides after them, as with [Raiders](raider-movement.md). They are also told when a Shot hurts it and when it dies, to show and sound that. What it is after and why stays with the Host.
 
 To watch it live, press F3 on the Host: it shows each Enemy's state, Sighting and field of view.
