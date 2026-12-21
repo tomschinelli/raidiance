@@ -1,0 +1,61 @@
+using Raidiance.Connecting;
+
+namespace Raidiance.Tests;
+
+public class JoinRulesTests
+{
+    private static readonly JoinRules.Host InLobby = new("1.0", SkipsLobby: false, RaidRunning: false);
+    private static readonly JoinRules.Host InRaid = new("1.0", SkipsLobby: false, RaidRunning: true);
+    private static readonly JoinRules.Host WithoutLobby = new("1.0", SkipsLobby: true, RaidRunning: true);
+
+    [Fact]
+    public void Someone_with_the_same_version_joins_the_Lobby()
+    {
+        Assert.Null(JoinRules.ReasonToRefuse(InLobby, new("1.0", SkipsLobby: false)));
+    }
+
+    [Fact]
+    public void Someone_with_another_version_is_refused()
+    {
+        Assert.Equal("Your version does not match the host's", JoinRules.ReasonToRefuse(InLobby, new("0.9", SkipsLobby: false)));
+    }
+
+    [Fact]
+    public void A_wrong_version_is_the_reason_also_when_a_Raid_runs()
+    {
+        Assert.Equal("Your version does not match the host's", JoinRules.ReasonToRefuse(InRaid, new("0.9", SkipsLobby: false)));
+    }
+
+    [Fact]
+    public void Nobody_from_the_menu_joins_a_running_Raid()
+    {
+        Assert.Equal("A Raid is running, try again when it is over", JoinRules.ReasonToRefuse(InRaid, new("1.0", SkipsLobby: false)));
+        Assert.Equal("A Raid is running, try again when it is over", JoinRules.ReasonToRefuse(WithoutLobby, new("1.0", SkipsLobby: false)));
+    }
+
+    [Fact]
+    public void A_launch_option_joins_the_Raid_of_a_launch_option_Host()
+    {
+        Assert.Null(JoinRules.ReasonToRefuse(WithoutLobby, new("1.0", SkipsLobby: true)));
+    }
+
+    [Fact]
+    public void A_launch_option_does_not_join_the_running_Raid_of_a_menu_Host()
+    {
+        Assert.Equal("A Raid is running, try again when it is over", JoinRules.ReasonToRefuse(InRaid, new("1.0", SkipsLobby: true)));
+    }
+
+    [Fact]
+    public void What_a_player_sends_arrives_as_it_was()
+    {
+        var sent = new JoinRules.Joiner("1.2.3", SkipsLobby: true);
+
+        Assert.Equal(sent, JoinRules.Joiner.Read(sent.ToBytes()));
+    }
+
+    [Fact]
+    public void Something_else_than_a_request_to_join_is_refused()
+    {
+        Assert.Null(JoinRules.Joiner.Read([1, 2, 3]));
+    }
+}

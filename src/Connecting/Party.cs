@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using Godot;
 
 namespace Raidiance.Connecting;
@@ -11,12 +12,18 @@ namespace Raidiance.Connecting;
 /// <remarks>
 /// <para><see cref="Main"/> shows the correct screen for each event. This node stays in the same place in the Lobby and
 /// in the Raid, because messages find it by its path.</para>
-/// <para><see cref="DirectConnection"/> makes the connection, and <see cref="PartyNames"/> keeps the names.</para>
+/// <para><see cref="DirectConnection"/> makes the connection, and <see cref="PartyNames"/> keeps the names.
+/// <see cref="JoinRules"/> decides who may join. The Host decides before Godot lets the new player into the game.
+/// Thus, a refused player never gets the Raiders, and gets the reason before the connection closes.</para>
 /// </remarks>
 public partial class Party : Node
 {
+    private const string Accepted = "ok";
+
     private readonly PartyNames _names = new();
     private string _ownName = "";
+    private bool _skipsLobby;
+    private bool _raidRunning;
 
     /// <summary>The Host started the Raid. The number is how many Raiders the Party has at that moment.</summary>
     public event Action<int>? RaidStarted;
@@ -29,19 +36,36 @@ public partial class Party : Node
     /// <summary>In the order in which they joined, or nothing until the Host has sent them.</summary>
     public IReadOnlyList<string> Names { get; private set; } = [];
 
+    /// <summary>The version of the game. Players with another version cannot join. Tests may pretend another one.</summary>
+    public string Version { get; set; } = ProjectSettings.GetSetting("application/config/version", "dev").AsString();
+
     public override void _Ready()
     {
+        var authentication = (SceneMultiplayer)Multiplayer;
+        authentication.AuthCallback = Callable.From<long, byte[]>(HandleAuthentication);
+        authentication.PeerAuthenticating += id =>
+        {
+            if (!Multiplayer.IsServer())
+            {
+                authentication.SendAuth((int)id, new JoinRules.Joiner(Version, _skipsLobby).ToBytes());
+            }
+        };
         Multiplayer.ConnectedToServer += SayOwnName;
+        Multiplayer.ConnectedToServer += () => DirectConnection.WaitAsUsual(Multiplayer.MultiplayerPeer);
         Multiplayer.ConnectionFailed += () => Lose("Could not reach the host");
         Multiplayer.ServerDisconnected += () => Lose("The connection to the host ended");
         Multiplayer.PeerDisconnected += ForgetName;
     }
 
-    public Error Host(string ownName)
+    /// <param name="ownName">The name of the player.</param>
+    /// <param name="skipsLobby">The Raid starts at once, because of a launch option.</param>
+    public Error Host(string ownName, bool skipsLobby)
     {
         var error = DirectConnection.Host(out var peer);
         if (error == Error.Ok)
         {
+            _skipsLobby = skipsLobby;
+            _raidRunning = skipsLobby;
             Multiplayer.MultiplayerPeer = peer;
             _names.Add(Multiplayer.GetUniqueId(), ownName);
             SendNames();
@@ -50,13 +74,17 @@ public partial class Party : Node
         return error;
     }
 
-    public Error Join(string ownName, string address)
+    /// <param name="ownName">The name of the player.</param>
+    /// <param name="address">The network address of the Host.</param>
+    /// <param name="skipsLobby">The player goes into the Raid at once, because of a launch option.</param>
+    public Error Join(string ownName, string address, bool skipsLobby)
     {
         var error = DirectConnection.Join(address, out var peer);
         if (error == Error.Ok)
         {
             Multiplayer.MultiplayerPeer = peer;
             _ownName = ownName;
+            _skipsLobby = skipsLobby;
         }
 
         return error;
@@ -80,8 +108,39 @@ public partial class Party : Node
     /// <summary>For the Host in the Lobby. No one can join the Party from then on.</summary>
     public void StartRaid()
     {
-        Multiplayer.MultiplayerPeer.RefuseNewConnections = true;
+        _raidRunning = true;
         Rpc(MethodName.BeginRaid, Multiplayer.GetPeers().Length + 1);
+    }
+
+    // The Host answers each joiner with "ok" or with the reason. The joiner closes the connection after it.
+    private void HandleAuthentication(long peerId, byte[] data)
+    {
+        var id = (int)peerId;
+        var authentication = (SceneMultiplayer)Multiplayer;
+        if (Multiplayer.IsServer())
+        {
+            var joiner = JoinRules.Joiner.Read(data);
+            var reason = joiner is null
+                ? JoinRules.WrongVersion
+                : JoinRules.ReasonToRefuse(new JoinRules.Host(Version, _skipsLobby, _raidRunning), joiner);
+            authentication.SendAuth(id, Encoding.UTF8.GetBytes(reason ?? Accepted));
+            if (reason is null)
+            {
+                authentication.CompleteAuth(id);
+            }
+        }
+        else
+        {
+            var answer = Encoding.UTF8.GetString(data);
+            if (answer == Accepted)
+            {
+                authentication.CompleteAuth(id);
+            }
+            else
+            {
+                Lose(answer);
+            }
+        }
     }
 
     private void Lose(string reason)

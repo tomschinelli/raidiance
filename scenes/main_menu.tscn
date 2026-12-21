@@ -2,13 +2,14 @@
 
 [ext_resource type="Script" path="res://src/Menus/MainMenu.cs" id="1"]
 
-[node name="MainMenu" type="CanvasLayer" node_paths=PackedStringArray("_name", "_address", "_host", "_join", "_quit")]
+[node name="MainMenu" type="CanvasLayer" node_paths=PackedStringArray("_name", "_address", "_host", "_join", "_quit", "_message")]
 script = ExtResource("1")
 _name = NodePath("Middle/Rows/Name")
 _address = NodePath("Middle/Rows/Joining/Address")
 _host = NodePath("Middle/Rows/Host")
 _join = NodePath("Middle/Rows/Joining/Join")
 _quit = NodePath("Middle/Rows/Quit")
+_message = NodePath("Middle/Rows/Message")
 
 [node name="Middle" type="CenterContainer" parent="."]
 anchors_preset = 15
@@ -22,6 +23,12 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Middle/Rows"]
 theme_override_font_sizes/font_size = 40
 text = "Raidiance"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Middle/Rows"]
+visible = false
+theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
+autowrap_mode = 3
 horizontal_alignment = 1
 
 [node name="Name" type="LineEdit" parent="Middle/Rows"]

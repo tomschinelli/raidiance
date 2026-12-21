@@ -16,12 +16,18 @@ var last_report := {}
 # How long this player has seen the same.
 var unchanged_for := 0.0
 var saw_everyone := false
-var was_connected := false
+# How many times this player has had the main menu in front of them.
+var menu_visits := 0
+# Seconds from pressing Join until the menu shows why it failed, or -1 while it does not.
+var waited_for_message := -1.0
+var joined_at := 0.0
+var real_version := ""
 
 
 func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
+	real_version = main.get_node("Party").Version
 
 
 func _process(delta: float) -> void:
@@ -42,26 +48,56 @@ func _process(delta: float) -> void:
 
 func act(seen: Dictionary) -> void:
 	match seen.screen:
-		"MainMenu" when was_connected:
-			press("Quit")
 		"MainMenu":
-			was_connected = true
-			rows().get_node("Name").text = OS.get_environment("PROBE_NAME")
-			if part == "lobby_host":
-				press("Host")
-			else:
-				var address: LineEdit = rows().get_node("Joining/Address")
-				address.text = OS.get_environment("PROBE_ADDRESS")
-				address.text_changed.emit(address.text)
-				press("Joining/Join")
+			menu_visits += 1
+			use_menu()
 		"Lobby" when part == "lobby_leaver" and saw_everyone:
 			press("Leave")
 		"Lobby" when part == "lobby_host" and saw_everyone and seen.names.size() == everyone - 1:
 			press("Start")
 		"Game" when part == "raid_leaver" and seen.raiders == everyone - 1:
 			get_tree().quit()
-		"Game" when part == "lobby_host" and seen.raiders == everyone - 2:
+		# The latecomer is refused while this Raid runs.
+		"Game" when part == "lobby_host" and seen.raiders == everyone - 2 and FileAccess.file_exists(OS.get_environment("PROBE_DONE_FILE")):
 			get_tree().quit()
+
+
+# What each part does with the menu, visit by visit. Whoever has nothing more to do quits.
+func use_menu() -> void:
+	rows().get_node("Name").text = OS.get_environment("PROBE_NAME")
+	var party := main.get_node("Party")
+	match [part, menu_visits]:
+		["lobby_host", 1]:
+			press("Host")
+		# Refused for the version, then the right version joins.
+		["lobby_guest", 1]:
+			party.Version = "another version"
+			join()
+		["lobby_guest", 2]:
+			party.Version = real_version
+			join()
+		# Refused because the Raid runs, cannot host because the host has the port, and is refused again.
+		["latecomer", 1], ["latecomer", 3]:
+			join()
+		["latecomer", 2]:
+			press("Host")
+		["latecomer", _]:
+			var done := FileAccess.open(OS.get_environment("PROBE_DONE_FILE"), FileAccess.WRITE)
+			done.close()
+			get_tree().quit()
+		[_, 1]:
+			join()
+		_:
+			press("Quit")
+
+
+func join() -> void:
+	var address: LineEdit = rows().get_node("Joining/Address")
+	address.text = OS.get_environment("PROBE_ADDRESS")
+	address.text_changed.emit(address.text)
+	joined_at = running
+	waited_for_message = -1.0
+	press("Joining/Join")
 
 
 func press(button_path: String) -> void:
@@ -74,7 +110,7 @@ func look() -> Dictionary:
 	var screen := main.get_child(-1)
 	var seen := {
 		"screen": screen.name,
-		"name": "", "address": "",
+		"name": "", "address": "", "message": "", "waited": -1.0,
 		"names": [], "may_start": false, "own_address": "",
 		"raiders": 0, "party_size": 0, "overlap": false,
 	}
@@ -82,6 +118,11 @@ func look() -> Dictionary:
 		"MainMenu":
 			seen.name = rows().get_node("Name").text
 			seen.address = rows().get_node("Joining/Address").text
+			var message: Label = rows().get_node("Message")
+			seen.message = message.text if message.is_visible_in_tree() else ""
+			if seen.message != "" and waited_for_message < 0.0:
+				waited_for_message = snappedf(running - joined_at, 0.1)
+			seen.waited = waited_for_message
 		"Lobby":
 			seen.names = Array(rows().get_node("List/Names").text.split("\n", false))
 			seen.may_start = rows().get_node("Start").is_visible_in_tree()
