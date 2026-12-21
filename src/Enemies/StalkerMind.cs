@@ -9,7 +9,7 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Decides what a Stalker does: it wanders until it notices a Raider, then turns to them and circles them from the dark.
+/// Decides what a Stalker does: it wanders until it notices a Raider, then chases them and circles them from the dark.
 /// Where it Sensed a noise or lost track of its Raider, it Searches there.
 /// It relies only on what it sees and Senses itself, never on what other Enemies know.
 /// </summary>
@@ -24,14 +24,20 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
     private const float SensingRangeInTiles = 2.2f;
     // How soon it notices that something was moved or switched.
     private const float SecondsBetweenRefreshes = 0.25f;
+    // Following a Raider who walks away it switches between the two all the time, which no one should hear or read.
+    private const float SecondsBeforeItCounts = 0.5f;
 
     private readonly Wandering _wandering = new(levelOverseer, paths, startingSpot, random);
     private readonly Circling _circling = new(levelOverseer, paths, random);
     private Searching? _searching;
     private float _secondsUntilRefresh;
+    private float _secondsOfTheOther;
 
     /// <summary>The nearest Raider it saw or Sensed, kept for as long as it sees or Senses them.</summary>
     public ICharacter? Noticed { get; private set; }
+
+    /// <summary>Whether it circles the Raider it noticed, rather than chasing them. A short dash does not count.</summary>
+    public bool IsCircling { get; private set; }
 
     /// <summary>Where it last saw or Sensed someone, until it has Searched there.</summary>
     public Vector2? Sighting => _searching?.Sighting;
@@ -49,16 +55,19 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
             paths.Refresh();
         }
 
+        var wasAfterSomeone = Noticed is not null;
         Noticed = Choose(self, [.. raiders.Where(raider => IsAwareOf(self, raider))]);
         if (Noticed is not null)
         {
             _wandering.Interrupt();
             _searching = SearchAt(Noticed.Centre);
             var heading = _circling.Heading(self, Noticed, seconds);
-            var speed = _circling.IsClosingIn ? ChasingTilesPerSecond : TilesPerSecond;
+            TellCirclingFromChasing(atOnce: !wasAfterSomeone, seconds);
+            var speed = _circling.IsChasing ? ChasingTilesPerSecond : TilesPerSecond;
             return Go(self, heading, speed, facing: self.Centre.DirectionTo(Noticed.Centre), seconds);
         }
 
+        IsCircling = false;
         if (_searching is { IsOver: false })
         {
             _wandering.Interrupt();
@@ -67,6 +76,17 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
 
         _searching = null;
         return Walk(self, _wandering.Heading(self, seconds), seconds);
+    }
+
+    private void TellCirclingFromChasing(bool atOnce, float seconds)
+    {
+        var isCirclingNow = !_circling.IsChasing;
+        _secondsOfTheOther = isCirclingNow == IsCircling ? 0 : _secondsOfTheOther + seconds;
+        if (atOnce || _secondsOfTheOther >= SecondsBeforeItCounts)
+        {
+            IsCircling = isCirclingNow;
+            _secondsOfTheOther = 0;
+        }
     }
 
     private Searching SearchAt(Vector2 sighting) => new(levelOverseer, paths, sighting, random);

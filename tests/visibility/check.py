@@ -243,7 +243,7 @@ def problems_with_stalker(logs):
         problems.append(f"a Raider who walks into the Stalker should touch it, but is {gap:.1f} px away")
 
     for wanted, report in zip(STALKER_POSES, reports):
-        if (report["state"] == "circling 1") != wanted["notices"]:
+        if (report["state"] in ("chasing 1", "circling 1")) != wanted["notices"]:
             problems.append(f"the Stalker is {report['state']}: {wanted['name']}")
         if report["state"] not in report["rules"]:
             problems.append(f"the debug view does not show the Stalker's state: {wanted['name']}")
