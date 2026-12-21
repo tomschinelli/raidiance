@@ -1,6 +1,9 @@
 # Project
 .scratch
 
+# Claude Code
+.claude/worktrees/
+
 # Godot 4+
 .godot/
 /android/

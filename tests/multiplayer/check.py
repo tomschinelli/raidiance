@@ -5,6 +5,7 @@ Source, a Stalker circling someone, one Sensing Shots and walking around what wa
 Fails on any wrong outcome and on any error an instance logs.
 """
 
+import argparse
 import json
 import math
 import os
@@ -283,10 +284,24 @@ def sighting_in(rules):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--repeat", metavar="N", type=int, default=1, help="play it N times, to find random failures")
+    parser.add_argument("--keep-logs", action="store_true", help="keep the logs of a run that passes too")
+    options = parser.parse_args()
+    if options.repeat < 1:
+        parser.error("--repeat takes 1 or more")
+
     subprocess.run(["dotnet", "build", "--verbosity", "quiet", "-nologo"], cwd=PROJECT, check=True)
     # A fresh clone has none of the art imported yet, and running the game does not import it.
     subprocess.run([shutil.which("godot"), "--headless", "--path", str(PROJECT), "--import"],
                    capture_output=True, check=True)
+    failed = sum(not passes(options.keep_logs) for _ in range(options.repeat))
+    if options.repeat > 1:
+        print(f"{failed} of {options.repeat} runs failed")
+    return 1 if failed else 0
+
+
+def passes(keeps_logs):
     logs = Path(tempfile.mkdtemp(prefix="raidiance-multiplayer-"))
     players = {}
     try:
@@ -301,11 +316,14 @@ def main():
                 player.process.wait()
 
     if problems:
-        print("FAILED", *problems, f"Logs: {logs}", sep="\n- ")
-        return 1
-    shutil.rmtree(logs)
-    print(f"Passed with {len(PARTS)} instances")
-    return 0
+        print("FAILED", *problems, f"Logs: {logs}", sep="\n- ", flush=True)
+        return False
+    print(f"Passed with {len(PARTS)} instances", flush=True)
+    if keeps_logs:
+        print(f"Logs: {logs}", flush=True)
+    else:
+        shutil.rmtree(logs)
+    return True
 
 
 if __name__ == "__main__":

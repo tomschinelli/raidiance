@@ -21,9 +21,14 @@ public class StalkerPathTests
     };
 
     public StalkerPathTests()
+        : this(seed: 1)
+    {
+    }
+
+    private StalkerPathTests(int seed)
     {
         _levelOverseer = new LevelOverseer(_surroundings);
-        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1));
+        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed));
     }
 
     [Fact]
@@ -322,6 +327,20 @@ public class StalkerPathTests
         Assert.InRange(_stalker.Centre.DistanceTo(raider.Centre), 0, Tiles.ToPixels(2.2f));
     }
 
+    /// <summary>One picked layout misses the ones in which it turns back forever.</summary>
+    [Fact]
+    public void It_gets_home_wherever_the_Light_on_its_way_is()
+    {
+        var failed =
+            from halfTiles in Enumerable.Range(0, 17)
+            from reach in new[] { 1.5f, 2, 2.5f, 3 }
+            from seed in Enumerable.Range(1, 4)
+            where !new StalkerPathTests(seed).GetsHomePast(lightAtX: halfTiles / 2f, reach)
+            select $"Light at {halfTiles / 2f} with reach {reach}, seed {seed}";
+
+        Assert.Empty(failed);
+    }
+
     [Fact]
     public void The_brief_Light_of_Shots_does_not_disturb_its_wandering()
     {
@@ -330,6 +349,17 @@ public class StalkerPathTests
         _surroundings.Add(new TestLight { ReachInTiles = 20, IsBrief = true });
 
         Assert.Equal(undisturbed, Walk(seconds: 10));
+    }
+
+    private bool GetsHomePast(float lightAtX, float reach)
+    {
+        ShutInCorridor();
+        _surroundings.Add(new TestLight { Centre = At(lightAtX, 0), ReachInTiles = reach });
+        _stalker = _stalker with { Centre = At(12, 0) };
+
+        Walk(seconds: 20);
+
+        return Walk(seconds: 20).All(spot => IsHome(spot) && !_levelOverseer.IsExposed(spot));
     }
 
     private static Vector2 At(float x, float y) => new(Tiles.ToPixels(x), Tiles.ToPixels(y));
@@ -361,12 +391,12 @@ public class StalkerPathTests
         _surroundings.AddBox(x: 5, y: 11, width: 1, height: 1);
     }
 
-    /// <summary>Two tiles wide.</summary>
+    /// <summary>Two tiles wide, and long enough to leave a dark spot around the starting spot next to any Light.</summary>
     private void ShutInCorridor()
     {
-        _surroundings.AddBox(x: -4, y: -2, width: 24, height: 1);
-        _surroundings.AddBox(x: -4, y: 1, width: 24, height: 1);
-        _surroundings.AddBox(x: -4, y: -1, width: 1, height: 2);
+        _surroundings.AddBox(x: -7, y: -2, width: 27, height: 1);
+        _surroundings.AddBox(x: -7, y: 1, width: 27, height: 1);
+        _surroundings.AddBox(x: -7, y: -1, width: 1, height: 2);
         _surroundings.AddBox(x: 19, y: -1, width: 1, height: 2);
     }
 
@@ -375,8 +405,9 @@ public class StalkerPathTests
     private static void AssertComesTo(float x, float y, List<Vector2> spots) =>
         Assert.InRange(spots.Min(spot => spot.DistanceTo(At(x, y))), 0, BodyRadius);
 
-    private void AssertIsBackHome() =>
-        Assert.InRange(_stalker.Centre.Length(), 0, Tiles.ToPixels(DarkSpots.WithinInTiles));
+    private void AssertIsBackHome() => Assert.True(IsHome(_stalker.Centre));
+
+    private static bool IsHome(Vector2 spot) => spot.Length() <= Tiles.ToPixels(DarkSpots.WithinInTiles);
 
     private void AssertCirclesCloseTo(TestCharacter raider) =>
         Assert.InRange(_stalker.Centre.DistanceTo(raider.Centre), Tiles.ToPixels(2), Tiles.ToPixels(3.5f));

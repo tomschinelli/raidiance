@@ -370,6 +370,20 @@ public class StalkerMindTests
         Assert.Same(raider, _mind.Noticed);
     }
 
+    /// <summary>One picked layout misses the ones in which it freezes.</summary>
+    [Fact]
+    public void It_keeps_circling_wherever_its_Raider_stands_in_the_Light()
+    {
+        var frozen =
+            from reach in new[] { 4, 6, 8, 12, 16, 20 }
+            from raiderAt in new[] { 0.1f, 0.3f, 0.5f, 0.7f, 0.9f, 0.98f }
+            from outside in new[] { 0.6f, 2, 4, 6 }
+            where !new StalkerMindTests().KeepsCircling(reach, reach * raiderAt, reach + outside)
+            select $"Light with reach {reach}, Raider {reach * raiderAt} from its centre, Stalker {outside} outside";
+
+        Assert.Empty(frozen);
+    }
+
     [Fact]
     public void A_thin_Shadow_across_the_Light_does_not_lure_it_in()
     {
@@ -623,6 +637,20 @@ public class StalkerMindTests
         [.. _mind.Walk(stalker, seconds, raiders).Select(walked => walked.Centre)];
 
     /// <summary>Does what it decides for this long, with nothing to hold it up.</summary>
+    /// <summary>With the Stalker starting on the other side of the Light than its Raider.</summary>
+    private bool KeepsCircling(float reach, float raiderTilesAway, float stalkerTilesAway)
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = reach });
+        var stalker = StalkerAt(RaiderAt(-stalkerTilesAway).Centre);
+
+        var spots = SpotsWithin(seconds: 40, stalker, RaiderAt(raiderTilesAway));
+
+        var afterApproaching = spots.Skip(spots.Count / 4);
+        var atTheEnd = spots.TakeLast(Mathf.RoundToInt(2 / Tick)).ToList();
+        var walked = atTheEnd.Zip(atTheEnd.Skip(1), (from, to) => from.DistanceTo(to)).Sum();
+        return walked > Tiles.ToPixels(1) && afterApproaching.All(spot => spot.Length() < Tiles.ToPixels(reach + 2));
+    }
+
     private TestCharacter After(float seconds, TestCharacter stalker, params ICharacter[] raiders) =>
         _mind.Walk(stalker, seconds, raiders).LastOrDefault(stalker);
 
