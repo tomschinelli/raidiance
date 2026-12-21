@@ -43,6 +43,21 @@ A ticket must fit one fresh agent session, including its checks. [Fire Shots](ht
 
 Split it into sub-issues of the ticket (`gh issue create --parent <n>`), each a vertical slice that can be played or tested alone, with blocking edges between them. The ticket stays in the epic as their group: it loses `ready-for-agent`, its own blockers gate its first sub-issues, and whoever closes its last sub-issue closes it too, so the tickets it blocks can start.
 
+## Model for a ticket
+
+Opus implements every ticket, except those labelled `model:sonnet`. Tom's usage limits are tight, so clear work goes to Sonnet.
+
+**Whenever a ticket gets `ready-for-agent`**, judge from its text whether Sonnet fits, as part of writing or triaging it and without a separate agent. Add `model:sonnet` if it does, and no model label if it does not or if you are unsure: a failed attempt that Opus has to redo costs more than it saves. Groups get no model label. When proposing tickets to the user, show the model of each with a short reason.
+
+- **Sonnet fits** when the ticket gives clear rules or numbers, extends a pattern that is already in the code or comes with a ticket it is blocked by, and its result is easy to check.
+- **Keep Opus** when the ticket leaves a hard design decision open, such as pathfinding, sets a structure that later tickets build on, has to handle players acting at the same moment or losing the connection, or connects several systems.
+
+**When implementing:**
+
+- `/implement-spec` starts the implementer of a `model:sonnet` ticket with `model: "sonnet"`, and the others with `model: "opus"`. Merging and reviewing stay on the session's model.
+- `/implement` runs on the session's model. If that is not the ticket's model, say so in one line, so that Tom can switch with `/model`, and carry on.
+- **Fallback:** if a check still fails after two attempts by Sonnet to fix it, the Sonnet implementer commits what it has and reports the failure and what it tried. An Opus implementer continues on the same branch. Remove `model:sonnet` from the ticket, so that the label keeps showing what Sonnet can do.
+
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --type <Type> --body "..."`. Use a heredoc for multi-line bodies. Add triage labels with extra `--label` flags.
