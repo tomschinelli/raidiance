@@ -5,6 +5,7 @@
 [ext_resource type="AudioStream" path="res://sounds/circling.wav" id="3"]
 [ext_resource type="AudioStream" path="res://sounds/stalker_hit.wav" id="4"]
 [ext_resource type="AudioStream" path="res://sounds/stalker_death.wav" id="5"]
+[ext_resource type="Script" path="res://src/Enemies/HealthCircle.cs" id="6"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 14.0
@@ -63,6 +64,10 @@ panning_strength = 2.0
 stream = ExtResource("5")
 volume_db = -2.0
 panning_strength = 2.0
+
+[node name="HealthCircle" type="Node2D" parent="."]
+material = ExtResource("2")
+script = ExtResource("6")
 
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
 replication_interval = 0.016
