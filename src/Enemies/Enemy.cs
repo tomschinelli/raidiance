@@ -31,7 +31,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
     /// <summary>What it is doing, in a few words for the debug view. Only the host's knows.</summary>
     public abstract string State { get; }
 
-    /// <summary>Where it last saw or Sensed someone, for the debug view, or nothing once it fades. Only the host's knows.</summary>
+    /// <summary>Where it last saw or Sensed someone, for the debug view, or nothing once it has Searched there. Only the host's knows.</summary>
     public abstract Vector2? Sighting { get; }
 
     public abstract void Sense(NoiseMade noise);
