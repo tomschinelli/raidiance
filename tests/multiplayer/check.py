@@ -150,7 +150,7 @@ def problems_in(players):
 
     problems += problems_with_shots(reports, ids)
     problems += problems_with_stalker(reports)
-    problems += problems_with_listener(reports["host"])
+    problems += problems_with_listener(reports["host"], ids["shooter"])
 
     for part in PARTS:
         if part != "leaver":
@@ -249,7 +249,7 @@ def turn_between(from_aim, to_aim):
     return math.remainder(to_aim - from_aim, math.tau)
 
 
-def problems_with_listener(reports):
+def problems_with_listener(reports, shooter):
     """Walls hide everyone from it, so only the Shots can draw it away from where it wanders."""
     problems = []
     before = [report for report in reports if not report["shots"] and report["since_complete"] < 0]
@@ -258,12 +258,24 @@ def problems_with_listener(reports):
         problems.append("the Stalker behind the wall knew of someone before any Shot")
     if any(report["listener_heard_at"] for report in before):
         problems.append("the Stalker behind the wall sounded as if it circled someone before any Shot")
-    if not any(report["listener_state"] == "going to a Sighting" for report in reports):
+    searching = [report for report in reports if report["listener_state"] == "Searching"]
+    if not searching:
         problems.append("the Stalker behind the wall did not Sense the Shots")
+    # The shooter stands still, and the noise comes from them.
+    if any(math.dist(sighting_in(report["listener_rules"]), report["raiders"][shooter]) > 1
+           for report in searching):
+        problems.append("the debug view does not show the Sighting of the Stalker behind the wall at the shooter")
     furthest = max(math.dist(report["listener"], LISTENER_AT) for report in reports)
     if furthest <= WANDERS_WITHIN:
         problems.append(f"the Stalker behind the wall did not go to the Shots, only {furthest:.0f} px from its spot")
     return problems
+
+
+def sighting_in(rules):
+    """Where the debug view says it is, or infinitely far away."""
+    prefix = "Sighting at "
+    spots = [line.removeprefix(prefix).split(", ") for line in rules if line.startswith(prefix)]
+    return [float(number) for number in spots[0]] if spots else [math.inf, math.inf]
 
 
 def main():

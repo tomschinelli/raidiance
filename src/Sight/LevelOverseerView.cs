@@ -13,12 +13,14 @@ public partial class LevelOverseerView : CanvasLayer
     private const float RingRadiusInTiles = 0.55f;
     // Line of Sight itself has no end; this only shows which way it goes.
     private const float FieldOfViewRadiusInTiles = 4;
+    private const float SightingRadiusInTiles = 0.25f;
     private const int FontSize = 10;
 
     private static readonly Color Exposed = Colors.Yellow;
     private static readonly Color NotExposed = Colors.SlateGray;
     private static readonly Color Seeing = Colors.LimeGreen;
     private static readonly Color Hurting = Colors.Red;
+    private static readonly Color Sighting = Colors.Magenta;
 
     private Node2D _drawing = null!;
 
@@ -56,8 +58,11 @@ public partial class LevelOverseerView : CanvasLayer
             $"sees {(seen.Length > 0 ? string.Join(", ", seen) : "no one")}",
             $"hurt {LevelOverseer.HurtTo(character):0.0}",
         ];
-        return string.Join('\n', character is Enemy enemy ? [.. lines, enemy.State] : lines);
+        return string.Join('\n', character is Enemy enemy ? [.. lines, enemy.State, .. DescribeSighting(enemy)] : lines);
     }
+
+    private static string[] DescribeSighting(Enemy enemy) =>
+        enemy.Sighting is { } spot ? [$"Sighting at {spot.X:0}, {spot.Y:0}"] : [];
 
     private ICharacter[] SeenBy(ICharacter viewer) =>
         [.. Characters().Where(other => other != viewer && LevelOverseer.Sees(viewer, other))];
@@ -88,9 +93,10 @@ public partial class LevelOverseerView : CanvasLayer
         DrawRing(character.Centre, RingRadiusInTiles, color);
         Write(character.Centre, Describe((Node)character), color);
 
-        if (character is Enemy)
+        if (character is Enemy enemy)
         {
             DrawFieldOfView(character);
+            DrawSighting(enemy);
         }
 
         foreach (var seen in SeenBy(character))
@@ -106,6 +112,16 @@ public partial class LevelOverseerView : CanvasLayer
 
     private void DrawFieldOfView(ICharacter character) => _drawing.DrawSpreadOutline(character.Centre,
         new Spread(character.Aim, character.FieldOfViewInDegrees), Tiles.ToPixels(FieldOfViewRadiusInTiles), Seeing);
+
+    /// <summary>A dashed line, so that it does not pass for seeing them.</summary>
+    private void DrawSighting(Enemy enemy)
+    {
+        if (enemy.Sighting is { } spot)
+        {
+            _drawing.DrawDashedLine(enemy.Centre, spot, Sighting, dash: Tiles.ToPixels(0.25f));
+            DrawRing(spot, SightingRadiusInTiles, Sighting);
+        }
+    }
 
     private void DrawRing(Vector2 centre, float radiusInTiles, Color color) =>
         _drawing.DrawArc(centre, Tiles.ToPixels(radiusInTiles), 0, Mathf.Tau, pointCount: 48, color);

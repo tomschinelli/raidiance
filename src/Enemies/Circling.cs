@@ -27,6 +27,8 @@ public sealed class Circling(LevelOverseer levelOverseer, Random random)
     private const float LeadInTiles = 0.5f;
     private const float CloserInTiles = 0.4f;
     private const float StraightCloserInTiles = 1;
+    // Small enough to go after a Raider who walks away in Darkness before it no longer Senses them.
+    private const float TooFarByInTiles = 0.1f;
     // Only comes closer where it could go on for this long, or it would dive into every thin Shadow it passes and be stuck.
     private const float ThinShadowInTiles = 2.5f;
     private const float RoomForItsBodyInTiles = 0.5f;
@@ -45,6 +47,9 @@ public sealed class Circling(LevelOverseer levelOverseer, Random random)
     private Vector2? _wayOutOfLight;
     private float _secondsUntilLook;
 
+    /// <summary>Whether it goes straight at the Raider, who is further away than it needs to be, instead of round them.</summary>
+    public bool IsClosingIn { get; private set; }
+
     /// <summary>The direction to walk in, or zero to wait. To be asked once every tick.</summary>
     public Vector2 Heading(ICharacter self, ICharacter raider, float seconds)
     {
@@ -53,6 +58,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Random random)
             _side = -_side;
         }
 
+        IsClosingIn = false;
         var goal = InTheDark(self, raider, seconds) ?? OutsideHurtRadii(self, raider);
         _walkedFrom = goal == self.Centre ? null : self.Centre;
         return self.Centre.DirectionTo(goal);
@@ -109,11 +115,13 @@ public sealed class Circling(LevelOverseer levelOverseer, Random random)
     /// <summary>Its own spot means to wait there.</summary>
     private Vector2 NextSpotRound(ICharacter self, ICharacter raider, Predicate<Vector2> avoid)
     {
-        var closer = self.Centre.MoveToward(raider.Centre, Tiles.ToPixels(StraightCloserInTiles));
-        if (closer.DistanceTo(raider.Centre) >= Tiles.ToPixels(ClosestInTiles)
+        var tooFarBy = self.Centre.DistanceTo(raider.Centre) - Tiles.ToPixels(ClosestInTiles);
+        var closer = self.Centre.MoveToward(raider.Centre, Mathf.Min(tooFarBy, Tiles.ToPixels(StraightCloserInTiles)));
+        if (tooFarBy > Tiles.ToPixels(TooFarByInTiles)
             && AvoidsAllTheWay(self.Centre, closer, avoid)
             && CouldGoOnFrom(closer, raider, _side, avoid))
         {
+            IsClosingIn = true;
             return closer;
         }
 

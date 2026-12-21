@@ -28,7 +28,7 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 - **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
 - **Host**, which is also how to play alone: `godot --path . -- --host`
 - **Join**: `godot --path . -- --join 127.0.0.1`
-- **Debug view**: F3 on the host shows who is exposed, who sees whom, the Hurt Radii, and each Enemy's state and field of view, as the rules decide them. Debug builds only.
+- **Debug view**: F3 on the host shows who is exposed, who sees whom, the Hurt Radii, and each Enemy's state, Sighting and field of view, as the rules decide them. Debug builds only.
 - **Several instances on one PC**: start one host, then one joining instance per extra Raider, each in its own terminal or in the background. `--resolution 960x540 --position 0,0` before the `--` places a window.
 
 ## Git

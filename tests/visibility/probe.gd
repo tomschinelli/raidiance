@@ -18,6 +18,10 @@ const BETWEEN_VOLLEY_PICTURES := 0.2
 const FIRING := 4
 # Enough for a Stalker to notice someone, too few for it to turn or walk away.
 const TICKS_TO_NOTICE := 3
+# Out of the way of what the debug view draws around a Sighting.
+const ASIDE := Vector2(0, 100)
+# In pixels, a bit further than the ring around a Sighting reaches.
+const AROUND_SIGHTING := 10
 
 var poses: Array = JSON.parse_string(OS.get_environment("PROBE_POSES"))
 var part := OS.get_environment("PROBE_PART")
@@ -101,15 +105,36 @@ func watch_stalker() -> void:
 			"rules": game.get_node("LevelOverseerView").Describe(stalker).split("\n"),
 			"shows": await how_much_shows(stalker.get_node("Figure")),
 		})
+	report({"sighting_shows": await sighting_shows(raider, to_vector(poses.back().raider))})
 	# The last pose has them face each other in Light, the Stalker to the right. It has to stand
 	# right in the Raider's way instead of circling, or they would slide past it.
+	raider.position = to_vector(poses.back().raider)
 	stalker.position = to_vector(poses.back().stalker)
 	stalker.process_mode = Node.PROCESS_MODE_INHERIT
 	stalker.set_physics_process(false)
 	Input.action_press("move_right")
 	await get_tree().create_timer(WALK_SECONDS).timeout
 	report({"gap": stalker.position.x - raider.position.x})
+	# Godot reports a sound that still plays at exit as leaked, and this one circles without end.
+	stalker.free()
+	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	get_tree().quit()
+
+
+# Whether the debug view marks this spot, with the Raider aside so that nothing about them is drawn there.
+func sighting_shows(raider: Node2D, sighting: Vector2) -> bool:
+	raider.position = sighting + ASIDE
+	var view: CanvasLayer = game.get_node("LevelOverseerView")
+	view.show()
+	await get_tree().create_timer(SETTLE_SECONDS).timeout
+	var picture := await screenshot()
+	view.hide()
+	for x in range(-AROUND_SIGHTING, AROUND_SIGHTING + 1):
+		for y in range(-AROUND_SIGHTING, AROUND_SIGHTING + 1):
+			var color := color_at(picture, sighting + Vector2(x, y))
+			if color.r > 0.8 and color.b > 0.8 and color.g < 0.2:
+				return true
+	return false
 
 
 func look_at_walls() -> void:
