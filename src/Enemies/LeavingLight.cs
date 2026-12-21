@@ -1,21 +1,29 @@
 using System;
 using System.Linq;
 using Godot;
+using Raidiance.Levels;
 using Raidiance.Sight;
 
 namespace Raidiance.Enemies;
 
 /// <summary>
 /// How an Enemy gets out of the Light it stands in: to the nearest dark spot. Where there is none in reach, it at
-/// least leaves the Hurt Radius.
+/// least leaves the Hurt Radius. Held up by something its paths know nothing of, as another character is, it goes
+/// around that or to another spot, and only where there is none it keeps pushing.
 /// </summary>
 /// <param name="settlesForLessHarm">Whether it goes where it hurts least if there is no way out of the Hurt Radius either.</param>
 public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths, bool settlesForLessHarm = false)
 {
     // Looking all around for Darkness in vain is a lot of work.
     private const float SecondsBetweenLooks = 1;
+    // Between its centre and that of whoever is in its way, whom it touches.
+    private const float InTheWayInTiles = 0.9f;
 
+    private readonly Paths _paths = paths;
+    // With whoever turned out to be in its way since it set out.
+    private Paths _pathsPastBodies = paths;
     private Errand? _errand;
+    private Vector2 _lastHeading;
     private float _secondsUntilLook;
     private int _knownVersion;
 
@@ -24,15 +32,25 @@ public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths, bool 
     public Vector2? Heading(ICharacter self, float seconds, params Predicate<Vector2>[] goodSpots)
     {
         _secondsUntilLook -= seconds;
-        if (_knownVersion != paths.Version || (_errand is null && _secondsUntilLook <= 0))
+        if (_knownVersion != _paths.Version || (_errand is null && _secondsUntilLook <= 0))
         {
-            _knownVersion = paths.Version;
-            _secondsUntilLook = SecondsBetweenLooks;
-            _errand = FindErrand(self.Centre, goodSpots);
+            _pathsPastBodies = _paths;
+            Look(self, goodSpots);
         }
 
         var heading = _errand?.Heading(self, seconds);
+        if (heading is null && _errand is not null)
+        {
+            // It may only have left the Hurt Radius so far.
+            _pathsPastBodies = _errand.IsHeldUp
+                ? _pathsPastBodies.WithBodyAt(self.Centre + _lastHeading * Tiles.ToPixels(InTheWayInTiles))
+                : _paths;
+            Look(self, goodSpots);
+            heading = _errand?.Heading(self, seconds);
+        }
+
         _errand = heading is null ? null : _errand;
+        _lastHeading = heading ?? Vector2.Zero;
         return heading;
     }
 
@@ -43,18 +61,27 @@ public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths, bool 
         _secondsUntilLook = 0;
     }
 
-    private Errand? FindErrand(Vector2 self, Predicate<Vector2>[] goodSpots)
+    private void Look(ICharacter self, Predicate<Vector2>[] goodSpots)
     {
-        var isHurt = levelOverseer.HurtAt(self) > 0;
-        var outside = goodSpots.Select(isGood => paths.NearestDarkSpot(self, isGood)).FirstOrDefault(spot => spot is not null)
-            ?? (isHurt ? paths.NearestUnhurtSpot(self) : null);
-        if (outside is { } spot)
+        _knownVersion = _paths.Version;
+        _secondsUntilLook = SecondsBetweenLooks;
+        _errand = FindErrandOut(self.Centre, goodSpots);
+        if (_errand is null && _pathsPastBodies != _paths)
         {
-            return new Errand(paths, spot, Paths.ShunsLight);
+            _pathsPastBodies = _paths;
+            _errand = FindErrandOut(self.Centre, goodSpots);
         }
 
-        return isHurt && settlesForLessHarm
-            ? new Errand(paths, paths.LeastHarmfulSpot(self), Paths.ShunsLight, mayEndHurt: true)
-            : null;
+        if (_errand is null && settlesForLessHarm && levelOverseer.HurtAt(self.Centre) > 0)
+        {
+            _errand = new Errand(_paths, _paths.LeastHarmfulSpot(self.Centre), Paths.ShunsLight, mayEndHurt: true);
+        }
+    }
+
+    private Errand? FindErrandOut(Vector2 self, Predicate<Vector2>[] goodSpots)
+    {
+        var outside = goodSpots.Select(isGood => _pathsPastBodies.NearestDarkSpot(self, isGood)).FirstOrDefault(spot => spot is not null)
+            ?? (levelOverseer.HurtAt(self) > 0 ? _pathsPastBodies.NearestUnhurtSpot(self) : null);
+        return outside is { } spot ? new Errand(_pathsPastBodies, spot, Paths.ShunsLight) : null;
     }
 }

@@ -28,6 +28,9 @@ public sealed class Errand(Paths paths, Vector2 goal, float lightCost, bool mayE
 
     public Vector2 Goal => goal;
 
+    /// <summary>Whether something in the way kept it from coming closer.</summary>
+    public bool IsHeldUp => _secondsHeldUp > HeldUpSeconds;
+
     /// <summary>The way it takes from where it is, looked for if need be.</summary>
     public Path PathFor(ICharacter self)
     {
@@ -55,7 +58,8 @@ public sealed class Errand(Paths paths, Vector2 goal, float lightCost, bool mayE
             path = _path!;
         }
 
-        return IsHeldUp(self, path, seconds) ? null : self.Centre.DirectionTo(path.Corners[_corner]);
+        CountSecondsHeldUp(self, path, seconds);
+        return IsHeldUp ? null : self.Centre.DirectionTo(path.Corners[_corner]);
     }
 
     private void SetOut(ICharacter self)
@@ -79,7 +83,7 @@ public sealed class Errand(Paths paths, Vector2 goal, float lightCost, bool mayE
         bool IsWithin(float tiles) => self.Centre.DistanceTo(path.Corners[_corner]) <= Tiles.ToPixels(tiles);
     }
 
-    private bool IsHeldUp(ICharacter self, Path path, float seconds)
+    private void CountSecondsHeldUp(ICharacter self, Path path, float seconds)
     {
         var ahead = path.Corners.Skip(_corner).Prepend(self.Centre).ToArray();
         var left = ahead.Zip(ahead.Skip(1), (from, to) => from.DistanceTo(to)).Sum();
@@ -90,6 +94,5 @@ public sealed class Errand(Paths paths, Vector2 goal, float lightCost, bool mayE
         }
 
         _secondsHeldUp += seconds;
-        return _secondsHeldUp > HeldUpSeconds;
     }
 }

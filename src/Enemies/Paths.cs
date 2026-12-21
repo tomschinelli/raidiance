@@ -33,10 +33,14 @@ public sealed class Paths(ISurroundings surroundings)
         new(1, 1), new(-1, 1), new(-1, -1), new(1, -1),
     ];
 
+    // Between the centres, a little more than what keeps two bodies apart.
+    private const float RoomBesideBodyInTiles = 1;
+
     private readonly Ground _ground = new(surroundings);
     // Kept from one search to the next, because making such large ones anew made the garbage collector stop the game.
     private readonly Dictionary<Vector2I, Reached> _reached = [];
     private readonly PriorityQueue<Vector2I, float> _next = new();
+    private IReadOnlyList<Vector2> _bodies = [];
 
     /// <summary>Goes up whenever something changes that may change the ways through the Level.</summary>
     public int Version => _ground.Version;
@@ -45,15 +49,25 @@ public sealed class Paths(ISurroundings surroundings)
     public void Refresh() => _ground.Refresh();
 
     /// <summary>
+    /// The same ways, but for those past someone who stands here. Characters are not in the way otherwise, as they walk on.
+    /// </summary>
+    public Paths WithBodyAt(Vector2 centre)
+    {
+        var paths = (Paths)MemberwiseClone();
+        paths._bodies = [.. _bodies, centre];
+        return paths;
+    }
+
+    /// <summary>
     /// Whether lasting Light reaches the spot, or gets so close that it is best to keep off. For Light alone, without
     /// that margin, there is <see cref="LevelOverseer.IsInLastingLight"/>.
     /// </summary>
     public bool IsInOrNearLight(Vector2 spot) => _ground.IsLit(Ground.Nearest(spot));
 
-    public bool HasRoom(Vector2 spot) => _ground.HasRoom(Ground.Nearest(spot));
+    public bool HasRoom(Vector2 spot) => HasRoom(Ground.Nearest(spot));
 
     /// <summary>Whether one can walk there in a straight line without anything in the way.</summary>
-    public bool IsOpen(Vector2 from, Vector2 to) => SpotsAlong(from, to).All(_ground.HasRoom);
+    public bool IsOpen(Vector2 from, Vector2 to) => SpotsAlong(from, to).All(HasRoom);
 
     /// <summary>The best way there, or as close as one can get.</summary>
     /// <param name="lightCost">How many tiles in the dark are as good as one in Light.</param>
@@ -89,6 +103,9 @@ public sealed class Paths(ISurroundings surroundings)
         return Ground.Centre(_reached.Keys.MinBy(_ground.HurtAt));
     }
 
+    private bool HasRoom(Vector2I spot) => _ground.HasRoom(spot)
+        && !_bodies.Any(body => body.DistanceTo(Ground.Centre(spot)) < Tiles.ToPixels(RoomBesideBodyInTiles));
+
     private Vector2? NearestSpot(Vector2 from, Predicate<Vector2I> isGoal)
     {
         var found = Search(StartFrom(from), lightCost: 1, isGoal, towards: null);
@@ -100,7 +117,7 @@ public sealed class Paths(ISurroundings surroundings)
         var nearest = Ground.Nearest(from);
         return Around.Prepend(Vector2I.Zero)
             .Select(step => nearest + step)
-            .Where(_ground.HasRoom)
+            .Where(HasRoom)
             .OrderBy(spot => _ground.HurtAt(spot) > 0)
             .ThenBy(spot => from.DistanceSquaredTo(Ground.Centre(spot)))
             .Cast<Vector2I?>()
@@ -110,7 +127,7 @@ public sealed class Paths(ISurroundings surroundings)
     private Vector2I StandInFor(Vector2 to)
     {
         var nearest = Ground.Nearest(to);
-        bool IsFine(Vector2I spot) => _ground.HasRoom(spot) && _ground.HurtAt(spot) == 0;
+        bool IsFine(Vector2I spot) => HasRoom(spot) && _ground.HurtAt(spot) == 0;
         if (IsFine(nearest))
         {
             return nearest;
@@ -184,13 +201,13 @@ public sealed class Paths(ISurroundings surroundings)
     private bool MayStep(Vector2I from, Vector2I step)
     {
         var to = from + step;
-        if (!_ground.HasRoom(to))
+        if (!HasRoom(to))
         {
             return false;
         }
 
         var cutsCorner = step.X != 0 && step.Y != 0
-            && !(_ground.HasRoom(from + new Vector2I(step.X, 0)) && _ground.HasRoom(from + new Vector2I(0, step.Y)));
+            && !(HasRoom(from + new Vector2I(step.X, 0)) && HasRoom(from + new Vector2I(0, step.Y)));
         if (cutsCorner)
         {
             return false;
@@ -247,7 +264,7 @@ public sealed class Paths(ISurroundings surroundings)
     }
 
     private bool IsAsGood(Vector2 from, Vector2 to, bool mayBeLit) => SpotsAlong(from, to).All(spot =>
-        _ground.HasRoom(spot) && _ground.HurtAt(spot) == 0 && (mayBeLit || !_ground.IsLit(spot)));
+        HasRoom(spot) && _ground.HurtAt(spot) == 0 && (mayBeLit || !_ground.IsLit(spot)));
 
     /// <summary>Every spot of the grid right beside the line.</summary>
     private static IEnumerable<Vector2I> SpotsAlong(Vector2 from, Vector2 to)
