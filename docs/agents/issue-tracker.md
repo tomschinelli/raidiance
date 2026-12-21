@@ -40,6 +40,7 @@ A ticket must fit one fresh agent session, including its checks. [Fire Shots](ht
 - work in more than two of the folders listed in `CLAUDE.md`
 - it needs both the multiplayer check and the visibility check
 - it adds several behaviours that could each be played or tested alone
+- it needs a system or algorithm that is not in the code yet and also adds behaviours that use it, even if one short sentence asks for it. [A Stalker paths around Light](https://github.com/tomschinelli/raidiance/issues/67) had three criteria, but needed a new path search, a faster one and a new behaviour. Make the system with its simplest use the first ticket
 
 Split it into sub-issues of the ticket (`gh issue create --parent <n>`), each a vertical slice that can be played or tested alone, with blocking edges between them. The ticket stays in the epic as their group: it loses `ready-for-agent`, its own blockers gate its first sub-issues, and whoever closes its last sub-issue closes it too, so the tickets it blocks can start.
 
@@ -55,6 +56,7 @@ Opus implements every ticket, except those labelled `model:sonnet`. Tom's usage 
 **When implementing:**
 
 - `/implement-spec` starts the implementer of a `model:sonnet` ticket with `model: "sonnet"`, and the others with `model: "opus"`. Merging and reviewing stay on the session's model.
+- **Review findings:** `/implement-spec` starts the subagent that fixes them with `model: "sonnet"` when every finding says clearly what to change. If any needs a design decision or touches the cases under **Keep Opus**, use `model: "opus"` for all of them, because a second agent would read the same code again. The fallback below applies here too.
 - `/implement` runs on the session's model. If that is not the ticket's model, say so in one line, so that Tom can switch with `/model`, and carry on.
 - **Fallback:** if a check still fails after two attempts by Sonnet to fix it, the Sonnet implementer commits what it has and reports the failure and what it tried. An Opus implementer continues on the same branch. Remove `model:sonnet` from the ticket, so that the label keeps showing what Sonnet can do.
 
