@@ -32,7 +32,14 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 
 ## Git
 
-**Work on a new branch.** Before the first edit of any implementation, create one from an up-to-date `main` (`git switch -c <short-topic>`) and commit there, also when a skill says to commit to the current branch. `main` changes only through a PR.
+**Work on a new branch.** Before the first edit of any implementation, create one from an up-to-date `main` (`git switch -c <type>/<short-topic>`) and commit there, also when a skill says to commit to the current branch. `main` changes only through a PR.
+
+**Commit messages follow [Conventional Commits](https://www.conventionalcommits.org)**, so that they map to semantic versions: `<type>[(scope)]: <summary>`, such as `feat(enemies): let a Stalker chase its Raider`. PR titles do too, because a squash merge turns them into the commit message.
+
+- **Types**: `feat` (minor version), `fix` (patch), `perf`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`, and `prototype` for throwaway work that never reaches `main`.
+- **Breaking change** (major version): `!` before the colon, such as `feat!: ...`, or a `BREAKING CHANGE:` footer.
+
+**Branch names start with the same types**, so that branches are grouped by category: `feat/stalker-hunts`, `fix/late-join`, `prototype/line-of-sight`. Use the type of the branch's main change. This also holds for the integration branch of `/implement-spec`.
 
 Avoid merge commits. This applies to local branch integration and to merging PRs:
 
