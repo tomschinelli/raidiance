@@ -5,9 +5,13 @@ namespace Raidiance.Connecting;
 /// </summary>
 /// <param name="IsOpen">Friends on the internet can now reach the port, if the router has a public address.</param>
 /// <param name="InternetAddress">The address of the router on the internet, when the router told it, also if the port is not open.
-/// <see cref="Connecting.InternetAddress"/> tells whether it is a public one.</param>
+/// <see cref="AddressKind"/> tells whether it is a public one.</param>
 /// <param name="Problem">Why the port is not open, in words for the player.</param>
-public record RouterAnswer(bool IsOpen, string? InternetAddress, string? Problem);
+public record RouterAnswer(bool IsOpen, string? InternetAddress, string? Problem)
+{
+    /// <summary>Whether friends can send to the <see cref="InternetAddress"/>.</summary>
+    public InternetAddressKind AddressKind => Connecting.InternetAddress.KindOf(InternetAddress);
+}
 
 /// <summary>
 /// The router of the Host, which can open a port for friends on the internet. The calls block for seconds, so

@@ -24,7 +24,8 @@ public partial class RouterProbe : Node
     private const double GiveUpAfter = 40;
     private const double RaidLasts = 1;
 
-    // The Host does the last thing as soon as the Lobby says the text.
+    // The Host does the last thing as soon as the Lobby says the text. SAID and CALLS in router.py list what each visit must
+    // lead to, so change them together.
     private static readonly (RouterAnswer Answer, string KnockAt, string Until, string ThenPress)[] Visits =
     [
         (new(true, Public, null), ThisGame, "Confirmed", "Leave"),
@@ -46,7 +47,7 @@ public partial class RouterProbe : Node
     {
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
         _connection = _main.GetNode<PartyConnection>("PartyConnection");
-        _connection.Router = _router;
+        _connection.Internet.Router = _router;
         AddChild(_main);
     }
 
@@ -66,7 +67,7 @@ public partial class RouterProbe : Node
             case "MainMenu":
                 _visit++;
                 _router.Answer = Visits[_visit].Answer;
-                _connection.PortCheckAddress = Visits[_visit].KnockAt;
+                _connection.Internet.PortCheckAddress = Visits[_visit].KnockAt;
                 Press(screen, "Host");
                 break;
             case "Lobby" when Shown(screen, "RouterQuestion"):

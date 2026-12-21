@@ -13,7 +13,7 @@ public static class RouterStatus
 {
     public static string For(RouterAnswer answer, PortCheckState check, int port, string? localAddress)
     {
-        if (InternetAddress.KindOf(answer.InternetAddress) == InternetAddressKind.NotPublic)
+        if (answer.AddressKind == InternetAddressKind.NotPublic)
         {
             return $"Your router has no public internet address, only {answer.InternetAddress}. "
                 + "Port forwarding will not help. Let someone else host, or use a VPN such as Tailscale.";

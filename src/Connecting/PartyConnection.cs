@@ -18,8 +18,8 @@ namespace Raidiance.Connecting;
 /// <para>A player can be between the answer of the Host and the Lobby when the Host starts the Raid. The Host then
 /// refuses that player after all, and the Raid starts when that player is gone. If it started before, Godot would send
 /// the Raiders to a player who has no Raid to put them in.</para>
-/// <para>If the Host agrees, <see cref="PortOpening"/> opens the port in the router and <see cref="PortCheck"/> tries
-/// whether the port can be reached.</para>
+/// <para><see cref="InternetAccess"/> lets friends on the internet reach the Host, if the Host agrees. This class tells
+/// it when the Raid starts, when hosting stops, and which connections reach the Host.</para>
 /// </remarks>
 public partial class PartyConnection : Node
 {
@@ -33,36 +33,17 @@ public partial class PartyConnection : Node
     // Only the Host has them: whoever it allowed to join, until Godot lets them in or they are gone.
     private readonly Dictionary<long, JoinRules.Joiner> _joining = [];
     private bool _raidWaitsForJoining;
-    private PortOpening? _portOpening;
-    private RouterAnswer? _routerAnswer;
-    private PortCheck? _portCheck;
-    private readonly RouterCalls _routerCalls = new();
-
-    // Quitting waits this long for all requests to the router, also from earlier hosting, and then gives up.
-    private static readonly TimeSpan MostWaitingForRouter = TimeSpan.FromSeconds(3);
 
     /// <summary>The Host started the Raid. The number is how many Raiders the Party has at that moment.</summary>
     public event Action<int>? RaidStarted;
 
     public event Action? NamesChanged;
 
-    /// <summary>
-    /// The router answered the request of <see cref="OpenRouter"/>. If the Port Check is still running then, the same
-    /// answer comes again with the result of the check. It comes on the main thread.
-    /// </summary>
-    public event Action<RouterAnswer, PortCheckState>? RouterAnswered;
-
-    /// <summary>The router of the Host. Tests use a fake one, so that no check changes the real router.</summary>
-    public IRouter Router { get; set; } = new UpnpRouter();
-
-    /// <summary>
-    /// Where the Port Check knocks instead of at the internet address. Only tests set it, so that they send nothing to
-    /// the internet.
-    /// </summary>
-    public string? PortCheckAddress { get; set; }
-
     /// <summary>The connection failed or ended for this reason, without the player leaving.</summary>
     public event Action<string>? ConnectionLost;
+
+    /// <summary>For the Host: opens the router for friends on the internet.</summary>
+    public InternetAccess Internet { get; } = new();
 
     /// <summary>In the order in which they joined, or nothing until the Host has sent them.</summary>
     public IReadOnlyList<string> Names { get; private set; } = [];
@@ -79,7 +60,7 @@ public partial class PartyConnection : Node
         {
             if (Multiplayer.IsServer())
             {
-                _portCheck?.HearKnock(id);
+                Internet.HearKnock(id);
             }
             else
             {
@@ -96,62 +77,13 @@ public partial class PartyConnection : Node
         authentication.PeerAuthenticationFailed += StopJoining;
     }
 
-    public override void _Process(double delta)
-    {
-        if (_portOpening?.TakeAnswer() is { } answer)
-        {
-            _routerAnswer = answer;
-            CheckPort(answer);
-        }
-
-        if (_portCheck is { } check)
-        {
-            check.Poll();
-            if (check.State != PortCheckState.Running)
-            {
-                _portCheck = null;
-                RouterAnswered?.Invoke(_routerAnswer!, check.State);
-            }
-        }
-    }
-
-    private void CheckPort(RouterAnswer answer)
-    {
-        // Once the Raid runs, no one can join and no Lobby shows the result.
-        if (_raidRunning || InternetAddress.KindOf(answer.InternetAddress) != InternetAddressKind.Public)
-        {
-            RouterAnswered?.Invoke(answer, PortCheckState.NotPossible);
-            return;
-        }
-
-        _portCheck = new PortCheck(PortCheckAddress ?? answer.InternetAddress!);
-        RouterAnswered?.Invoke(answer, PortCheckState.Running);
-    }
-
-    private void StopPortCheck()
-    {
-        _portCheck?.Stop();
-        _portCheck = null;
-    }
+    public override void _Process(double delta) => Internet.Poll();
 
     /// <summary>Quitting closes the port too, also when the window closes and no one leaves the Lobby.</summary>
     public override void _ExitTree()
     {
         Leave();
-        _routerCalls.WaitForAll(MostWaitingForRouter);
-    }
-
-    /// <summary>
-    /// For the Host. Asks the router to open the port for friends on the internet. The answer comes with
-    /// <see cref="RouterAnswered"/>. The port stays open until the Host leaves or quits, also when the Raid starts.
-    /// </summary>
-    public void OpenRouter()
-    {
-        if (_portOpening is null && Multiplayer.IsServer())
-        {
-            _portOpening = new PortOpening(Router, DirectConnection.UdpPort, _routerCalls);
-            _portOpening.Start();
-        }
+        Internet.WaitForRouter();
     }
 
     /// <param name="ownName">The name of the player.</param>
@@ -189,9 +121,7 @@ public partial class PartyConnection : Node
 
     public void Leave()
     {
-        _portOpening?.Stop();
-        _portOpening = null;
-        StopPortCheck();
+        Internet.Stop();
         _raidWaitsForJoining = false;
         _joining.Clear();
 
@@ -218,7 +148,7 @@ public partial class PartyConnection : Node
         {
             _raidRunning = true;
             _raidWaitsForJoining = true;
-            StopPortCheck();
+            Internet.StopPortCheck();
             BeginRaidUnlessSomeoneJoins();
         }
     }

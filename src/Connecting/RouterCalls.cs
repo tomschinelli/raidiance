@@ -8,7 +8,7 @@ namespace Raidiance.Connecting;
 /// ended, also when the Host stops and soon hosts again.
 /// </summary>
 /// <remarks>
-/// <see cref="PortOpening"/> adds the requests. <see cref="PartyConnection"/> has one line for as long as the game
+/// <see cref="PortOpening"/> adds the requests. <see cref="InternetAccess"/> has one line for as long as the game
 /// runs, and waits for its end when the player quits. Without the line, a late request to close the port could close
 /// the port that the Host has just opened again.
 /// </remarks>
