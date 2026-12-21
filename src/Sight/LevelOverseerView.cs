@@ -63,7 +63,7 @@ public partial class LevelOverseerView : CanvasLayer
         string[] own = character switch
         {
             Enemy enemy => [enemy.State, .. DescribeSighting(enemy)],
-            Raider raider => [$"struck {raider.StrikesTaken} times"],
+            Raider raider => [$"health {raider.HealthFraction:0.00}"],
             _ => [],
         };
         return string.Join('\n', [.. lines, .. own]);

@@ -224,6 +224,20 @@ func rules_on(enemy: Node) -> Array:
 	return Array(view.Describe(enemy).split("\n")) if view else []
 
 
+func rules_on_each(raiders: Array[Node]) -> Dictionary:
+	var rules := {}
+	for raider in raiders:
+		rules[raider.name] = rules_on(raider)
+	return rules
+
+
+func health_messages(raiders: Array[Node]) -> Dictionary:
+	var told := {}
+	for raider in raiders:
+		told[raider.name] = raider.HealthMessagesReceived
+	return told
+
+
 func dummy() -> Node:
 	return game.get_node("TestRoom/Dummies/InFront")
 
@@ -246,7 +260,9 @@ func report(raiders: Array[Node]) -> void:
 		"stalker_heard_at": heard_at(stalker()),
 		"stalker_rules": rules_on(stalker()),
 		"growls": growls,
-		"raider_rules": raiders.map(rules_on),
+		"raider_rules": rules_on_each(raiders),
+		# How often the host has told this player about each Raider's health.
+		"health_messages": health_messages(raiders),
 		"victim_health": victim().HealthLeft,
 		"victim_state": victim().State,
 		"victim_layer": victim().collision_layer,

@@ -35,6 +35,8 @@ public partial class Raider : CharacterBody2D, ICharacter
     private RaiderControls _controls = null!;
     private LineOfSight? _lineOfSight;
     private UsePrompt? _usePrompt;
+    private readonly RaiderHealth _health = new();
+    private HealthHud? _healthHud;
     private Vector2 _shownPosition;
     private float _shownAim;
     private float _shownLegsDirection;
@@ -48,8 +50,14 @@ public partial class Raider : CharacterBody2D, ICharacter
 
     public bool IsLightAverse => false;
 
-    /// <summary>How often an Enemy has struck it, for the debug view. Only the host's knows.</summary>
-    public int StrikesTaken { get; private set; }
+    /// <summary>
+    /// Its health as a share of full. Only the host and the player who owns it know it, so that no one sees
+    /// another's health.
+    /// </summary>
+    public float HealthFraction => _health.Fraction;
+
+    /// <summary>How many times the host has told this computer about its health. Only the owner's Raider is ever told.</summary>
+    public int HealthMessagesReceived { get; private set; }
 
     /// <summary>Which of the <see cref="RaiderColours"/> it wears.</summary>
     public int ColourNumber { get; private set; }
@@ -70,8 +78,12 @@ public partial class Raider : CharacterBody2D, ICharacter
         _controls = new RaiderControls(playerId);
     }
 
-    /// <summary>For the host only: an Enemy's Strike hit it.</summary>
-    public void TakeStrike() => StrikesTaken++;
+    /// <summary>For the host only: an Enemy's Strike hit it, from where the Enemy stood. Only its owner is told.</summary>
+    public void TakeStrike(Vector2 from)
+    {
+        _health.Strike();
+        RpcId(PlayerId, MethodName.Struck, _health.Fraction, from - GlobalPosition);
+    }
 
     public override void _Ready()
     {
@@ -93,6 +105,8 @@ public partial class Raider : CharacterBody2D, ICharacter
             AddChild(new Crosshair { Name = nameof(Crosshair) });
             _usePrompt = new UsePrompt { Name = nameof(UsePrompt) };
             AddChild(_usePrompt);
+            _healthHud = new HealthHud(_health) { Name = nameof(HealthHud) };
+            AddChild(_healthHud);
             // Sounds fade with distance in the Level, which the camera's zoom would change.
             _ears.MakeCurrent();
         }
@@ -108,6 +122,7 @@ public partial class Raider : CharacterBody2D, ICharacter
 
         if (Multiplayer.IsServer())
         {
+            _health.Tick((float)delta);
             Velocity = _controls.Velocity;
             this.SlideUnlessStill();
             Aim = _controls.Aim;
@@ -117,6 +132,12 @@ public partial class Raider : CharacterBody2D, ICharacter
 
     public override void _Process(double delta)
     {
+        if (_healthHud is not null && !Multiplayer.IsServer())
+        {
+            // The host's rules, run between its messages.
+            _health.Tick((float)delta);
+        }
+
         if (IsOwn)
         {
             _shownPosition = GlobalPosition;
@@ -170,6 +191,15 @@ public partial class Raider : CharacterBody2D, ICharacter
         {
             _controls.Steer(Multiplayer.GetRemoteSenderId(), move, aim, triggerHeld);
         }
+    }
+
+    // Only the owner is sent it. The host's own Raider is "sent" it too, which is why it is local as well.
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void Struck(float healthFraction, Vector2 towards)
+    {
+        HealthMessagesReceived++;
+        _health.Set(healthFraction);
+        _healthHud?.Flash(towards);
     }
 
     // The host's own E press arrives here too, with the host's id as the sender.
