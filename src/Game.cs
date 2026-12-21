@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using Raidiance.Connecting;
+using Raidiance.Enemies;
 using Raidiance.Levels;
 using Raidiance.Raiders;
 using Raidiance.Sight;
@@ -13,6 +14,9 @@ public partial class Game : Node
 
     /// <summary>Only the host has it, because only the host runs the rules.</summary>
     public LevelOverseer? LevelOverseer { get; private set; }
+
+    /// <summary>Only the host has them, and all Enemies share them.</summary>
+    public Paths? Paths { get; private set; }
 
     /// <summary>The Game that this node is part of.</summary>
     public static Game Of(Node node)
@@ -67,7 +71,9 @@ public partial class Game : Node
         }
 
         Multiplayer.MultiplayerPeer = peer;
-        LevelOverseer = new LevelOverseer(new LevelSurroundings(this));
+        var surroundings = new LevelSurroundings(this);
+        LevelOverseer = new LevelOverseer(surroundings);
+        Paths = new Paths(surroundings);
         _raiders.SpawnPartyAsItJoins();
         AddChild(new SteadyHurt { Name = nameof(SteadyHurt), LevelOverseer = LevelOverseer });
 

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Raidiance.Levels;
@@ -10,9 +9,10 @@ namespace Raidiance.Enemies;
 /// <summary>
 /// How an Enemy goes round the Raider it noticed, from the dark: just outside the Light, or close by a Raider in
 /// Darkness. Where the Light or a wall is in its way it turns back, so it may end up pacing or waiting in a dark corner.
-/// Where there is no Darkness to go to, it keeps just outside the Hurt Radii instead.
+/// From far away it first finds a path to where it can circle. Where there is no Darkness to go to,
+/// it keeps just outside the Hurt Radii instead.
 /// </summary>
-public sealed class Circling(LevelOverseer levelOverseer, Random random)
+public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random random)
 {
     /// <summary>
     /// Between the centres, so a little over two Raider widths. A Raider in Darkness is only Sensed, so this
@@ -33,21 +33,23 @@ public sealed class Circling(LevelOverseer levelOverseer, Random random)
     private const float ThinShadowInTiles = 2.5f;
     private const float RoomForItsBodyInTiles = 0.5f;
     private const float StepInTiles = 0.25f;
-    private const int DirectionsToLeaveIn = 16;
     // Slower than this for this long, something is in the way.
     private const float HeldUpTilesPerSecond = 0.5f;
     private const float HeldUpSeconds = 0.25f;
-    // Looking all around for Darkness is too much work for every tick.
-    private const float SecondsBetweenLooks = 0.25f;
+    // Further than this from where it could circle, it looks for a path there.
+    private const float FarInTiles = 1;
+    // Looking for the edge of the Light and a path there is too much work for every tick.
+    private const float SecondsBetweenLooks = 0.5f;
 
+    private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
     // 1 or -1 for which way round.
     private int _side = random.Next(2) * 2 - 1;
     private Vector2? _walkedFrom;
     private float _secondsHeldUp;
-    private Vector2? _wayOutOfLight;
+    private Errand? _approach;
     private float _secondsUntilLook;
 
-    /// <summary>Whether it goes straight at the Raider, who is further away than it needs to be, instead of round them.</summary>
+    /// <summary>Whether it goes to the Raider, who is further away than it needs to be, instead of round them.</summary>
     public bool IsClosingIn { get; private set; }
 
     /// <summary>The direction to walk in, or zero to wait. To be asked once every tick.</summary>
@@ -59,9 +61,10 @@ public sealed class Circling(LevelOverseer levelOverseer, Random random)
         }
 
         IsClosingIn = false;
-        var goal = InTheDark(self, raider, seconds) ?? OutsideHurtRadii(self, raider);
-        _walkedFrom = goal == self.Centre ? null : self.Centre;
-        return self.Centre.DirectionTo(goal);
+        _secondsUntilLook -= seconds;
+        var heading = InTheDark(self, raider, seconds) ?? OutsideHurtRadii(self, raider, seconds);
+        _walkedFrom = heading.IsZeroApprox() ? null : self.Centre;
+        return heading;
     }
 
     private bool IsHeldUp(ICharacter self, float seconds)
@@ -78,39 +81,58 @@ public sealed class Circling(LevelOverseer levelOverseer, Random random)
         return true;
     }
 
-    /// <summary>Where to go next, or nowhere if it stands in Light without a way out.</summary>
+    /// <summary>Nothing if it stands in Light without a way out.</summary>
     private Vector2? InTheDark(ICharacter self, ICharacter raider, float seconds)
     {
-        if (!levelOverseer.IsExposed(self.Centre))
+        if (levelOverseer.IsInLastingLight(self.Centre) && _approach is null)
         {
-            _secondsUntilLook = 0;
-            return NextSpotRound(self, raider, levelOverseer.IsExposed);
+            // Somewhere it still sees the Raider, or it would come right back into the Light to look for them.
+            return _leavingLight.Heading(self, seconds, spot => levelOverseer.IsClear(raider.Centre, spot));
         }
 
-        _secondsUntilLook -= seconds;
+        _leavingLight.Interrupt();
+        return Round(self, raider, Paths.ShunsLight, levelOverseer.IsInLastingLight, seconds);
+    }
+
+    private Vector2 OutsideHurtRadii(ICharacter self, ICharacter raider, float seconds) =>
+        Round(self, raider, lightCost: 1, spot => levelOverseer.HurtAt(spot) > 0, seconds);
+
+    private Vector2 Round(ICharacter self, ICharacter raider, float lightCost, Predicate<Vector2> avoid, float seconds)
+    {
         if (_secondsUntilLook <= 0)
         {
             _secondsUntilLook = SecondsBetweenLooks;
-            _wayOutOfLight = NearestWayOut(self, raider, levelOverseer.IsExposed);
+            _approach = FindApproach(self, raider, lightCost, avoid);
         }
 
-        return _wayOutOfLight;
+        if (_approach?.Heading(self, seconds) is { } approaching)
+        {
+            IsClosingIn = true;
+            return approaching;
+        }
+
+        _approach = null;
+        return self.Centre.DirectionTo(NextSpotRound(self, raider, avoid));
     }
 
-    private Vector2 OutsideHurtRadii(ICharacter self, ICharacter raider)
+    /// <summary>To where it could circle on this side of the Raider, unless it is there already or can just go straight.</summary>
+    private Errand? FindApproach(ICharacter self, ICharacter raider, float lightCost, Predicate<Vector2> avoid)
     {
-        bool Hurts(Vector2 spot) => levelOverseer.HurtAt(spot) > 0;
+        var direction = raider.Centre.DirectionTo(self.Centre);
+        if (self.Centre.DistanceTo(raider.Centre) <= Tiles.ToPixels(ClosestInTiles + FarInTiles)
+            || FirstSpotAlong(raider, direction, ClosestInTiles, avoid) is not { } spot
+            || self.Centre.DistanceTo(raider.Centre) - spot.DistanceTo(raider.Centre) <= Tiles.ToPixels(FarInTiles)
+            || !CouldGoOnFrom(spot, raider, _side, avoid)
+            || (paths.IsOpen(self.Centre, spot) && AvoidsAllTheWay(self.Centre, spot, avoid)))
+        {
+            return null;
+        }
 
-        return Hurts(self.Centre)
-            ? NearestWayOut(self, raider, Hurts) ?? self.Centre
-            : NextSpotRound(self, raider, Hurts);
+        // Keeps the path it has while the Raider hardly moves.
+        var isSame = _approach is not null && _approach.Goal.DistanceTo(spot) <= Tiles.ToPixels(FarInTiles);
+        var errand = isSame ? _approach! : new Errand(paths, spot, lightCost);
+        return errand.PathFor(self).GetsThere ? errand : null;
     }
-
-    private Vector2? NearestWayOut(ICharacter self, ICharacter raider, Predicate<Vector2> avoid) =>
-        SpotsAround(self, raider, avoid)
-            .OrderBy(spot => self.Centre.DistanceSquaredTo(spot))
-            .Cast<Vector2?>()
-            .FirstOrDefault(spot => levelOverseer.IsClear(self.Centre, spot!.Value));
 
     /// <summary>Its own spot means to wait there.</summary>
     private Vector2 NextSpotRound(ICharacter self, ICharacter raider, Predicate<Vector2> avoid)
@@ -119,6 +141,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Random random)
         var closer = self.Centre.MoveToward(raider.Centre, Mathf.Min(tooFarBy, Tiles.ToPixels(StraightCloserInTiles)));
         if (tooFarBy > Tiles.ToPixels(TooFarByInTiles)
             && AvoidsAllTheWay(self.Centre, closer, avoid)
+            && paths.IsOpen(self.Centre, closer)
             && CouldGoOnFrom(closer, raider, _side, avoid))
         {
             IsClosingIn = true;
@@ -147,12 +170,6 @@ public sealed class Circling(LevelOverseer levelOverseer, Random random)
         return Enumerable.Range(0, steps + 1).All(step => !avoid(raider.Centre + fromRaider.Rotated(turn * step)));
     }
 
-    private IEnumerable<Vector2> SpotsAround(ICharacter self, ICharacter raider, Predicate<Vector2> avoid) =>
-        Enumerable.Range(0, DirectionsToLeaveIn)
-            .Select(number => (self.Centre - raider.Centre).Normalized().Rotated(Mathf.Tau * number / DirectionsToLeaveIn))
-            .Select(direction => FirstSpotAlong(raider, direction, ClosestInTiles, avoid))
-            .OfType<Vector2>();
-
     private Vector2? SpotFurtherRound(ICharacter self, ICharacter raider, int side, Predicate<Vector2> avoid)
     {
         var fromRaider = self.Centre - raider.Centre;
@@ -180,7 +197,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Random random)
 
     // Further away than this, it would lose track of a Raider in Darkness.
     private float FurthestFrom(ICharacter raider) =>
-        levelOverseer.IsExposed(raider.Centre) ? FurthestInTiles : ClosestInTiles;
+        levelOverseer.IsInLastingLight(raider.Centre) ? FurthestInTiles : ClosestInTiles;
 
     private static float? FirstAvoiding(Predicate<float> avoids, float from, float furthest)
     {

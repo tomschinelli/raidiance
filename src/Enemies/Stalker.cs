@@ -52,7 +52,7 @@ public partial class Stalker : Enemy
 
     protected override Intent Decide(LevelOverseer levelOverseer, IReadOnlyCollection<Raider> raiders, float seconds)
     {
-        _mind ??= new StalkerMind(levelOverseer, startingSpot: Centre, Random.Shared);
+        _mind ??= new StalkerMind(levelOverseer, Game.Of(this).Paths!, startingSpot: Centre, Random.Shared);
         var intent = _mind.Decide(this, raiders, seconds);
         IsCircling = _mind.Noticed is not null;
         _state = Describe(_mind);

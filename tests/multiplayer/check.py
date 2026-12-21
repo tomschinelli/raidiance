@@ -1,7 +1,7 @@
 """Plays a short scripted session with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
-Source, a Stalker circling someone, one Sensing Shots and leaving.
+Source, a Stalker circling someone, one Sensing Shots and walking around what was moved into its way, and leaving.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -44,6 +44,8 @@ REACHES_DARKNESS_WITHIN = 4
 HEARD_WITHIN = 40
 # As far as a Stalker wanders from its starting spot, and a bit.
 WANDERS_WITHIN = 4 * 32 + 5
+# Anyone further up has walked around what the host moved into the listener's way just before the Shots.
+CRATE_TOP = 448
 
 ERROR_CONTEXT_LINES = 12
 
@@ -261,13 +263,15 @@ def problems_with_listener(reports, shooter):
     searching = [report for report in reports if report["listener_state"] == "Searching"]
     if not searching:
         problems.append("the Stalker behind the wall did not Sense the Shots")
-    # The shooter stands still, and the noise comes from them.
+    # The shooter stands still, and the noise comes from them. Beyond the crate it may see others and lose track of them.
     if any(math.dist(sighting_in(report["listener_rules"]), report["raiders"][shooter]) > 1
-           for report in searching):
+           for report in searching if report["listener"][1] > CRATE_TOP):
         problems.append("the debug view does not show the Sighting of the Stalker behind the wall at the shooter")
     furthest = max(math.dist(report["listener"], LISTENER_AT) for report in reports)
     if furthest <= WANDERS_WITHIN:
         problems.append(f"the Stalker behind the wall did not go to the Shots, only {furthest:.0f} px from its spot")
+    if not any(report["listener"][1] < CRATE_TOP for report in reports):
+        problems.append("the Stalker behind the wall did not find its way around what was moved into it")
     return problems
 
 

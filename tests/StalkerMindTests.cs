@@ -15,7 +15,7 @@ public class StalkerMindTests
     private readonly StalkerMind _mind;
 
     public StalkerMindTests() =>
-        _mind = new StalkerMind(new LevelOverseer(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1));
+        _mind = new StalkerMind(new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1));
 
     [Fact]
     public void A_lit_Raider_in_front_is_noticed_however_far_away()

@@ -17,4 +17,7 @@ public interface ILightSource
 
     /// <summary>Right at the centre, fading to nothing at the edge of the Hurt Radius.</summary>
     float HurtPerSecondAtCentre { get; }
+
+    /// <summary>Whether it shines for a moment only, as the Light of a Shot does.</summary>
+    bool IsBrief => false;
 }
