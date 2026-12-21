@@ -20,8 +20,10 @@ const FIRING := 4
 const TICKS_TO_NOTICE := 3
 # In pixels from a Stalker's middle: on its health circle, at the top where the arc starts, and where a
 # circle two thirds full has its gap.
-const CIRCLE_ARC_SPOT := Vector2(0, -22)
-const CIRCLE_GAP_SPOT := Vector2(-19, -11)
+const CIRCLE_ARC_SPOT := Vector2(0, -14)
+const CIRCLE_GAP_SPOT := Vector2(-12, -7)
+# In pixels, further than a health circle around the whole Stalker would reach.
+const AROUND_STALKER := 26
 # Out of the way of what the debug view draws around a Sighting.
 const ASIDE := Vector2(0, 100)
 # In pixels, a bit further than the ring around a Sighting reaches.
@@ -111,6 +113,7 @@ func watch_stalker() -> void:
 			"rules": game.get_node("LevelOverseerView").Describe(stalker).split("\n"),
 			"shows": await how_much_shows(stalker.get_node("Figure")),
 			"circle_shows": await how_much_shows(stalker.get_node("HealthCircle"), CIRCLE_ARC_SPOT),
+			"circle_shows_anywhere": await how_much_shows_around(stalker.get_node("HealthCircle"), AROUND_STALKER),
 			"circle_gap_shows": await how_much_shows(stalker.get_node("HealthCircle"), CIRCLE_GAP_SPOT),
 		})
 	report({"sighting_shows": await sighting_shows(raider, to_vector(poses.back().raider))})
@@ -450,13 +453,26 @@ func how_much_other_shows() -> float:
 
 
 func how_much_shows(figure: CanvasItem, offset := Vector2.ZERO) -> float:
-	var with_other := await screenshot()
-	var spot: Vector2 = figure.global_position + offset
+	return await how_much_shows_at([figure.global_position + offset], figure)
+
+
+# At the spot where it shows the most, so that not even a sliver goes unnoticed.
+func how_much_shows_around(figure: CanvasItem, distance: int) -> float:
+	var spots := []
+	for x in range(-distance, distance + 1):
+		for y in range(-distance, distance + 1):
+			spots.append(figure.global_position + Vector2(x, y))
+	return await how_much_shows_at(spots, figure)
+
+
+func how_much_shows_at(spots: Array, figure: CanvasItem) -> float:
+	var with_figure := await screenshot()
 	var was_visible := figure.visible
 	figure.hide()
-	var without_other := await screenshot()
+	var without_figure := await screenshot()
 	figure.visible = was_visible
-	return difference(color_at(with_other, spot), color_at(without_other, spot))
+	return spots.map(func(spot: Vector2) -> float:
+		return difference(color_at(with_figure, spot), color_at(without_figure, spot))).max()
 
 
 func screenshot() -> Image:

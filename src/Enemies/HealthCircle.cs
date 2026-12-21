@@ -3,31 +3,30 @@ using Godot;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// A subtle red circle around a hurt Stalker that shrinks to an arc as its health drops. It is drawn with the
+/// A subtle red circle on the outline of a hurt Stalker that shrinks to an arc as its health drops. It is drawn with the
 /// Stalker's material, so that it shows only where the Stalker can be seen, and it stays upright while the
 /// Stalker turns.
 /// </summary>
 public partial class HealthCircle : Node2D
 {
-    private const float Radius = 22;
+    // Reaches no further out than the Stalker's own body, or it would show in Light that the Stalker is not in.
+    private const float Radius = 14;
     private const float Width = 2;
     private const int Points = 48;
     private static readonly Color Red = new(0.85f, 0.1f, 0.1f, 0.55f);
 
     private Stalker _stalker = null!;
-    private Node2D _figure = null!;
     private float _drawnHealth = Stalker.MaxHealth;
 
     public override void _Ready()
     {
         _stalker = GetParent<Stalker>();
-        _figure = _stalker.GetNode<Node2D>("Figure");
         TopLevel = true;
     }
 
     public override void _Process(double delta)
     {
-        GlobalPosition = _figure.GlobalPosition;
+        GlobalPosition = _stalker.Figure.GlobalPosition;
         Visible = HealthArc.IsShown(_stalker.HealthLeft, Stalker.MaxHealth);
         if (Visible && _drawnHealth != _stalker.HealthLeft)
         {

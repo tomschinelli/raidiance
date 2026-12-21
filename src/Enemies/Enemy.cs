@@ -17,7 +17,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
     [Export] private Node2D _figure = null!;
 
     /// <summary>What everyone sees of it, which glides after the body.</summary>
-    protected Node2D Figure => _figure;
+    public Node2D Figure => _figure;
 
     private Vector2 _shownPosition;
     private float _shownAim;
