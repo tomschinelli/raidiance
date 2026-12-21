@@ -14,6 +14,9 @@ namespace Raidiance.Connecting;
 /// <para><see cref="DirectConnection"/> makes the connection, and <see cref="PartyNames"/> keeps the names.
 /// <see cref="JoinRules"/> decides who may join. The Host decides before Godot lets the new player into the game.
 /// Thus, a refused player never gets the Raiders, and gets the reason before the connection closes.</para>
+/// <para>A player can be between the answer of the Host and the Lobby when the Host starts the Raid. The Host then
+/// refuses that player after all, and the Raid starts when that player is gone. If it started before, Godot would send
+/// the Raiders to a player who has no Raid to put them in.</para>
 /// </remarks>
 public partial class PartyConnection : Node
 {
@@ -23,6 +26,10 @@ public partial class PartyConnection : Node
     private string _ownName = "";
     private bool _skipsLobby;
     private bool _raidRunning;
+
+    // Only the Host has them: whoever it allowed to join, until Godot lets them in or they are gone.
+    private readonly Dictionary<long, JoinRules.Joiner> _joining = [];
+    private bool _raidWaitsForJoining;
 
     /// <summary>The Host started the Raid. The number is how many Raiders the Party has at that moment.</summary>
     public event Action<int>? RaidStarted;
@@ -53,7 +60,10 @@ public partial class PartyConnection : Node
         Multiplayer.ConnectedToServer += () => DirectConnection.WaitAsUsual(Multiplayer.MultiplayerPeer);
         Multiplayer.ConnectionFailed += () => Lose(HostOutOfReach);
         Multiplayer.ServerDisconnected += () => Lose("The connection to the host ended");
+        Multiplayer.PeerConnected += AskAgain;
         Multiplayer.PeerDisconnected += ForgetName;
+        Multiplayer.PeerDisconnected += StopJoining;
+        authentication.PeerAuthenticationFailed += StopJoining;
     }
 
     /// <param name="ownName">The name of the player.</param>
@@ -91,6 +101,9 @@ public partial class PartyConnection : Node
 
     public void Leave()
     {
+        _raidWaitsForJoining = false;
+        _joining.Clear();
+
         // Closed here, so that the others know at once and not when the garbage collector comes by.
         var peer = Multiplayer.MultiplayerPeer;
         if (peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Disconnected)
@@ -104,12 +117,31 @@ public partial class PartyConnection : Node
         Names = [];
     }
 
-    /// <summary>For the Host in the Lobby. No one can join the Party from then on.</summary>
+    /// <summary>
+    /// For the Host in the Lobby. No one can join the Party from then on. The Raid starts at once, or a moment later if
+    /// someone is joining right now.
+    /// </summary>
     public void StartRaid()
     {
-        _raidRunning = true;
-        Rpc(MethodName.BeginRaid, Multiplayer.GetPeers().Length + 1);
+        if (!_raidRunning)
+        {
+            _raidRunning = true;
+            _raidWaitsForJoining = true;
+            BeginRaidUnlessSomeoneJoins();
+        }
     }
+
+    private void BeginRaidUnlessSomeoneJoins()
+    {
+        if (_raidWaitsForJoining && _joining.Count == 0)
+        {
+            _raidWaitsForJoining = false;
+            Rpc(MethodName.BeginRaid, Multiplayer.GetPeers().Length + 1);
+        }
+    }
+
+    private string? ReasonToRefuse(JoinRules.Joiner joiner) =>
+        JoinRules.ReasonToRefuse(new JoinRules.Host(Version, _skipsLobby, _raidRunning), joiner);
 
     // The Host answers each joiner. A refused joiner closes the connection.
     private void HandleAuthentication(long peerId, byte[] data)
@@ -119,12 +151,11 @@ public partial class PartyConnection : Node
         if (Multiplayer.IsServer())
         {
             var joiner = JoinRules.Joiner.Read(data);
-            var reason = joiner is null
-                ? JoinRules.WrongVersion
-                : JoinRules.ReasonToRefuse(new JoinRules.Host(Version, _skipsLobby, _raidRunning), joiner);
-            authentication.SendAuth(id, new JoinRules.Answer(reason).ToBytes());
-            if (reason is null)
+            var answer = new JoinRules.Answer(joiner is null ? JoinRules.WrongVersion : ReasonToRefuse(joiner));
+            authentication.SendAuth(id, answer.ToBytes());
+            if (joiner is not null && answer.ReasonToRefuse is null)
             {
+                _joining[id] = joiner;
                 authentication.CompleteAuth(id);
             }
         }
@@ -140,6 +171,31 @@ public partial class PartyConnection : Node
                 Lose(answer.ReasonToRefuse);
             }
         }
+    }
+
+    // Godot lets a player in some time after the Host allowed it, and the Host may have started the Raid in between.
+    private void AskAgain(long playerId)
+    {
+        if (!_joining.TryGetValue(playerId, out var joiner))
+        {
+            return;
+        }
+
+        if (ReasonToRefuse(joiner) is { } reason)
+        {
+            RpcId(playerId, MethodName.Refuse, reason);
+            DirectConnection.ExpectToLeave(Multiplayer.MultiplayerPeer, (int)playerId);
+        }
+        else
+        {
+            StopJoining(playerId);
+        }
+    }
+
+    private void StopJoining(long playerId)
+    {
+        _joining.Remove(playerId);
+        BeginRaidUnlessSomeoneJoins();
     }
 
     private void Lose(string reason)
@@ -164,12 +220,16 @@ public partial class PartyConnection : Node
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Introduce(string name)
     {
-        if (Multiplayer.IsServer())
+        // Someone who is still joining was refused after all, and says their name before they know.
+        if (Multiplayer.IsServer() && !_joining.ContainsKey(Multiplayer.GetRemoteSenderId()))
         {
             _names.Add(Multiplayer.GetRemoteSenderId(), name);
             SendNames();
         }
     }
+
+    [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void Refuse(string reason) => Lose(reason);
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ShowNames(string[] names)

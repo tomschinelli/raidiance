@@ -57,6 +57,17 @@ public static class DirectConnection
         }
     }
 
+    /// <summary>
+    /// For the Host, about a player who must leave now. If that player does not answer, ENet gives up on them quickly.
+    /// </summary>
+    public static void ExpectToLeave(MultiplayerPeer peer, int playerId)
+    {
+        if (peer is ENetMultiplayerPeer enet)
+        {
+            GiveUpQuickly(enet.GetPeer(playerId));
+        }
+    }
+
     private static bool PortIsFree()
     {
         try
