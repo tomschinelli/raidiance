@@ -24,11 +24,11 @@ public partial class Stalker : Enemy, IHurtable
     // Three direct Shots of the Gun kill it.
     public const float MaxHealth = 3 * Gun.BurstHurtAtCentre;
 
-    // Brief, so that a flinch reads as a hit and not as another colour.
-    private const float FlinchSeconds = 0.12f;
+    // Brief, so that it reads as a hit and not as another colour.
+    private const float ShowHitSeconds = 0.12f;
     private const float DyingSeconds = 0.4f;
 
-    private static readonly Color Flinching = new(3, 3, 3);
+    private static readonly Color HitColour = new(3, 3, 3);
 
     [Export] private AudioStreamPlayer2D _circlingSound = null!;
     [Export] private AudioStreamPlayer2D _hitSound = null!;
@@ -36,7 +36,7 @@ public partial class Stalker : Enemy, IHurtable
 
     private float _fullVolume;
     private StalkerMind? _mind;
-    private Health? _health;
+    private Health _health = new(MaxHealth);
     private bool _isGone;
     private Vector2 _startingSpot;
     private string _state = "";
@@ -52,9 +52,9 @@ public partial class Stalker : Enemy, IHurtable
     /// What is left of its health according to the host, who tells everyone, those who join late included. It never
     /// goes up, and once it is gone the Stalker stays dead.
     /// </summary>
-    [Export] public float HealthLeft { get; private set; } = MaxHealth;
+    [Export] public float HealthLeft { get => _health.Current; private set => _health = new Health(value); }
 
-    public bool IsDead => HealthLeft <= 0;
+    public bool IsDead => _health.IsDead;
 
     /// <summary>Whether it circles a Raider according to the host, who tells everyone so that they hear it.</summary>
     [Export] public bool IsCircling { get; private set; }
@@ -83,7 +83,7 @@ public partial class Stalker : Enemy, IHurtable
 
     public override void Sense(NoiseMade noise) => _mind?.Sense(noise);
 
-    /// <summary>For the host only: steady Light takes health and drives it back, but neither staggers it nor makes it flinch.</summary>
+    /// <summary>For the host only: steady Light takes health and drives it back, but neither staggers it nor shows as a hit.</summary>
     public void Hurt(float amount) => Take(amount, shooter: null);
 
     /// <summary>For the host only: every Shot that hurts it staggers it, and its Raider becomes the one it goes for.</summary>
@@ -91,35 +91,33 @@ public partial class Stalker : Enemy, IHurtable
 
     private void Take(float amount, ICharacter? shooter)
     {
-        _health ??= new Health(MaxHealth);
         if (!_health.Hurt(amount))
         {
             return;
         }
 
-        HealthLeft = _health.Current;
         if (shooter is not null)
         {
-            MindOf().Stagger(shooter);
+            Mind.Stagger(shooter);
         }
 
-        if (_health.IsDead)
+        if (IsDead)
         {
             Rpc(MethodName.Die);
         }
         else if (shooter is not null)
         {
-            Rpc(MethodName.Flinch);
+            Rpc(MethodName.ShowHit);
         }
     }
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void Flinch()
+    private void ShowHit()
     {
         _hitSound.Play();
         var tween = CreateTween();
-        Figure.Modulate = Flinching;
-        tween.TweenProperty(Figure, "modulate", Colors.White, FlinchSeconds);
+        Figure.Modulate = HitColour;
+        tween.TweenProperty(Figure, "modulate", Colors.White, ShowHitSeconds);
     }
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -156,15 +154,14 @@ public partial class Stalker : Enemy, IHurtable
 
     protected override Intent Decide(LevelOverseer levelOverseer, IReadOnlyCollection<Raider> raiders, float seconds)
     {
-        var mind = MindOf();
-        var intent = mind.Decide(this, raiders, seconds);
-        IsCircling = mind.IsCircling;
-        _state = Describe(mind);
+        var intent = Mind.Decide(this, raiders, seconds);
+        IsCircling = Mind.IsCircling;
+        _state = Describe(Mind);
         return intent;
     }
 
     // Made when first needed, which only the host does, and where it started.
-    private StalkerMind MindOf() => _mind ??= new StalkerMind(
+    private StalkerMind Mind => _mind ??= new StalkerMind(
         Game.Of(this).LevelOverseer!, Game.Of(this).Paths!, startingSpot: _startingSpot, Random.Shared);
 
     private void SoundLikeCircling(float seconds)

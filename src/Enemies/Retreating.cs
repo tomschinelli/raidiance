@@ -22,7 +22,7 @@ public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
     public bool IsOver => _secondsLeft <= 0;
 
     /// <summary>Starts to retreat from whoever shot it, which may cut an earlier retreat short.</summary>
-    public void StartFrom(Vector2 self, Vector2 shooter)
+    public void StartAwayFrom(Vector2 shooter, Vector2 self)
     {
         var farEnough = self.DistanceTo(shooter) + Tiles.ToPixels(FurtherAwayInTiles);
         // Not past the shooter, unless that is the only way into the dark.

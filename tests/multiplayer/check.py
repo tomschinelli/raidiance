@@ -280,7 +280,7 @@ def problems_with_victim(reports):
 
 
 def problems_with_burning(reports):
-    """Steady Light takes a Stalker's health for everyone, but only a Shot makes one flinch."""
+    """Steady Light takes a Stalker's health for everyone, but only a Shot shows as a hit."""
     problems = []
     for part in PARTS:
         if part == "leaver":
@@ -288,8 +288,8 @@ def problems_with_burning(reports):
         seen = reports[part][-1]
         if not 0 < seen["burning_health"] < reports[part][0]["burning_health"]:
             problems.append(f"{part} did not see steady Light hurt the Stalker in it: {seen['burning_health']} health left")
-        if seen["flinched"] != ["Victim"]:
-            problems.append(f"{part} saw {seen['flinched']} flinch, not just the Stalker that Shots hit")
+        if seen["hits_shown"] != ["Victim"]:
+            problems.append(f"{part} saw {seen['hits_shown']} hit, not just the Stalker that Shots hit")
     return problems
 
 

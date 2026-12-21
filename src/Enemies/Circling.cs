@@ -42,10 +42,10 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     private const float SecondsBetweenLooks = 0.5f;
 
     private readonly OffLimits _light = new(levelOverseer.IsInLastingLight, Paths.ShunsLight);
-    private readonly OffLimits _hurtRadii = new(spot => levelOverseer.HurtAt(spot) > 0, lightCost: 1);
+    private readonly OffLimits _hurtRadii = OffLimits.HurtRadii(levelOverseer);
     private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
-    private readonly ClosingIn _closingIn = new(levelOverseer, paths);
-    private bool _isClosingIn;
+    private readonly GoingStraight _goingStraight = new(levelOverseer, paths);
+    private bool _isGoingStraight;
     // 1 or -1 for which way round.
     private int _side = random.Next(2) * 2 - 1;
     private Vector2? _walkedFrom;
@@ -78,7 +78,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
         _secondsUntilLook = 0;
         _walkedFrom = null;
         _leavingLight.Interrupt();
-        StopClosingIn();
+        StopGoingStraight();
     }
 
     private bool IsHeldUp(ICharacter self, float seconds)
@@ -98,8 +98,8 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     /// <summary>Nothing if it stands in Light without a way out.</summary>
     private Vector2? InTheDark(ICharacter self, ICharacter raider, float seconds)
     {
-        // A sliver of Shadow that it crosses while closing in is no place to stay.
-        var isLit = _light.Contains(self.Centre) || (_isClosingIn && paths.IsInOrNearLight(self.Centre));
+        // A sliver of Shadow that it crosses while going straight for them is no place to stay.
+        var isLit = _light.Contains(self.Centre) || (_isGoingStraight && paths.IsInOrNearLight(self.Centre));
         if (isLit && _approach is null)
         {
             // Somewhere it still sees the Raider, or it would come right back into the Light to look for them.
@@ -107,26 +107,26 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
         }
 
         _leavingLight.Interrupt();
-        StopClosingIn();
+        StopGoingStraight();
         return GoRound(new Round(self, raider, _light), seconds);
     }
 
     private Vector2 InTheOpen(ICharacter self, ICharacter raider, float seconds)
     {
-        if (_closingIn.Heading(self, raider, seconds) is { } towards)
+        if (_goingStraight.Heading(self, raider, seconds) is { } towards)
         {
-            _isClosingIn = IsChasing = true;
+            _isGoingStraight = IsChasing = true;
             return towards;
         }
 
-        StopClosingIn();
+        StopGoingStraight();
         return GoRound(new Round(self, raider, _hurtRadii), seconds);
     }
 
-    private void StopClosingIn()
+    private void StopGoingStraight()
     {
-        _isClosingIn = false;
-        _closingIn.Interrupt();
+        _isGoingStraight = false;
+        _goingStraight.Interrupt();
     }
 
     private Vector2 GoRound(Round round, float seconds)

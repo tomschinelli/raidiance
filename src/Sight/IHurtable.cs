@@ -12,24 +12,14 @@ public interface IHurtable
     /// <summary>For the host only: hurt by a Shot of this Raider, which Enemies may react to more than to Light.</summary>
     void HurtByShot(float amount, ICharacter shooter) => Hurt(amount);
 
-    /// <summary>
-    /// For the host only: hurts each one that has health by as much as the rules say, if at all.
-    /// Given the Raider who shot, it is by a Shot.
-    /// </summary>
-    static void HurtEach(IEnumerable<ICharacter> characters, Func<ICharacter, float> hurtTo, ICharacter? shooter = null)
+    /// <summary>Each one that has health and is hurt at all, with by how much the rules say.</summary>
+    static IEnumerable<(IHurtable Hurtable, float Amount)> HurtAmong(IEnumerable<ICharacter> characters, Func<ICharacter, float> hurtTo)
     {
         foreach (var character in characters)
         {
-            if (character is IHurtable hurtable && hurtTo(character) is > 0 and var hurt)
+            if (character is IHurtable hurtable && hurtTo(character) is > 0 and var amount)
             {
-                if (shooter is null)
-                {
-                    hurtable.Hurt(hurt);
-                }
-                else
-                {
-                    hurtable.HurtByShot(hurt, shooter);
-                }
+                yield return (hurtable, amount);
             }
         }
     }

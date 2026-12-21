@@ -9,13 +9,13 @@ namespace Raidiance.Enemies;
 /// it is right beside them. It keeps out of Hurt Radii, unless it stands in one with no way out: then it has
 /// nothing to lose.
 /// </summary>
-public sealed class ClosingIn(LevelOverseer levelOverseer, Paths paths)
+public sealed class GoingStraight(LevelOverseer levelOverseer, Paths paths)
 {
     // Between the centres, so that their bodies all but touch.
     private const float RightBesideInTiles = 1;
     private const float RaiderMovedInTiles = 1;
 
-    private readonly OffLimits _hurtRadii = new(spot => levelOverseer.HurtAt(spot) > 0, lightCost: 1);
+    private readonly OffLimits _hurtRadii = OffLimits.HurtRadii(levelOverseer);
     private Errand? _errand;
 
     /// <summary>The direction to walk in, zero right beside them, or nothing if they are out of reach. To be asked once every tick.</summary>

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using Raidiance.Levels;
+using Raidiance.Sight;
 
 namespace Raidiance.Enemies;
 
@@ -11,6 +12,9 @@ internal sealed class OffLimits(Predicate<Vector2> contains, float lightCost)
 {
     private const float OutsideTheEdgeInTiles = 0.5f;
     private const float StepInTiles = 0.25f;
+
+    /// <summary>The Hurt Radii, for one that does not mind Light that only reveals.</summary>
+    public static OffLimits HurtRadii(LevelOverseer levelOverseer) => new(spot => levelOverseer.HurtAt(spot) > 0, lightCost: 1);
 
     public float LightCost => lightCost;
 
