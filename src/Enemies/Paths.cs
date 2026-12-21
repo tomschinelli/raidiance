@@ -69,6 +69,12 @@ public sealed class Paths(ISurroundings surroundings)
     /// <summary>Whether one can walk there in a straight line without anything in the way.</summary>
     public bool IsOpen(Vector2 from, Vector2 to) => SpotsAlong(from, to).All(HasRoom);
 
+    /// <summary>
+    /// The same for a body of this radius that goes exactly along the line. <see cref="IsOpen"/> looks at the spots of
+    /// the grid beside it, and so finds no way through a narrow passage unless it runs right along its middle.
+    /// </summary>
+    public bool IsOpenForBody(Vector2 from, Vector2 to, float radius) => _ground.IsClear(from, to, radius);
+
     /// <summary>The best way there, or as close as one can get.</summary>
     /// <param name="lightCost">How many tiles in the dark are as good as one in Light.</param>
     /// <param name="mayEndHurt">Whether to go right there even in a Hurt Radius, instead of to the nearest spot outside.</param>

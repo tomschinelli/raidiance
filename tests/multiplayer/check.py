@@ -1,7 +1,7 @@
 """Plays a short scripted session with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
-Source, steady Light hurting a Stalker, one circling and Striking someone, one Sensing Shots and walking around what
+Source, steady Light hurting a Stalker and stopping a wind-up, one circling and Striking someone, one Sensing Shots and walking around what
 was moved into its way, and leaving.
 Fails on any wrong outcome and on any error an instance logs.
 """
@@ -159,6 +159,7 @@ def problems_in(players):
 
     problems += problems_with_shots(reports, ids)
     problems += problems_with_stalker(reports)
+    problems += problems_with_interrupted(reports)
     problems += problems_with_health(reports, ids)
     problems += problems_with_listener(reports["host"], ids["shooter"])
     problems += problems_with_victim(reports)
@@ -244,6 +245,23 @@ def problems_with_stalker(reports):
         growls = reports[part][-1]["growls"]
         if not growls or max(growls) > HEARD_WITHIN:
             problems.append(f"{part} did not hear the Stalker growl from where it is, but this far off: {growls}")
+    return problems
+
+
+def problems_with_interrupted(reports):
+    """Steady Light stops its wind-up, and then no one may go on hearing it growl."""
+    problems = []
+    if reports["host"][-1]["interrupted_state"] != "retreating":
+        problems.append(f"Light did not stop a Stalker as it wound up: {reports['host'][-1]['interrupted_state']}")
+        return problems
+    for part in PARTS:
+        if part == "leaver":
+            continue
+        seen = reports[part][-1]
+        if not seen["interrupted_growled"]:
+            problems.append(f"{part} did not hear the growl of the Stalker that Light stopped as it wound up")
+        if seen["interrupted_growled_to_the_end"]:
+            problems.append(f"{part} heard the Stalker growl on after Light had stopped its wind-up")
     return problems
 
 

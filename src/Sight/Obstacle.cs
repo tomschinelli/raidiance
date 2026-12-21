@@ -23,23 +23,29 @@ public sealed class Obstacle(Vector2[] corners, float radius, bool isInTheWay, b
     public bool CastsShadow => castsShadow;
 
     /// <summary>Whether a circle around this spot touches it.</summary>
-    public bool IsWithin(Vector2 spot, float distance)
+    public bool IsWithin(Vector2 spot, float distance) => IsWithin(spot, spot, distance);
+
+    /// <summary>Whether a circle that moves in a straight line from one spot to the other touches it on the way.</summary>
+    public bool IsWithin(Vector2 from, Vector2 to, float distance)
     {
-        if (spot.X < _topLeft.X - distance || spot.X > _bottomRight.X + distance
-            || spot.Y < _topLeft.Y - distance || spot.Y > _bottomRight.Y + distance)
+        if (Mathf.Max(from.X, to.X) < _topLeft.X - distance || Mathf.Min(from.X, to.X) > _bottomRight.X + distance
+            || Mathf.Max(from.Y, to.Y) < _topLeft.Y - distance || Mathf.Min(from.Y, to.Y) > _bottomRight.Y + distance)
         {
             return false;
         }
 
-        if (_corners.Length > 1 && Crosses(spot, spot))
+        if (_corners.Length > 1 && Crosses(from, to))
         {
             return true;
         }
 
         for (var number = 0; number < _corners.Length; number++)
         {
-            var (from, to) = Side(number);
-            if (DistanceToLine(spot, from, to) < distance + _radius)
+            // Two lines that do not cross are closest at an end of one of them.
+            var (start, end) = Side(number);
+            var closest = Mathf.Min(DistanceToLine(start, from, to),
+                Mathf.Min(DistanceToLine(from, start, end), DistanceToLine(to, start, end)));
+            if (closest < distance + _radius)
             {
                 return true;
             }

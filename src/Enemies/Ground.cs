@@ -69,11 +69,15 @@ internal sealed class Ground(ISurroundings surroundings)
     /// <summary>How strongly Light hurts there, as damage per second.</summary>
     public float HurtAt(Vector2I spot) => LightAt(spot).Hurt;
 
-    private bool HasRoomAt(Vector2 place)
+    private bool HasRoomAt(Vector2 place) => IsClear(place, place, Tiles.ToPixels(RoomInTiles));
+
+    /// <summary>Whether a circle can move in a straight line from one spot to the other without touching anything.</summary>
+    public bool IsClear(Vector2 from, Vector2 to, float radius)
     {
-        foreach (var obstacle in _obstacles)
+        // By number, because an enumerator would be garbage.
+        for (var number = 0; number < _obstacles.Count; number++)
         {
-            if (obstacle.IsInTheWay && obstacle.IsWithin(place, Tiles.ToPixels(RoomInTiles)))
+            if (_obstacles[number].IsInTheWay && _obstacles[number].IsWithin(from, to, radius))
             {
                 return false;
             }

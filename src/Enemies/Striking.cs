@@ -24,8 +24,10 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
     private const float ReachInTiles = 6;
     // Past where the Raider stood, to catch one who only backs off, but still close enough to Sense them after a miss.
     private const float PastThemInTiles = 1.5f;
-    // Between the centres. A little more than where their bodies stop each other, which are 28 pixels wide.
+    // Between the centres. A little more than where their bodies stop each other, which have a radius of 14 pixels each.
     private const float TouchesWithinInTiles = 0.94f;
+    // Half a pixel less than its body, or it would never lunge along a wall that it touches.
+    private const float NeedsRoomInPixels = 13.5f;
     // Off by more than this from where the lunge should have got it, something stopped it. Others who push it apart
     // from them do less.
     private const float StoppedTilesPerSecond = 4;
@@ -43,7 +45,7 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
     public bool IsLunging => !IsWindingUp && _lungePixelsLeft > 0;
 
     /// <summary>Whether it is on its way to where it can wind up.</summary>
-    public bool IsClosingIn { get; private set; }
+    public bool IsApproaching { get; private set; }
 
     /// <summary>The Raider whom its lunge hit in this very tick.</summary>
     public ICharacter? Struck { get; private set; }
@@ -58,9 +60,13 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
         _windUpSecondsLeft = 0;
         _lungePixelsLeft = 0;
         _shouldBeAt = null;
-        IsClosingIn = false;
+        IsApproaching = false;
         turns.Release(this);
     }
+
+    /// <summary>Whether it could lunge at them from where it is, if nothing is in the way.</summary>
+    public static bool IsWithinReach(ICharacter self, ICharacter raider) =>
+        self.Centre.DistanceTo(raider.Centre) <= Tiles.ToPixels(ReachInTiles);
 
     /// <summary>To be called every tick in which it is close enough to a Raider to look for an opening.</summary>
     public void Wait(ICharacter self, ICharacter raider, float seconds)
@@ -73,9 +79,9 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
     /// Once it has waited long enough, the direction to walk in to come within reach, or zero as it starts to wind up.
     /// Nothing if it is not time yet or there is no straight way to them outside of Hurt Radii.
     /// </summary>
-    public Vector2? CloseIn(ICharacter self, ICharacter raider)
+    public Vector2? Approach(ICharacter self, ICharacter raider)
     {
-        IsClosingIn = false;
+        IsApproaching = false;
         // It keeps circling until the one who attacks them is done.
         if (_secondsToWait > 0 || turns.IsTakenFromBy(raider, this))
         {
@@ -84,7 +90,7 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
 
         var (from, to) = (self.Centre, raider.Centre);
         // Right up to their body and no further, as there may be no room for its own beside a wall they stand at.
-        var isOpen = paths.IsOpen(from, to.MoveToward(from, Tiles.ToPixels(TouchesWithinInTiles)));
+        var isOpen = paths.IsOpenForBody(from, to.MoveToward(from, Tiles.ToPixels(TouchesWithinInTiles)), NeedsRoomInPixels);
         if (!isOpen || _hurtRadii.IsOnTheWay(from, to.MoveToward(from, Tiles.ToPixels(ReachInTiles))))
         {
             _secondsToWait = SecondsBetweenTries;
@@ -92,13 +98,13 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
         }
 
         _direction = from.DirectionTo(to);
-        if (from.DistanceTo(to) > Tiles.ToPixels(ReachInTiles))
+        if (!IsWithinReach(self, raider))
         {
-            IsClosingIn = true;
+            IsApproaching = true;
             return _direction;
         }
 
-        turns.TryTake(raider, this);
+        turns.Take(raider, this);
         _windUpSecondsLeft = WindUpSeconds;
         _lungePixelsLeft = from.DistanceTo(to) + Tiles.ToPixels(PastThemInTiles);
         return Vector2.Zero;

@@ -36,11 +36,7 @@ public class StalkerTurnsTests
     [Fact]
     public void A_Stalker_that_is_interrupted_frees_the_turn_for_the_others()
     {
-        var pack = Pack(new StrikeTurns());
-        while (!pack[0].Mind.IsWindingUp)
-        {
-            Step(pack.Take(1).ToList());
-        }
+        var pack = PackWhoseFirstWindsUp();
 
         pack[0].Mind.Stagger(_raider);
 
@@ -51,11 +47,7 @@ public class StalkerTurnsTests
     [Fact]
     public void A_Stalker_that_is_gone_frees_the_turn_for_the_others()
     {
-        var pack = Pack(new StrikeTurns());
-        while (!pack[0].Mind.IsWindingUp)
-        {
-            Step(pack.Take(1).ToList());
-        }
+        var pack = PackWhoseFirstWindsUp();
 
         pack[0].Mind.Leave();
 
@@ -75,10 +67,22 @@ public class StalkerTurnsTests
         {
             var at = Vector2.Right.Rotated(index * Mathf.Tau / 3) * Tiles.ToPixels(3);
             var mind = new StalkerMind(
-                new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: at, new Random(index + 1), turns: turns);
+                new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: at, new Random(index + 1), turns);
             return new Member(mind, new TestCharacter { Centre = at, FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees, IsLightAverse = true });
         }),
     ];
+
+    /// <summary>The others have not moved yet, so that it has the turn.</summary>
+    private List<Member> PackWhoseFirstWindsUp()
+    {
+        var pack = Pack(new StrikeTurns());
+        while (!pack[0].Mind.IsWindingUp)
+        {
+            Step([pack[0]]);
+        }
+
+        return pack;
+    }
 
     /// <summary>Who is winding up or lunging, after each tick.</summary>
     private List<List<Member>> Watch(List<Member> pack, float seconds)
