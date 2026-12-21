@@ -31,11 +31,22 @@ public partial class PartyConnection : Node
     // Only the Host has them: whoever it allowed to join, until Godot lets them in or they are gone.
     private readonly Dictionary<long, JoinRules.Joiner> _joining = [];
     private bool _raidWaitsForJoining;
+    private PortOpening? _portOpening;
+    private PortOpening? _portClosing;
+
+    // Quitting waits this long for the router to close the port, and then gives up.
+    private static readonly TimeSpan MostWaitingForRouter = TimeSpan.FromSeconds(3);
 
     /// <summary>The Host started the Raid. The number is how many Raiders the Party has at that moment.</summary>
     public event Action<int>? RaidStarted;
 
     public event Action? NamesChanged;
+
+    /// <summary>The router answered the request of <see cref="OpenRouter"/>. It comes on the main thread.</summary>
+    public event Action<RouterAnswer>? RouterAnswered;
+
+    /// <summary>The router of the Host. Tests use a fake one, so that no check changes the real router.</summary>
+    public IRouter Router { get; set; } = new UpnpRouter();
 
     /// <summary>The connection failed or ended for this reason, without the player leaving.</summary>
     public event Action<string>? ConnectionLost;
@@ -66,6 +77,34 @@ public partial class PartyConnection : Node
         Multiplayer.PeerDisconnected += ForgetName;
         Multiplayer.PeerDisconnected += StopJoining;
         authentication.PeerAuthenticationFailed += StopJoining;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_portOpening?.TakeAnswer() is { } answer)
+        {
+            RouterAnswered?.Invoke(answer);
+        }
+    }
+
+    /// <summary>Quitting closes the port too, also when the window closes and no one leaves the Lobby.</summary>
+    public override void _ExitTree()
+    {
+        Leave();
+        _portClosing?.WaitUntilClosed(MostWaitingForRouter);
+    }
+
+    /// <summary>
+    /// For the Host. Asks the router to open the port for friends on the internet. The answer comes with
+    /// <see cref="RouterAnswered"/>. The port stays open until the Host leaves or quits, also when the Raid starts.
+    /// </summary>
+    public void OpenRouter()
+    {
+        if (_portOpening is null && Multiplayer.IsServer())
+        {
+            _portOpening = new PortOpening(Router, DirectConnection.UdpPort);
+            _portOpening.Start();
+        }
     }
 
     /// <param name="ownName">The name of the player.</param>
@@ -103,6 +142,12 @@ public partial class PartyConnection : Node
 
     public void Leave()
     {
+        if (_portOpening is not null)
+        {
+            _portOpening.Stop();
+            _portClosing = _portOpening;
+            _portOpening = null;
+        }
         _raidWaitsForJoining = false;
         _joining.Clear();
 

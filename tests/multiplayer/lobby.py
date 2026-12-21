@@ -118,6 +118,11 @@ def problems_in(players):
         expect(all(bool(report["own_address"]) == is_host for report in lobby),
                f"{part} should {'' if is_host else 'not '}see a local address")
 
+        expect(any(report["router_question"] for report in lobby) == is_host,
+               f"{part} should {'' if is_host else 'not '}be asked about the router")
+        if is_host:
+            expect(not lobby[-1]["router_question"], "the host is still asked about the router after answering no")
+
         if part == "lobby_leaver":
             expect(not raid, "whoever left the Lobby still got into the Raid")
             expect(last["screen"] == "MainMenu", "whoever left the Lobby is not back in the menu")
