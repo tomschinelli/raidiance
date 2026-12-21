@@ -9,9 +9,9 @@ using Raidiance.Weapons;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Wanders in the Darkness, chases and circles the Raiders it notices, Searches where it lost track of them or
-/// Sensed a noise and retreats when Light hurts it, as its <see cref="StalkerMind"/> decides. Nothing shows in Darkness, so its sound is all
-/// that warns of it there.
+/// Wanders in the Darkness, chases, circles and Strikes the Raiders it notices, Searches where it lost track of them or
+/// Sensed a noise and retreats when Light hurts it, as its <see cref="StalkerMind"/> decides. Nothing shows in Darkness,
+/// so its sound is all that warns of it there.
 /// </summary>
 public partial class Stalker : Enemy, IHurtable
 {
@@ -31,6 +31,7 @@ public partial class Stalker : Enemy, IHurtable
     private static readonly Color HitColour = new(3, 3, 3);
 
     [Export] private AudioStreamPlayer2D _circlingSound = null!;
+    [Export] private AudioStreamPlayer2D _growlSound = null!;
     [Export] private AudioStreamPlayer2D _hitSound = null!;
     [Export] private AudioStreamPlayer2D _deathSound = null!;
 
@@ -67,7 +68,7 @@ public partial class Stalker : Enemy, IHurtable
         _startingSpot = Centre;
         _fullVolume = _circlingSound.VolumeLinear;
         _circlingSound.MaxDistance = Tiles.ToPixels(HeardWithinInTiles);
-        _hitSound.MaxDistance = _deathSound.MaxDistance = Tiles.ToPixels(HeardWithinInTiles);
+        _growlSound.MaxDistance = _hitSound.MaxDistance = _deathSound.MaxDistance = Tiles.ToPixels(HeardWithinInTiles);
     }
 
     public override void _Process(double delta)
@@ -116,11 +117,17 @@ public partial class Stalker : Enemy, IHurtable
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ShowHit()
     {
+        // It no longer means a lunge, which every Shot that hurts it stops.
+        _growlSound.Stop();
         _hitSound.Play();
         var tween = CreateTween();
         Figure.Modulate = HitColour;
         tween.TweenProperty(Figure, "modulate", Colors.White, ShowHitSeconds);
     }
+
+    /// <summary>The only warning of a Strike in Darkness, so everyone hears it at once and from where it is.</summary>
+    [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void Growl() => _growlSound.Play();
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Die()
@@ -150,14 +157,26 @@ public partial class Stalker : Enemy, IHurtable
         SetPhysicsProcess(false);
         IsCircling = false;
         _circlingSound.Stop();
+        _growlSound.Stop();
         // Someone who joined late never sees it die.
         Figure.Hide();
     }
 
     protected override Intent Decide(LevelOverseer levelOverseer, IReadOnlyCollection<Raider> raiders, float seconds)
     {
+        var wasWindingUp = Mind.IsWindingUp;
         var intent = Mind.Decide(this, raiders, seconds);
         IsCircling = Mind.IsCircling;
+        if (Mind.IsWindingUp && !wasWindingUp)
+        {
+            Rpc(MethodName.Growl);
+        }
+
+        if (Mind.Struck is Raider struck)
+        {
+            struck.TakeStrike();
+        }
+
         _state = Describe(Mind);
         return intent;
     }
@@ -196,6 +215,9 @@ public partial class Stalker : Enemy, IHurtable
     {
         { IsStaggered: true } => "staggered",
         { IsRetreating: true } => "retreating",
+        { IsWindingUp: true } => "winding up",
+        { IsLunging: true } => "lunging",
+        { IsClosingIn: true, Noticed: { } raider } => $"closing in on {NameOf(raider)}",
         { Noticed: { } raider } => $"{(mind.IsCircling ? "circling" : "chasing")} {NameOf(raider)}",
         { Sighting: not null } => "Searching",
         _ => "wandering",

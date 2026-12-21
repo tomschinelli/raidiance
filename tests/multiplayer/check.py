@@ -1,8 +1,8 @@
 """Plays a short scripted session with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
-Source, steady Light hurting a Stalker, one circling someone, one Sensing Shots and walking around what was moved
-into its way, and leaving.
+Source, steady Light hurting a Stalker, one circling and Striking someone, one Sensing Shots and walking around what
+was moved into its way, and leaving.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -215,16 +215,18 @@ def problems_with_shots(reports, ids):
 
 
 def problems_with_stalker(reports):
-    """It must circle a Raider from outside the Light, and be seen and heard in the same place by everyone."""
+    """It must circle Raiders from outside the Light and Strike them, and be seen and heard in the same place by everyone."""
     problems = []
     decided = reports["host"][-1]
-    if not decided["stalker_state"].startswith("circling "):
-        problems.append(f"the Stalker noticed no one: {decided['stalker_state']}")
+    circling = [report for report in reports["host"] if report["stalker_state"].startswith("circling ")]
+    if not circling:
+        problems.append(f"the Stalker circled no one: {decided['stalker_state']}")
         return problems
+    if all("struck 0 times" in rules for report in reports["host"] for rules in report["raider_rules"]):
+        problems.append("the Stalker struck no one, or the debug view does not show it")
     if math.dist(decided["stalker"], STALKER_AT) < 50:
         problems.append("the Stalker did not leave its starting spot for the Raider it noticed")
-    later = [report for report in reports["host"] if report["since_complete"] > REACHES_DARKNESS_WITHIN]
-    if any("exposed" in report["stalker_rules"] for report in later):
+    if any("exposed" in report["stalker_rules"] for report in circling if report["since_complete"] > REACHES_DARKNESS_WITHIN):
         problems.append("the Stalker went into the Light while circling")
 
     for part in PARTS:
@@ -237,6 +239,9 @@ def problems_with_stalker(reports):
         heard = [report for report in reports[part] if report["stalker_heard_at"]]
         if not heard or math.dist(heard[-1]["stalker_heard_at"], heard[-1]["stalker"]) > HEARD_WITHIN:
             problems.append(f"{part} did not hear the Stalker circle from where it is")
+        growls = reports[part][-1]["growls"]
+        if not growls or max(growls) > HEARD_WITHIN:
+            problems.append(f"{part} did not hear the Stalker growl from where it is, but this far off: {growls}")
     return problems
 
 

@@ -48,6 +48,9 @@ public partial class Raider : CharacterBody2D, ICharacter
 
     public bool IsLightAverse => false;
 
+    /// <summary>How often an Enemy has struck it, for the debug view. Only the host's knows.</summary>
+    public int StrikesTaken { get; private set; }
+
     /// <summary>Which of the <see cref="RaiderColours"/> it wears.</summary>
     public int ColourNumber { get; private set; }
 
@@ -66,6 +69,9 @@ public partial class Raider : CharacterBody2D, ICharacter
         ColourNumber = colourNumber;
         _controls = new RaiderControls(playerId);
     }
+
+    /// <summary>For the host only: an Enemy's Strike hit it.</summary>
+    public void TakeStrike() => StrikesTaken++;
 
     public override void _Ready()
     {

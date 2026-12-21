@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" path="res://sounds/stalker_hit.wav" id="4"]
 [ext_resource type="AudioStream" path="res://sounds/stalker_death.wav" id="5"]
 [ext_resource type="Script" path="res://src/Enemies/HealthCircle.cs" id="6"]
+[ext_resource type="AudioStream" path="res://sounds/growl.wav" id="7"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 14.0
@@ -24,12 +25,13 @@ properties/3/path = NodePath(".:HealthLeft")
 properties/3/spawn = true
 properties/3/replication_mode = 1
 
-[node name="Stalker" type="CharacterBody2D" node_paths=PackedStringArray("_circlingSound", "_hitSound", "_deathSound", "_figure")]
+[node name="Stalker" type="CharacterBody2D" node_paths=PackedStringArray("_circlingSound", "_growlSound", "_hitSound", "_deathSound", "_figure")]
 collision_layer = 48
 collision_mask = 3
 motion_mode = 1
 script = ExtResource("1")
 _circlingSound = NodePath("Figure/CirclingSound")
+_growlSound = NodePath("Figure/GrowlSound")
 _hitSound = NodePath("Figure/HitSound")
 _deathSound = NodePath("Figure/DeathSound")
 _figure = NodePath("Figure")
@@ -53,6 +55,10 @@ polygon = PackedVector2Array(15, 0, 9, 5, 3, 4, 3, -4, 9, -5)
 [node name="CirclingSound" type="AudioStreamPlayer2D" parent="Figure"]
 stream = ExtResource("3")
 volume_db = -8.0
+panning_strength = 2.0
+
+[node name="GrowlSound" type="AudioStreamPlayer2D" parent="Figure"]
+stream = ExtResource("7")
 panning_strength = 2.0
 
 [node name="HitSound" type="AudioStreamPlayer2D" parent="Figure"]

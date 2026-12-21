@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using Raidiance.Enemies;
 using Raidiance.Levels;
+using Raidiance.Raiders;
 
 namespace Raidiance.Sight;
 
@@ -59,7 +60,13 @@ public partial class LevelOverseerView : CanvasLayer
             $"sees {(seen.Length > 0 ? string.Join(", ", seen) : "no one")}",
             $"hurt {LevelOverseer.HurtTo(character):0.0}",
         ];
-        return string.Join('\n', character is Enemy enemy ? [.. lines, enemy.State, .. DescribeSighting(enemy)] : lines);
+        string[] own = character switch
+        {
+            Enemy enemy => [enemy.State, .. DescribeSighting(enemy)],
+            Raider raider => [$"struck {raider.StrikesTaken} times"],
+            _ => [],
+        };
+        return string.Join('\n', [.. lines, .. own]);
     }
 
     private static string[] DescribeSighting(Enemy enemy) =>
