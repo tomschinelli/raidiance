@@ -5,7 +5,7 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// How an Enemy looks for whoever made a Sighting: it goes there, through Light rather than a long way around, and
+/// How an Enemy looks for whoever it made a Sighting of: it goes there, through Light rather than a long way around, and
 /// then for a while from one dark spot around it to the next. Held up on its way, or where the Sighting is out of
 /// reach, it looks around where it got to instead.
 /// </summary>

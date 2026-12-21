@@ -57,11 +57,11 @@ The single enemy that guards a Level and must be defeated to complete it. Like E
 _Avoid_: Final enemy, guardian
 
 **Enemy**:
-Any hostile creature in a Level other than the Boss. Enemies are light-averse: they shun Light and never make it. They walk around it where they can and cross it to Search or when there is no other way, but walk around a Hurt Radius even then. The brief Light of a Shot does not turn them back.
+Any hostile creature in a Level other than the Boss. Enemies are light-averse: they shun Light and never make it, but can still cross it at the cost of being hurt.
 _Avoid_: Mob, monster, minion, creep
 
 **Stalker**:
-A kind of Enemy that circles a Raider at the edge of the Light and lunges in to Strike when it finds an opening.
+A kind of Enemy that circles a Raider at the edge of the Light and lunges in to Strike when it finds an opening. It crosses Light only to Search or when there is no other way, ignores the brief Light of Shots, and enters a Hurt Radius only to finish a lunge.
 _Avoid_: Lurker, hunter
 
 **Strike**:
@@ -131,7 +131,7 @@ What a Stalker does once it is close to the Raider it noticed: it goes round the
 _Avoid_: Orbit, stalk, strafe
 
 **Sighting**:
-A short-lived memory of the spot where someone was last seen while exposed, or last Sensed; it shows only that spot, not where they went next, and fades after a few seconds.
+A short-lived memory of the spot where someone was last seen while exposed, or last Sensed; it shows only that spot, not where they went next. An Enemy keeps it until it has Searched there, sees or Senses someone again, or Senses a new noise.
 _Avoid_: Last known position, ping, marker
 
 **Search**:
