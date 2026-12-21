@@ -74,6 +74,8 @@ Issues live in GitHub Issues (`tomschinelli/raidiance`) via the `gh` CLI; every 
 
 **Judge whether Sonnet fits whenever a ticket gets `ready-for-agent`**, and label it `model:sonnet` if so. Implementers of labelled tickets run on Sonnet, all others on Opus. The signs and the fallback are under **Model for a ticket** in `docs/agents/issue-tracker.md`.
 
+**Every `/retro` of a session that implemented tickets also checks their size**, with the measurement and the report format in `docs/agents/retro-ticket-size.md`.
+
 ### Triage labels
 
 Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
