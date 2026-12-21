@@ -8,7 +8,6 @@ namespace Raidiance.Tests;
 /// <summary>Where a Stalker walks, with a body that slides along whatever is in its way as it does in the game.</summary>
 public class StalkerPathTests
 {
-    private const float Tick = 1 / 60f;
     private const float BodyRadius = 14;
 
     private readonly TestSurroundings _surroundings = new();
@@ -377,7 +376,7 @@ public class StalkerPathTests
         Assert.InRange(spots.Min(spot => spot.DistanceTo(At(x, y))), 0, BodyRadius);
 
     private void AssertIsBackHome() =>
-        Assert.InRange(_stalker.Centre.Length(), 0, Tiles.ToPixels(Wandering.RadiusInTiles));
+        Assert.InRange(_stalker.Centre.Length(), 0, Tiles.ToPixels(DarkSpots.WithinInTiles));
 
     private void AssertCirclesCloseTo(TestCharacter raider) =>
         Assert.InRange(_stalker.Centre.DistanceTo(raider.Centre), Tiles.ToPixels(2), Tiles.ToPixels(3.5f));
@@ -390,15 +389,9 @@ public class StalkerPathTests
 
     private List<Vector2> Walk(float seconds, params ICharacter[] raiders)
     {
-        List<Vector2> spots = [];
-        for (var tick = 0; tick < Mathf.RoundToInt(seconds / Tick); tick++)
-        {
-            var intent = _mind.Decide(_stalker, raiders, Tick);
-            _stalker = _stalker with { Centre = Slide(_stalker.Centre, intent.Velocity * Tick), Aim = intent.Aim };
-            spots.Add(_stalker.Centre);
-        }
-
-        return spots;
+        var walked = _mind.Walk(_stalker, seconds, raiders, Slide);
+        _stalker = walked.LastOrDefault(_stalker);
+        return [.. walked.Select(stalker => stalker.Centre)];
     }
 
     private Vector2 Slide(Vector2 start, Vector2 step)

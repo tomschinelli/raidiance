@@ -44,8 +44,11 @@ public sealed class Paths(ISurroundings surroundings)
     /// <summary>Notices what was moved or switched since the last time. A few times a second is enough.</summary>
     public void Refresh() => _ground.Refresh();
 
-    /// <summary>Whether lasting Light reaches the spot, or gets so close that it is best to keep off.</summary>
-    public bool IsLit(Vector2 spot) => _ground.IsLit(Ground.Nearest(spot));
+    /// <summary>
+    /// Whether lasting Light reaches the spot, or gets so close that it is best to keep off. For Light alone, without
+    /// that margin, there is <see cref="LevelOverseer.IsInLastingLight"/>.
+    /// </summary>
+    public bool IsInOrNearLight(Vector2 spot) => _ground.IsLit(Ground.Nearest(spot));
 
     public bool HasRoom(Vector2 spot) => _ground.HasRoom(Ground.Nearest(spot));
 
@@ -105,13 +108,13 @@ public sealed class Paths(ISurroundings surroundings)
             return nearest;
         }
 
+        // The nearest where they can, but not on the other side of a wall.
         var steps = Enumerable.Range(-StandInWithinSpots, 2 * StandInWithinSpots + 1).ToArray();
         return (from x in steps
                 from y in steps
                 let spot = nearest + new Vector2I(x, y)
                 orderby to.DistanceSquaredTo(Ground.Centre(spot))
                 select (Vector2I?)spot)
-            // Not one on the other side of a wall.
             .FirstOrDefault(spot => IsFine(spot!.Value) && !surroundings.IsLineOfSightBlocked(to, Ground.Centre(spot.Value)))
             ?? nearest;
     }
@@ -219,10 +222,10 @@ public sealed class Paths(ISurroundings surroundings)
         for (var from = 0; from < places.Count - 1;)
         {
             var to = from + 1;
-            var isLit = IsLit(places[from]) && IsLit(places[to]);
+            var isLit = IsInOrNearLight(places[from]) && IsInOrNearLight(places[to]);
             while (to + 1 < places.Count
                 && to + 1 - from <= MostSpotsInALine
-                && IsLit(places[to + 1]) == isLit
+                && IsInOrNearLight(places[to + 1]) == isLit
                 && IsAsGood(places[from], places[to + 1], isLit))
             {
                 to++;
