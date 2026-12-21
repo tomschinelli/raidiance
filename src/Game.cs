@@ -12,11 +12,17 @@ public partial class Game : Node
 {
     [Export] private RaiderSpawner _raiders = null!;
 
+    /// <summary>Whether Stalkers attack a Raider one at a time rather than all at once. Only to change by trying it out.</summary>
+    [Export] private bool _stalkersTakeTurns = true;
+
     /// <summary>Only the host has it, because only the host runs the rules.</summary>
     public LevelOverseer? LevelOverseer { get; private set; }
 
     /// <summary>Only the host has them, and all Enemies share them.</summary>
     public Paths? Paths { get; private set; }
+
+    /// <summary>Only the host has it; it decides who may attack which Raider.</summary>
+    public StrikeTurns? StrikeTurns { get; private set; }
 
     /// <summary>The Game that this node is part of.</summary>
     public static Game Of(Node node)
@@ -74,6 +80,7 @@ public partial class Game : Node
         var surroundings = new LevelSurroundings(this);
         LevelOverseer = new LevelOverseer(surroundings);
         Paths = new Paths(surroundings);
+        StrikeTurns = new StrikeTurns(_stalkersTakeTurns);
         _raiders.SpawnPartyAsItJoins();
         AddChild(new SteadyHurt { Name = nameof(SteadyHurt), LevelOverseer = LevelOverseer });
 

@@ -16,7 +16,7 @@ namespace Raidiance.Enemies;
 /// </summary>
 /// <param name="strikes">Whether it Strikes; without that one can watch it circle for as long as one likes.</param>
 public sealed class StalkerMind(
-    LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random, bool strikes = true)
+    LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random, bool strikes = true, StrikeTurns? turns = null)
 {
     public const float FieldOfViewInDegrees = 120;
 
@@ -36,7 +36,7 @@ public sealed class StalkerMind(
     private readonly Wandering _wandering = new(levelOverseer, paths, startingSpot, random);
     private readonly Circling _circling = new(levelOverseer, paths, random);
     private readonly Retreating _retreating = new(levelOverseer, paths);
-    private readonly Striking _striking = new(levelOverseer, paths, random);
+    private readonly Striking _striking = new(levelOverseer, paths, random, turns ?? new StrikeTurns(isOneAtATime: false));
     private Searching? _searching;
     private float _secondsUntilRefresh;
     private float _secondsOfTheOther;
@@ -89,6 +89,9 @@ public sealed class StalkerMind(
         _unnoticedShooter = shooter;
         _searching = SearchAt(shooter.Centre);
     }
+
+    /// <summary>It is dead or gone, and must not hold anyone up.</summary>
+    public void Leave() => _striking.Interrupt();
 
     public Intent Decide(ICharacter self, IReadOnlyCollection<ICharacter> raiders, float seconds)
     {
