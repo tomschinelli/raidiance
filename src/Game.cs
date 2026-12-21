@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using Raidiance.Connecting;
 using Raidiance.Levels;
@@ -24,7 +25,7 @@ public partial class Game : Node
             }
         }
 
-        throw new System.InvalidOperationException($"{node.GetPath()} is not part of a Game");
+        throw new InvalidOperationException($"{node.GetPath()} is not part of a Game");
     }
 
     public override void _Ready()
@@ -44,6 +45,16 @@ public partial class Game : Node
                 QuitWith(reason);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Collects garbage now, because if that happens a moment later, while Godot shuts down, it lets go of textures
+    /// too late for Godot to free them, which it then logs as an error.
+    /// </summary>
+    public override void _ExitTree()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
     }
 
     private void Host()
