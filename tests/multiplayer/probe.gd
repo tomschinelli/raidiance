@@ -152,6 +152,18 @@ func listener() -> Node:
 	return game.get_node("TestRoom/Stalkers/SouthEast")
 
 
+# Where its circling sounds from, or nothing while it is silent.
+func heard_at(enemy: Node) -> Array:
+	var sound: AudioStreamPlayer2D = enemy.get_node("Figure/CirclingSound")
+	return [sound.global_position.x, sound.global_position.y] if sound.playing else []
+
+
+# What the debug view says, which only the host has.
+func rules_on(enemy: Node) -> Array:
+	var view: Node = game.get_node_or_null("LevelOverseerView")
+	return Array(view.Describe(enemy).split("\n")) if view else []
+
+
 func dummy() -> Node:
 	return game.get_node("TestRoom/Dummies/InFront")
 
@@ -171,8 +183,11 @@ func report(raiders: Array[Node]) -> void:
 		"stalker": [stalker().position.x, stalker().position.y],
 		"stalker_aim": stalker().Aim,
 		"stalker_state": stalker().State,
+		"stalker_heard_at": heard_at(stalker()),
+		"stalker_rules": rules_on(stalker()),
 		"listener": [listener().position.x, listener().position.y],
 		"listener_state": listener().State,
+		"listener_heard_at": heard_at(listener()),
 		"switchable_on": switchable().IsOn,
 		"prompt": prompt(),
 	}))

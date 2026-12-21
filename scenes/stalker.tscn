@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/Enemies/Stalker.cs" id="1"]
 [ext_resource type="Material" path="res://src/Sight/character.tres" id="2"]
+[ext_resource type="AudioStream" path="res://sounds/circling.wav" id="3"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 14.0
@@ -13,12 +14,16 @@ properties/0/replication_mode = 1
 properties/1/path = NodePath(".:Aim")
 properties/1/spawn = true
 properties/1/replication_mode = 1
+properties/2/path = NodePath(".:IsCircling")
+properties/2/spawn = true
+properties/2/replication_mode = 1
 
-[node name="Stalker" type="CharacterBody2D" node_paths=PackedStringArray("_figure")]
+[node name="Stalker" type="CharacterBody2D" node_paths=PackedStringArray("_circlingSound", "_figure")]
 collision_layer = 48
 collision_mask = 3
 motion_mode = 1
 script = ExtResource("1")
+_circlingSound = NodePath("Figure/CirclingSound")
 _figure = NodePath("Figure")
 
 [node name="Collision" type="CollisionShape2D" parent="."]
@@ -36,6 +41,11 @@ polygon = PackedVector2Array(15, 0, 6, 7, -4, 13, -12, 9, -8, 0, -12, -9, -4, -1
 use_parent_material = true
 color = Color(0.72, 0.62, 0.8, 1)
 polygon = PackedVector2Array(15, 0, 9, 5, 3, 4, 3, -4, 9, -5)
+
+[node name="CirclingSound" type="AudioStreamPlayer2D" parent="Figure"]
+stream = ExtResource("3")
+volume_db = -8.0
+panning_strength = 2.0
 
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
 replication_interval = 0.016

@@ -15,7 +15,10 @@ public sealed class LevelOverseer(ISurroundings surroundings)
 
     /// <summary>Whether it is in front of the viewer with nothing in the way, be it lit or not.</summary>
     public bool IsInLineOfSight(ICharacter viewer, Vector2 spot) =>
-        IsInFieldOfView(viewer, spot) && !surroundings.IsLineOfSightBlocked(viewer.Centre, spot);
+        IsInFieldOfView(viewer, spot) && IsClear(viewer.Centre, spot);
+
+    /// <summary>Whether nothing that blocks Line of Sight is between the two, whoever looks.</summary>
+    public bool IsClear(Vector2 from, Vector2 to) => !surroundings.IsLineOfSightBlocked(from, to);
 
     /// <summary>Only someone who is both exposed and in the viewer's Line of Sight is seen.</summary>
     public bool Sees(ICharacter viewer, ICharacter other) =>
@@ -45,7 +48,7 @@ public sealed class LevelOverseer(ISurroundings surroundings)
     /// <summary>Whether it Senses someone just by how close they are, wherever it looks and lit or not. Walls block it.</summary>
     public bool SensesNearby(ICharacter listener, ICharacter other, float withinTiles) =>
         listener.Centre.DistanceTo(other.Centre) <= Tiles.ToPixels(withinTiles)
-        && !surroundings.IsLineOfSightBlocked(listener.Centre, other.Centre);
+        && IsClear(listener.Centre, other.Centre);
 
     private static bool IsInFieldOfView(ICharacter viewer, Vector2 spot)
     {
