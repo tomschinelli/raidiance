@@ -1,7 +1,7 @@
 """Plays a short scripted session with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
-Source, a Stalker noticing someone and leaving.
+Source, a Stalker noticing someone, one Sensing Shots and leaving.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -38,6 +38,9 @@ LEAST_SHOTS = 5
 # In pixels, and the same as in the probe.
 STALKER_AT = (640, 100)
 RAIDER_WIDTH = 28
+LISTENER_AT = (1000, 640)
+# As far as a Stalker wanders from its starting spot, and a bit.
+WANDERS_WITHIN = 4 * 32 + 5
 
 ERROR_CONTEXT_LINES = 12
 
@@ -134,6 +137,7 @@ def problems_in(players):
 
     problems += problems_with_shots(reports, ids)
     problems += problems_with_stalker(reports)
+    problems += problems_with_listener(reports["host"])
 
     for part in PARTS:
         if part != "leaver":
@@ -206,6 +210,21 @@ def problems_with_stalker(reports):
         seen = reports[part][-1]
         if math.dist(seen["stalker"], decided["stalker"]) > 1 or abs(seen["stalker_aim"] - decided["stalker_aim"]) > 0.01:
             problems.append(f"{part} saw the Stalker elsewhere than the host decided")
+    return problems
+
+
+def problems_with_listener(reports):
+    """Walls hide everyone from it, so only the Shots can draw it away from where it wanders."""
+    problems = []
+    before = [report for report in reports if not report["shots"] and report["since_complete"] < 0]
+    # Until the host's first physics tick, it has not decided anything yet.
+    if any(report["listener_state"] not in ("", "wandering") for report in before):
+        problems.append("the Stalker behind the wall knew of someone before any Shot")
+    if not any(report["listener_state"] == "going to a Sighting" for report in reports):
+        problems.append("the Stalker behind the wall did not Sense the Shots")
+    furthest = max(math.dist(report["listener"], LISTENER_AT) for report in reports)
+    if furthest <= WANDERS_WITHIN:
+        problems.append(f"the Stalker behind the wall did not go to the Shots, only {furthest:.0f} px from its spot")
     return problems
 
 

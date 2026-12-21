@@ -78,6 +78,9 @@ STALKER_POSES = [
     stalker_pose("Stalker in Darkness faces a lit Raider", (640, 420), (860, 640, 225), notices=True, shows=False),
     stalker_pose("Stalker has its back to a lit Raider", (640, 420), (860, 640, 45), notices=False, shows=False),
     stalker_pose("lit Stalker faces a Raider in Darkness", (860, 640), (640, 420, 45), notices=False, shows=True),
+    stalker_pose("Stalker has a Raider in Darkness close behind it", (860, 640), (920, 640, RIGHT), notices=True, shows=False),
+    stalker_pose("lit Stalker has its back to a lit Raider", (440, 420), (600, 420, RIGHT), notices=False, shows=True),
+    stalker_pose("lit Stalker has a lit Raider close behind it", (440, 420), (500, 420, RIGHT), notices=True, shows=True),
     stalker_pose("lit Stalker faces a lit Raider", (440, 420), (600, 420, LEFT), notices=True, shows=True),
 ]
 
@@ -238,7 +241,7 @@ def problems_with_stalker(logs):
         problems.append(f"a Raider who walks into the Stalker should touch it, but is {gap:.1f} px away")
 
     for wanted, report in zip(STALKER_POSES, reports):
-        if report["state"] != ("noticed 1" if wanted["notices"] else "wandering"):
+        if (report["state"] == "noticed 1") != wanted["notices"]:
             problems.append(f"the Stalker is {report['state']}: {wanted['name']}")
         if report["state"] not in report["rules"]:
             problems.append(f"the debug view does not show the Stalker's state: {wanted['name']}")

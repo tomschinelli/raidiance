@@ -58,6 +58,155 @@ public class StalkerMindTests
         Assert.Null(_mind.Noticed);
     }
 
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    public void A_Raider_in_Darkness_behind_it_is_noticed_only_within_2_to_3_Raider_widths(
+        float raiderWidthsAway, bool noticed)
+    {
+        var raider = RaiderAt(raiderWidthsAway * RaiderWidth / Tiles.PixelsPerTile);
+
+        _mind.Decide(StalkerFacing(degrees: 180), [raider], Tick);
+
+        Assert.Equal(noticed, _mind.Noticed is not null);
+    }
+
+    [Fact]
+    public void A_Raider_walking_up_behind_it_in_Light_goes_unnoticed_until_it_Senses_them()
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 20 });
+        var stalker = StalkerFacing(degrees: 180);
+
+        var noticedAt = Enumerable.Range(0, 100).Select(step => 10 - step * 0.1f).First(tilesAway =>
+        {
+            _mind.Decide(stalker, [RaiderAt(tilesAway)], seconds: 0);
+            return _mind.Noticed is not null;
+        });
+
+        Assert.InRange(Tiles.ToPixels(noticedAt) / RaiderWidth, 2, 3);
+    }
+
+    [Fact]
+    public void It_notices_the_nearest_Raider_it_sees_or_Senses()
+    {
+        var seen = LitRaiderAt(tilesAway: 5);
+        var sensed = RaiderAt(tilesAway: -2);
+
+        _mind.Decide(StalkerFacing(degrees: 0), [seen, sensed], Tick);
+
+        Assert.Same(sensed, _mind.Noticed);
+    }
+
+    [Fact]
+    public void It_keeps_its_Raider_when_another_comes_nearer()
+    {
+        var kept = LitRaiderAt(tilesAway: 10);
+        _mind.Decide(StalkerFacing(degrees: 0), [kept], Tick);
+
+        _mind.Decide(StalkerFacing(degrees: 0), [LitRaiderAt(tilesAway: 5), kept], Tick);
+
+        Assert.Same(kept, _mind.Noticed);
+    }
+
+    [Fact]
+    public void Once_it_loses_track_of_its_Raider_it_notices_the_nearest_other()
+    {
+        _mind.Decide(StalkerFacing(degrees: 0), [LitRaiderAt(tilesAway: 10)], Tick);
+        var hidden = RaiderAt(tilesAway: 20);
+        var nearest = LitRaiderAt(tilesAway: 12);
+
+        _mind.Decide(StalkerFacing(degrees: 0), [hidden, LitRaiderAt(tilesAway: 15), nearest], Tick);
+
+        Assert.Same(nearest, _mind.Noticed);
+    }
+
+    [Fact]
+    public void It_forgets_a_Raider_who_left_the_Raid()
+    {
+        _mind.Decide(StalkerFacing(degrees: 0), [LitRaiderAt(tilesAway: 10)], Tick);
+
+        _mind.Decide(StalkerFacing(degrees: 0), [], Tick);
+
+        Assert.Null(_mind.Noticed);
+    }
+
+    [Fact]
+    public void A_Raider_standing_still_in_Darkness_is_noticed_only_after_firing_a_Shot()
+    {
+        var raider = RaiderAt(tilesAway: 12);
+        var stalker = After(seconds: 10, StalkerFacing(degrees: 0), raider);
+        Assert.Null(_mind.Noticed);
+
+        _mind.Sense(ShotFiredBy(raider));
+        After(seconds: 4, stalker, raider);
+
+        Assert.Same(raider, _mind.Noticed);
+    }
+
+    [Fact]
+    public void It_goes_to_where_it_Sensed_a_noise_last()
+    {
+        _mind.Sense(ShotFiredBy(RaiderAt(tilesAway: -12)));
+        var stalker = After(seconds: 0.5f, StalkerFacing(degrees: 0));
+
+        _mind.Sense(ShotFiredBy(RaiderAt(tilesAway: 12)));
+
+        Assert.Contains(SpotsWithin(seconds: 4, stalker), spot => spot.DistanceTo(RaiderAt(tilesAway: 12).Centre) < RaiderWidth);
+    }
+
+    [Fact]
+    public void Finding_no_one_where_the_noise_was_it_goes_back_to_wander()
+    {
+        _mind.Sense(ShotFiredBy(RaiderAt(tilesAway: 12)));
+
+        var stalker = After(seconds: 15, StalkerFacing(degrees: 0));
+
+        Assert.Null(_mind.Sighting);
+        Assert.InRange(stalker.Centre.Length(), 0, Tiles.ToPixels(Wandering.RadiusInTiles));
+    }
+
+    [Fact]
+    public void Held_up_on_its_way_to_a_noise_it_gives_up()
+    {
+        _mind.Sense(ShotFiredBy(RaiderAt(tilesAway: 12)));
+
+        for (var tick = 0; tick < 60; tick++)
+        {
+            _mind.Decide(StalkerFacing(degrees: 0), [], Tick);
+        }
+
+        Assert.Null(_mind.Sighting);
+    }
+
+    [Fact]
+    public void A_Shot_does_not_draw_it_away_from_the_Raider_it_noticed()
+    {
+        var noticed = LitRaiderAt(tilesAway: 10);
+        var stalker = After(Tick, StalkerFacing(degrees: 0), noticed);
+
+        _mind.Sense(ShotFiredBy(RaiderAt(tilesAway: -12)));
+        stalker = After(seconds: 1, stalker, noticed);
+
+        Assert.Same(noticed, _mind.Noticed);
+        Assert.True(stalker.Centre.X > 0);
+    }
+
+    [Fact]
+    public void A_shooter_it_sees_only_by_the_Light_of_their_Shot_still_draws_it_to_that_spot()
+    {
+        var shooter = RaiderAt(tilesAway: 12);
+        var flash = new TestLight { Centre = shooter.Centre, ReachInTiles = 1 };
+        _surroundings.Add(flash);
+        _mind.Sense(ShotFiredBy(shooter));
+        var stalker = After(seconds: 0.3f, StalkerFacing(degrees: 0), shooter);
+        Assert.Same(shooter, _mind.Noticed);
+
+        _surroundings.Remove(flash);
+        After(seconds: 4, stalker, shooter);
+
+        Assert.Same(shooter, _mind.Noticed);
+    }
+
     [Fact]
     public void It_turns_to_the_Raider_it_noticed()
     {
@@ -173,6 +322,8 @@ public class StalkerMindTests
     };
 
     private static TestCharacter RaiderAt(float tilesAway) => new() { Centre = new Vector2(Tiles.ToPixels(tilesAway), 0) };
+
+    private static NoiseMade ShotFiredBy(ICharacter raider) => new(raider.Centre, LoudnessInTiles: 50);
 
     private TestCharacter LitRaiderAt(float tilesAway)
     {

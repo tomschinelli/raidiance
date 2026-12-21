@@ -11,6 +11,8 @@ const DUMMY_AT := Vector2(840, 344)
 const SWITCHABLE_AT := Vector2(720, 384)
 # Above where everyone starts in Light, looking down at them from out of their way.
 const STALKER_AT := Vector2(640, 100)
+# Behind the wall in the dark, where it can only Sense the Shots; the same as in check.py.
+const LISTENER_AT := Vector2(1000, 640)
 const LEAVE_AT := 4.0
 const HOST_LEAVES_AT := 8.0
 const GIVE_UP_AFTER := 40.0
@@ -30,15 +32,15 @@ var switched := false
 
 func _ready() -> void:
 	game = load("res://scenes/game.tscn").instantiate()
-	place_only_stalker()
+	place_stalkers()
 	play_in_own_screen()
 	dummy().position = DUMMY_AT
 	switchable().position = SWITCHABLE_AT
 
 
 # Before the game starts, because a Stalker looks and wanders from where it is placed.
-func place_only_stalker() -> void:
-	game.get_node("TestRoom/Stalkers/SouthEast").free()
+func place_stalkers() -> void:
+	listener().position = LISTENER_AT
 	stalker().position = STALKER_AT
 	stalker().rotation = PI / 2
 
@@ -142,6 +144,10 @@ func stalker() -> Node:
 	return game.get_node("TestRoom/Stalkers/NorthWest")
 
 
+func listener() -> Node:
+	return game.get_node("TestRoom/Stalkers/SouthEast")
+
+
 func dummy() -> Node:
 	return game.get_node("TestRoom/Dummies/InFront")
 
@@ -161,6 +167,8 @@ func report(raiders: Array[Node]) -> void:
 		"stalker": [stalker().position.x, stalker().position.y],
 		"stalker_aim": stalker().Aim,
 		"stalker_state": stalker().State,
+		"listener": [listener().position.x, listener().position.y],
+		"listener_state": listener().State,
 		"switchable_on": switchable().IsOn,
 		"prompt": prompt(),
 	}))
