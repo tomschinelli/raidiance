@@ -57,11 +57,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
         var intent = Decide(levelOverseer, [.. Characters().OfType<Raider>()], (float)delta);
         Aim = intent.Aim;
         Velocity = intent.Velocity + PushFromOthers(levelOverseer, intent.Velocity, (float)delta);
-        // Standing still, it would be nudged along by whoever walks into it.
-        if (!Velocity.IsZeroApprox())
-        {
-            MoveAndSlide();
-        }
+        this.SlideUnlessStill();
     }
 
     public override void _Process(double delta)

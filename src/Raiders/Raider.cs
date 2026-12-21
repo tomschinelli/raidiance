@@ -97,12 +97,7 @@ public partial class Raider : CharacterBody2D, ICharacter
         if (Multiplayer.IsServer())
         {
             Velocity = _controls.Velocity;
-            // Standing still, it would be nudged along by whoever walks into it.
-            if (!Velocity.IsZeroApprox())
-            {
-                MoveAndSlide();
-            }
-
+            this.SlideUnlessStill();
             Aim = _controls.Aim;
             _weapon.Hold(_controls.TriggerHeld, (float)delta);
         }
