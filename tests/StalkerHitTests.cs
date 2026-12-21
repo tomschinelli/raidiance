@@ -230,6 +230,61 @@ public class StalkerHitTests
         Assert.Contains(after, stalker => TilesBetween(stalker, raider) < 3);
     }
 
+    [Fact]
+    public void A_body_in_the_way_of_its_retreat_makes_it_take_another_way_out_of_the_Light()
+    {
+        _surroundings.Add(new TestLight { ReachInTiles = 5, HurtRadiusInTiles = 3, HurtPerSecondAtCentre = 1 });
+        var raider = LitRaiderAt(tilesAway: 12);
+        var stalker = Stalker() with { Centre = new Vector2(Tiles.ToPixels(-1), 0) };
+
+        var walked = _mind.Walk(stalker, 3, [raider], BlockedByBodyAt(x: -2.5f, y: 0));
+
+        AssertGotOutOfTheLight(walked, hurtRadius: 3, reach: 5);
+    }
+
+    [Fact]
+    public void A_body_in_the_only_way_into_the_dark_does_not_send_it_back_through_the_Hurt_Radius()
+    {
+        AddCorridorClosedAt(x: 8);
+        _surroundings.Add(new TestLight { ReachInTiles = 7, HurtRadiusInTiles = 3, HurtPerSecondAtCentre = 1 });
+        var raider = LitRaiderAt(tilesAway: 7);
+        var stalker = Stalker() with { Centre = new Vector2(Tiles.ToPixels(-1), 0) };
+
+        var blocked = _mind.Walk(stalker, 4, [raider], BlockedByBodyAt(x: -5, y: 0));
+        Assert.True(_mind.IsRetreating);
+        Assert.All(blocked, step => Assert.True(step.Centre.X <= stalker.Centre.X));
+
+        var free = _mind.Walk(blocked[^1], 2, [raider]);
+        AssertGotOutOfTheLight(free, hurtRadius: 3, reach: 7);
+    }
+
+    private static void AssertGotOutOfTheLight(List<TestCharacter> walked, float hurtRadius, float reach)
+    {
+        float[] tilesOut = [.. walked.Select(stalker => stalker.Centre.Length() / Tiles.PixelsPerTile)];
+        Assert.DoesNotContain(tilesOut.SkipWhile(tiles => tiles < hurtRadius), tiles => tiles < hurtRadius);
+        Assert.Contains(tilesOut, tiles => tiles > reach);
+    }
+
+    /// <summary>Too narrow for two to pass each other in, and open only at the far left.</summary>
+    private void AddCorridorClosedAt(float x)
+    {
+        _surroundings.AddBox(x: -30, y: -1.6f, width: 30 + x, height: 1);
+        _surroundings.AddBox(x: -30, y: 0.6f, width: 30 + x, height: 1);
+        _surroundings.AddBox(x, y: -2, width: 1, height: 4);
+    }
+
+    /// <summary>Something that its paths know nothing of, as a Raider is, slides it off or stops it.</summary>
+    private static Func<Vector2, Vector2, Vector2> BlockedByBodyAt(float x, float y)
+    {
+        const float Touching = 28;
+        var body = new Vector2(Tiles.ToPixels(x), Tiles.ToPixels(y));
+        return (from, step) =>
+        {
+            var to = from + step;
+            return to.DistanceTo(body) < Touching ? body + body.DirectionTo(to) * Touching : to;
+        };
+    }
+
     /// <summary>Whom it has noticed after each tick.</summary>
     private List<ICharacter?> NoticedWhileWalking(float seconds, params ICharacter[] raiders)
     {
