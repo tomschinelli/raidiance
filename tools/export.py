@@ -3,7 +3,8 @@
     python tools/export.py
 
 The build carries a version made from the date and hash of the last commit, and from what has changed since. The menu
-shows it, and the Host refuses anyone with another one. Each export replaces the one before.
+shows it, and the Host refuses anyone with another one. A release gives its own with --version instead.
+Each export replaces the one before.
 Needs Godot on the PATH with its .NET export templates, and the .NET SDK.
 """
 
@@ -120,7 +121,9 @@ def replace_last_build():
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--version", help="such as 1.0.3; default: made from the last commit")
+    arguments = parser.parse_args()
     # Godot's output may hold characters that a Windows console cannot show.
     sys.stdout.reconfigure(errors="replace")
     try:
@@ -128,7 +131,7 @@ def main():
             raise Problem("This runs only on Windows")
         godot = find_godot()
         check_templates(godot)
-        version = find_version()
+        version = arguments.version or find_version()
         export(godot, version)
         try_out()
         replace_last_build()

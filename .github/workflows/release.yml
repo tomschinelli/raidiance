@@ -1,0 +1,88 @@
+name: Release
+
+# Started by hand: Actions > Release > Run workflow, or `gh workflow run release.yml`.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  windows:
+    # tools/export.py tries the build out, which only Windows can.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      # Has to match the version of Godot.NET.Sdk in raidiance.csproj.
+      GODOT_VERSION: 4.8-stable
+      GODOT_SHA256: b541d52f0da14d4e568d1bea2a60f3d3d35fd3598d9ccf18c831ba5b276dadf6
+      TEMPLATES_SHA256: f2c760514f465d963bd50a213e3f13c8eac1dd225cd2ed1985f854e80ff79cfd
+    steps:
+      # A squash or rebase would leave the tag of another branch outside main, where the next release misses it.
+      - name: Release only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Releases are made only from main, not from $GITHUB_REF_NAME"
+          exit 1
+      - uses: actions/checkout@v5
+      - id: next
+        name: Find the version
+        uses: mathieudutour/github-tag-action@v7.0.0
+        with:
+          github_token: ${{ github.token }}
+          default_bump: false
+          # The tag comes with the release, so that a failed build leaves none behind.
+          dry_run: true
+      - name: Stop if there is nothing to release
+        if: steps.next.outputs.new_version == ''
+        run: |
+          echo "::error::Nothing to release: no commit since the last tag calls for a new version"
+          exit 1
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - id: godot
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/AppData/Roaming/Godot/export_templates
+          key: godot-windows-${{ env.GODOT_VERSION }}
+      - name: Download Godot and its export template
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          from="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_mono"
+          curl --fail --location --silent --show-error --output godot.zip "${from}_win64.zip"
+          curl --fail --location --silent --show-error --output templates.zip "${from}_export_templates.tpz"
+          sha256sum --check <<< "$GODOT_SHA256  godot.zip"
+          sha256sum --check <<< "$TEMPLATES_SHA256  templates.zip"
+          7z x godot.zip -o"$HOME/godot"
+          # Only the one that the export needs, because all of them take gigabytes.
+          7z e templates.zip -o"$HOME/AppData/Roaming/Godot/export_templates/${GODOT_VERSION/-/.}.mono" \
+            templates/windows_release_x86_64.exe
+      # A copy next to the original, because Godot looks for its GodotSharp folder there.
+      - name: Put Godot on the PATH
+        run: |
+          folder="$HOME/godot/Godot_v${GODOT_VERSION}_mono_win64"
+          cp "$folder/Godot_v${GODOT_VERSION}_mono_win64.exe" "$folder/godot.exe"
+          cygpath --windows "$folder" >> "$GITHUB_PATH"
+      - run: python tools/export.py --version "$VERSION"
+        env:
+          VERSION: ${{ steps.next.outputs.new_version }}
+      # Creates the tag too, and only once the zip is there.
+      - name: Publish the release
+        run: |
+          zip="raidiance-v$VERSION-windows.zip"
+          (cd builds && 7z a "../$zip" raidiance)
+          gh release create "v$VERSION" "$zip" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+        env:
+          VERSION: ${{ steps.next.outputs.new_version }}
+          GH_TOKEN: ${{ github.token }}
