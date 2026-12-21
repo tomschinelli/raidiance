@@ -69,6 +69,9 @@ func act(seen: Dictionary) -> void:
 		"MainMenu":
 			menu_visits += 1
 			use_menu()
+		# The check never lets a game ask the real router: the host answers no.
+		"Lobby" when seen.router_question:
+			press("RouterQuestion/Buttons/No")
 		"Lobby" when part == "lobby_leaver" and saw_everyone:
 			press("Leave")
 		"Lobby" when part == "lobby_host" and saw_everyone and seen.names.size() == everyone - 1 and FileAccess.file_exists(OS.get_environment("PROBE_ANSWERED_FILE")):
@@ -131,7 +134,7 @@ func look() -> Dictionary:
 	var seen := {
 		"screen": screen.name,
 		"name": "", "address": "", "version": "", "message": "", "waited": -1.0,
-		"names": [], "may_start": false, "own_address": "",
+		"names": [], "may_start": false, "router_question": false, "own_address": "",
 		"raiders": 0, "party_size": 0, "overlap": false,
 	}
 	match str(screen.name):
@@ -148,6 +151,7 @@ func look() -> Dictionary:
 		"Lobby":
 			seen.names = Array(rows().get_node("List/Names").text.split("\n", false))
 			seen.may_start = rows().get_node("Start").is_visible_in_tree()
+			seen.router_question = rows().get_node("RouterQuestion").is_visible_in_tree()
 			var own_address: Label = rows().get_node("ForHost/Address")
 			seen.own_address = own_address.text if own_address.is_visible_in_tree() else ""
 		"Game":

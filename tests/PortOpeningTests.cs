@@ -1,0 +1,182 @@
+using Raidiance.Connecting;
+
+namespace Raidiance.Tests;
+
+public class PortOpeningTests
+{
+    [Fact]
+    public void The_answer_of_the_router_arrives_once_it_has_come()
+    {
+        var router = new FakeRouter(new RouterAnswer(IsOpen: true, "203.0.113.5", null));
+        var opening = new PortOpening(router, 7000);
+
+        opening.Start();
+        router.OpenCalled.Wait();
+
+        var answer = WaitForAnswer(opening);
+        Assert.True(answer.IsOpen);
+        Assert.Equal("203.0.113.5", answer.InternetAddress);
+        Assert.Null(opening.TakeAnswer());
+    }
+
+    [Fact]
+    public void The_port_closes_when_hosting_stops()
+    {
+        var router = new FakeRouter(new RouterAnswer(true, null, null));
+        var opening = new PortOpening(router, 7000);
+        opening.Start();
+        WaitForAnswer(opening);
+
+        opening.Stop();
+
+        Assert.True(opening.WaitUntilClosed(TimeSpan.FromSeconds(5)));
+        Assert.Equal([7000], router.Closed);
+    }
+
+    [Fact]
+    public void A_port_that_the_router_did_not_open_is_not_closed()
+    {
+        var router = new FakeRouter(new RouterAnswer(false, null, "No router answered"));
+        var opening = new PortOpening(router, 7000);
+        opening.Start();
+        Assert.Equal("No router answered", WaitForAnswer(opening).Problem);
+
+        opening.Stop();
+
+        Assert.True(opening.WaitUntilClosed(TimeSpan.FromSeconds(5)));
+        Assert.Empty(router.Closed);
+    }
+
+    [Fact]
+    public void Stopping_while_the_router_is_still_opening_closes_the_port_when_it_opens()
+    {
+        var router = new FakeRouter(new RouterAnswer(true, null, null)) { HoldsOpen = true };
+        var opening = new PortOpening(router, 7000);
+        opening.Start();
+        router.OpenCalled.Wait();
+
+        opening.Stop();
+        Assert.Empty(router.Closed);
+        router.LetOpenFinish.Set();
+
+        Assert.True(opening.WaitUntilClosed(TimeSpan.FromSeconds(5)));
+        Assert.Equal([7000], router.Closed);
+    }
+
+    [Fact]
+    public void An_answer_that_comes_after_stopping_is_dropped()
+    {
+        var router = new FakeRouter(new RouterAnswer(true, null, null)) { HoldsOpen = true };
+        var opening = new PortOpening(router, 7000);
+        opening.Start();
+        router.OpenCalled.Wait();
+        opening.Stop();
+        router.LetOpenFinish.Set();
+        opening.WaitUntilClosed(TimeSpan.FromSeconds(5));
+
+        Assert.Null(opening.TakeAnswer());
+    }
+
+    [Fact]
+    public void Waiting_for_a_slow_router_ends_at_the_limit()
+    {
+        var router = new FakeRouter(new RouterAnswer(true, null, null)) { HoldsOpen = true };
+        var opening = new PortOpening(router, 7000);
+        opening.Start();
+        router.OpenCalled.Wait();
+        opening.Stop();
+
+        Assert.False(opening.WaitUntilClosed(TimeSpan.FromMilliseconds(50)));
+        router.LetOpenFinish.Set();
+    }
+
+    [Fact]
+    public void A_router_that_throws_gives_a_problem_and_not_a_crash()
+    {
+        var router = new FakeRouter(new RouterAnswer(true, null, null)) { Throws = true };
+        var opening = new PortOpening(router, 7000);
+
+        opening.Start();
+
+        Assert.False(WaitForAnswer(opening).IsOpen);
+    }
+
+    [Fact]
+    public void Stopping_without_a_start_does_nothing()
+    {
+        var opening = new PortOpening(new FakeRouter(new RouterAnswer(true, null, null)), 7000);
+        opening.Stop();
+        Assert.True(opening.WaitUntilClosed(TimeSpan.FromMilliseconds(50)));
+    }
+
+    [Fact]
+    public void The_guide_names_the_port_and_the_address_of_this_PC()
+    {
+        var guide = RouterGuide.For(7000, "192.168.1.20");
+
+        Assert.Contains("UDP port 7000", guide);
+        Assert.Contains("192.168.1.20", guide);
+        Assert.Contains("firewall", guide);
+    }
+
+    [Fact]
+    public void The_guide_still_helps_on_a_PC_without_a_network()
+    {
+        Assert.Contains("UDP port 7000", RouterGuide.For(7000, null));
+    }
+
+    private static RouterAnswer WaitForAnswer(PortOpening opening)
+    {
+        var until = DateTime.UtcNow.AddSeconds(5);
+        while (DateTime.UtcNow < until)
+        {
+            if (opening.TakeAnswer() is { } answer)
+            {
+                return answer;
+            }
+
+            Thread.Sleep(5);
+        }
+
+        throw new TimeoutException("no answer");
+    }
+
+    private sealed class FakeRouter(RouterAnswer answer) : IRouter
+    {
+        private readonly List<int> _closed = [];
+
+        public bool HoldsOpen { get; init; }
+        public bool Throws { get; init; }
+        public ManualResetEventSlim OpenCalled { get; } = new();
+        public ManualResetEventSlim LetOpenFinish { get; } = new();
+        public IReadOnlyList<int> Closed
+        {
+            get
+            {
+                lock (_closed)
+                {
+                    return [.. _closed];
+                }
+            }
+        }
+
+        public RouterAnswer Open(int port)
+        {
+            OpenCalled.Set();
+            if (HoldsOpen)
+            {
+                LetOpenFinish.Wait();
+            }
+
+            return Throws ? throw new InvalidOperationException("broken") : answer;
+        }
+
+        public void Close(int port)
+        {
+            lock (_closed)
+            {
+                _closed.Add(port);
+            }
+        }
+    }
+}

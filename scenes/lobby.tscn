@@ -2,12 +2,16 @@
 
 [ext_resource type="Script" path="res://src/Menus/Lobby.cs" id="1"]
 
-[node name="Lobby" type="CanvasLayer" node_paths=PackedStringArray("_names", "_forHost", "_address", "_copy", "_start", "_waiting", "_leave")]
+[node name="Lobby" type="CanvasLayer" node_paths=PackedStringArray("_names", "_forHost", "_address", "_copy", "_routerQuestion", "_routerYes", "_routerNo", "_routerStatus", "_start", "_waiting", "_leave")]
 script = ExtResource("1")
 _names = NodePath("Middle/Rows/List/Names")
 _forHost = NodePath("Middle/Rows/ForHost")
 _address = NodePath("Middle/Rows/ForHost/Address")
 _copy = NodePath("Middle/Rows/ForHost/Copy")
+_routerQuestion = NodePath("Middle/Rows/RouterQuestion")
+_routerYes = NodePath("Middle/Rows/RouterQuestion/Buttons/Yes")
+_routerNo = NodePath("Middle/Rows/RouterQuestion/Buttons/No")
+_routerStatus = NodePath("Middle/Rows/RouterStatus")
 _start = NodePath("Middle/Rows/Start")
 _waiting = NodePath("Middle/Rows/Waiting")
 _leave = NodePath("Middle/Rows/Leave")
@@ -37,6 +41,27 @@ size_flags_horizontal = 3
 [node name="Copy" type="Button" parent="Middle/Rows/ForHost"]
 custom_minimum_size = Vector2(80, 0)
 text = "Copy"
+
+[node name="RouterQuestion" type="VBoxContainer" parent="Middle/Rows"]
+
+[node name="Ask" type="Label" parent="Middle/Rows/RouterQuestion"]
+custom_minimum_size = Vector2(400, 0)
+text = "Open your router so friends can join over the internet?"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Middle/Rows/RouterQuestion"]
+
+[node name="Yes" type="Button" parent="Middle/Rows/RouterQuestion/Buttons"]
+custom_minimum_size = Vector2(80, 0)
+text = "Yes"
+
+[node name="No" type="Button" parent="Middle/Rows/RouterQuestion/Buttons"]
+custom_minimum_size = Vector2(80, 0)
+text = "No"
+
+[node name="RouterStatus" type="Label" parent="Middle/Rows"]
+custom_minimum_size = Vector2(400, 0)
+autowrap_mode = 3
 
 [node name="List" type="ScrollContainer" parent="Middle/Rows"]
 custom_minimum_size = Vector2(0, 240)
