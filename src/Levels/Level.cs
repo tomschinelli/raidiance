@@ -3,7 +3,12 @@ using Raidiance.Sight;
 
 namespace Raidiance.Levels;
 
-/// <summary>Dark apart from its Twilight, which only shows while playing so that the editor stays bright.</summary>
+/// <summary>
+/// The root node of a Level. It makes the Level dark and sets the color of its Twilight.
+/// </summary>
+/// <remarks>
+/// The Twilight shows only when the game runs. Thus, the Level stays bright in the editor.
+/// </remarks>
 public partial class Level : Node2D
 {
     [Export] public Color Twilight { get; private set; } = Look.DefaultTwilight;

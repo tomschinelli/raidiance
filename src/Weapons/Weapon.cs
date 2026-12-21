@@ -3,9 +3,12 @@ using Godot;
 namespace Raidiance.Weapons;
 
 /// <summary>
-/// What a Raider attacks with. Each kind decides for itself how it fires, what limits it and how it sounds;
-/// the Raider only tells it, on the host, whether the trigger is held.
+/// The base class of all Weapons. A Raider uses a Weapon to attack with Light.
 /// </summary>
+/// <remarks>
+/// The <see cref="Raiders.Raider"/> only tells the Weapon if the player holds the trigger. Each type of Weapon, such as
+/// <see cref="Gun"/>, decides how it fires, what limits it and how it sounds.
+/// </remarks>
 public abstract partial class Weapon : Node2D
 {
     /// <summary>For everyone, whenever it fires, so that the Raider can show it.</summary>

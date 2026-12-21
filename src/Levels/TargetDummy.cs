@@ -6,9 +6,11 @@ using Raidiance.Sight;
 namespace Raidiance.Levels;
 
 /// <summary>
-/// Stands in for an Enemy to shoot at: light-averse, but it never moves or dies. It shows everyone the damage
-/// it takes, and when it Senses a noise.
+/// A target to test Weapons and Light. Light hurts it like an Enemy, but it does not move and does not die.
 /// </summary>
+/// <remarks>
+/// It shows the damage that it gets to all players. It also shows when it Senses a noise.
+/// </remarks>
 public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
 {
     private const float ShowSensedSeconds = 0.5f;

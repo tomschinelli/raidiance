@@ -5,7 +5,13 @@ using Raidiance.Levels;
 
 namespace Raidiance.Enemies;
 
-/// <summary>Enemies do not block each other, but those who come too close drift apart again.</summary>
+/// <summary>
+/// Keeps Enemies apart. Enemies can walk through each other, but this class pushes them away from each other when they
+/// are too near.
+/// </summary>
+/// <remarks>
+/// <see cref="Enemy"/> adds this push to its movement in each tick.
+/// </remarks>
 public static class Crowding
 {
     // Between the centres, so a little more than touching.

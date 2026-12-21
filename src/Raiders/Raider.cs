@@ -6,9 +6,15 @@ using Raidiance.Weapons;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// The host moves the body and sends its position and aim to everyone. What a player sees is the
-/// figure, which may differ a little from the body.
+/// The character of a player. This class connects all parts of a Raider: movement, aim, Weapon, Health, camera and
+/// display.
 /// </summary>
+/// <remarks>
+/// <para>Each player sends their input to the Host. The Host moves the body and sends the position and the aim to all
+/// players. The figure is the part that the players see. Its position can be a small distance from the body.</para>
+/// <para>Some parts are only for the player at this computer, such as <see cref="Crosshair"/>, <see cref="HealthHud"/>,
+/// <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
+/// </remarks>
 public partial class Raider : CharacterBody2D, ICharacter
 {
     private static readonly StringName Standing = "legs_stand";

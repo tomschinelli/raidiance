@@ -5,7 +5,13 @@ using Raidiance.Levels;
 
 namespace Raidiance.Raiders;
 
-/// <summary>Gives every player in the Party a Raider, for as long as they are connected.</summary>
+/// <summary>
+/// Makes a Raider for each player who connects, and removes it when the player disconnects.
+/// </summary>
+/// <remarks>
+/// It also finds a free spot near the start and a color for the new <see cref="Raider"/>. Only the Host does this.
+/// Godot then makes the same Raider on the other computers.
+/// </remarks>
 public partial class RaiderSpawner : MultiplayerSpawner
 {
     private const float SpotSpacingInTiles = 1.25f;

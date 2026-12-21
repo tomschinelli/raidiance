@@ -5,9 +5,14 @@ using Godot;
 namespace Raidiance.Levels;
 
 /// <summary>
-/// One of Godot's groups, which remembers its members until one comes or goes. Godot makes a new list with a
-/// finalizer each time it is asked, and enough of those make the garbage collector stop the game for several frames.
+/// A list of nodes of one type in the Level, such as all characters. It is a Godot group that also keeps its list of
+/// members.
 /// </summary>
+/// <remarks>
+/// <para>Godot makes a new list each time you ask for a group. Many such lists cause the garbage collector to stop the
+/// game for some frames. Thus, this class keeps the list until a member comes or goes.</para>
+/// <para>See <see cref="Groups"/> for the groups that the game has.</para>
+/// </remarks>
 public sealed class Group<T>(StringName name)
     where T : class
 {

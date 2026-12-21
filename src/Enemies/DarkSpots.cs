@@ -6,7 +6,12 @@ using Raidiance.Sight;
 
 namespace Raidiance.Enemies;
 
-/// <summary>Where an Enemy with no one to go after may go next: some spot in the dark, close to another.</summary>
+/// <summary>
+/// Finds a random dark spot near a given spot, to which an Enemy can walk.
+/// </summary>
+/// <remarks>
+/// <see cref="Wandering"/> and <see cref="Searching"/> use this class when the Enemy has no Raider to go to.
+/// </remarks>
 public sealed class DarkSpots(LevelOverseer levelOverseer, Paths paths, Random random)
 {
     public const float WithinInTiles = 4;

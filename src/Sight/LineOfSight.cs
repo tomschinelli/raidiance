@@ -4,10 +4,15 @@ using Raidiance.Levels;
 namespace Raidiance.Sight;
 
 /// <summary>
-/// Limits this player's screen to what their own Raider can see. A hidden light at the Raider's eye
-/// draws a mask, white where they can see; characters and the cover over the Level both read it.
+/// Hides all that the Raider of this player cannot see. This is the effect that limits the view on the screen.
 /// </summary>
-/// <remarks>Not a Node2D: what only the mask draws must have no parent that the screen draws.</remarks>
+/// <remarks>
+/// <para>A hidden light at the position of the Raider draws a mask. The mask is white where the Raider can see. The
+/// shaders of the characters and of the dark cover use this mask.</para>
+/// <para>This class only changes the picture. For the rules, see <see cref="LevelOverseer"/>. For the values, see
+/// <see cref="Look"/>.</para>
+/// <para>It is not a Node2D. A node that only the mask draws must not have a parent that the screen draws.</para>
+/// </remarks>
 public partial class LineOfSight : Node
 {
     private static readonly StringName MaskParameter = "line_of_sight";

@@ -7,10 +7,15 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// How a Stalker Strikes the Raider it circles: after a while it comes within reach, through Light if need be, winds up
-/// and lunges. The way it lunges is set when it winds up, so that a Raider can step aside. The first Raider it touches
-/// is struck, and a wall stops it.
+/// Controls the Strike of a Stalker: it waits, comes near, winds up and lunges at the Raider.
 /// </summary>
+/// <remarks>
+/// <para>The Stalker goes through Light to come near, if that is necessary. The direction of the lunge does not change
+/// after the wind-up starts. Thus, a Raider can step away. The lunge hits the first Raider that it touches, and a wall
+/// stops it.</para>
+/// <para><see cref="StalkerMind"/> uses this class. <see cref="StrikeTurns"/> tells it if a different Enemy attacks the
+/// Raider at this moment.</para>
+/// </remarks>
 public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random random, StrikeTurns turns)
 {
     private const float ShortestWaitSeconds = 1;

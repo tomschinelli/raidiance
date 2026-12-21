@@ -9,11 +9,22 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Decides what a Stalker does: it wanders until it notices a Raider, then chases them, circles them from the dark and
-/// lunges in to Strike them.
-/// Where it Sensed a noise or lost track of its Raider, it Searches there. When Light hurts it, it first retreats.
-/// It relies only on what it sees and Senses itself, never on what other Enemies know.
+/// The brain of a Stalker. In each tick, it decides what the Stalker does next. Start here to understand how a Stalker
+/// behaves.
 /// </summary>
+/// <remarks>
+/// <para>Each behavior has its own class:</para>
+/// <list type="bullet">
+/// <item><see cref="Wandering"/>: it knows of no Raider.</item>
+/// <item><see cref="Circling"/>: it noticed a Raider. It Chases the Raider and then Circles.</item>
+/// <item><see cref="Striking"/>: it attacks the Raider.</item>
+/// <item><see cref="Searching"/>: it lost the Raider or Sensed a noise.</item>
+/// <item><see cref="Retreating"/>: Light hurt it, or it completed a Strike.</item>
+/// </list>
+/// <para>This class selects one of them. It uses only what this Stalker sees and Senses. Stalkers do not tell each
+/// other where a Raider is.</para>
+/// <para>It is not a Godot node. Thus, the tests can run it without a scene. <see cref="Stalker"/> is the body.</para>
+/// </remarks>
 /// <param name="strikes">Whether it Strikes; without that one can watch it circle for as long as one likes.</param>
 public sealed class StalkerMind(
     LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random, StrikeTurns turns, bool strikes = true)

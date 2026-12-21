@@ -6,9 +6,14 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Going to one spot, or as close as one can get, until it is there or something in the way keeps it from coming
-/// closer. Looks for another way whenever the Level changes.
+/// Moves an Enemy to one spot, or as near to it as possible. It is complete when the Enemy is there, or when something
+/// stops the Enemy.
 /// </summary>
+/// <remarks>
+/// <see cref="Paths"/> finds the path. This class then follows the path from corner to corner. When the Level changes,
+/// it gets a new path. All behaviors that send an Enemy to a spot use it, such as <see cref="Searching"/> and
+/// <see cref="Wandering"/>.
+/// </remarks>
 /// <param name="lightCost">As for <see cref="Paths.Find"/>.</param>
 /// <param name="mayEndHurt">As for <see cref="Paths.Find"/>.</param>
 public sealed class Errand(Paths paths, Vector2 goal, float lightCost, bool mayEndHurt = false)

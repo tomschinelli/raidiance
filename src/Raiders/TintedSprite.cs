@@ -2,7 +2,13 @@ using Godot;
 
 namespace Raidiance.Raiders;
 
-/// <summary>A sprite whose colour layer, drawn in greys, lies over it in a colour of its own.</summary>
+/// <summary>
+/// A picture of a part of a Raider, with a second, gray layer on top. The game gives this layer the color of the
+/// Raider.
+/// </summary>
+/// <remarks>
+/// <see cref="RaiderColours"/> has the colors.
+/// </remarks>
 public partial class TintedSprite : AnimatedSprite2D
 {
     [Export] private AnimatedSprite2D _colourLayer = null!;

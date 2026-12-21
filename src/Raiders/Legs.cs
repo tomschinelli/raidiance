@@ -3,7 +3,13 @@ using Raidiance.Levels;
 
 namespace Raidiance.Raiders;
 
-/// <summary>Legs often point another way than the upper body, which always follows the aim.</summary>
+/// <summary>
+/// Calculates in which direction the legs of a Raider point, and if they walk or stand.
+/// </summary>
+/// <remarks>
+/// The legs follow the movement, but the upper body follows the aim. Thus, a Raider can walk in one direction and aim
+/// in a different one.
+/// </remarks>
 public static class Legs
 {
     // What is left of the speed while a wall is in the way.

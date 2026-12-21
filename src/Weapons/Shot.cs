@@ -6,10 +6,13 @@ using Raidiance.Sight;
 namespace Raidiance.Weapons;
 
 /// <summary>
-/// Flies straight on, lighting up what it passes, and stops at the first thing it touches. Every player
-/// flies their own copy, but only the host's decides where it stops: the others are moved there when
-/// they hear of it.
+/// A Shot that flies through the Level. It makes Light along its path and stops at the first object that it touches.
 /// </summary>
+/// <remarks>
+/// <para>Each computer moves its own copy of the Shot. But only the Host decides where it stops. The other computers
+/// then move their copy to that spot.</para>
+/// <para><see cref="Gun"/> makes the Shots.</para>
+/// </remarks>
 public partial class Shot : Node2D
 {
     // A screen in about half a second.

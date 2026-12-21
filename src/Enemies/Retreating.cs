@@ -6,9 +6,13 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// How an Enemy that was hurt falls back: into the dark, away from the Raider who shot it if it was a Shot, where it
-/// stays for a moment. After a Strike it only pulls back out of the Light. Without any Darkness to go to, it does neither.
+/// Moves an Enemy back into the dark after Light hurt it. It stays there for a short time.
 /// </summary>
+/// <remarks>
+/// <para>After a Shot, the Enemy goes away from the Raider who fired. After a Strike, it only goes out of the Light. If
+/// there is no Darkness, it does not Retreat.</para>
+/// <para><see cref="StalkerMind"/> starts the Retreat, and <see cref="LeavingLight"/> finds the dark spot.</para>
+/// </remarks>
 public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
 {
     // Once it is in the dark, however long it took to get there.

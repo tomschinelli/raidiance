@@ -7,11 +7,16 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// How an Enemy goes round the Raider it noticed, from the dark: just outside the Light, or close by a Raider in
-/// Darkness. Where the Light or a wall is in its way it turns back, so it may end up pacing or waiting in a dark corner.
-/// From far away it first finds a path to where it can circle. Where there is no Darkness to go to, it does not circle
-/// but goes straight for them. Only if they are in a Hurt Radius or out of reach, it goes round just outside of that.
+/// Moves an Enemy around the Raider that it noticed. The Enemy stays in the dark, immediately outside the Light. If the
+/// Raider is in Darkness, the Enemy stays a small distance away.
 /// </summary>
+/// <remarks>
+/// <para>If Light or a wall is in the way, the Enemy turns back. If the Raider is far away, the Enemy first finds a
+/// path to a spot where it can Circle.</para>
+/// <para>If there is no Darkness, the Enemy does not Circle, and <see cref="GoingStraight"/> moves it to the Raider. If
+/// the Raider is in a Hurt Radius or out of reach, the Enemy goes around immediately outside the Hurt Radius.</para>
+/// <para><see cref="StalkerMind"/> uses this class to Chase and to Circle.</para>
+/// </remarks>
 public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random random)
 {
     /// <summary>
@@ -231,7 +236,9 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
         ? Mathf.Max(LooksWithinInTiles, round.DistanceInTiles + FurtherOutInTiles)
         : ClosestInTiles;
 
-    /// <summary>Who goes round whom right now, and what is off limits on the way.</summary>
+    /// <summary>
+    /// Tells which Enemy goes around which Raider at this moment, and which areas the Enemy must not go into.
+    /// </summary>
     private readonly record struct Round(ICharacter Self, ICharacter Raider, OffLimits OffLimits)
     {
         public Vector2 FromRaider => Self.Centre - Raider.Centre;

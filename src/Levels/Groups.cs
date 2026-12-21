@@ -3,7 +3,10 @@ using Raidiance.Sight;
 
 namespace Raidiance.Levels;
 
-/// <summary>How the rules find what is in a Level, whatever kind it is.</summary>
+/// <summary>
+/// The groups of the game: all Light Sources that are on, all characters and all Usables in the Level. The rules use
+/// them to find these objects.
+/// </summary>
 public static class Groups
 {
     public static readonly Group<ILightSource> LightSources = new("light_sources");

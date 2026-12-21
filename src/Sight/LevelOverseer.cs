@@ -5,10 +5,16 @@ using Raidiance.Levels;
 namespace Raidiance.Sight;
 
 /// <summary>
-/// Who is exposed, who sees whom and where Light hurts, as decided by the host. Only the centre of a
-/// character counts, and never how bright a screen looks.
-/// It only answers questions about Light and sight: it never changes the Level or runs the Raid.
+/// The rules for Light and sight. This class tells who is in Light, who sees whom, who Senses whom, and where Light
+/// hurts.
 /// </summary>
+/// <remarks>
+/// <para>Only the Host uses it. The rules look only at the center of a character. They do not use the brightness of the
+/// screen.</para>
+/// <para>It only answers questions. It does not change the Level, and it does not control the Raid.
+/// <see cref="ISurroundings"/> gives it the data about the Level.</para>
+/// <para>To see its results in the game, push F3. See <see cref="LevelOverseerView"/>.</para>
+/// </remarks>
 public sealed class LevelOverseer(ISurroundings surroundings)
 {
     public bool IsExposed(Vector2 spot) => surroundings.LightSources.Any(light => Reaches(light, spot));

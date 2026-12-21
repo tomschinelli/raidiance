@@ -5,10 +5,13 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// How an Enemy without any Darkness to go to goes for a Raider: straight at them, or around what is in the way, until
-/// it is right beside them. It keeps out of Hurt Radii, unless it stands in one with no way out: then it has
-/// nothing to lose.
+/// Moves an Enemy directly to a Raider when there is no Darkness in which it can hide. The Enemy goes around obstacles
+/// and stops immediately adjacent to the Raider.
 /// </summary>
+/// <remarks>
+/// The Enemy stays out of each Hurt Radius. But if it is already in one and there is no way out, it ignores them.
+/// <see cref="Circling"/> uses this class.
+/// </remarks>
 public sealed class GoingStraight(LevelOverseer levelOverseer, Paths paths)
 {
     // Between the centres, so that their bodies all but touch.

@@ -3,7 +3,14 @@ using System.Collections.Generic;
 
 namespace Raidiance.Sight;
 
-/// <summary>A character with health that Light can take away.</summary>
+/// <summary>
+/// A character that Light can hurt, such as a <see cref="Enemies.Stalker"/>. A class must implement this interface to
+/// get damage from Light.
+/// </summary>
+/// <remarks>
+/// <see cref="SteadyHurt"/> gives the damage of Light Sources, and <see cref="Weapons.Gun"/> gives the damage of Shots.
+/// A Raider does not implement it, because Light never hurts a Raider.
+/// </remarks>
 public interface IHurtable
 {
     /// <summary>For the host only, which then tells everyone.</summary>

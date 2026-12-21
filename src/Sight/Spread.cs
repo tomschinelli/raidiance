@@ -2,7 +2,12 @@ using Godot;
 
 namespace Raidiance.Sight;
 
-/// <summary>Which way a Light Source's Light goes: all round, or a cone facing one way.</summary>
+/// <summary>
+/// The shape of the Light from a Light Source: in all directions, or a cone in one direction.
+/// </summary>
+/// <remarks>
+/// <see cref="LevelOverseer"/> uses it to calculate if Light gets to a spot.
+/// </remarks>
 /// <param name="Facing">The direction the cone points in, in radians; all round has none that matters.</param>
 /// <param name="WidthInDegrees">How wide it is, with the facing in the middle; 360 or more is all round.</param>
 public readonly record struct Spread(float Facing, float WidthInDegrees)

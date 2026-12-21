@@ -2,7 +2,13 @@ using Godot;
 
 namespace Raidiance.Enemies;
 
-/// <summary>What is left of an Enemy's health. It never comes back, and once it has run out the Enemy stays dead.</summary>
+/// <summary>
+/// Counts the Health of an Enemy. This Health never comes back. When it is empty, the Enemy is dead permanently.
+/// </summary>
+/// <remarks>
+/// <see cref="Stalker"/> uses this class. For the Health of a Raider, which comes back, see
+/// <see cref="Raiders.RaiderHealth"/>.
+/// </remarks>
 public sealed class EnemyHealth(float left)
 {
     public float Current { get; private set; } = left;

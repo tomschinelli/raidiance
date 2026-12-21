@@ -5,10 +5,13 @@ using Raidiance.Sight;
 namespace Raidiance.Weapons;
 
 /// <summary>
-/// Light that a Weapon makes for a moment. It only reveals, and counts for the rules only while it shines.
-/// It looks the same as a placed Light Source and goes out without fading, so that the picture agrees with
-/// the rules.
+/// The short Light of a Weapon: the flash of a <see cref="Gun"/> and the Light of a <see cref="Shot"/>. It shows
+/// characters, but it does not hurt them.
 /// </summary>
+/// <remarks>
+/// It looks the same as the Light of a <see cref="Levels.LightSource"/>. It stops suddenly and does not fade, so that
+/// the picture agrees with the rules.
+/// </remarks>
 public partial class WeaponLight : PointLight2D, ILightSource
 {
     private float _secondsLeft;

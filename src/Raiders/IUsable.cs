@@ -2,7 +2,13 @@ using Godot;
 
 namespace Raidiance.Raiders;
 
-/// <summary>Something a Raider can use with E when it is in range.</summary>
+/// <summary>
+/// An object that a Raider can use with the E key, such as a <see cref="Levels.LightSource"/> with a switch. A class
+/// must implement this interface to become a Usable.
+/// </summary>
+/// <remarks>
+/// <see cref="UseRange"/> selects the object, and <see cref="UsePrompt"/> shows it to the player.
+/// </remarks>
 public interface IUsable
 {
     Vector2 Centre { get; }

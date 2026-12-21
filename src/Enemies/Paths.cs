@@ -8,10 +8,14 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Finds the ways Enemies take: around whatever blocks, around Light unless that is too much of a detour, and never
-/// into a Hurt Radius. Whoever is inside one already is only led out. All Enemies share what it knows of the Level,
-/// so each further one adds little work.
+/// Finds the path for an Enemy from one spot to a different spot in the Level. This is the pathfinding of the game.
 /// </summary>
+/// <remarks>
+/// <para>A path goes around obstacles. It also goes around Light, unless that path is much longer. It never goes into a
+/// Hurt Radius. If the Enemy is already in a Hurt Radius, the path only goes out of it.</para>
+/// <para><see cref="Ground"/> gives the map of the Level. <see cref="Game"/> makes one object of this class for all
+/// Enemies. Thus, each new Enemy adds only a small quantity of work.</para>
+/// </remarks>
 public sealed class Paths(ISurroundings surroundings)
 {
     /// <summary>A detour of this many tiles is as good as one tile of Light, so it hardly ever crosses any.</summary>
@@ -290,8 +294,14 @@ public sealed class Paths(ISurroundings surroundings)
             });
     }
 
+    /// <summary>
+    /// A spot that the search found: the spot before it, and the cost of the path to it.
+    /// </summary>
     /// <param name="From">The spot before it on the best way there, or itself at the start.</param>
     private readonly record struct Reached(Vector2I From, float Cost, bool IsDone);
 
+    /// <summary>
+    /// The result of one search: the spots of the path, and if the path gets to the goal.
+    /// </summary>
     private readonly record struct Found(List<Vector2I> Spots, bool IsGoal, bool IsCutShort);
 }

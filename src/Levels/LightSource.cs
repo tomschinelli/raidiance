@@ -5,11 +5,15 @@ using Raidiance.Sight;
 namespace Raidiance.Levels;
 
 /// <summary>
-/// Placed in a Level and set up there: how far it reaches and hurts, whether it is on at the start and can
-/// be switched, and whether it shines all round or as a cone the way it is turned. It never runs out and
-/// cannot be destroyed. Whether it stands in the Room or is set into a wall is up to its scene: a standing
-/// one has a body that blocks. A switchable one is switched by the host, for everyone.
+/// A Light Source that you put in a Level, such as a lamp. Raiders can switch it on and off if you permit that.
 /// </summary>
+/// <remarks>
+/// <para>You set these values in the editor: how far it shines, how much it hurts, and if it is on at the start. You
+/// also set if it shines in all directions or as a cone. It never becomes empty, and no one can destroy it. If its
+/// scene has a body, the Light Source stands in the Room and blocks the way.</para>
+/// <para>The Host switches it for all players. For the short Light of a Weapon, see
+/// <see cref="Weapons.WeaponLight"/>.</para>
+/// </remarks>
 [Tool]
 public partial class LightSource : PointLight2D, ILightSource, IUsable
 {

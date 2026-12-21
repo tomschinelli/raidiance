@@ -4,7 +4,13 @@ using Godot;
 
 namespace Raidiance.Raiders;
 
-/// <summary>Tells the Raiders of a Party apart by tinting the colour layer of their sprites.</summary>
+/// <summary>
+/// The colors of the Raiders. Each Raider in a Party gets a different color, so that players can identify each other.
+/// </summary>
+/// <remarks>
+/// If there are more Raiders than colors, some Raiders have the same color. <see cref="RaiderSpawner"/> selects the
+/// color, and <see cref="TintedSprite"/> shows it.
+/// </remarks>
 public static class RaiderColours
 {
     private static readonly Color[] All =

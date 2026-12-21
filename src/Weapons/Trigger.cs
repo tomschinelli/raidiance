@@ -2,7 +2,10 @@ using Godot;
 
 namespace Raidiance.Weapons;
 
-/// <summary>Fires as soon as it is pulled, then at a steady rate for as long as it is held.</summary>
+/// <summary>
+/// Controls the fire rate of a <see cref="Gun"/>. It fires immediately when the player pulls the trigger, and then at a
+/// constant rate.
+/// </summary>
 public sealed class Trigger(float shotsPerSecond)
 {
     // Sums of ticks are never exact, and a shot must not slip to the tick after.

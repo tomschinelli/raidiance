@@ -3,7 +3,13 @@ using Godot;
 
 namespace Raidiance.Levels;
 
-/// <summary>Any floor tile fits beside any other, so they are picked at random, the same way every time.</summary>
+/// <summary>
+/// Draws the floor of a Room with random floor tiles.
+/// </summary>
+/// <remarks>
+/// Each floor tile fits adjacent to all others. The random selection is always the same. Thus, all players see the same
+/// floor.
+/// </remarks>
 [Tool]
 public partial class Floor : Node2D
 {

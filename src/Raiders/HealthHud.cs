@@ -3,9 +3,13 @@ using Godot;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// What the own Raider sees of their health: a small bar in the bottom left corner with a mark at each third,
-/// and the red edge of the screen. Everything is added to the picture, so that nothing in it darkens the view.
+/// Shows a player the Health of their own Raider: a small bar at the bottom left, and a red edge around the screen.
 /// </summary>
+/// <remarks>
+/// <para>The bar has a mark at each third, because each Strike removes one third. This class only adds light to the
+/// picture. Thus, it never makes the view darker.</para>
+/// <para><see cref="RaiderHealth"/> has the value, and <see cref="RedEdge"/> calculates how red the edge is.</para>
+/// </remarks>
 public partial class HealthHud : CanvasLayer
 {
     // Over the cover that hides what is outside Line of Sight.

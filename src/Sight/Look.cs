@@ -2,7 +2,12 @@ using Godot;
 
 namespace Raidiance.Sight;
 
-/// <summary>How Darkness and Line of Sight look: every value to tune while playing.</summary>
+/// <summary>
+/// The values for how Darkness and Line of Sight look. Change them here to adjust the picture.
+/// </summary>
+/// <remarks>
+/// Be careful: the rules also use the field of view of the Raider from this class.
+/// </remarks>
 public static class Look
 {
     /// <summary>For Levels that do not set their own.</summary>

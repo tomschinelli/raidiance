@@ -2,7 +2,14 @@ using Godot;
 
 namespace Raidiance.Sight;
 
-/// <summary>All that the rules know of a Raider, an Enemy or a Boss when it comes to Light and seeing.</summary>
+/// <summary>
+/// What the rules for Light and sight know about a character: its position, its direction, its field of view, and if
+/// Light hurts it.
+/// </summary>
+/// <remarks>
+/// <see cref="Raiders.Raider"/> and <see cref="Enemies.Enemy"/> implement this interface. Thus, the same rules apply to
+/// all characters.
+/// </remarks>
 public interface ICharacter
 {
     Vector2 Centre { get; }
