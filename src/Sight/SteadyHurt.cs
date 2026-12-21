@@ -4,9 +4,12 @@ using Raidiance.Levels;
 namespace Raidiance.Sight;
 
 /// <summary>
-/// On the host only: Light hurts the light-averse inside a Hurt Radius a little at a time, for as long as
-/// they stay there. Raiders are never hurt.
+/// Gives damage to each Enemy that stands in a Hurt Radius. The damage continues until the Enemy goes out.
 /// </summary>
+/// <remarks>
+/// Only the Host has this node. <see cref="LevelOverseer"/> calculates the damage. Light never hurts Raiders. For the
+/// damage of a Shot, see <see cref="Burst"/>.
+/// </remarks>
 public partial class SteadyHurt : Node
 {
     // Often enough to feel steady, rarely enough not to flood the connection with what everyone is shown.

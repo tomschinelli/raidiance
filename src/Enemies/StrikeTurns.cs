@@ -4,9 +4,12 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Who may wind up or lunge at a Raider right now: if Enemies take turns, only one at a time per Raider. Shared by all
-/// Enemies of a Game; the one place to change or remove the rule.
+/// Makes sure that only one Enemy at a time attacks a Raider. The other Enemies must wait for their turn.
 /// </summary>
+/// <remarks>
+/// <see cref="Game"/> makes one object of this class for all Enemies, and <see cref="Striking"/> asks it for a turn. To
+/// change or remove this rule, change only this class.
+/// </remarks>
 /// <param name="isOneAtATime">Without it, anyone may attack whenever they like.</param>
 public sealed class StrikeTurns(bool isOneAtATime = true)
 {

@@ -3,7 +3,12 @@ using Godot;
 
 namespace Raidiance.Levels;
 
-/// <summary>Draws all walls in it together, so that those that touch look like one.</summary>
+/// <summary>
+/// Draws all the walls of a Room together. Thus, walls that touch look like one wall.
+/// </summary>
+/// <remarks>
+/// Each <see cref="Wall"/> below this node tells which tiles it fills.
+/// </remarks>
 [Tool]
 public partial class Walls : Node2D
 {

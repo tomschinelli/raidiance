@@ -5,7 +5,13 @@ using Raidiance.Levels;
 
 namespace Raidiance.Raiders;
 
-/// <summary>How close a Raider must be to use a thing with E, and which one thing E acts on.</summary>
+/// <summary>
+/// Selects the one object that the E key uses. The object must be near the Raider.
+/// </summary>
+/// <remarks>
+/// The computer of the player selects the object. The Host then does a second check. It permits a larger distance,
+/// because the Raider can move before the message arrives.
+/// </remarks>
 public static class UseRange
 {
     private const float InTiles = 1.5f;

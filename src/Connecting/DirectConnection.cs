@@ -3,9 +3,12 @@ using Godot;
 namespace Raidiance.Connecting;
 
 /// <summary>
-/// Connects a Party over the local network or the internet. The rest of the game sees only the
-/// <see cref="MultiplayerPeer"/>, so another way of connecting can stand beside this one.
+/// Makes the network connection between the computers of the Party, on a local network or on the internet.
 /// </summary>
+/// <remarks>
+/// <see cref="Game"/> uses this class when it starts. The other classes only know the <see cref="MultiplayerPeer"/>.
+/// Thus, you can add a different type of connection and not change them.
+/// </remarks>
 public static class DirectConnection
 {
     public const int UdpPort = 7000;

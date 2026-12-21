@@ -5,9 +5,14 @@ using Godot;
 namespace Raidiance.Sight;
 
 /// <summary>
-/// The outline of something that blocks, as it stood when it was asked for. For questions about so many spots at
-/// once that asking the physics about each would take too long.
+/// The outline of an object that blocks movement or Light, such as a wall or a crate. It tells if a line or a circle
+/// touches the object.
 /// </summary>
+/// <remarks>
+/// <para>The search for a path examines many spots at the same time. The physics of Godot is too slow for that, so this
+/// class does the calculation. It is a copy and does not follow the object if the object moves.</para>
+/// <para><see cref="Levels.LevelSurroundings"/> makes the obstacles, and <see cref="Enemies.Ground"/> uses them.</para>
+/// </remarks>
 /// <param name="corners">Of a shape without dents, in order; a circle has only its centre.</param>
 /// <param name="radius">Of a circle, zero for any other shape.</param>
 public sealed class Obstacle(Vector2[] corners, float radius, bool isInTheWay, bool castsShadow) : IEquatable<Obstacle>

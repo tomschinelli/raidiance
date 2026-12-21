@@ -6,7 +6,14 @@ using Raidiance.Sight;
 
 namespace Raidiance.Levels;
 
-/// <summary>Reads from the Level as it is being played, whose physics bodies match what casts Shadow on screen.</summary>
+/// <summary>
+/// Tells the rules what is in the Level at this moment: the Light Sources, the walls and the other obstacles.
+/// </summary>
+/// <remarks>
+/// It is the connection between the rules and Godot. It gets the data from the physics bodies of Godot, and these agree
+/// with the Shadows on the screen. The rules know only <see cref="Sight.ISurroundings"/>. Thus, the tests can use a
+/// simple replacement.
+/// </remarks>
 public sealed class LevelSurroundings : ISurroundings
 {
     // Larger than any Level, and more than any has in it.

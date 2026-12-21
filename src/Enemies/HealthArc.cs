@@ -1,6 +1,12 @@
 namespace Raidiance.Enemies;
 
-/// <summary>How much of a circle shows around a hurt Enemy: all of it at full health shrinking to nothing as health runs out.</summary>
+/// <summary>
+/// Calculates how much of the Health Circle to show around a hurt Enemy. The circle becomes shorter when the Health
+/// decreases.
+/// </summary>
+/// <remarks>
+/// <see cref="HealthCircle"/> draws the result.
+/// </remarks>
 public static class HealthArc
 {
     public static bool IsShown(float healthLeft, float max) => healthLeft > 0 && healthLeft < max;

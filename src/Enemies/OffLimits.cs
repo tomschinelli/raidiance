@@ -6,7 +6,14 @@ using Raidiance.Sight;
 
 namespace Raidiance.Enemies;
 
-/// <summary>Where an Enemy keeps out of, such as all Light or only the Hurt Radii, and where the edge of that is.</summary>
+/// <summary>
+/// An area that an Enemy must not go into, such as all Light or only each Hurt Radius. It also finds the edge of that
+/// area.
+/// </summary>
+/// <remarks>
+/// <see cref="Circling"/> uses it to stay immediately outside the Light. <see cref="GoingStraight"/> and
+/// <see cref="Striking"/> use it to stay out of each Hurt Radius.
+/// </remarks>
 /// <param name="lightCost">As for <see cref="Paths.Find"/>, for a path that keeps out of it too.</param>
 internal sealed class OffLimits(Predicate<Vector2> contains, float lightCost)
 {

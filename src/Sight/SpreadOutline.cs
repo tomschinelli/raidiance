@@ -2,6 +2,10 @@ using Godot;
 
 namespace Raidiance.Sight;
 
+/// <summary>
+/// Draws the outline of a <see cref="Spread"/>: a ring, or a cone. The editor and the debug view use it. Players do not
+/// see it.
+/// </summary>
 public static class SpreadOutline
 {
     /// <summary>A ring for all round, or the two sides and the arc of a cone.</summary>

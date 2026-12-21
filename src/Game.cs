@@ -8,6 +8,15 @@ using Raidiance.Sight;
 
 namespace Raidiance;
 
+/// <summary>
+/// The main node of the game. It starts a Raid as the Host, or it connects to the Raid of a different player.
+/// </summary>
+/// <remarks>
+/// <para>The computer of the Host runs the rules. It makes the shared objects for them:
+/// <see cref="Sight.LevelOverseer"/>, <see cref="Enemies.Paths"/> and <see cref="Enemies.StrikeTurns"/>. The other
+/// computers do not have these objects. They only show the results that the Host sends.</para>
+/// <para>Each node in the Level can find this node with <see cref="Game.Of"/>.</para>
+/// </remarks>
 public partial class Game : Node
 {
     [Export] private RaiderSpawner _raiders = null!;

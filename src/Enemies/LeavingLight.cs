@@ -7,10 +7,15 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// How an Enemy gets out of the Light it stands in: to the nearest dark spot. Where there is none in reach, it at
-/// least leaves the Hurt Radius. Held up by something its paths know nothing of, as another character is, it goes
-/// around that or to another spot, and only where there is none it keeps pushing.
+/// Moves an Enemy out of the Light to the nearest dark spot. If there is no dark spot in reach, the Enemy goes out of
+/// the Hurt Radius as a minimum.
 /// </summary>
+/// <remarks>
+/// <para>A different character can stop the Enemy, because paths ignore characters. Then the Enemy goes around that
+/// character or to a different spot. If there is no other spot, it continues to push.</para>
+/// <para><see cref="Circling"/>, <see cref="Retreating"/>, <see cref="Searching"/> and <see cref="Wandering"/> use this
+/// class.</para>
+/// </remarks>
 /// <param name="settlesForLessHarm">Whether it goes where it hurts least if there is no way out of the Hurt Radius either.</param>
 public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths, bool settlesForLessHarm = false)
 {

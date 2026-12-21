@@ -4,7 +4,12 @@ using Godot;
 
 namespace Raidiance.Levels;
 
-/// <summary>What a wall blocks. Its position is its top left corner, and <see cref="Walls"/> draws it.</summary>
+/// <summary>
+/// One wall in a Room. It is the part that blocks characters, Shots, Light and Line of Sight.
+/// </summary>
+/// <remarks>
+/// Its position is its top left corner. This class does not draw the wall. <see cref="Walls"/> does that.
+/// </remarks>
 [Tool]
 public partial class Wall : StaticBody2D
 {

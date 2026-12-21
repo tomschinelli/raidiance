@@ -3,10 +3,13 @@ using Godot;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// How red each edge of the screen is: a flash after a Strike that is strongest on the side it came from, and
-/// a faint glow in the last third of health. These are only strengths to add to the picture, never to take
-/// away from it, so that the edge does not look like Darkness.
+/// Calculates how red each edge of the screen is. After a Strike, the edge on the side of the attacker flashes the
+/// most. In the last third of the Health, all edges stay a little red.
 /// </summary>
+/// <remarks>
+/// <see cref="HealthHud"/> draws the edges. It adds the red to the picture and does not make the picture darker. Thus,
+/// the edge does not look like Darkness.
+/// </remarks>
 public sealed class RedEdge
 {
     public const float FlashSeconds = 0.7f;

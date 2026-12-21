@@ -2,6 +2,11 @@ using Godot;
 
 namespace Raidiance.Enemies;
 
-/// <summary>What an Enemy wants to do right now; its body then does as much of it as the Level allows.</summary>
+/// <summary>
+/// Tells what an Enemy wants to do in this tick: how it moves and in which direction it looks.
+/// </summary>
+/// <remarks>
+/// <see cref="StalkerMind"/> makes the Intent, and the body in <see cref="Enemy"/> does it. Walls can stop the body.
+/// </remarks>
 /// <param name="Aim">The direction to face, in radians.</param>
 public readonly record struct Intent(Vector2 Velocity, float Aim);

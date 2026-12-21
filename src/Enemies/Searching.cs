@@ -5,10 +5,14 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// How an Enemy looks for whoever it made a Sighting of: it goes there, through Light rather than a long way around, and
-/// then for a while from one dark spot around it to the next. Held up on its way, or where the Sighting is out of
-/// reach, it looks around where it got to instead.
+/// Moves an Enemy that looks for a Raider it lost. The Enemy goes to the Sighting, and then from one dark spot to the
+/// next around it.
 /// </summary>
+/// <remarks>
+/// <para>On the way to the Sighting, the Enemy goes through Light if the path around it is much longer. If it cannot
+/// get to the Sighting, it looks around at the spot where it stopped.</para>
+/// <para><see cref="StalkerMind"/> makes a new object of this class for each Sighting.</para>
+/// </remarks>
 public sealed class Searching(LevelOverseer levelOverseer, Paths paths, Vector2 sighting, Random random)
 {
     // Once it is there.

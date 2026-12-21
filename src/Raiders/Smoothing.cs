@@ -3,7 +3,14 @@ using Raidiance.Levels;
 
 namespace Raidiance.Raiders;
 
-/// <summary>Hides the uneven arrival of the host's updates by gliding towards the latest one.</summary>
+/// <summary>
+/// Makes the movement of characters look smooth. The messages of the Host do not come at regular times. Without this
+/// class, the characters jump.
+/// </summary>
+/// <remarks>
+/// <see cref="Raider"/> and <see cref="Enemies.Enemy"/> use it to move the visible figure to the last position from the
+/// Host.
+/// </remarks>
 public static class Smoothing
 {
     // Higher follows the host more closely but shows more of the unevenness.

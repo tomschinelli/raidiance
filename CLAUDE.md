@@ -58,6 +58,12 @@ This holds when a skill says "merge" too: `/implement-spec`'s implementers rebas
 
 The code is the source of truth. Markdown holds only what the code cannot say: architecture overviews, the reasons behind decisions (`docs/adr/`), domain language (`GLOSSARY.md`) and conventions like this file. When code needs explaining, make the code clearer: better names, types and structure, or a short comment for a non-obvious *why*. A markdown file that walks through the code goes stale as soon as the code changes.
 
+**Every type in `src/` has a section above it that explains its purpose**: classes, records, structs, interfaces and enums, nested ones too. Types in `tests/` need none. Write it for someone who knows the game but only a little about game engines. Update it in the same commit when the type's purpose or its connections change.
+
+- **`<summary>`**: what the type is for, in terms of the game, in one to three sentences.
+- **`<remarks>`**, where useful: which types it works with, as `<see cref="..."/>` links so that one can navigate from class to class, and any non-obvious *why*. Leave out how the code works step by step.
+- **Language**: ASD-STE100 Simplified Technical English. Short sentences of at most 25 words, one idea each, active voice, simple present, simple words, no contractions, and always the same word for the same thing. Terms from `GLOSSARY.md` count as technical names: use them as they are written there. `src/Enemies/StalkerMind.cs` is an example.
+
 When reviewing, also read `CODING_STANDARDS.md`.
 
 ## Agent skills

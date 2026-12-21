@@ -8,10 +8,15 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// The body of any Enemy, placed by hand in a Level, facing the way it is turned there. The host moves it and
-/// sends its position and aim to everyone, who see the figure glide after it. Each kind decides for itself
-/// what it wants to do.
+/// The body of each Enemy in a Level. It moves the Enemy and shows it to all players.
 /// </summary>
+/// <remarks>
+/// <para>You put an Enemy in a Level by hand, and it starts in the direction in which you turned it. The Host moves the
+/// body and sends its position and direction to all players. The figure is the part that the players see. It follows
+/// the body smoothly.</para>
+/// <para>This class does not know what the Enemy wants to do. Each type of Enemy, such as <see cref="Stalker"/>, tells
+/// it that with an <see cref="Intent"/>.</para>
+/// </remarks>
 public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 {
     [Export] private Node2D _figure = null!;

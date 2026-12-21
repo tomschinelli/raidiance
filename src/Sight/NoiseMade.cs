@@ -2,5 +2,10 @@ using Godot;
 
 namespace Raidiance.Sight;
 
-/// <summary>A sound that can be Sensed, made at one spot, and loud enough to carry this far.</summary>
+/// <summary>
+/// A noise in the Level, such as the sound of a Shot. It has a position and a distance at which Enemies can Sense it.
+/// </summary>
+/// <remarks>
+/// <see cref="ISensing"/> receives it.
+/// </remarks>
 public readonly record struct NoiseMade(Vector2 At, float LoudnessInTiles);

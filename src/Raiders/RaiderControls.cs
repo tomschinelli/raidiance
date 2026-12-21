@@ -3,7 +3,13 @@ using Raidiance.Levels;
 
 namespace Raidiance.Raiders;
 
-/// <summary>What a Raider's own player last asked it to do, as accepted by the host.</summary>
+/// <summary>
+/// Keeps the last input of a player: movement, aim and trigger. The Host uses it to move the <see cref="Raider"/>.
+/// </summary>
+/// <remarks>
+/// The input comes from a different computer, and it can be incorrect or a cheat. Thus, this class does a check first.
+/// It accepts input only from the player who owns the Raider, and it sets a limit to the speed.
+/// </remarks>
 public sealed class RaiderControls(long playerId)
 {
     public const float TilesPerSecond = 7.5f;

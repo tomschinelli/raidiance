@@ -2,7 +2,13 @@ using Godot;
 
 namespace Raidiance.Levels;
 
-/// <summary>Tiles laid by code. They have no owner, so the editor does not save them with the scene.</summary>
+/// <summary>
+/// A layer of tiles that the code fills, not a person in the editor. <see cref="Floor"/> and <see cref="Walls"/> use
+/// it.
+/// </summary>
+/// <remarks>
+/// The tiles have no owner. Thus, the editor does not save them with the scene.
+/// </remarks>
 [Tool]
 public partial class TileLayer : TileMapLayer
 {

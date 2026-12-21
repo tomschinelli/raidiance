@@ -3,10 +3,14 @@ using Godot;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// How much more a Raider can take, as a share of full health. Three Strikes empty it. Left unhurt for a while
-/// it fills up again by itself. The host decides it, and the owner's computer runs the same rules between
-/// the host's messages, so that the bar fills smoothly.
+/// Counts the Health of a Raider. Three Strikes make it empty. It comes back if nothing hurts the Raider for some time.
 /// </summary>
+/// <remarks>
+/// <para>The Host has the correct value. The computer of the player uses the same rules between the messages of the
+/// Host, so that the bar moves smoothly.</para>
+/// <para><see cref="HealthHud"/> shows the value. For the Health of an Enemy, see
+/// <see cref="Enemies.EnemyHealth"/>.</para>
+/// </remarks>
 public sealed class RaiderHealth
 {
     public const int StrikesToEmpty = 3;

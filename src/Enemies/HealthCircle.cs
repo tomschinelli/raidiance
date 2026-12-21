@@ -3,10 +3,13 @@ using Godot;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// A subtle red circle on the outline of a hurt Stalker that shrinks to an arc as its health drops. It is drawn with the
-/// Stalker's material, so that it shows only where the Stalker can be seen, and it stays upright while the
-/// Stalker turns.
+/// Draws the Health Circle: the thin red circle on the outline of a hurt Stalker. It becomes shorter when the Health
+/// decreases.
 /// </summary>
+/// <remarks>
+/// <see cref="HealthArc"/> calculates the length. The circle uses the material of the <see cref="Stalker"/>. Thus,
+/// players see it only where they can see the Stalker. It does not turn with the Stalker.
+/// </remarks>
 public partial class HealthCircle : Node2D
 {
     // Reaches no further out than the Stalker's own body, or it would show in Light that the Stalker is not in.

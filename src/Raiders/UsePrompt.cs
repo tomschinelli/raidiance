@@ -3,9 +3,13 @@ using Godot;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// A small "E" and what it would do, beside the one thing in the own Raider's use range. Drawn over everything,
-/// Darkness included.
+/// Shows a small "E" and a word, such as "Switch", adjacent to the object that the player can use. The player also sees
+/// it in Darkness.
 /// </summary>
+/// <remarks>
+/// <see cref="UseRange"/> selects the object. <see cref="Raider"/> adds this prompt only for the player at this
+/// computer.
+/// </remarks>
 public partial class UsePrompt : CanvasLayer
 {
     // Over the cover that hides what is outside Line of Sight.

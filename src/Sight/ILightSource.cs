@@ -2,7 +2,13 @@ using Godot;
 
 namespace Raidiance.Sight;
 
-/// <summary>All that the rules know of a Light Source, whatever kind it is.</summary>
+/// <summary>
+/// What the rules know about a Light Source: its position, how far it shines, and how much it hurts.
+/// </summary>
+/// <remarks>
+/// <see cref="Levels.LightSource"/> is a Light in the Level, and <see cref="Weapons.WeaponLight"/> is the short Light
+/// of a Weapon. Each of them implements this interface. Thus, the same rules apply to all Light.
+/// </remarks>
 public interface ILightSource
 {
     Vector2 Centre { get; }

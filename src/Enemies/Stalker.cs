@@ -9,10 +9,15 @@ using Raidiance.Weapons;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Wanders in the Darkness, chases, circles and Strikes the Raiders it notices, Searches where it lost track of them or
-/// Sensed a noise and retreats when Light hurts it, as its <see cref="StalkerMind"/> decides. Nothing shows in Darkness,
-/// so its sound is all that warns of it there.
+/// The Stalker in the Level: its body, its Health, its sounds and its effects.
 /// </summary>
+/// <remarks>
+/// <para>This class does not decide what the Stalker does. <see cref="StalkerMind"/> does that on the computer of the
+/// Host. This class then tells all players what they must see and hear.</para>
+/// <para>The sounds are important, because players cannot see a Stalker in Darkness. The sound is the only warning
+/// there.</para>
+/// <para>See <see cref="Enemy"/> for the movement that all Enemies have.</para>
+/// </remarks>
 public partial class Stalker : Enemy, IHurtable
 {
     // Reaches from the edge of the largest Light to its middle, but far less far than a Shot.

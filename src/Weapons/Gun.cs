@@ -6,9 +6,13 @@ using Raidiance.Sight;
 namespace Raidiance.Weapons;
 
 /// <summary>
-/// Fires Shots straight along its holder's aim for as long as the trigger is held, limited only by its fire
-/// rate. The host fires, decides where each Shot stops and what its burst hurts, and tells everyone.
+/// A Weapon that fires Shots in the direction in which the Raider aims. It continues to fire while the player holds the
+/// trigger.
 /// </summary>
+/// <remarks>
+/// Only the fire rate limits it, and <see cref="Trigger"/> controls that rate. The Host fires each <see cref="Shot"/>,
+/// decides where it stops and what it hurts, and tells all players. The Gun also makes the noise that Enemies Sense.
+/// </remarks>
 public partial class Gun : Weapon
 {
     private const float ShotsPerSecond = 3;

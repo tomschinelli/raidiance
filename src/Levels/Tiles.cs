@@ -1,6 +1,8 @@
 namespace Raidiance.Levels;
 
-/// <summary>Distances in the rules are written in tiles; Godot wants them in pixels.</summary>
+/// <summary>
+/// Changes a distance in tiles to a distance in pixels. The rules use tiles, but Godot uses pixels.
+/// </summary>
 public static class Tiles
 {
     public const int PixelsPerTile = 32;

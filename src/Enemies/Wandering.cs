@@ -6,10 +6,14 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// How an Enemy that knows of no Raider passes the time: from one dark spot around its starting spot to the
-/// next, with a rest in between. From further away it first comes back, through Light if need be. Where Light is
-/// switched on over it, it leaves.
+/// Moves an Enemy that knows of no Raider. The Enemy walks from one dark spot to the next near its starting spot, and
+/// rests between them.
 /// </summary>
+/// <remarks>
+/// <para>If the Enemy is far from its starting spot, it goes back first. It goes through Light only if that is
+/// necessary. If someone switches on a Light above it, it goes away.</para>
+/// <para><see cref="StalkerMind"/> uses this class.</para>
+/// </remarks>
 public sealed class Wandering(LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random)
 {
     private const float LeastRestSeconds = 0.5f;

@@ -8,10 +8,14 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// What the Level is like to walk in, looked up only where someone asks and remembered until a wall, a crate or a
-/// Light Source changes. It is a grid of spots half a tile apart, so that one is in the middle of every tile.
-/// The brief Light of Shots is left out.
+/// A map of the Level for Enemies. It tells where an Enemy has space to stand, where there is Light, and where Light
+/// hurts.
 /// </summary>
+/// <remarks>
+/// The map is a grid of spots that are half a tile apart. Thus, there is a spot in the middle of each tile. The class
+/// calculates a spot only when <see cref="Paths"/> asks for it. It keeps the result until a wall, a crate or a Light
+/// Source changes. It ignores the short Light of Shots.
+/// </remarks>
 internal sealed class Ground(ISurroundings surroundings)
 {
     public const float SpacingInTiles = 0.5f;
@@ -97,9 +101,15 @@ internal sealed class Ground(ISurroundings surroundings)
         return light;
     }
 
+    /// <summary>
+    /// The Light at one spot of the map: if there is Light, and how much it hurts.
+    /// </summary>
     private readonly record struct Light(bool IsLit, float Hurt);
 
-    /// <summary>A Light Source as it was, taken to reach a little further, so that no one walks right along its edge.</summary>
+    /// <summary>
+    /// A copy of a Light Source that reaches a small distance more than the real one. Thus, Enemies do not walk along
+    /// the edge of the Light.
+    /// </summary>
     private sealed record LightWithMargin(
         Vector2 Centre, float ReachInTiles, Spread Spread, float HurtRadiusInTiles, float HurtPerSecondAtCentre) : ILightSource
     {
@@ -114,7 +124,10 @@ internal sealed class Ground(ISurroundings surroundings)
             light.HurtPerSecondAtCentre);
     }
 
-    /// <summary>These Light Sources and what casts Shadow in them, for the same rules on Light as everywhere else.</summary>
+    /// <summary>
+    /// Gives the Light Sources of this map to a <see cref="Sight.LevelOverseer"/>. Thus, the same rules for Light apply
+    /// here and in the game.
+    /// </summary>
     private sealed class LastingLight : ISurroundings
     {
         private readonly LightWithMargin[] _lights;

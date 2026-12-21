@@ -7,7 +7,13 @@ using Raidiance.Raiders;
 
 namespace Raidiance.Sight;
 
-/// <summary>For development only: draws what the host decided over its screen. F3 shows and hides it.</summary>
+/// <summary>
+/// The debug view for developers. It draws the results of <see cref="LevelOverseer"/> on the screen of the Host, such
+/// as who sees whom.
+/// </summary>
+/// <remarks>
+/// Push F3 to show or hide it. It is only in debug builds.
+/// </remarks>
 public partial class LevelOverseerView : CanvasLayer
 {
     private const Key Toggle = Key.F3;

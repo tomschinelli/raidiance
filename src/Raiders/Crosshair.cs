@@ -2,7 +2,12 @@ using Godot;
 
 namespace Raidiance.Raiders;
 
-/// <summary>Where the own Raider aims: small, dim and drawn over everything, Darkness included. It does not show hits.</summary>
+/// <summary>
+/// Draws the small crosshair at the mouse, where the player aims. The player also sees it in Darkness.
+/// </summary>
+/// <remarks>
+/// It does not show if a Shot hits. <see cref="Raider"/> adds it only for the player at this computer.
+/// </remarks>
 public partial class Crosshair : CanvasLayer
 {
     // Over the cover that hides what is outside Line of Sight.
