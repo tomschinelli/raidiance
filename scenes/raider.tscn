@@ -24,7 +24,7 @@ properties/2/replication_mode = 1
 
 [node name="Raider" type="CharacterBody2D" node_paths=PackedStringArray("_figure", "_legs", "_upperBody", "_camera", "_weapon", "_ears")]
 collision_layer = 18
-collision_mask = 3
+collision_mask = 35
 motion_mode = 1
 script = ExtResource("1")
 _figure = NodePath("Figure")

@@ -1,7 +1,7 @@
 """Plays a short scripted session with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
-Source and leaving.
+Source, a Stalker noticing someone and leaving.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -35,6 +35,9 @@ PARTS = {
 LATECOMER = "latecomer"
 # The shooter holds the trigger this long, and fires at once and then three times a second.
 LEAST_SHOTS = 5
+# In pixels, and the same as in the probe.
+STALKER_AT = (640, 100)
+RAIDER_WIDTH = 28
 
 ERROR_CONTEXT_LINES = 12
 
@@ -130,6 +133,7 @@ def problems_in(players):
                    f"{part} does not see exactly the Raiders who stayed")
 
     problems += problems_with_shots(reports, ids)
+    problems += problems_with_stalker(reports)
 
     for part in PARTS:
         if part != "leaver":
@@ -180,6 +184,28 @@ def problems_with_shots(reports, ids):
         hurt, decided_hurt = reports[part][-1]["dummy_hurt"], reports["host"][-1]["dummy_hurt"]
         if abs(hurt - decided_hurt) > 0.01:
             problems.append(f"{part} saw the dummy take {hurt:.2f}, the host {decided_hurt:.2f}")
+    return problems
+
+
+def problems_with_stalker(reports):
+    """It must have noticed a Raider, come close to them but not too close, and be in the same place for everyone."""
+    problems = []
+    decided = reports["host"][-1]
+    if not decided["stalker_state"].startswith("noticed "):
+        problems.append(f"the Stalker noticed no one: {decided['stalker_state']}")
+        return problems
+    if math.dist(decided["stalker"], STALKER_AT) < 50:
+        problems.append("the Stalker did not come to the Raider it noticed")
+    away = min(math.dist(decided["stalker"], raider) for raider in decided["raiders"].values()) / RAIDER_WIDTH
+    if not 2 <= away <= 5:
+        problems.append(f"the Stalker should be a few Raider widths away, but is {away:.1f}")
+
+    for part in PARTS:
+        if part in ("host", "leaver"):
+            continue
+        seen = reports[part][-1]
+        if math.dist(seen["stalker"], decided["stalker"]) > 1 or abs(seen["stalker_aim"] - decided["stalker_aim"]) > 0.01:
+            problems.append(f"{part} saw the Stalker elsewhere than the host decided")
     return problems
 
 

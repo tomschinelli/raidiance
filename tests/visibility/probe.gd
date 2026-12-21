@@ -1,6 +1,7 @@
 extends Node
 # Plays one part in check.py: runs the real game, takes up each pose, and reports what this player's
 # screen shows there. The host and the guest look at each other; "alone" looks at walls in the real window;
+# "watcher" watches a Stalker;
 # "sweeper" compares the rules with the picture all over the Room; "volley" does the same while five
 # Raiders fire at once; "photographer" saves a picture of one spot.
 
@@ -15,6 +16,8 @@ const VOLLEY_SECONDS := 1.0
 const VOLLEY_PICTURES := 3
 const BETWEEN_VOLLEY_PICTURES := 0.2
 const FIRING := 4
+# Enough for a Stalker to notice someone, too few for it to turn or walk away.
+const TICKS_TO_NOTICE := 3
 
 var poses: Array = JSON.parse_string(OS.get_environment("PROBE_POSES"))
 var part := OS.get_environment("PROBE_PART")
@@ -26,6 +29,8 @@ var players_done := 0
 
 func _ready() -> void:
 	game = load("res://scenes/game.tscn").instantiate()
+	if part != "photographer":
+		keep_stalkers(1 if part == "watcher" else 0)
 	get_tree().create_timer(GIVE_UP_AFTER).timeout.connect(get_tree().quit)
 	if part == "alone":
 		screen = get_window()
@@ -35,6 +40,8 @@ func _ready() -> void:
 	play_in_own_screen()
 	if part == "host":
 		direct()
+	elif part == "watcher":
+		watch_stalker()
 	elif part == "sweeper":
 		sweep()
 	elif part == "volley":
@@ -62,6 +69,44 @@ func play_in_own_screen() -> void:
 	var picture := TextureRect.new()
 	picture.texture = screen.get_texture()
 	add_child(picture)
+
+
+# The others would come for whoever they see and walk through the pictures.
+func keep_stalkers(count: int) -> void:
+	for stalker in game.get_node("TestRoom/Stalkers").get_children().slice(count):
+		stalker.free()
+
+
+func watch_stalker() -> void:
+	while raiders().is_empty():
+		await get_tree().process_frame
+	var raider := raider_of("host")
+	var stalker: Node2D = game.get_node("TestRoom/Stalkers").get_child(0)
+	stalker.process_mode = Node.PROCESS_MODE_DISABLED
+	for pose in poses:
+		raider.position = to_vector(pose.raider)
+		aim = raider.position.direction_to(to_vector(pose.stalker))
+		await get_tree().create_timer(SETTLE_SECONDS).timeout
+		stalker.position = to_vector(pose.stalker)
+		stalker.Aim = deg_to_rad(pose.aim)
+		stalker.process_mode = Node.PROCESS_MODE_INHERIT
+		for tick in TICKS_TO_NOTICE:
+			await get_tree().physics_frame
+		# And a drawn frame, so that the figure is there too.
+		await get_tree().process_frame
+		stalker.process_mode = Node.PROCESS_MODE_DISABLED
+		report({
+			"pose": pose.name,
+			"state": stalker.State,
+			"rules": game.get_node("LevelOverseerView").Describe(stalker).split("\n"),
+			"shows": await how_much_shows(stalker.get_node("Figure")),
+		})
+	# The last pose has them face each other in Light, the Stalker to the right.
+	stalker.process_mode = Node.PROCESS_MODE_INHERIT
+	Input.action_press("move_right")
+	await get_tree().create_timer(WALK_SECONDS).timeout
+	report({"gap": stalker.position.x - raider.position.x})
+	get_tree().quit()
 
 
 func look_at_walls() -> void:
@@ -365,7 +410,10 @@ func what_rules_say() -> Dictionary:
 
 
 func how_much_other_shows() -> float:
-	var figure := other_figure()
+	return await how_much_shows(other_figure())
+
+
+func how_much_shows(figure: Node2D) -> float:
 	var with_other := await screenshot()
 	var spot := figure.global_position
 	figure.hide()

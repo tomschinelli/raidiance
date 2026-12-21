@@ -6,7 +6,7 @@ namespace Raidiance.Raiders;
 /// <summary>What a Raider's own player last asked it to do, as accepted by the host.</summary>
 public sealed class RaiderControls(long playerId)
 {
-    private const float TilesPerSecond = 7.5f;
+    public const float TilesPerSecond = 7.5f;
 
     public Vector2 Velocity { get; private set; }
 

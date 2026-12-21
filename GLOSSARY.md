@@ -114,6 +114,14 @@ _Avoid_: Visibility, aggro, detection
 The area around a Light Source where its Light damages Enemies and the Boss, growing stronger the closer one gets to the source. It is smaller than the area the Light reveals, so one can be exposed without being hurt.
 _Avoid_: Damage zone, kill zone, burn radius
 
+**Notice**:
+What an Enemy does when it becomes aware of a Raider by its own Line of Sight or by Sensing them. From then on it goes after them, until it loses track of them.
+_Avoid_: Aggro, spot, detect
+
+**Wander**:
+What an Enemy that knows of no Raider does: it goes slowly from place to place around the spot where the Level put it, its starting spot, and keeps out of Light.
+_Avoid_: Patrol, idle, roam
+
 **Sighting**:
 A short-lived memory of the spot where someone was last seen while exposed, or last Sensed; it shows only that spot, not where they went next, and fades after a few seconds.
 _Avoid_: Last known position, ping, marker
