@@ -60,20 +60,22 @@ public partial class Main : Node
 
     private void Host(string ownName, Action thenShow)
     {
-        var error = _party.Host(ownName);
+        var error = _party.Host(ownName, _skipsMenu);
         if (error == Error.Ok)
         {
             thenShow();
         }
         else
         {
-            GiveUp($"Could not host on UDP port {DirectConnection.UdpPort}: {error}");
+            GiveUp(error == Error.CantCreate
+                ? $"Could not host: UDP port {DirectConnection.UdpPort} is in use, maybe by another game that hosts"
+                : $"Could not host: {error}");
         }
     }
 
     private void Join(string ownName, string address, Action thenShow)
     {
-        var error = _party.Join(ownName, address);
+        var error = _party.Join(ownName, address, _skipsMenu);
         if (error == Error.Ok)
         {
             thenShow();
@@ -84,9 +86,10 @@ public partial class Main : Node
         }
     }
 
-    private void ShowMenu()
+    private void ShowMenu(string? message = null)
     {
         var menu = _menuScene.Instantiate<MainMenu>();
+        menu.Message = message ?? "";
         menu.HostChosen += name => Host(name, thenShow: ShowLobby);
         menu.JoinChosen += (name, address) => Join(name, address, thenShow: ShowLobby);
         menu.QuitChosen += () => GetTree().Quit();
@@ -137,7 +140,7 @@ public partial class Main : Node
         }
         else
         {
-            ShowMenu();
+            ShowMenu(reason);
         }
     }
 }

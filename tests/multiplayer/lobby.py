@@ -19,26 +19,45 @@ NAMES = {
 EVERYONE = ["Anna", "Ben", "Cleo", "Raider"]
 STAYED = ["Anna", "Ben", "Raider"]
 ADDRESS = "127.0.0.1"
+# Nobody answers here. It is for a Raider whose Host is out of reach.
+NOBODY_HOME = "10.255.255.1"
+# Join the Party once the Raid runs, and must not get in.
+LATECOMER = "latecomer"
+UNREACHABLE = "unreachable"
+# In seconds. ENet's own patience of 30 seconds is too long to look at a menu that does nothing.
+MOST_WAITING_FOR_NOBODY = 8
+REFUSED_FOR_VERSION = "Your version does not match the host's"
+REFUSED_FOR_RAID = "A Raid is running, try again when it is over"
+PORT_IN_USE = "Could not host: UDP port 7000 is in use"
+
+
+def start(part, name, address, logs, is_slow):
+    own_folder = logs / f"{part}-files"
+    own_folder.mkdir()
+    return Player(part, logs, is_slow, PROBE, environment={
+        "PROBE_NAME": name,
+        "PROBE_ADDRESS": address,
+        "PROBE_EVERYONE": str(len(NAMES)),
+        # The host stays until the latecomer has tried to join.
+        "PROBE_DONE_FILE": str(logs / "latecomer-done"),
+        # Where Godot remembers the name and address, on Windows and on Linux: not those of whoever runs this.
+        "APPDATA": str(own_folder),
+        "XDG_DATA_HOME": str(own_folder),
+    })
 
 
 def play(logs, players, is_slow):
     deadline = time.monotonic() + TIMEOUT_SECONDS
     for count, (part, name) in enumerate(NAMES.items(), start=1):
-        own_folder = logs / f"{part}-files"
-        own_folder.mkdir()
-        players[part] = Player(part, logs, is_slow, PROBE, environment={
-            "PROBE_NAME": name,
-            "PROBE_ADDRESS": ADDRESS,
-            "PROBE_EVERYONE": str(len(NAMES)),
-            # Where Godot remembers the name and address, on Windows and on Linux: not those of whoever runs this.
-            "APPDATA": str(own_folder),
-            "XDG_DATA_HOME": str(own_folder),
-        })
+        players[part] = start(part, name, ADDRESS, logs, is_slow)
         host = players["lobby_host"]
         wait_until(lambda: any(len(report["names"]) == count for report in host.reports())
                    or host.process.poll() is not None, f"{part} to appear in the Lobby", deadline)
         if host.process.poll() is not None:
             raise RuntimeError("the host stopped early; is another game using its port?")
+    wait_until(lambda: any(report["screen"] == "Game" for report in host.reports()), "the Raid to start", deadline)
+    players[LATECOMER] = start(LATECOMER, "Dora", ADDRESS, logs, is_slow)
+    players[UNREACHABLE] = start(UNREACHABLE, "Emil", NOBODY_HOME, logs, is_slow)
     for player in players.values():
         wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
 
@@ -57,6 +76,25 @@ def problems_in(players):
         lobby = [report for report in reports if report["screen"] == "Lobby"]
         raid = [report for report in reports if report["screen"] == "Game"]
         last = reports[-1]
+        messages = [report["message"] for report in reports if report["message"]]
+
+        if part in (LATECOMER, UNREACHABLE):
+            expect(not raid, f"{part} got into the Raid")
+            expect(all(len(report["names"]) == 0 for report in lobby), f"{part} was listed in a Lobby")
+            if part == LATECOMER:
+                expect(messages[0] == REFUSED_FOR_RAID, f"{part} was not refused for the Raid: {messages[:1]}")
+                expect(messages[1].startswith(PORT_IN_USE), f"{part} did not see that the port is in use: {messages[1:2]}")
+                expect(messages[-1] == REFUSED_FOR_RAID, f"{part} could not join again after hosting failed: {messages[-1:]}")
+            else:
+                expect(messages[:1] == ["Could not reach the host"], f"{part} was not told that the host is out of reach: {messages[:1]}")
+                waited = max(report["waited"] for report in reports)
+                expect(0 <= waited <= MOST_WAITING_FOR_NOBODY, f"{part} waited {waited} seconds for nobody")
+            expect(not player.errors(), f"{part} logged errors, first:\n" + "\n".join(
+                player.lines()[player.errors()[0]:player.errors()[0] + 12] if player.errors() else []))
+            continue
+
+        if part == "lobby_guest":
+            expect(messages[:1] == [REFUSED_FOR_VERSION], f"{part} was not refused for its version: {messages[:1]}")
 
         expect(first["screen"] == "MainMenu", f"{part} did not start in the menu")
         expect((first["name"], first["address"]) == ("", ""), f"{part} was not given empty fields at the first start")

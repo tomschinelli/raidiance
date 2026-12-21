@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using Godot;
 
 namespace Raidiance.Connecting;
@@ -16,17 +18,69 @@ public static class DirectConnection
     // The most ENet can handle. The Party itself has no cap.
     private const int MostClients = 4095;
 
+    // In milliseconds, from when ENet stops hearing from the Host until it gives up.
+    private const int ConnectingTimeoutLimit = 32;
+    private const int ConnectingTimeoutMinimum = 1000;
+    private const int ConnectingTimeoutMaximum = 3000;
+
     public static Error Host(out MultiplayerPeer peer)
     {
         var enet = new ENetMultiplayerPeer();
         peer = enet;
+
+        // Asked first, because Godot logs an error when it fails to take the port, and a taken port is no error of the game.
+        if (!PortIsFree())
+        {
+            return Error.CantCreate;
+        }
+
         return enet.CreateServer(UdpPort, MostClients);
+    }
+
+    /// <summary>
+    /// For the moment when the Host has answered. From then on, a slow Host is more likely than a missing one, so ENet
+    /// gets its usual patience back.
+    /// </summary>
+    public static void WaitAsUsual(MultiplayerPeer peer)
+    {
+        if (peer is ENetMultiplayerPeer enet)
+        {
+            enet.GetPeer((int)MultiplayerPeer.TargetPeerServer).SetTimeout(32, 5000, 30000);
+        }
+    }
+
+    private static bool PortIsFree()
+    {
+        try
+        {
+            // As ENet does: on all addresses, of both kinds.
+            using var socket = new Socket(AddressFamily.InterNetworkV6, SocketType.Dgram, ProtocolType.Udp)
+            {
+                DualMode = true,
+            };
+            socket.Bind(new IPEndPoint(IPAddress.IPv6Any, UdpPort));
+            return true;
+        }
+        catch (SocketException)
+        {
+            return false;
+        }
     }
 
     public static Error Join(string address, out MultiplayerPeer peer)
     {
         var enet = new ENetMultiplayerPeer();
         peer = enet;
-        return enet.CreateClient(address, UdpPort);
+        var error = enet.CreateClient(address, UdpPort);
+        if (error == Error.Ok)
+        {
+            // ENet keeps trying for 30 seconds by default, which is too long to look at a screen that does nothing.
+            foreach (var host in enet.Host.GetPeers())
+            {
+                host.SetTimeout(ConnectingTimeoutLimit, ConnectingTimeoutMinimum, ConnectingTimeoutMaximum);
+            }
+        }
+
+        return error;
     }
 }
