@@ -21,6 +21,8 @@ STAYED = ["Anna", "Ben", "Raider"]
 ADDRESS = "127.0.0.1"
 # Nobody answers here. It is for a player whose Host is out of reach.
 NOBODY_HOME = "10.255.255.1"
+# No network ever gives this name an address.
+NO_ADDRESS = "nobody.invalid"
 # Join the Party once the Raid runs, and must not get in.
 LATECOMER = "latecomer"
 UNREACHABLE = "unreachable"
@@ -38,6 +40,7 @@ def start(part, name, address, logs, is_slow):
     return Player(part, logs, is_slow, PROBE, environment={
         "PROBE_NAME": name,
         "PROBE_ADDRESS": address,
+        "PROBE_WRONG_ADDRESS": NO_ADDRESS,
         "PROBE_EVERYONE": str(len(NAMES)),
         # The host stays until the latecomer has tried to join.
         "PROBE_DONE_FILE": str(logs / "latecomer-done"),
@@ -88,7 +91,8 @@ def problems_in(players):
                 expect(messages[1].startswith(PORT_IN_USE), f"{part} did not see that the port is in use: {messages[1:2]}")
                 expect(messages[-1] == REFUSED_FOR_RAID, f"{part} could not join again after hosting failed: {messages[-1:]}")
             else:
-                expect(messages[-1:] == [OUT_OF_REACH],
+                expect(messages[:1] == [OUT_OF_REACH], f"{part} was not told that nobody has its first address: {messages[:1]}")
+                expect(messages[-1:] == [OUT_OF_REACH] and last["address"] == NOBODY_HOME,
                        f"{part} was not told that the host is out of reach: {messages[-1:]}")
                 waited = max(report["waited"] for report in reports)
                 expect(0 <= waited <= MOST_WAITING_FOR_NOBODY, f"{part} waited {waited} seconds for nobody")

@@ -69,9 +69,10 @@ public static class DirectConnection
             socket.Bind(new IPEndPoint(IPAddress.IPv6Any, UdpPort));
             return true;
         }
-        catch (SocketException)
+        catch (SocketException error)
         {
-            return false;
+            // Anything else, such as a PC without IPv6, does not say that the port is taken. ENet may still manage.
+            return error.SocketErrorCode != SocketError.AddressAlreadyInUse;
         }
     }
 
@@ -79,7 +80,16 @@ public static class DirectConnection
     {
         var enet = new ENetMultiplayerPeer();
         peer = enet;
-        var error = enet.CreateClient(address, UdpPort);
+
+        // Looked up first, because Godot logs an error for an unknown address, and a typing mistake is no error of the
+        // game.
+        var ip = IP.ResolveHostname(address);
+        if (ip.Length == 0)
+        {
+            return Error.CantResolve;
+        }
+
+        var error = enet.CreateClient(ip, UdpPort);
         if (error == Error.Ok)
         {
             // ENet keeps trying for 30 seconds by default, which is too long to look at a screen that does nothing.

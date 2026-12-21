@@ -82,7 +82,7 @@ public partial class Main : Node
         }
         else
         {
-            GiveUp($"Could not join {address}: {error}");
+            GiveUp(error == Error.CantResolve ? PartyConnection.HostOutOfReach : $"Could not join {address}: {error}");
         }
     }
 
