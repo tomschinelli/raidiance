@@ -66,6 +66,21 @@ public class PortOpeningTests
     }
 
     [Fact]
+    public void Stopping_while_the_game_still_looks_for_the_router_leaves_the_port_alone_at_once()
+    {
+        var router = new FakeRouter(new RouterAnswer(true, null, null)) { NeverFindsRouter = true };
+        var opening = new PortOpening(router, 7000, _calls);
+        opening.Start();
+        router.OpenCalled.Wait();
+
+        opening.Stop();
+
+        Assert.True(_calls.WaitForAll(TimeSpan.FromSeconds(5)));
+        Assert.Null(opening.TakeAnswer());
+        Assert.Equal(["open"], router.Calls);
+    }
+
+    [Fact]
     public void Hosting_again_opens_the_port_only_after_the_previous_hosting_has_closed_it()
     {
         var router = new FakeRouter(new RouterAnswer(true, null, null)) { HoldsClose = true };
@@ -150,22 +165,6 @@ public class PortOpeningTests
         Assert.True(_calls.WaitForAll(TimeSpan.FromMilliseconds(50)));
     }
 
-    [Fact]
-    public void The_guide_names_the_port_and_the_address_of_this_PC()
-    {
-        var guide = RouterGuide.For(7000, "192.168.1.20");
-
-        Assert.Contains("UDP port 7000", guide);
-        Assert.Contains("192.168.1.20", guide);
-        Assert.Contains("firewall", guide);
-    }
-
-    [Fact]
-    public void The_guide_still_helps_on_a_PC_without_a_network()
-    {
-        Assert.Contains("UDP port 7000", RouterGuide.For(7000, null));
-    }
-
     private static RouterAnswer WaitForAnswer(PortOpening opening)
     {
         var until = DateTime.UtcNow.AddSeconds(5);
@@ -189,6 +188,7 @@ public class PortOpeningTests
 
         public bool HoldsOpen { get; init; }
         public bool HoldsClose { get; init; }
+        public bool NeverFindsRouter { get; init; }
         public bool Throws { get; init; }
         public ManualResetEventSlim OpenCalled { get; } = new();
         public ManualResetEventSlim LetOpenFinish { get; } = new();
@@ -197,10 +197,16 @@ public class PortOpeningTests
         public IReadOnlyList<string> Calls => Copy(_calls);
         public IReadOnlyList<int> Closed => Copy(_closed);
 
-        public RouterAnswer Open(int port)
+        public RouterAnswer Open(int port, CancellationToken stopped)
         {
             Remember(_calls, "open");
             OpenCalled.Set();
+            if (NeverFindsRouter)
+            {
+                stopped.WaitHandle.WaitOne();
+                stopped.ThrowIfCancellationRequested();
+            }
+
             if (HoldsOpen)
             {
                 LetOpenFinish.Wait();

@@ -15,7 +15,7 @@ public sealed class FakeRouter : IRouter
 
     public RouterAnswer Answer { get; set; } = new(true, null, null);
 
-    public RouterAnswer Open(int port)
+    public RouterAnswer Open(int port, CancellationToken stopped)
     {
         var answer = Answer;
         Pretend($"open {port}");

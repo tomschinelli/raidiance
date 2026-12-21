@@ -1,3 +1,5 @@
+using System.Threading;
+
 namespace Raidiance.Connecting;
 
 /// <summary>
@@ -14,8 +16,9 @@ public record RouterAnswer(bool IsOpen, string? InternetAddress, string? Problem
 }
 
 /// <summary>
-/// The router of the Host, which can open a port for friends on the internet. The calls block for seconds, so
-/// <see cref="PortOpening"/> calls them away from the main thread.
+/// The router of the Host, which can open a port for friends on the internet. Each call waits for the
+/// router, which can take seconds. The main thread draws the game, so the picture would freeze for that time. Thus,
+/// <see cref="PortOpening"/> makes the calls on another thread.
 /// </summary>
 /// <remarks>
 /// <see cref="UpnpRouter"/> is the real one. Tests use a fake one, so that no check changes the real router.
@@ -23,7 +26,12 @@ public record RouterAnswer(bool IsOpen, string? InternetAddress, string? Problem
 public interface IRouter
 {
     /// <summary>Asks the router to open the UDP port, and keeps the port open until <see cref="Close"/>.</summary>
-    RouterAnswer Open(int port);
+    /// <param name="port">The UDP port.</param>
+    /// <param name="stopped">
+    /// Hosting has stopped. If the router has no request to open the port yet, it does not get one, and the call ends at
+    /// once with an <see cref="System.OperationCanceledException"/>. Otherwise the call ends with the answer of the router.
+    /// </param>
+    RouterAnswer Open(int port, CancellationToken stopped);
 
     /// <summary>Asks the router to close the port that <see cref="Open"/> opened.</summary>
     void Close(int port);
