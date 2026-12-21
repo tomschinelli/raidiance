@@ -19,18 +19,15 @@ public sealed class RaiderHealth
 
     public float Fraction { get; private set; } = 1;
 
-    /// <returns>Whether it ran out. Until a Raider can be Downed, they simply get full health back.</returns>
-    public bool Strike()
+    /// <summary>Takes one Strike's worth. Until a Raider can be Downed, they simply get full health back once it runs out.</summary>
+    public void Strike()
     {
         _secondsUnhurt = 0;
         Fraction -= 1f / StrikesToEmpty;
-        if (Fraction > Empty)
+        if (Fraction <= Empty)
         {
-            return false;
+            Fraction = 1;
         }
-
-        Fraction = 1;
-        return true;
     }
 
     /// <summary>What the host says it is, which counts as being hurt just now.</summary>

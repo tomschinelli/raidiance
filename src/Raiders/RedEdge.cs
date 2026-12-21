@@ -14,7 +14,7 @@ public sealed class RedEdge
     private const float FlashAtTheStrikeSide = 0.7f;
     private const float FlashAtTheOppositeSide = 0.15f;
     private const float Glow = 0.18f;
-    private const float LastThird = 1f / 3 + 0.001f;
+    private const float LastThird = 1f / RaiderHealth.StrikesToEmpty + 0.001f;
 
     public static readonly Vector2[] Sides = [Vector2.Left, Vector2.Right, Vector2.Up, Vector2.Down];
 
