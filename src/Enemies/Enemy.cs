@@ -12,7 +12,7 @@ namespace Raidiance.Enemies;
 /// sends its position and aim to everyone, who see the figure glide after it. Each kind decides for itself
 /// what it wants to do.
 /// </summary>
-public abstract partial class Enemy : CharacterBody2D, ICharacter
+public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 {
     [Export] private Node2D _figure = null!;
 
@@ -30,6 +30,8 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter
 
     /// <summary>What it is doing, in a few words for the debug view. Only the host's knows.</summary>
     public abstract string State { get; }
+
+    public abstract void Sense(NoiseMade noise);
 
     /// <summary>Called on the host only, once every physics tick.</summary>
     protected abstract Intent Decide(LevelOverseer levelOverseer, IReadOnlyCollection<Raider> raiders, float seconds);

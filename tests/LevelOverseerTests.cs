@@ -268,6 +268,26 @@ public class LevelOverseerTests
         Assert.True(_levelOverseer.CanSense(new TestCharacter(), new NoiseMade(Spot, LoudnessInTiles: 50)));
     }
 
+    [Theory]
+    [InlineData(1.9f, true)]
+    [InlineData(2.1f, false)]
+    public void Someone_close_by_is_Sensed_all_round_even_in_Darkness(float tilesAway, bool sensed)
+    {
+        var listener = new TestCharacter { Aim = Mathf.Pi };
+        var other = new TestCharacter { Centre = new Vector2(Tiles.ToPixels(tilesAway), 0) };
+
+        Assert.Equal(sensed, _levelOverseer.SensesNearby(listener, other, withinTiles: 2));
+    }
+
+    [Fact]
+    public void Walls_keep_someone_close_by_from_being_Sensed()
+    {
+        _surroundings.AddWallAt(x: 16);
+        var other = new TestCharacter { Centre = new Vector2(Tiles.ToPixels(1), 0) };
+
+        Assert.False(_levelOverseer.SensesNearby(new TestCharacter(), other, withinTiles: 2));
+    }
+
     private static TestCharacter LightAverseAt(float tilesAway) =>
         new() { Centre = new Vector2(Tiles.ToPixels(tilesAway), 0), IsLightAverse = true };
 }

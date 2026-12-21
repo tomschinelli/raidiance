@@ -31,6 +31,8 @@ internal sealed class TestSurroundings : ISurroundings
 
     public void Add(ILightSource light) => _lightSources.Add(light);
 
+    public void Remove(ILightSource light) => _lightSources.Remove(light);
+
     public void AddWallAt(float x)
     {
         _castingShadow.Add(x);

@@ -42,6 +42,11 @@ public sealed class LevelOverseer(ISurroundings surroundings)
     public bool CanSense(ICharacter listener, NoiseMade noise) =>
         listener.Centre.DistanceTo(noise.At) <= Tiles.ToPixels(noise.LoudnessInTiles);
 
+    /// <summary>Whether it Senses someone just by how close they are, wherever it looks and lit or not. Walls block it.</summary>
+    public bool SensesNearby(ICharacter listener, ICharacter other, float withinTiles) =>
+        listener.Centre.DistanceTo(other.Centre) <= Tiles.ToPixels(withinTiles)
+        && !surroundings.IsLineOfSightBlocked(listener.Centre, other.Centre);
+
     private static bool IsInFieldOfView(ICharacter viewer, Vector2 spot)
     {
         var offAim = Vector2.FromAngle(viewer.Aim).AngleTo(spot - viewer.Centre);
