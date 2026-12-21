@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using Raidiance.Levels;
+using Raidiance.Sight;
 
 namespace Raidiance.Weapons;
 
@@ -28,14 +29,15 @@ public partial class Shot : Node2D
 
     private Vector2 _direction;
     private Rid _shooter;
-    private Action<Vector2>? _stoppedOnHost;
+    private Action<Vector2, ICharacter?>? _stoppedOnHost;
+    private ICharacter? _struck;
     private Vector2? _toldToStopAt;
     private float _flownSeconds;
 
     public bool IsFlying { get; private set; } = true;
 
-    /// <param name="stoppedOnHost">Given only on the host, which decides where every Shot stops.</param>
-    public void Prepare(Vector2 from, float direction, Rid shooter, Action<Vector2>? stoppedOnHost)
+    /// <param name="stoppedOnHost">Given only on the host, which decides where every Shot stops and what it hit.</param>
+    public void Prepare(Vector2 from, float direction, Rid shooter, Action<Vector2, ICharacter?>? stoppedOnHost)
     {
         TopLevel = true;
         GlobalPosition = from;
@@ -80,7 +82,8 @@ public partial class Shot : Node2D
         else if (FirstInTheWay(GlobalPosition + step) is { } hit)
         {
             // Only a guess for everyone but the host, until they hear where it really stopped.
-            GlobalPosition = hit - _direction * StopShortInPixels;
+            GlobalPosition = hit.Spot - _direction * StopShortInPixels;
+            _struck = hit.Body as ICharacter;
             Stop();
         }
         else if (_flownSeconds > LostAfterSeconds)
@@ -109,12 +112,12 @@ public partial class Shot : Node2D
         }
     }
 
-    private Vector2? FirstInTheWay(Vector2 to)
+    private (Vector2 Spot, GodotObject? Body)? FirstInTheWay(Vector2 to)
     {
         using var ray = PhysicsRayQueryParameters2D.Create(GlobalPosition, to, (uint)PhysicsLayers.BlocksShots,
             [_shooter]);
         var hit = GetWorld2D().DirectSpaceState.IntersectRay(ray);
-        return hit.Count > 0 ? hit["position"].AsVector2() : null;
+        return hit.Count > 0 ? (hit["position"].AsVector2(), hit["collider"].AsGodotObject()) : null;
     }
 
     private void Stop()
@@ -122,6 +125,6 @@ public partial class Shot : Node2D
         IsFlying = false;
         QueueRedraw();
         _light.ShineFor(LingerSeconds);
-        _stoppedOnHost?.Invoke(GlobalPosition);
+        _stoppedOnHost?.Invoke(GlobalPosition, _struck);
     }
 }

@@ -103,12 +103,16 @@ Something a Raider attacks with by making Light, such as a gun that fires Shots 
 _Avoid_: Light gun, blaster
 
 **Shot**:
-A burst of Light fired from a gun that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired, but has a Hurt Radius only where it stops. A Raider in its path blocks it but is not hurt.
+A burst of Light fired from a gun that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired, but has a Hurt Radius only where it stops. A Raider in its path blocks it but is not hurt. Whoever it hits directly takes its full damage, and others near where it stops only as much as how near they are.
 _Avoid_: Bullet, projectile, beam
 
 **Exposure**:
 Anyone standing in Light, whatever its source; only someone exposed, and within another's Line of Sight, can be seen. Being exposed does not by itself mean taking damage.
 _Avoid_: Visibility, aggro, detection
+
+**Stagger**:
+What a Shot that hurts an Enemy does to it: it stops in its tracks for a moment, and the Raider who fired the Shot becomes the one it goes for. Steady damage from a Light Source does not stagger.
+_Avoid_: Stun, flinch
 
 **Hurt Radius**:
 The area around a Light Source where its Light damages Enemies and the Boss, growing stronger the closer one gets to the source. It is smaller than the area the Light reveals, so one can be exposed without being hurt.

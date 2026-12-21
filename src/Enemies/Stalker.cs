@@ -4,6 +4,7 @@ using Godot;
 using Raidiance.Levels;
 using Raidiance.Raiders;
 using Raidiance.Sight;
+using Raidiance.Weapons;
 
 namespace Raidiance.Enemies;
 
@@ -12,7 +13,7 @@ namespace Raidiance.Enemies;
 /// Sensed a noise, as its <see cref="StalkerMind"/> decides. Nothing shows in Darkness, so its sound is all
 /// that warns of it there.
 /// </summary>
-public partial class Stalker : Enemy
+public partial class Stalker : Enemy, IHurtable
 {
     // Reaches from the edge of the largest Light to its middle, but far less far than a Shot.
     private const float HeardWithinInTiles = 20;
@@ -20,18 +21,40 @@ public partial class Stalker : Enemy
     // So that it does not break off with a click.
     private const float FadeSeconds = 0.3f;
 
+    // Three direct Shots of the Gun kill it.
+    public const float MaxHealth = 3 * Gun.BurstHurtAtCentre;
+
+    // Brief, so that a flinch reads as a hit and not as another colour.
+    private const float FlinchSeconds = 0.12f;
+    private const float DyingSeconds = 0.4f;
+
+    private static readonly Color Flinching = new(3, 3, 3);
+
     [Export] private AudioStreamPlayer2D _circlingSound = null!;
+    [Export] private AudioStreamPlayer2D _hitSound = null!;
+    [Export] private AudioStreamPlayer2D _deathSound = null!;
 
     private float _fullVolume;
     private StalkerMind? _mind;
+    private Health? _health;
+    private bool _isGone;
+    private Vector2 _startingSpot;
     private string _state = "";
 
     public override float FieldOfViewInDegrees => StalkerMind.FieldOfViewInDegrees;
 
     // Kept as text, because a Raider who leaves may be gone before the next decision.
-    public override string State => _state;
+    public override string State => IsDead ? "dead" : _state;
 
     public override Vector2? Sighting => _mind?.Sighting;
+
+    /// <summary>
+    /// What is left of its health according to the host, who tells everyone, those who join late included. It never
+    /// goes up, and once it is gone the Stalker stays dead.
+    /// </summary>
+    [Export] public float HealthLeft { get; private set; } = MaxHealth;
+
+    public bool IsDead => HealthLeft <= 0;
 
     /// <summary>Whether it circles a Raider according to the host, who tells everyone so that they hear it.</summary>
     [Export] public bool IsCircling { get; private set; }
@@ -39,26 +62,103 @@ public partial class Stalker : Enemy
     public override void _Ready()
     {
         base._Ready();
+        _startingSpot = Centre;
         _fullVolume = _circlingSound.VolumeLinear;
         _circlingSound.MaxDistance = Tiles.ToPixels(HeardWithinInTiles);
+        _hitSound.MaxDistance = _deathSound.MaxDistance = Tiles.ToPixels(HeardWithinInTiles);
     }
 
     public override void _Process(double delta)
     {
         base._Process(delta);
+        if (IsDead)
+        {
+            // Also for whoever joined after it died, who never saw it happen.
+            Vanish();
+            return;
+        }
+
         SoundLikeCircling((float)delta);
     }
 
     public override void Sense(NoiseMade noise) => _mind?.Sense(noise);
 
+    /// <summary>For the host only: steady Light takes health but neither staggers it nor stops it.</summary>
+    public void Hurt(float amount) => Take(amount, shooter: null);
+
+    /// <summary>For the host only: every Shot that hurts it staggers it, and its Raider becomes the one it goes for.</summary>
+    public void HurtByShot(float amount, ICharacter shooter) => Take(amount, shooter);
+
+    private void Take(float amount, ICharacter? shooter)
+    {
+        _health ??= new Health(MaxHealth);
+        if (!_health.Hurt(amount))
+        {
+            return;
+        }
+
+        HealthLeft = _health.Current;
+        if (shooter is not null)
+        {
+            MindOf().Stagger(shooter);
+        }
+
+        Rpc(_health.IsDead ? MethodName.Die : MethodName.Flinch);
+    }
+
+    [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void Flinch()
+    {
+        _hitSound.Play();
+        var tween = CreateTween();
+        Figure.Modulate = Flinching;
+        tween.TweenProperty(Figure, "modulate", Colors.White, FlinchSeconds);
+    }
+
+    [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void Die()
+    {
+        Vanish();
+        // The news of its health may come first and have hidden it already, so it is shown again to die.
+        Figure.Show();
+        Figure.Modulate = Colors.White;
+        _deathSound.Play();
+        var tween = CreateTween().SetParallel();
+        tween.TweenProperty(Figure, "modulate:a", 0f, DyingSeconds);
+        tween.TweenProperty(Figure, "scale", Vector2.One * 1.6f, DyingSeconds);
+        tween.Chain().TweenCallback(Callable.From(Figure.Hide));
+    }
+
+    /// <summary>Nothing of it is left to hit, to see or to hear, but its death effect may still play out.</summary>
+    private void Vanish()
+    {
+        if (_isGone)
+        {
+            return;
+        }
+
+        _isGone = true;
+        RemoveFromGroup(Groups.Characters);
+        SetDeferred(CollisionObject2D.PropertyName.CollisionLayer, 0);
+        SetPhysicsProcess(false);
+        IsCircling = false;
+        _circlingSound.Stop();
+        // Someone who joined late never sees it die.
+        Figure.Hide();
+    }
+
     protected override Intent Decide(LevelOverseer levelOverseer, IReadOnlyCollection<Raider> raiders, float seconds)
     {
-        _mind ??= new StalkerMind(levelOverseer, Game.Of(this).Paths!, startingSpot: Centre, Random.Shared);
-        var intent = _mind.Decide(this, raiders, seconds);
-        IsCircling = _mind.IsCircling;
-        _state = Describe(_mind);
+        var mind = MindOf();
+        var intent = mind.Decide(this, raiders, seconds);
+        IsCircling = mind.IsCircling;
+        _state = Describe(mind);
         return intent;
     }
+
+    // Made when first needed, which only the host does, and where it started.
+    private StalkerMind MindOf() => _mind ??= new StalkerMind(
+        Game.Of(this).LevelOverseer!, Game.Of(this).Paths!, startingSpot: _startingSpot, Random.Shared);
 
     private void SoundLikeCircling(float seconds)
     {

@@ -13,6 +13,8 @@ const SWITCHABLE_AT := Vector2(720, 384)
 const STALKER_AT := Vector2(640, 100)
 # Behind the wall in the dark, where it can only Sense the Shots; the same as in check.py.
 const LISTENER_AT := Vector2(1000, 640)
+# In the way of the shooter's Shots, short of the dummy: the third Shot kills it and the rest go on to the dummy.
+const VICTIM_AT := Vector2(790, 344)
 # Along the wall behind the listener, until the host moves it across the listener's way to the Shots. That leaves
 # one tile free, at the far end from where the listener has to go. The same as in check.py.
 const CRATE_SIZE_IN_TILES := Vector2i(8, 1)
@@ -50,6 +52,12 @@ func _ready() -> void:
 # Before the game starts, because a Stalker looks and wanders from where it is placed.
 func place_stalkers() -> void:
 	listener().position = LISTENER_AT
+	var victim: Node2D = load("res://scenes/stalker.tscn").instantiate()
+	victim.name = "Victim"
+	victim.position = VICTIM_AT
+	# It stays where it is, so that nothing but the Shots decides what happens to it.
+	victim.ready.connect(func() -> void: victim.set_physics_process(false))
+	game.get_node("TestRoom/Stalkers").add_child(victim)
 	stalker().position = STALKER_AT
 	stalker().rotation = PI / 2
 
@@ -89,8 +97,11 @@ func _process(delta: float) -> void:
 		next_report += REPORT_EVERY
 		report(raiders)
 
-	# Joins after the Light Source was switched, and must find it as everyone else left it.
-	var latecomer_saw_it: bool = part == "latecomer" and has_own_raider(raiders) and switchable().IsOn
+	# Joins after the Light Source was switched and the Stalker killed, and must find them as everyone else left
+	# them. The Stalker only counts as dead for it once the host's health has reached it, so that it does not
+	# leave before that, and gives up and fails after a while if it never does.
+	var latecomer_saw_it: bool = part == "latecomer" and has_own_raider(raiders) and switchable().IsOn \
+			and (victim().HealthLeft == 0.0 or running > GIVE_UP_AFTER - 5.0)
 	if latecomer_saw_it:
 		report(raiders)
 	if latecomer_saw_it \
@@ -162,6 +173,10 @@ func stalker() -> Node:
 	return game.get_node("TestRoom/Stalkers/NorthWest")
 
 
+func victim() -> Node:
+	return game.get_node("TestRoom/Stalkers/Victim")
+
+
 func listener() -> Node:
 	return game.get_node("TestRoom/Stalkers/SouthEast")
 
@@ -199,6 +214,9 @@ func report(raiders: Array[Node]) -> void:
 		"stalker_state": stalker().State,
 		"stalker_heard_at": heard_at(stalker()),
 		"stalker_rules": rules_on(stalker()),
+		"victim_health": victim().HealthLeft,
+		"victim_state": victim().State,
+		"victim_layer": victim().collision_layer,
 		"listener": [listener().position.x, listener().position.y],
 		"listener_state": listener().State,
 		"listener_rules": rules_on(listener()),

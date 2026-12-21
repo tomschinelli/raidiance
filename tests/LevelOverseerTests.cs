@@ -242,6 +242,25 @@ public class LevelOverseerTests
     }
 
     [Fact]
+    public void A_burst_hurts_whoever_it_struck_in_full_even_though_it_stopped_short_of_their_centre()
+    {
+        var struck = LightAverseAt(tilesAway: 1);
+        var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12, Struck: struck);
+
+        Assert.Equal(12, _levelOverseer.HurtBy(burst, struck), tolerance: 0.001f);
+        Assert.Equal(6, _levelOverseer.HurtBy(burst, LightAverseAt(tilesAway: 1)), tolerance: 0.001f);
+    }
+
+    [Fact]
+    public void A_burst_that_struck_a_Raider_hurts_no_Raider()
+    {
+        var raider = new TestCharacter { Centre = new Vector2(Tiles.ToPixels(1), 0) };
+        var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12, Struck: raider);
+
+        Assert.Equal(0, _levelOverseer.HurtBy(burst, raider));
+    }
+
+    [Fact]
     public void A_burst_never_hurts_a_Raider()
     {
         var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12);
