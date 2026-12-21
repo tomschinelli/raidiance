@@ -67,7 +67,7 @@ public partial class RaiderSpawner : MultiplayerSpawner
         {
             Shape = circle,
             Transform = new Transform2D(0, spot),
-            CollisionMask = (uint)(PhysicsLayers.Walls | PhysicsLayers.Raiders),
+            CollisionMask = (uint)(PhysicsLayers.Walls | PhysicsLayers.Raiders | PhysicsLayers.Enemies),
         };
         return _start.GetWorld2D().DirectSpaceState.IntersectShape(raiderSized, maxResults: 1).Count == 0;
     }

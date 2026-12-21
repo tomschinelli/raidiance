@@ -9,6 +9,7 @@
 [ext_resource type="TileSet" path="res://scenes/level_tiles.tres" id="6"]
 [ext_resource type="Shader" path="res://src/Levels/wall_front.gdshader" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/target_dummy.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/stalker.tscn" id="10"]
 
 [sub_resource type="ShaderMaterial" id="wall_front"]
 shader = ExtResource("7")
@@ -104,6 +105,15 @@ position = Vector2(1120, 168)
 
 [node name="Behind" parent="Dummies" instance=ExtResource("8")]
 position = Vector2(1184, 224)
+
+[node name="Stalkers" type="Node2D" parent="."]
+
+[node name="NorthWest" parent="Stalkers" instance=ExtResource("10")]
+position = Vector2(96, 96)
+
+[node name="SouthEast" parent="Stalkers" instance=ExtResource("10")]
+position = Vector2(848, 656)
+rotation = 1.5707964
 
 [node name="Start" type="Marker2D" parent="."]
 position = Vector2(640, 384)

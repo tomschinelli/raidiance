@@ -1,6 +1,7 @@
 """Checks what two players see of each other, on the pictures drawn in two real windows, that the
-host's rules say the same there and all over the test Room, also while five Raiders fire at once, and then
-that Line of Sight lines up with the walls in a window that is stretched and zoomed.
+host's rules say the same there and all over the test Room, also while five Raiders fire at once, whom a
+Stalker notices, when it shows and that it blocks a Raider, and then that Line of Sight lines up with the
+walls in a window that is stretched and zoomed.
 
 Needs a screen and a graphics card.
 Fails on any wrong picture and on any error an instance logs.
@@ -66,6 +67,18 @@ POSES = [
     pose("lit guest far away", (100, 384, RIGHT), (620, 384, RIGHT), True, False, unlit=("host",)),
     pose("looking left", (640, 640, LEFT), (640, 400, UP), False, False, POINTS),
     pose("looking right", (640, 640, RIGHT), (640, 400, UP), False, False, POINTS),
+]
+
+def stalker_pose(name, raider, stalker, notices, shows):
+    return {"name": name, "raider": raider, "stalker": stalker[:2], "aim": stalker[2], "notices": notices, "shows": shows}
+
+
+# The Raider always looks at the Stalker.
+STALKER_POSES = [
+    stalker_pose("Stalker in Darkness faces a lit Raider", (640, 420), (860, 640, 225), notices=True, shows=False),
+    stalker_pose("Stalker has its back to a lit Raider", (640, 420), (860, 640, 45), notices=False, shows=False),
+    stalker_pose("lit Stalker faces a Raider in Darkness", (860, 640), (640, 420, 45), notices=False, shows=True),
+    stalker_pose("lit Stalker faces a lit Raider", (440, 420), (600, 420, LEFT), notices=True, shows=True),
 ]
 
 # Large enough for the window to stretch its content and for the camera to zoom in.
@@ -153,6 +166,7 @@ def play(logs):
     )
     # Only now, because it hosts too.
     run_together(logs, ("alone", SCALED_WINDOW, (40, 60), EDGE_POSES, "--host"))
+    run_together(logs, ("watcher", (1152, 648), (40, 60), STALKER_POSES, "--host"))
     run_together(logs, ("sweeper", (1152, 648), (40, 60), SWEEP_POSES, "--host"))
     run_together(logs, ("volley", (1152, 648), (40, 60), VOLLEY_POSES, "--host"))
 
@@ -212,6 +226,25 @@ def problems_between_players(logs):
             expect(walks[0]["walked"] > 100, f"the host stopped moving out of view ({walks[0]['walked']:.0f} px)")
             expect(walks[0]["largest_step"] < 32, f"the host jumped {walks[0]['largest_step']:.0f} px out of view")
             expect(walks[0]["shows_at_once"] > CLEARLY_VISIBLE, "the walking host popped in late")
+    return problems
+
+
+def problems_with_stalker(logs):
+    reports, problems = read_log(logs, "watcher")
+    if len(reports) != len(STALKER_POSES) + 1:
+        return [*problems, "the Stalker did not finish"]
+    gap = reports.pop()["gap"]
+    if not 27 <= gap <= 31:
+        problems.append(f"a Raider who walks into the Stalker should touch it, but is {gap:.1f} px away")
+
+    for wanted, report in zip(STALKER_POSES, reports):
+        if report["state"] != ("noticed 1" if wanted["notices"] else "wandering"):
+            problems.append(f"the Stalker is {report['state']}: {wanted['name']}")
+        if report["state"] not in report["rules"]:
+            problems.append(f"the debug view does not show the Stalker's state: {wanted['name']}")
+        if not (report["shows"] > CLEARLY_VISIBLE if wanted["shows"] else report["shows"] < INVISIBLE):
+            problems.append(f"the Stalker {'hardly ' if wanted['shows'] else ''}shows: "
+                            f"{wanted['name']} ({report['shows']:.3f})")
     return problems
 
 
@@ -322,8 +355,8 @@ def main():
         return shoot(logs, arguments.shoot, arguments.press, arguments.out)
     try:
         play(logs)
-        problems = (problems_between_players(logs) + problems_in_scaled_window(logs) + problems_in_sweep(logs)
-                    + problems_in_volley(logs))
+        problems = (problems_between_players(logs) + problems_with_stalker(logs)
+                    + problems_in_scaled_window(logs) + problems_in_sweep(logs) + problems_in_volley(logs))
     except subprocess.TimeoutExpired:
         problems = ["gave up waiting for the game to stop"]
 
@@ -331,7 +364,7 @@ def main():
         print("FAILED", *problems, f"Logs: {logs}", sep="\n- ")
         return 1
     shutil.rmtree(logs)
-    print(f"Passed with {len(POSES)} poses and {len(EDGE_POSES)} in a scaled window, "
+    print(f"Passed with {len(POSES)} poses, {len(STALKER_POSES)} with a Stalker and {len(EDGE_POSES)} in a scaled window, "
           f"and a sweep from {len(SWEEP_POSES)} viewpoints, also during a volley")
     return 0
 

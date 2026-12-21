@@ -9,6 +9,8 @@ const SHOOT_UNTIL := 2.0
 const DUMMY_AT := Vector2(840, 344)
 # Right of where the switcher starts, in its reach and out of everyone else's.
 const SWITCHABLE_AT := Vector2(720, 384)
+# Above where everyone starts in Light, looking down at them from out of their way.
+const STALKER_AT := Vector2(640, 100)
 const LEAVE_AT := 4.0
 const HOST_LEAVES_AT := 8.0
 const GIVE_UP_AFTER := 40.0
@@ -28,9 +30,17 @@ var switched := false
 
 func _ready() -> void:
 	game = load("res://scenes/game.tscn").instantiate()
+	place_only_stalker()
 	play_in_own_screen()
 	dummy().position = DUMMY_AT
 	switchable().position = SWITCHABLE_AT
+
+
+# Before the game starts, because a Stalker looks and wanders from where it is placed.
+func place_only_stalker() -> void:
+	game.get_node("TestRoom/Stalkers/SouthEast").free()
+	stalker().position = STALKER_AT
+	stalker().rotation = PI / 2
 
 
 # The main window only listens to the real mouse; this one can be told where the mouse is. Everyone plays
@@ -128,6 +138,10 @@ func switchable() -> Node:
 	return game.get_node("TestRoom/LightSources/Switchable")
 
 
+func stalker() -> Node:
+	return game.get_node("TestRoom/Stalkers/NorthWest")
+
+
 func dummy() -> Node:
 	return game.get_node("TestRoom/Dummies/InFront")
 
@@ -144,6 +158,9 @@ func report(raiders: Array[Node]) -> void:
 		"dummy_hurt": dummy().HurtTaken,
 		# Stands inside the Hurt Radius of the cone from the wall.
 		"lit_dummy_hurt": game.get_node("TestRoom/Dummies/Beside").HurtTaken,
+		"stalker": [stalker().position.x, stalker().position.y],
+		"stalker_aim": stalker().Aim,
+		"stalker_state": stalker().State,
 		"switchable_on": switchable().IsOn,
 		"prompt": prompt(),
 	}))

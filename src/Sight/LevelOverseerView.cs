@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using Raidiance.Enemies;
 using Raidiance.Levels;
 
 namespace Raidiance.Sight;
@@ -10,6 +11,8 @@ public partial class LevelOverseerView : CanvasLayer
     private const Key Toggle = Key.F3;
     private const int AboveTheCover = 2;
     private const float RingRadiusInTiles = 0.55f;
+    // Line of Sight itself has no end; this only shows which way it goes.
+    private const float FieldOfViewRadiusInTiles = 4;
     private const int FontSize = 10;
 
     private static readonly Color Exposed = Colors.Yellow;
@@ -47,10 +50,13 @@ public partial class LevelOverseerView : CanvasLayer
     {
         var character = (ICharacter)characterNode;
         var seen = SeenBy(character).Cast<Node>().Select(other => other.Name.ToString()).ToArray();
-        return string.Join('\n',
+        string[] lines =
+        [
             LevelOverseer.IsExposed(character.Centre) ? "exposed" : "not exposed",
             $"sees {(seen.Length > 0 ? string.Join(", ", seen) : "no one")}",
-            $"hurt {LevelOverseer.HurtTo(character):0.0}");
+            $"hurt {LevelOverseer.HurtTo(character):0.0}",
+        ];
+        return string.Join('\n', character is Enemy enemy ? [.. lines, enemy.State] : lines);
     }
 
     private ICharacter[] SeenBy(ICharacter viewer) =>
@@ -82,6 +88,11 @@ public partial class LevelOverseerView : CanvasLayer
         DrawRing(character.Centre, RingRadiusInTiles, color);
         Write(character.Centre, Describe((Node)character), color);
 
+        if (character is Enemy)
+        {
+            DrawFieldOfView(character);
+        }
+
         foreach (var seen in SeenBy(character))
         {
             // Starts beside the viewer, so that two who see each other get two lines.
@@ -92,6 +103,9 @@ public partial class LevelOverseerView : CanvasLayer
 
     private void DrawHurtRadius(ILightSource light) =>
         _drawing.DrawSpreadOutline(light.Centre, light.Spread, Tiles.ToPixels(light.HurtRadiusInTiles), Hurting);
+
+    private void DrawFieldOfView(ICharacter character) => _drawing.DrawSpreadOutline(character.Centre,
+        new Spread(character.Aim, character.FieldOfViewInDegrees), Tiles.ToPixels(FieldOfViewRadiusInTiles), Seeing);
 
     private void DrawRing(Vector2 centre, float radiusInTiles, Color color) =>
         _drawing.DrawArc(centre, Tiles.ToPixels(radiusInTiles), 0, Mathf.Tau, pointCount: 48, color);

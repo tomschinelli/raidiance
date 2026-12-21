@@ -9,6 +9,7 @@ Read the folders that your ticket needs:
 - `src/Sight`: the rules on who is exposed and who sees whom (`LevelOverseer`, F3's view of them), Line of Sight and the shaders.
 - `src/Levels`: the Room: walls, floor, tiles and Light Sources.
 - `src/Raiders`: a Raider's controls, movement, spawning and camera.
+- `src/Enemies`: an Enemy's body, and how each kind, such as the Stalker, decides what to do.
 - `src/Weapons`: Weapons, their Shots and the brief Light they make.
 - `src/Connecting`: hosting and joining.
 - `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
@@ -27,7 +28,7 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 - **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
 - **Host**, which is also how to play alone: `godot --path . -- --host`
 - **Join**: `godot --path . -- --join 127.0.0.1`
-- **Debug view**: F3 on the host shows who is exposed, who sees whom and the Hurt Radii, as the rules decide them. Debug builds only.
+- **Debug view**: F3 on the host shows who is exposed, who sees whom, the Hurt Radii, and each Enemy's state and field of view, as the rules decide them. Debug builds only.
 - **Several instances on one PC**: start one host, then one joining instance per extra Raider, each in its own terminal or in the background. `--resolution 960x540 --position 0,0` before the `--` places a window.
 
 ## Git

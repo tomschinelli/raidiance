@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Raidiance.Levels;
+using Raidiance.Raiders;
+using Raidiance.Sight;
+
+namespace Raidiance.Enemies;
+
+/// <summary>
+/// The body of any Enemy, placed by hand in a Level, facing the way it is turned there. The host moves it and
+/// sends its position and aim to everyone, who see the figure glide after it. Each kind decides for itself
+/// what it wants to do.
+/// </summary>
+public abstract partial class Enemy : CharacterBody2D, ICharacter
+{
+    [Export] private Node2D _figure = null!;
+
+    private Vector2 _shownPosition;
+    private float _shownAim;
+
+    /// <summary>The direction it faces according to the host, in radians.</summary>
+    [Export] public float Aim { get; private set; }
+
+    public Vector2 Centre => GlobalPosition;
+
+    public abstract float FieldOfViewInDegrees { get; }
+
+    public bool IsLightAverse => true;
+
+    /// <summary>What it is doing, in a few words for the debug view. Only the host's knows.</summary>
+    public abstract string State { get; }
+
+    /// <summary>Called on the host only, once every physics tick.</summary>
+    protected abstract Intent Decide(LevelOverseer levelOverseer, IReadOnlyCollection<Raider> raiders, float seconds);
+
+    public override void _Ready()
+    {
+        AddToGroup(Groups.Characters);
+        Aim = GlobalRotation;
+        _shownPosition = GlobalPosition;
+        _shownAim = Aim;
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (Game.Of(this).LevelOverseer is not { } levelOverseer)
+        {
+            return;
+        }
+
+        var intent = Decide(levelOverseer, [.. Characters().OfType<Raider>()], (float)delta);
+        Aim = intent.Aim;
+        Velocity = intent.Velocity + Crowding.PushApart(Centre, OtherEnemies().Select(enemy => enemy.Centre));
+        // Standing still, it would be nudged along by whoever walks into it.
+        if (!Velocity.IsZeroApprox())
+        {
+            MoveAndSlide();
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        _shownPosition = Smoothing.Position(_shownPosition, GlobalPosition, (float)delta);
+        _shownAim = Smoothing.Angle(_shownAim, Aim, (float)delta);
+        _figure.GlobalPosition = _shownPosition;
+        _figure.GlobalRotation = _shownAim;
+    }
+
+    private IEnumerable<Enemy> OtherEnemies() => Characters().OfType<Enemy>().Where(enemy => enemy != this);
+
+    private IEnumerable<Node> Characters() => GetTree().GetNodesInGroup(Groups.Characters);
+}
