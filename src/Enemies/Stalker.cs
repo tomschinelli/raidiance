@@ -40,6 +40,8 @@ public partial class Stalker : Enemy, IHurtable
     private bool _isGone;
     private Vector2 _startingSpot;
     private string _state = "";
+    // Remembered, because Godot makes a new object with a finalizer each time it is asked for a name.
+    private (ICharacter? Raider, string Name) _noticed = (null, "");
 
     public override float FieldOfViewInDegrees => StalkerMind.FieldOfViewInDegrees;
 
@@ -143,7 +145,7 @@ public partial class Stalker : Enemy, IHurtable
         }
 
         _isGone = true;
-        RemoveFromGroup(Groups.Characters);
+        Groups.Characters.Remove(this);
         SetDeferred(CollisionObject2D.PropertyName.CollisionLayer, 0);
         SetPhysicsProcess(false);
         IsCircling = false;
@@ -180,11 +182,21 @@ public partial class Stalker : Enemy, IHurtable
         }
     }
 
-    private static string Describe(StalkerMind mind) => mind switch
+    private string NameOf(ICharacter raider)
+    {
+        if (raider != _noticed.Raider)
+        {
+            _noticed = (raider, ((Node)raider).Name);
+        }
+
+        return _noticed.Name;
+    }
+
+    private string Describe(StalkerMind mind) => mind switch
     {
         { IsStaggered: true } => "staggered",
         { IsRetreating: true } => "retreating",
-        { Noticed: Node raider } => $"{(mind.IsCircling ? "circling" : "chasing")} {raider.Name}",
+        { Noticed: { } raider } => $"{(mind.IsCircling ? "circling" : "chasing")} {NameOf(raider)}",
         { Sighting: not null } => "Searching",
         _ => "wandering",
     };

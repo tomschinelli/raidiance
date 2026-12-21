@@ -81,7 +81,7 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         ShowWhetherOn();
         if (!Engine.IsEditorHint())
         {
-            AddToGroup(Groups.Usables);
+            Groups.Usables.Add(this);
             Multiplayer.PeerConnected += TellWhetherOn;
         }
     }
@@ -167,11 +167,11 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         Enabled = IsOn;
         if (IsOn)
         {
-            AddToGroup(Groups.LightSources);
+            Groups.LightSources.Add(this);
         }
         else
         {
-            RemoveFromGroup(Groups.LightSources);
+            Groups.LightSources.Remove(this);
         }
 
         if (_look is not null)

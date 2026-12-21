@@ -7,22 +7,36 @@ using Raidiance.Sight;
 namespace Raidiance.Levels;
 
 /// <summary>Reads from the Level as it is being played, whose physics bodies match what casts Shadow on screen.</summary>
-public sealed class LevelSurroundings(Node anyInLevel) : ISurroundings
+public sealed class LevelSurroundings : ISurroundings
 {
     // Larger than any Level, and more than any has in it.
     private const float EverywhereInTiles = 10_000;
     private const int MostShapes = 4096;
 
-    public IEnumerable<ILightSource> LightSources =>
-        anyInLevel.GetTree().GetNodesInGroup(Groups.LightSources).Cast<ILightSource>();
+    private static readonly Variant BodyKey = "rid";
+    private static readonly Variant ShapeKey = "shape";
+
+    private readonly Node _anyInLevel;
+    private readonly RayCast2D _lightRay = RayStoppedBy(PhysicsLayers.CastsShadow);
+    private readonly RayCast2D _sightRay = RayStoppedBy(PhysicsLayers.BlocksLineOfSight);
+
+    public LevelSurroundings(Node anyInLevel)
+    {
+        _anyInLevel = anyInLevel;
+        anyInLevel.AddChild(_lightRay);
+        anyInLevel.AddChild(_sightRay);
+    }
+
+    public IEnumerable<ILightSource> LightSources => Groups.LightSources.Members(_anyInLevel.GetTree());
 
     public bool IsLightBlocked(Vector2 from, Vector2 to) =>
-        IsAnyBetween(from, to, PhysicsLayers.CastsShadow);
+        IsAnyBetween(from, to, _lightRay);
 
     public bool IsLineOfSightBlocked(Vector2 from, Vector2 to) =>
-        IsAnyBetween(from, to, PhysicsLayers.BlocksLineOfSight);
+        IsAnyBetween(from, to, _sightRay);
 
-    // Read from the physics, so that whatever blocks counts without having to register anywhere.
+    // Read from the physics, so that whatever blocks counts without having to register anywhere. Enemies ask for them
+    // many times a second, so everything that Godot hands over is freed at once instead of left to the garbage collector.
     public IReadOnlyList<Obstacle> Obstacles
     {
         get
@@ -33,10 +47,10 @@ public sealed class LevelSurroundings(Node anyInLevel) : ISurroundings
                 Shape = everywhere,
                 CollisionMask = (uint)(PhysicsLayers.Walls | PhysicsLayers.CastsShadow),
             };
+            using var found = (Godot.Collections.Array)Space.IntersectShape(query, MostShapes);
             return
             [
-                .. Space.IntersectShape(query, MostShapes)
-                    .Select(found => (Body: found["rid"].AsRid(), Shape: found["shape"].AsInt32()))
+                .. found.Select(BodyAndShapeIn)
                     .OrderBy(found => found.Body.Id)
                     .ThenBy(found => found.Shape)
                     .Select(found => ObstacleFor(found.Body, found.Shape)),
@@ -44,14 +58,23 @@ public sealed class LevelSurroundings(Node anyInLevel) : ISurroundings
         }
     }
 
-    private PhysicsDirectSpaceState2D Space => anyInLevel.GetViewport().FindWorld2D().DirectSpaceState;
+    private PhysicsDirectSpaceState2D Space => _anyInLevel.GetViewport().FindWorld2D().DirectSpaceState;
+
+    private static (Rid Body, int Shape) BodyAndShapeIn(Variant found)
+    {
+        using (found)
+        {
+            using var fields = found.AsGodotDictionary();
+            return (fields[BodyKey].AsRid(), fields[ShapeKey].AsInt32());
+        }
+    }
 
     private static Obstacle ObstacleFor(Rid body, int number)
     {
-        var place = PhysicsServer2D.BodyGetState(body, PhysicsServer2D.BodyState.Transform).AsTransform2D()
-            * PhysicsServer2D.BodyGetShapeTransform(body, number);
+        using var transform = PhysicsServer2D.BodyGetState(body, PhysicsServer2D.BodyState.Transform);
+        var place = transform.AsTransform2D() * PhysicsServer2D.BodyGetShapeTransform(body, number);
         var shape = PhysicsServer2D.BodyGetShape(body, number);
-        var data = PhysicsServer2D.ShapeGetData(shape);
+        using var data = PhysicsServer2D.ShapeGetData(shape);
         var (corners, radius) = PhysicsServer2D.ShapeGetType(shape) switch
         {
             PhysicsServer2D.ShapeType.Circle => (new[] { Vector2.Zero }, data.AsSingle()),
@@ -67,10 +90,16 @@ public sealed class LevelSurroundings(Node anyInLevel) : ISurroundings
     private static Vector2[] CornersOf(Vector2 halfSize) =>
         [-halfSize, new(halfSize.X, -halfSize.Y), halfSize, new(-halfSize.X, halfSize.Y)];
 
+    // Kept and asked again, because each ray sent through the physics directly leaves objects with finalizers behind,
+    // even if disposed. Enemies ask so often that those made the garbage collector stop the game for several frames.
+    private static RayCast2D RayStoppedBy(PhysicsLayers layer) => new() { Enabled = false, CollisionMask = (uint)layer };
+
     // Godot leaves out the shape a ray starts in, so a Light Source casts no Shadow from its own Light.
-    private bool IsAnyBetween(Vector2 from, Vector2 to, PhysicsLayers layer)
+    private static bool IsAnyBetween(Vector2 from, Vector2 to, RayCast2D ray)
     {
-        using var ray = PhysicsRayQueryParameters2D.Create(from, to, (uint)layer);
-        return Space.IntersectRay(ray).Count > 0;
+        ray.Position = from;
+        ray.TargetPosition = to - from;
+        ray.ForceRaycastUpdate();
+        return ray.IsColliding();
     }
 }

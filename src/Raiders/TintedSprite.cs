@@ -14,7 +14,9 @@ public partial class TintedSprite : AnimatedSprite2D
 
     public override void _Process(double delta)
     {
-        _colourLayer.Animation = Animation;
+        // Freed at once, or one more in every frame waits for the garbage collector.
+        using var animation = Animation;
+        _colourLayer.Animation = animation;
         _colourLayer.Frame = Frame;
     }
 }

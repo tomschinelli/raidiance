@@ -33,7 +33,7 @@ public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
 
     public override void _Ready()
     {
-        AddToGroup(Groups.Characters);
+        Groups.Characters.Add(this);
         _label.AddThemeFontSizeOverride("font_size", FontSize);
         ShowTaken();
     }

@@ -39,7 +39,7 @@ public partial class WeaponLight : PointLight2D, ILightSource
     {
         _secondsLeft = seconds;
         Enabled = true;
-        AddToGroup(Groups.LightSources);
+        Groups.LightSources.Add(this);
     }
 
     public override void _Process(double delta)
@@ -60,6 +60,6 @@ public partial class WeaponLight : PointLight2D, ILightSource
     {
         _secondsLeft = 0;
         Enabled = false;
-        RemoveFromGroup(Groups.LightSources);
+        Groups.LightSources.Remove(this);
     }
 }
