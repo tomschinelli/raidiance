@@ -40,7 +40,7 @@ var shots := {}
 var watched_guns := {}
 var switched := false
 # The names of the Stalkers that ever looked or sounded as if a Shot had hit them.
-var flinched := {}
+var hits_shown := {}
 
 
 func _ready() -> void:
@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 	running += delta
 	var raiders := game.get_node("Raiders").get_children()
 	watch_shots(raiders)
-	watch_flinching()
+	watch_hits_shown()
 	if since_complete >= 0.0:
 		since_complete += delta
 	elif raiders.size() == party_size:
@@ -165,10 +165,10 @@ func watch_shot(shot: Node, shooter: String) -> void:
 			shots["%s/%s" % [shooter, shot.name]] = [shot.global_position.x, shot.global_position.y])
 
 
-func watch_flinching() -> void:
+func watch_hits_shown() -> void:
 	for enemy: Node in [victim(), burning()]:
 		if enemy.get_node("Figure/HitSound").playing or enemy.get_node("Figure").modulate.r > 1.0:
-			flinched[enemy.name] = true
+			hits_shown[enemy.name] = true
 
 
 func prompt() -> String:
@@ -238,7 +238,7 @@ func report(raiders: Array[Node]) -> void:
 		"victim_state": victim().State,
 		"victim_layer": victim().collision_layer,
 		"burning_health": burning().HealthLeft,
-		"flinched": flinched.keys(),
+		"hits_shown": hits_shown.keys(),
 		"listener": [listener().position.x, listener().position.y],
 		"listener_state": listener().State,
 		"listener_rules": rules_on(listener()),

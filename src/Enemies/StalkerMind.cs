@@ -97,7 +97,7 @@ public sealed class StalkerMind(LevelOverseer levelOverseer, Paths paths, Vector
         if (_shotFrom is { } shooter)
         {
             _shotFrom = null;
-            _retreating.StartFrom(self.Centre, shooter);
+            _retreating.StartAwayFrom(shooter, self.Centre);
         }
 
         if (!IsStaggered)
