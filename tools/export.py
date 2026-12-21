@@ -19,9 +19,12 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parent.parent
 BUILDS = PROJECT / "builds"
 BUILD = BUILDS / "raidiance"
-PROGRAM = BUILD / "raidiance.exe"
+# Becomes the build only once it works, so that a failure leaves the last one as it was.
+UNFINISHED = BUILDS / "unfinished"
+REPLACED = BUILDS / "replaced"
+PROGRAM = UNFINISHED / "raidiance.exe"
 # Holds the game's code and .NET itself. Without it the program starts, but only to complain.
-DOTNET_FOLDER = BUILD / "data_raidiance_windows_x86_64"
+DOTNET_FOLDER = UNFINISHED / "data_raidiance_windows_x86_64"
 PRESET = "Windows"
 TEMPLATE = "windows_release_x86_64.exe"
 EXPORT_WITHIN_SECONDS = 600
@@ -72,16 +75,17 @@ def check_templates(godot):
                       "Then choose Editor > Manage Export Templates > Download and Install, and run this again")
 
 
+def remove(folder):
+    if folder.exists():
+        shutil.rmtree(folder)
+
+
 def export(godot, version):
     BUILDS.mkdir(exist_ok=True)
     # Otherwise Godot takes the last build for a part of the game.
     (BUILDS / ".gdignore").touch()
-    try:
-        if BUILD.exists():
-            shutil.rmtree(BUILD)
-    except OSError as error:
-        raise Problem(f"Could not remove the last build, maybe because it still runs: {error}") from error
-    BUILD.mkdir()
+    remove(UNFINISHED)
+    UNFINISHED.mkdir()
 
     exported = subprocess.run(
         [godot, "--headless", "--path", str(PROJECT), "--export-release", PRESET, str(PROGRAM)],
@@ -95,12 +99,24 @@ def export(godot, version):
 
 def try_out():
     """Opens the menu without a window, because Godot also calls an export that lacks some files a success."""
-    tried = subprocess.run([str(PROGRAM), "--headless", "--quit-after", str(FRAMES_TO_TRY)], cwd=BUILD,
+    tried = subprocess.run([str(PROGRAM), "--headless", "--quit-after", str(FRAMES_TO_TRY)], cwd=UNFINISHED,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
                            timeout=STARTS_WITHIN_SECONDS)
     if tried.returncode != 0 or "ERROR" in tried.stdout:
         start = "\n".join(tried.stdout.splitlines()[:OUTPUT_LINES])
         raise Problem(f"The build does not start without errors:\n{start}")
+
+
+def replace_last_build():
+    remove(REPLACED)
+    if BUILD.exists():
+        try:
+            # Unlike removing it, this does all or nothing while the last build still runs.
+            BUILD.rename(REPLACED)
+        except OSError as error:
+            raise Problem(f"Could not replace the last build, maybe because it still runs: {error}") from error
+    UNFINISHED.rename(BUILD)
+    remove(REPLACED)
 
 
 def main():
@@ -115,10 +131,14 @@ def main():
         version = find_version()
         export(godot, version)
         try_out()
+        replace_last_build()
     except subprocess.TimeoutExpired as error:
         print(f"FAILED\n- gave up after {error.timeout:.0f} seconds on: {' '.join(error.cmd)}")
         return 1
-    except (Problem, subprocess.CalledProcessError) as error:
+    except subprocess.CalledProcessError as error:
+        print(f"FAILED\n- {error}\n{error.stderr}")
+        return 1
+    except (Problem, OSError) as error:
         print(f"FAILED\n- {error}")
         return 1
     print(f"Exported version {version}. Zip and send this folder: {BUILD}")
