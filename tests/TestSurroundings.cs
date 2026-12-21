@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Levels;
 using Raidiance.Sight;
 
 namespace Raidiance.Tests;
@@ -18,33 +19,53 @@ internal sealed record TestLight : ILightSource
     public float HurtRadiusInTiles { get; init; }
     public float HurtPerSecondAtCentre { get; init; }
     public Spread Spread { get; init; } = Spread.AllRound;
+    public bool IsBrief { get; init; }
 }
 
-/// <summary>Everything that blocks stands upright across the whole Level, at some x.</summary>
+/// <summary>What blocks is either a box or stands upright across the whole Level, at some x.</summary>
 internal sealed class TestSurroundings : ISurroundings
 {
+    private const float FarAwayInTiles = 1000;
+    private const float ThinInTiles = 0.01f;
+
     private readonly List<ILightSource> _lightSources = [];
-    private readonly List<float> _castingShadow = [];
-    private readonly List<float> _blockingLineOfSight = [];
+    private readonly List<(Obstacle Obstacle, bool BlocksLineOfSight)> _placed = [];
 
     public IEnumerable<ILightSource> LightSources => _lightSources;
+
+    public IReadOnlyList<Obstacle> Obstacles => [.. _placed.Select(placed => placed.Obstacle)];
 
     public void Add(ILightSource light) => _lightSources.Add(light);
 
     public void Remove(ILightSource light) => _lightSources.Remove(light);
 
-    public void AddWallAt(float x)
+    public void AddWallAt(float x) => Place(Across(x), castsShadow: true, blocksLineOfSight: true);
+
+    public void AddStandingLightSourceAt(float x) => Place(Across(x), castsShadow: true, blocksLineOfSight: false);
+
+    /// <summary>Like a wall or a crate, measured in tiles.</summary>
+    public void AddBox(float x, float y, float width, float height) =>
+        Place(new Rect2(x, y, width, height), castsShadow: true, blocksLineOfSight: true);
+
+    /// <summary>In the way, but Light and Line of Sight go over it.</summary>
+    public void AddLowBox(float x, float y, float width, float height) =>
+        Place(new Rect2(x, y, width, height), castsShadow: false, blocksLineOfSight: false);
+
+    public void RemoveLastBox() => _placed.RemoveAt(_placed.Count - 1);
+
+    public bool IsLightBlocked(Vector2 from, Vector2 to) =>
+        _placed.Any(placed => placed.Obstacle.CastsShadow && placed.Obstacle.IsBetween(from, to));
+
+    public bool IsLineOfSightBlocked(Vector2 from, Vector2 to) =>
+        _placed.Any(placed => placed.BlocksLineOfSight && placed.Obstacle.IsBetween(from, to));
+
+    private static Rect2 Across(float x) =>
+        new(x / Tiles.PixelsPerTile, -FarAwayInTiles, ThinInTiles, 2 * FarAwayInTiles);
+
+    private void Place(Rect2 inTiles, bool castsShadow, bool blocksLineOfSight)
     {
-        _castingShadow.Add(x);
-        _blockingLineOfSight.Add(x);
+        var (from, to) = (inTiles.Position * Tiles.PixelsPerTile, inTiles.End * Tiles.PixelsPerTile);
+        Vector2[] corners = [from, new(to.X, from.Y), to, new(from.X, to.Y)];
+        _placed.Add((new Obstacle(corners, radius: 0, isInTheWay: true, castsShadow), blocksLineOfSight));
     }
-
-    public void AddStandingLightSourceAt(float x) => _castingShadow.Add(x);
-
-    public bool IsLightBlocked(Vector2 from, Vector2 to) => IsAnyBetween(_castingShadow, from, to);
-
-    public bool IsLineOfSightBlocked(Vector2 from, Vector2 to) => IsAnyBetween(_blockingLineOfSight, from, to);
-
-    private static bool IsAnyBetween(List<float> blockers, Vector2 from, Vector2 to) =>
-        blockers.Any(x => (from.X < x) != (to.X < x));
 }
