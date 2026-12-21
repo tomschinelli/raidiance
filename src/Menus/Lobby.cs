@@ -9,7 +9,7 @@ namespace Raidiance.Menus;
 /// that starts the Raid.
 /// </summary>
 /// <remarks>
-/// <see cref="Party"/> has the names and starts the Raid. <see cref="LocalAddress"/> finds the address.
+/// <see cref="PartyConnection"/> has the names and starts the Raid. <see cref="LocalAddress"/> finds the address.
 /// </remarks>
 public partial class Lobby : CanvasLayer
 {
@@ -21,11 +21,11 @@ public partial class Lobby : CanvasLayer
     [Export] private Label _waiting = null!;
     [Export] private Button _leave = null!;
 
-    private Party _party = null!;
+    private PartyConnection _connection = null!;
 
     public event Action? LeaveChosen;
 
-    public void Prepare(Party party) => _party = party;
+    public void Prepare(PartyConnection connection) => _connection = connection;
 
     public override void _Ready()
     {
@@ -37,13 +37,13 @@ public partial class Lobby : CanvasLayer
             ShowAddress(LocalAddress.Find());
         }
 
-        _start.Pressed += _party.StartRaid;
+        _start.Pressed += _connection.StartRaid;
         _leave.Pressed += () => LeaveChosen?.Invoke();
-        _party.NamesChanged += ShowNames;
+        _connection.NamesChanged += ShowNames;
         ShowNames();
     }
 
-    public override void _ExitTree() => _party.NamesChanged -= ShowNames;
+    public override void _ExitTree() => _connection.NamesChanged -= ShowNames;
 
     private void ShowAddress(string? address)
     {
@@ -58,8 +58,8 @@ public partial class Lobby : CanvasLayer
 
     private void ShowNames()
     {
-        _names.Text = string.Join('\n', _party.Names);
-        _waiting.Text = _party.Names.Count == 0
+        _names.Text = string.Join('\n', _connection.Names);
+        _waiting.Text = _connection.Names.Count == 0
             ? "Connecting to the host..."
             : "Waiting for the host to start the Raid";
     }

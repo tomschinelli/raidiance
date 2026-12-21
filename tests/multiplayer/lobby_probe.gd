@@ -27,7 +27,7 @@ var real_version := ""
 func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
-	real_version = main.get_node("Party").Version
+	real_version = main.get_node("PartyConnection").Version
 
 
 func _process(delta: float) -> void:
@@ -44,6 +44,10 @@ func _process(delta: float) -> void:
 	elif unchanged_for > PAUSE:
 		unchanged_for = 0.0
 		act(seen)
+
+
+func touch(file_variable: String) -> void:
+	FileAccess.open(OS.get_environment(file_variable), FileAccess.WRITE).close()
 
 
 func act(seen: Dictionary) -> void:
@@ -65,16 +69,16 @@ func act(seen: Dictionary) -> void:
 # What each part does with the menu, visit by visit. Whoever has nothing more to do quits.
 func use_menu() -> void:
 	rows().get_node("Name").text = OS.get_environment("PROBE_NAME")
-	var party := main.get_node("Party")
+	var connection := main.get_node("PartyConnection")
 	match [part, menu_visits]:
 		["lobby_host", 1]:
 			press("Host")
 		# Refused for the version, then the right version joins.
 		["lobby_guest", 1]:
-			party.Version = "another version"
+			connection.Version = "another version"
 			join()
 		["lobby_guest", 2]:
-			party.Version = real_version
+			connection.Version = real_version
 			join()
 		# Refused because the Raid runs, cannot host because the host has the port, and is refused again.
 		["latecomer", 1], ["latecomer", 3]:
@@ -82,8 +86,7 @@ func use_menu() -> void:
 		["latecomer", 2]:
 			press("Host")
 		["latecomer", _]:
-			var done := FileAccess.open(OS.get_environment("PROBE_DONE_FILE"), FileAccess.WRITE)
-			done.close()
+			touch("PROBE_DONE_FILE")
 			get_tree().quit()
 		[_, 1]:
 			join()
@@ -91,9 +94,9 @@ func use_menu() -> void:
 			press("Quit")
 
 
-func join() -> void:
+func join(host_address := OS.get_environment("PROBE_ADDRESS")) -> void:
 	var address: LineEdit = rows().get_node("Joining/Address")
-	address.text = OS.get_environment("PROBE_ADDRESS")
+	address.text = host_address
 	address.text_changed.emit(address.text)
 	joined_at = running
 	waited_for_message = -1.0

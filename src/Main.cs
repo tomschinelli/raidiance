@@ -9,8 +9,8 @@ namespace Raidiance;
 /// The top node of the program. It shows one screen at a time: the main menu, the Lobby or the Raid.
 /// </summary>
 /// <remarks>
-/// <para><see cref="MainMenu"/> and <see cref="Lobby"/> tell it what the player chose. <see cref="Party"/> connects the
-/// players and tells it when the Host starts the Raid. <see cref="Game"/> is the Raid.</para>
+/// <para><see cref="MainMenu"/> and <see cref="Lobby"/> tell it what the player chose. <see cref="PartyConnection"/>
+/// connects the players and tells it when the Host starts the Raid. <see cref="Game"/> is the Raid.</para>
 /// <para><see cref="LaunchOptions"/> can skip the menu and the Lobby. Then a problem with the connection stops the
 /// program, because the player did not come from a menu.</para>
 /// </remarks>
@@ -19,18 +19,18 @@ public partial class Main : Node
     [Export] private PackedScene _menuScene = null!;
     [Export] private PackedScene _lobbyScene = null!;
     [Export] private PackedScene _gameScene = null!;
-    [Export] private Party _party = null!;
+    [Export] private PartyConnection _connection = null!;
 
     private Node? _screen;
-    private bool _skipsMenu;
+    private bool _skipsLobby;
 
     public override void _Ready()
     {
-        _party.RaidStarted += ShowRaid;
-        _party.ConnectionLost += GiveUp;
+        _connection.RaidStarted += ShowRaid;
+        _connection.ConnectionLost += GiveUp;
 
         var options = LaunchOptions.Parse(OS.GetCmdlineUserArgs());
-        _skipsMenu = options is not LaunchOptions.Menu;
+        _skipsLobby = options is not LaunchOptions.Menu;
         switch (options)
         {
             case LaunchOptions.Menu:
@@ -49,8 +49,8 @@ public partial class Main : Node
     }
 
     /// <summary>
-    /// Collects garbage now, because if that happens a moment later, while Godot shuts down, it lets go of textures
-    /// too late for Godot to free them, which it then logs as an error.
+    /// Collects garbage now, before Godot shuts down. A moment later, it is too late for Godot to free the textures,
+    /// and Godot logs that as an error.
     /// </summary>
     public override void _ExitTree()
     {
@@ -60,7 +60,7 @@ public partial class Main : Node
 
     private void Host(string ownName, Action thenShow)
     {
-        var error = _party.Host(ownName, _skipsMenu);
+        var error = _connection.Host(ownName, _skipsLobby);
         if (error == Error.Ok)
         {
             thenShow();
@@ -75,7 +75,7 @@ public partial class Main : Node
 
     private void Join(string ownName, string address, Action thenShow)
     {
-        var error = _party.Join(ownName, address, _skipsMenu);
+        var error = _connection.Join(ownName, address, _skipsLobby);
         if (error == Error.Ok)
         {
             thenShow();
@@ -99,10 +99,10 @@ public partial class Main : Node
     private void ShowLobby()
     {
         var lobby = _lobbyScene.Instantiate<Lobby>();
-        lobby.Prepare(_party);
+        lobby.Prepare(_connection);
         lobby.LeaveChosen += () =>
         {
-            _party.Leave();
+            _connection.Leave();
             ShowMenu();
         };
         Show(lobby);
@@ -134,7 +134,7 @@ public partial class Main : Node
     private void GiveUp(string reason)
     {
         GD.PrintErr(reason);
-        if (_skipsMenu)
+        if (_skipsLobby)
         {
             GetTree().Quit(exitCode: 1);
         }

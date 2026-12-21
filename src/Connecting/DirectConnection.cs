@@ -8,8 +8,8 @@ namespace Raidiance.Connecting;
 /// Makes the network connection between the computers of the Party, on a local network or on the internet.
 /// </summary>
 /// <remarks>
-/// <see cref="Party"/> uses this class to host and to join. The other classes only know the <see cref="MultiplayerPeer"/>.
-/// Thus, you can add a different type of connection and not change them.
+/// <see cref="PartyConnection"/> uses this class to host and to join. The other classes only know the
+/// <see cref="MultiplayerPeer"/>. Thus, you can add a different type of connection and not change them.
 /// </remarks>
 public static class DirectConnection
 {
@@ -18,10 +18,17 @@ public static class DirectConnection
     // The most ENet can handle. The Party itself has no cap.
     private const int MostClients = 4095;
 
-    // In milliseconds, from when ENet stops hearing from the Host until it gives up.
-    private const int ConnectingTimeoutLimit = 32;
-    private const int ConnectingTimeoutMinimum = 1000;
-    private const int ConnectingTimeoutMaximum = 3000;
+    // ENet waits longer after each message without an answer. This is how much longer the wait may get, as a factor,
+    // before ENet gives up. It is ENet's default.
+    private const int TimeoutFactor = 32;
+
+    // In milliseconds. ENet never gives up before the shortest patience, and always after the longest.
+    private const int ShortestConnectingPatience = 1000;
+    private const int LongestConnectingPatience = 3000;
+
+    // These are ENet's defaults.
+    private const int ShortestUsualPatience = 5000;
+    private const int LongestUsualPatience = 30000;
 
     public static Error Host(out MultiplayerPeer peer)
     {
@@ -45,7 +52,8 @@ public static class DirectConnection
     {
         if (peer is ENetMultiplayerPeer enet)
         {
-            enet.GetPeer((int)MultiplayerPeer.TargetPeerServer).SetTimeout(32, 5000, 30000);
+            enet.GetPeer((int)MultiplayerPeer.TargetPeerServer)
+                .SetTimeout(TimeoutFactor, ShortestUsualPatience, LongestUsualPatience);
         }
     }
 
@@ -77,10 +85,13 @@ public static class DirectConnection
             // ENet keeps trying for 30 seconds by default, which is too long to look at a screen that does nothing.
             foreach (var host in enet.Host.GetPeers())
             {
-                host.SetTimeout(ConnectingTimeoutLimit, ConnectingTimeoutMinimum, ConnectingTimeoutMaximum);
+                GiveUpQuickly(host);
             }
         }
 
         return error;
     }
+
+    private static void GiveUpQuickly(ENetPacketPeer peer) =>
+        peer.SetTimeout(TimeoutFactor, ShortestConnectingPatience, LongestConnectingPatience);
 }
