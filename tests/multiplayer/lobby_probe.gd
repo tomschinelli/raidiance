@@ -130,7 +130,7 @@ func look() -> Dictionary:
 	var screen := main.get_child(-1)
 	var seen := {
 		"screen": screen.name,
-		"name": "", "address": "", "message": "", "waited": -1.0,
+		"name": "", "address": "", "version": "", "message": "", "waited": -1.0,
 		"names": [], "may_start": false, "own_address": "",
 		"raiders": 0, "party_size": 0, "overlap": false,
 	}
@@ -138,6 +138,8 @@ func look() -> Dictionary:
 		"MainMenu":
 			seen.name = rows().get_node("Name").text
 			seen.address = rows().get_node("Joining/Address").text
+			var version: Label = screen.get_node("Version")
+			seen.version = version.text if version.is_visible_in_tree() else ""
 			var message: Label = rows().get_node("Message")
 			seen.message = message.text if message.is_visible_in_tree() else ""
 			if seen.message != "" and waited_for_message < 0.0:

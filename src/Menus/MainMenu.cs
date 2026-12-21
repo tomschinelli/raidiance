@@ -8,7 +8,8 @@ namespace Raidiance.Menus;
 /// The first screen of the game. The player types a name, and then hosts, joins a Host at an address, or quits.
 /// </summary>
 /// <remarks>
-/// It also shows why the player is back, if a connection failed. It only tells <see cref="Main"/> what the player chose.
+/// It also shows why the player is back, if a connection failed. It shows the version of the game, so that players who
+/// cannot join each other can compare theirs. It only tells <see cref="Main"/> what the player chose.
 /// <see cref="Remembered"/> keeps the name and the address.
 /// </remarks>
 public partial class MainMenu : CanvasLayer
@@ -19,6 +20,7 @@ public partial class MainMenu : CanvasLayer
     [Export] private Button _join = null!;
     [Export] private Button _quit = null!;
     [Export] private Label _message = null!;
+    [Export] private Label _version = null!;
 
     /// <summary>With the name of the player.</summary>
     public event Action<string>? HostChosen;
@@ -31,6 +33,9 @@ public partial class MainMenu : CanvasLayer
     /// <summary>Why the player is back here, such as a refusal from the Host. Empty shows nothing.</summary>
     public string Message { get; set; } = "";
 
+    /// <summary>The version of the game, as the Host compares it when someone joins.</summary>
+    public string Version { get; set; } = "";
+
     private string Address => _address.Text.Trim();
 
     public override void _Ready()
@@ -40,6 +45,7 @@ public partial class MainMenu : CanvasLayer
 
         _message.Text = Message;
         _message.Visible = Message.Length > 0;
+        _version.Text = $"Version {Version}";
         _host.Pressed += Host;
         _join.Pressed += Join;
         _quit.Pressed += () => QuitChosen?.Invoke();

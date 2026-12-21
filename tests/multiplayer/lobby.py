@@ -33,6 +33,8 @@ MOST_WAITING_FOR_NOBODY = 8
 REFUSED_FOR_VERSION = "Your version does not match the host's"
 REFUSED_FOR_RAID = "A Raid is running, try again when it is over"
 OUT_OF_REACH = "Could not reach the host"
+# Only tools/export.py gives a build a version of its own.
+VERSION = "Version dev"
 PORT_IN_USE = "Could not host: UDP port 7000 is in use"
 
 
@@ -109,6 +111,7 @@ def problems_in(players):
             expect(messages[:1] == [REFUSED_FOR_VERSION], f"{part} was not refused for its version: {messages[:1]}")
 
         expect(first["screen"] == "MainMenu", f"{part} did not start in the menu")
+        expect(first["version"] == VERSION, f"{part} does not see the version in the menu: {first['version']!r}")
         expect((first["name"], first["address"]) == ("", ""), f"{part} was not given empty fields at the first start")
         expect(any(report["names"] == EVERYONE for report in lobby), f"{part} never saw everyone in the Lobby")
         expect(all(report["may_start"] == is_host for report in lobby), f"{part} should {'' if is_host else 'not '}have the start button")

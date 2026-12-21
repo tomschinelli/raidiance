@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Godot;
 
 namespace Raidiance.Connecting;
@@ -43,7 +44,8 @@ public partial class PartyConnection : Node
     public IReadOnlyList<string> Names { get; private set; } = [];
 
     /// <summary>The version of the game. Players with another version cannot join. Tests may pretend another one.</summary>
-    public string Version { get; set; } = ProjectSettings.GetSetting("application/config/version", "dev").AsString();
+    public string Version { get; set; } = typeof(PartyConnection).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
 
     public override void _Ready()
     {
