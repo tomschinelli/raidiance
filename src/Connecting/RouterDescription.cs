@@ -27,8 +27,10 @@ public static class RouterDescription
 
     /// <param name="xml">The description, as the router sent it.</param>
     /// <param name="url">Where it came from, because the router leaves out the start of its own addresses.</param>
-    /// <returns>Nothing if this is not a description of a router.</returns>
-    public static IReadOnlyList<Connection> ConnectionsIn(string xml, string url)
+    /// <returns>
+    /// Only services at the same host as the description. Nothing if this is not a description of a router.
+    /// </returns>
+    public static IReadOnlyList<Connection> ConnectionsIn(string xml, Uri url)
     {
         XDocument description;
         try
@@ -40,7 +42,7 @@ public static class RouterDescription
             return [];
         }
 
-        var start = Value(description.Root!, "URLBase") is { Length: > 0 } other ? other : url;
+        var start = Value(description.Root!, "URLBase") is { Length: > 0 } other ? other : url.ToString();
         return
         [
             .. from service in description.Descendants()
@@ -48,11 +50,20 @@ public static class RouterDescription
                let type = Value(service, "serviceType")
                where type is not null && ConnectionTypes.Any(type.StartsWith)
                let control = Value(service, "controlURL")
-               where control is not null
-               where Uri.TryCreate(start, UriKind.Absolute, out _)
-               select new Connection(type, new Uri(new Uri(start), control).ToString()),
+               let address = AddressOnRouter(start, control, url)
+               where address is not null
+               select new Connection(type, address),
         ];
     }
+
+    // Any device on the network can send a description. It must not lead the game to another place.
+    private static string? AddressOnRouter(string start, string? control, Uri router) =>
+        Uri.TryCreate(start, UriKind.Absolute, out var absoluteStart)
+        && Uri.TryCreate(absoluteStart, control, out var address)
+        && address.Scheme == Uri.UriSchemeHttp
+        && address.Host == router.Host
+            ? address.ToString()
+            : null;
 
     private static string? Value(XElement parent, string name) =>
         parent.Elements().FirstOrDefault(child => child.Name.LocalName == name)?.Value.Trim();
