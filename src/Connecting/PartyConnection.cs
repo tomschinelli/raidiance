@@ -32,9 +32,9 @@ public partial class PartyConnection : Node
     private readonly Dictionary<long, JoinRules.Joiner> _joining = [];
     private bool _raidWaitsForJoining;
     private PortOpening? _portOpening;
-    private PortOpening? _portClosing;
+    private readonly RouterCalls _routerCalls = new();
 
-    // Quitting waits this long for the router to close the port, and then gives up.
+    // Quitting waits this long for all requests to the router, also from earlier hosting, and then gives up.
     private static readonly TimeSpan MostWaitingForRouter = TimeSpan.FromSeconds(3);
 
     /// <summary>The Host started the Raid. The number is how many Raiders the Party has at that moment.</summary>
@@ -91,7 +91,7 @@ public partial class PartyConnection : Node
     public override void _ExitTree()
     {
         Leave();
-        _portClosing?.WaitUntilClosed(MostWaitingForRouter);
+        _routerCalls.WaitForAll(MostWaitingForRouter);
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public partial class PartyConnection : Node
     {
         if (_portOpening is null && Multiplayer.IsServer())
         {
-            _portOpening = new PortOpening(Router, DirectConnection.UdpPort);
+            _portOpening = new PortOpening(Router, DirectConnection.UdpPort, _routerCalls);
             _portOpening.Start();
         }
     }
@@ -142,12 +142,8 @@ public partial class PartyConnection : Node
 
     public void Leave()
     {
-        if (_portOpening is not null)
-        {
-            _portOpening.Stop();
-            _portClosing = _portOpening;
-            _portOpening = null;
-        }
+        _portOpening?.Stop();
+        _portOpening = null;
         _raidWaitsForJoining = false;
         _joining.Clear();
 

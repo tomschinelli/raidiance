@@ -6,8 +6,8 @@ namespace Raidiance.Connecting;
 /// The real router, reached with UPnP, which Godot has built in. UPnP lets a program ask the router to open a port.
 /// </summary>
 /// <remarks>
-/// <see cref="PortOpening"/> calls it on another thread, one call after the other. Only that thread touches the
-/// <see cref="Upnp"/> object, and the object is kept so that <see cref="Close"/> reaches the same router.
+/// <see cref="PortOpening"/> calls it away from the main thread. <see cref="RouterCalls"/> makes sure that there is
+/// only one call at a time. The <see cref="Upnp"/> object is kept so that <see cref="Close"/> reaches the same router.
 /// </remarks>
 public sealed class UpnpRouter : IRouter
 {
