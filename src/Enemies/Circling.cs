@@ -52,7 +52,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     private float _secondsUntilLook;
 
     /// <summary>Whether it goes to the Raider right now, who is further away than it needs to be, instead of round them.</summary>
-    public bool IsClosingIn { get; private set; }
+    public bool IsChasing { get; private set; }
 
     /// <summary>The direction to walk in, or zero to wait. To be asked once every tick.</summary>
     public Vector2 Heading(ICharacter self, ICharacter raider, float seconds)
@@ -62,7 +62,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
             _side = -_side;
         }
 
-        IsClosingIn = false;
+        IsChasing = false;
         _secondsUntilLook -= seconds;
         var heading = InTheDark(self, raider, seconds) ?? OutsideHurtRadii(self, raider, seconds);
         _walkedFrom = heading.IsZeroApprox() ? null : self.Centre;
@@ -109,7 +109,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
 
         if (_approach?.Heading(round.Self, seconds) is { } approaching)
         {
-            IsClosingIn = true;
+            IsChasing = true;
             return approaching;
         }
 
@@ -147,7 +147,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
             && paths.IsOpen(self, closer)
             && CouldGoOnFrom(closer, round, _side))
         {
-            IsClosingIn = true;
+            IsChasing = true;
             return closer;
         }
 

@@ -494,6 +494,47 @@ public class StalkerMindTests
         Assert.InRange(SpeedComparedToRaider(spots), 1.05f, 1.3f);
     }
 
+    [Fact]
+    public void It_chases_a_Raider_far_away_until_it_circles_them()
+    {
+        var raider = LitRaiderAt(tilesAway: 20);
+
+        var stalker = After(seconds: 1, StalkerFacing(degrees: 0), raider);
+        Assert.False(_mind.IsCircling);
+
+        After(seconds: 3, stalker, raider);
+        Assert.True(_mind.IsCircling);
+    }
+
+    [Fact]
+    public void Losing_track_of_its_Raider_it_no_longer_circles()
+    {
+        var stalker = After(seconds: 1, StalkerFacing(degrees: 0), RaiderAt(tilesAway: 2));
+        Assert.True(_mind.IsCircling);
+
+        After(Tick, stalker);
+
+        Assert.False(_mind.IsCircling);
+    }
+
+    [Fact]
+    public void Following_a_Raider_who_walks_through_Darkness_it_does_not_switch_back_and_forth_between_chasing_and_circling()
+    {
+        var raider = RaiderAt(tilesAway: 2);
+        var step = Vector2.Right * Tiles.ToPixels(RaiderControls.TilesPerSecond) * Tick;
+        var stalker = After(seconds: 1, StalkerFacing(degrees: 0), raider);
+        List<bool> circling = [];
+
+        for (var tick = 0; tick < 600; tick++)
+        {
+            raider = raider with { Centre = raider.Centre + step };
+            stalker = After(Tick, stalker, raider);
+            circling.Add(_mind.IsCircling);
+        }
+
+        Assert.InRange(circling.Zip(circling.Skip(1)).Count(next => next.First != next.Second), 0, 1);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(90)]

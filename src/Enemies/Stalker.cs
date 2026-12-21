@@ -8,7 +8,7 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Wanders in the Darkness, circles the Raiders it notices and Searches where it lost track of them or
+/// Wanders in the Darkness, chases and circles the Raiders it notices and Searches where it lost track of them or
 /// Sensed a noise, as its <see cref="StalkerMind"/> decides. Nothing shows in Darkness, so its sound is all
 /// that warns of it there.
 /// </summary>
@@ -17,8 +17,12 @@ public partial class Stalker : Enemy
     // Reaches from the edge of the largest Light to its middle, but far less far than a Shot.
     private const float HeardWithinInTiles = 20;
 
+    // So that it does not break off with a click.
+    private const float FadeSeconds = 0.3f;
+
     [Export] private AudioStreamPlayer2D _circlingSound = null!;
 
+    private float _fullVolume;
     private StalkerMind? _mind;
     private string _state = "";
 
@@ -35,17 +39,14 @@ public partial class Stalker : Enemy
     public override void _Ready()
     {
         base._Ready();
+        _fullVolume = _circlingSound.VolumeLinear;
         _circlingSound.MaxDistance = Tiles.ToPixels(HeardWithinInTiles);
     }
 
     public override void _Process(double delta)
     {
         base._Process(delta);
-        // Never cut off: it starts anew once it has ended.
-        if (IsCircling && !_circlingSound.Playing)
-        {
-            _circlingSound.Play();
-        }
+        SoundLikeCircling((float)delta);
     }
 
     public override void Sense(NoiseMade noise) => _mind?.Sense(noise);
@@ -54,14 +55,30 @@ public partial class Stalker : Enemy
     {
         _mind ??= new StalkerMind(levelOverseer, Game.Of(this).Paths!, startingSpot: Centre, Random.Shared);
         var intent = _mind.Decide(this, raiders, seconds);
-        IsCircling = _mind.Noticed is not null;
+        IsCircling = _mind.IsCircling;
         _state = Describe(_mind);
         return intent;
     }
 
+    private void SoundLikeCircling(float seconds)
+    {
+        var volume = IsCircling
+            ? _fullVolume
+            : Mathf.MoveToward(_circlingSound.VolumeLinear, 0, _fullVolume * seconds / FadeSeconds);
+        _circlingSound.VolumeLinear = volume;
+        if (IsCircling && !_circlingSound.Playing)
+        {
+            _circlingSound.Play();
+        }
+        else if (volume == 0 && _circlingSound.Playing)
+        {
+            _circlingSound.Stop();
+        }
+    }
+
     private static string Describe(StalkerMind mind) => mind switch
     {
-        { Noticed: Node raider } => $"circling {raider.Name}",
+        { Noticed: Node raider } => $"{(mind.IsCircling ? "circling" : "chasing")} {raider.Name}",
         { Sighting: not null } => "Searching",
         _ => "wandering",
     };

@@ -122,8 +122,12 @@ _Avoid_: Aggro, spot, detect
 What an Enemy that knows of no Raider does: it goes slowly from place to place around the spot where the Level put it, its starting spot, and keeps out of Light.
 _Avoid_: Patrol, idle, roam
 
+**Chase**:
+What a Stalker does while the Raider it noticed is further away than where it can Circle them: it goes after them, slightly faster than a Raider walks and without a sound.
+_Avoid_: Pursue, close in, hunt
+
 **Circle**:
-What a Stalker does once it has noticed a Raider: it goes round them from the dark, just outside the Light, or a few Raider widths away if the Raider is in Darkness. It turns back where Light or a wall is in its way, and can be heard doing it.
+What a Stalker does once it is close to the Raider it noticed: it goes round them from the dark, just outside the Light, or a few Raider widths away if the Raider is in Darkness. It turns back where Light or a wall is in its way, and can be heard doing it.
 _Avoid_: Orbit, stalk, strafe
 
 **Sighting**:
