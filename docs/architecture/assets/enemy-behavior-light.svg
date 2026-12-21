@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 392" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">A Stalker goes a long way around Light, except when it Searches; then it crosses Light but not a Hurt Radius</title>
+<defs>
+<marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+<marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4a8f5"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5aa9ff"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<text x="255" y="38" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Wander, Chase and Circle</text>
+<clipPath id="c0"><rect width="470" height="290" rx="12"/></clipPath>
+<g transform="translate(20 56)" clip-path="url(#c0)">
+<rect width="470" height="290" fill="#141a2e"/>
+<circle cx="235" cy="165" r="80" fill="#f6d365" fill-opacity=".72"/>
+<circle cx="235" cy="165" r="36" fill="#ff6b6b" fill-opacity=".75" stroke="#ff6b6b" stroke-width="1.5"/>
+<circle cx="235" cy="165" r="4" fill="#fffbe6"/>
+<rect x="95" y="64" width="280" height="16" fill="#8a94a3"/>
+<rect x="0" y="250" width="470" height="40" fill="#8a94a3"/>
+<text x="235" y="102" text-anchor="middle" fill="#1f2933" font-size="13">Light</text>
+<text x="235" y="222" text-anchor="middle" fill="#1f2933" font-size="13">Hurt Radius</text>
+<path d="M110 142L82 96Q74 80 74 64Q74 40 100 40H370Q396 40 396 64Q396 80 388 96L363 143" fill="none" stroke="#c4a8f5" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#p)"/>
+<circle cx="352" cy="165" r="9" fill="none" stroke="#c4a8f5" stroke-width="2.5"/><g transform="translate(118.0 165.0) rotate(-120.0) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<text x="340" y="205" text-anchor="start" fill="#e4e7eb" font-size="13">where it is going</text>
+</g>
+<text x="255" y="372" text-anchor="middle" fill="#52606d" font-size="14">takes a long way around to stay in the dark</text>
+<text x="745" y="38" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Search</text>
+<clipPath id="c1"><rect width="470" height="290" rx="12"/></clipPath>
+<g transform="translate(510 56)" clip-path="url(#c1)">
+<rect width="470" height="290" fill="#141a2e"/>
+<circle cx="235" cy="165" r="80" fill="#f6d365" fill-opacity=".72"/>
+<circle cx="235" cy="165" r="36" fill="#ff6b6b" fill-opacity=".75" stroke="#ff6b6b" stroke-width="1.5"/>
+<circle cx="235" cy="165" r="4" fill="#fffbe6"/>
+<rect x="95" y="64" width="280" height="16" fill="#8a94a3"/>
+<rect x="0" y="250" width="470" height="40" fill="#8a94a3"/>
+<text x="235" y="102" text-anchor="middle" fill="#1f2933" font-size="13">Light</text>
+<text x="235" y="222" text-anchor="middle" fill="#1f2933" font-size="13">Hurt Radius</text>
+<path d="M140 156L216.6 122.8A46 46 0 0 1 253.4 122.8L331 156" fill="none" stroke="#c4a8f5" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#p)"/>
+<clipPath id="lit"><circle cx="235" cy="165" r="80"/></clipPath><g clip-path="url(#lit)"><path d="M140 156L216.6 122.8A46 46 0 0 1 253.4 122.8L331 156" fill="none" stroke="#4c1d95" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#none)"/>
+</g>
+<g stroke="#ffffff" stroke-width="2" fill="none"><circle cx="352" cy="165" r="17" stroke-dasharray="4 3"/><path d="M329 165h9M366 165h9M352 142v9M352 179v9"/></g>
+<g transform="translate(118.0 165.0) rotate(-24.0) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<text x="344" y="208" text-anchor="start" fill="#e4e7eb" font-size="13">Sighting</text>
+</g>
+<text x="745" y="372" text-anchor="middle" fill="#52606d" font-size="14">crosses the Light to save a long way, but not the Hurt Radius</text>
+</svg>

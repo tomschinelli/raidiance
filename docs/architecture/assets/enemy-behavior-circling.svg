@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">A Stalker goes round a Raider just outside the Light, or close by in Darkness, and turns back where the way is blocked</title>
+<defs>
+<marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+<marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4a8f5"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5aa9ff"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<text x="173.5" y="38" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Raider in Light</text>
+<clipPath id="c0"><rect width="307" height="270" rx="12"/></clipPath>
+<g transform="translate(20 56)" clip-path="url(#c0)">
+<rect width="307" height="270" fill="#141a2e"/>
+<circle cx="153" cy="135" r="76" fill="#f6d365" fill-opacity=".72"/>
+<circle cx="153" cy="135" r="4" fill="#fffbe6"/>
+<path d="M75.7 65.4A104 104 0 1 1 171.1 237.4" fill="none" stroke="#c4a8f5" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#p)"/>
+<g opacity="1"><circle cx="165" cy="150" r="11" fill="#5aa9ff"/><path d="M165 150L179.7 158.5" stroke="#ffffff" stroke-width="3"/></g>
+<g transform="translate(58.7 91.0) rotate(29.0) scale(1.1)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<text x="153" y="98" text-anchor="middle" fill="#1f2933" font-size="13">Light</text>
+</g>
+<text x="173.5" y="352" text-anchor="middle" fill="#52606d" font-size="14">just outside the edge of the Light,</text>
+<text x="173.5" y="372" text-anchor="middle" fill="#52606d" font-size="14">always facing the Raider</text>
+<text x="500.5" y="38" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Raider in Darkness</text>
+<clipPath id="c1"><rect width="307" height="270" rx="12"/></clipPath>
+<g transform="translate(347 56)" clip-path="url(#c1)">
+<rect width="307" height="270" fill="#141a2e"/>
+<path d="M112.0 94.0A58 58 0 1 1 98.5 154.8" fill="none" stroke="#c4a8f5" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#p)"/>
+<g opacity="1"><circle cx="153" cy="135" r="11" fill="#5aa9ff"/><path d="M153 135L167.7 143.5" stroke="#ffffff" stroke-width="3"/></g>
+<g transform="translate(98.5 115.2) rotate(20.0) scale(1.1)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<text x="153" y="240" text-anchor="middle" fill="#e4e7eb" font-size="13">Darkness</text>
+</g>
+<text x="500.5" y="352" text-anchor="middle" fill="#52606d" font-size="14">close by, or it would no longer</text>
+<text x="500.5" y="372" text-anchor="middle" fill="#52606d" font-size="14">Sense them</text>
+<text x="826.5" y="38" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Something in the way</text>
+<clipPath id="c2"><rect width="307" height="270" rx="12"/></clipPath>
+<g transform="translate(673 56)" clip-path="url(#c2)">
+<rect width="307" height="270" fill="#141a2e"/>
+<circle cx="153" cy="150" r="70" fill="#f6d365" fill-opacity=".72"/>
+<circle cx="153" cy="150" r="4" fill="#fffbe6"/>
+<circle cx="55" cy="215" r="55" fill="#f6d365" fill-opacity=".72"/>
+<circle cx="55" cy="215" r="4" fill="#fffbe6"/>
+<rect x="200" y="0" width="14" height="90" fill="#8a94a3"/>
+<path d="M62.0 130.7A93 93 0 0 1 89.6 82.0" fill="none" stroke="#c4a8f5" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#p)"/>
+<path d="M135.3 58.7A93 93 0 0 1 184.8 62.6" fill="none" stroke="#c4a8f5" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#p)"/>
+<g opacity="1"><circle cx="162" cy="162" r="11" fill="#5aa9ff"/><path d="M162 162L170.5 147.3" stroke="#ffffff" stroke-width="3"/></g>
+<g transform="translate(110.8 67.1) rotate(61.6) scale(1.1)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<text x="224" y="48" text-anchor="start" fill="#e4e7eb" font-size="13">wall</text>
+<text x="55" y="250" text-anchor="middle" fill="#1f2933" font-size="13">another Light</text>
+</g>
+<text x="826.5" y="352" text-anchor="middle" fill="#52606d" font-size="14">turns back at a wall or Light,</text>
+<text x="826.5" y="372" text-anchor="middle" fill="#52606d" font-size="14">so it may pace to and fro</text>
+</svg>
