@@ -22,6 +22,7 @@ public sealed class Wandering(LevelOverseer levelOverseer, Paths paths, Vector2 
 
     private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
     private Errand? _errand;
+    private bool _isComingBack;
     private float _restSeconds;
 
     /// <summary>The direction to walk in, or zero to rest.</summary>
@@ -40,9 +41,15 @@ public sealed class Wandering(LevelOverseer levelOverseer, Paths paths, Vector2 
             return Vector2.Zero;
         }
 
-        _errand ??= FindDarkSpot() is { } spot ? new Errand(paths, spot, Paths.ShunsLight) : null;
+        if (_errand is null && FindDarkSpot() is { } spot)
+        {
+            _errand = new Errand(paths, spot, Paths.ShunsLight);
+            _isComingBack = !IsAtHome(self);
+        }
+
         if (_errand is null
-            || (IsAtHome(self) && _errand.PathFor(self).EntersLight)
+            // Coming back it may, right up to the end, or it would turn around halfway through Light close to home.
+            || (!_isComingBack && _errand.PathFor(self).EntersLight)
             || _errand.Heading(self, seconds) is not { } heading)
         {
             Rest();

@@ -147,6 +147,21 @@ public class StalkerPathTests
     }
 
     [Theory]
+    [InlineData(3)]
+    [InlineData(3.5f)]
+    public void It_gets_home_through_Light_close_to_its_starting_spot(float lightAtX)
+    {
+        ShutInCorridor();
+        _surroundings.Add(new TestLight { Centre = At(lightAtX, 0), ReachInTiles = 2 });
+        _stalker = _stalker with { Centre = At(12, 0) };
+
+        Walk(seconds: 10);
+
+        AssertStaysInTheDark(Walk(seconds: 10));
+        AssertIsBackHome();
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(0.3f)]
     [InlineData(-1)]
