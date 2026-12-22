@@ -7,7 +7,7 @@ namespace Raidiance.Raiders;
 /// must implement this interface to become a Usable.
 /// </summary>
 /// <remarks>
-/// <see cref="UseRange"/> selects the object, and <see cref="UsePrompt"/> shows it to the player.
+/// <see cref="Hands"/> selects the object, and <see cref="UsePrompt"/> shows it to the player.
 /// </remarks>
 public interface IUsable
 {

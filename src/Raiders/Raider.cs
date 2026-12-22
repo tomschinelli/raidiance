@@ -21,7 +21,7 @@ public partial class Raider : CharacterBody2D, ICharacter
 {
     private static readonly StringName Standing = "legs_stand";
     private static readonly StringName Walking = "legs_walk";
-    private static readonly StringName Holding = "hold";
+    private static readonly StringName HoldingWeapon = "hold";
     private static readonly StringName Firing = "fire";
     private static readonly StringName Carrying = "carry";
 
@@ -191,14 +191,14 @@ public partial class Raider : CharacterBody2D, ICharacter
 
         var chosen = Hands.Choose(GlobalPosition, Groups.Usables.Members(GetTree()));
         _usePrompt.PointAt(chosen, Hands.Prompt(chosen));
-        // The host is told which thing was prompted, so that E acts on that one and no other.
-        if (chosen is Node thing && Input.IsActionJustPressed(UseAction))
+        // The host is told which thing was chosen and what for, so that E does that and nothing else.
+        if (chosen is Node thing && Hands.WhatEDoesTo(chosen) is { } usage && Input.IsActionJustPressed(UseAction))
         {
-            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use, thing.GetPath());
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use, thing.GetPath(), (int)usage);
         }
     }
 
-    private void ShowHands() => _upperBody.Play(Hands.AreFull ? Carrying : Holding);
+    private void ShowHands() => _upperBody.Play(Hands.AreFull ? Carrying : HoldingWeapon);
 
     private void ShowLegs(float seconds)
     {
@@ -229,22 +229,15 @@ public partial class Raider : CharacterBody2D, ICharacter
 
     // The host's own E press arrives here too, with the host's id as the sender.
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void Use(NodePath prompted)
+    private void Use(NodePath chosen, int usage)
     {
         if (Multiplayer.IsServer()
             && _controls.MayUse(Multiplayer.GetRemoteSenderId())
-            && GetNodeOrNull(prompted) is IUsable thing and Node node
+            && GetNodeOrNull(chosen) is IUsable thing and Node node
             && Groups.Usables.Has(node)
-            && Hands.MayUse(GlobalPosition, thing))
+            && Hands.MayUse(GlobalPosition, thing, (Usage)usage))
         {
-            if (Hands.AreFull)
-            {
-                Hands.LetGo();
-            }
-            else
-            {
-                thing.Use(this);
-            }
+            Hands.Use(this, thing);
         }
     }
 
