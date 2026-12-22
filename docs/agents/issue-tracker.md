@@ -42,7 +42,7 @@ A ticket must fit one fresh agent session, including its checks. [Fire Shots](ht
 - it adds several behaviours that could each be played or tested alone
 - it needs a system or algorithm that is not in the code yet and also adds behaviours that use it, even if one short sentence asks for it. [A Stalker paths around Light](https://github.com/tomschinelli/raidiance/issues/67) had three criteria, but needed a new path search, a faster one and a new behaviour. Make the system with its simplest use the first ticket
 
-Split it into sub-issues of the ticket (`gh issue create --parent <n>`), each a vertical slice that can be played or tested alone, with blocking edges between them. The ticket stays in the epic as their group: it loses `ready-for-agent`, its own blockers gate its first sub-issues, and whoever closes its last sub-issue closes it too, so the tickets it blocks can start.
+Split it into sub-issues of the ticket (`gh issue create --parent <n>`), each a vertical slice that can be played or tested alone, with blocking edges between them. List them indented under the ticket in the epic's **Suggested path**. The ticket stays in the epic as their group: it loses `ready-for-agent`, its own blockers gate its first sub-issues, and whoever closes its last sub-issue closes it too, so the tickets it blocks can start.
 
 ## Model for a ticket
 
