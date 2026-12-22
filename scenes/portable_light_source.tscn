@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Levels/PortableLightSource.cs" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/always_on_light_source/always_on_light_source.tres" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/light_falloff.tres" id="3"]
+
+[node name="PortableLightSource" type="PointLight2D" node_paths=PackedStringArray("_picture", "_look")]
+color = Color(1, 0.85, 0.6, 1)
+energy = 1.1
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0)
+shadow_filter = 1
+shadow_filter_smooth = 1.5
+texture = ExtResource("3")
+script = ExtResource("1")
+_picture = NodePath("Sprite")
+_falloff = ExtResource("3")
+_look = NodePath("Sprite")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("2")
+animation = &"burning"
+autoplay = "burning"

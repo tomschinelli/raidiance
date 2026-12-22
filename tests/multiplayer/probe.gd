@@ -9,6 +9,15 @@ const SHOOT_UNTIL := 2.0
 const DUMMY_AT := Vector2(840, 344)
 # Right of where the switcher starts, in its reach and out of everyone else's.
 const SWITCHABLE_AT := Vector2(720, 384)
+# Below and between where the leaver and the grabber start, in their reach and out of everyone else's.
+const PORTABLE_AT := Vector2(660, 450)
+# Both grab the portable Light Source at once. If the grabber got it, they put it down and the leaver takes it, who
+# then walks off with it and leaves the game. Whoever has it holds the trigger, but not while putting it down.
+const HOLD_FIRE_UNTIL := 1.2
+const GRABBER_PUTS_DOWN_AT := 1.6
+const LEAVER_TAKES_AT := 2.2
+const LEAVER_WALKS_FROM := 2.8
+const LEAVER_WALKS_UNTIL := 3.3
 # Above where everyone starts in Light, looking down at them from out of their way.
 const STALKER_AT := Vector2(640, 100)
 # Behind the wall in the dark, where it can only Sense the Shots; the same as in check.py.
@@ -43,6 +52,8 @@ var next_report := 0.0
 var shots := {}
 var watched_guns := {}
 var switched := false
+var grabbed := false
+var grabbed_again := false
 # The names of the Stalkers that ever looked or sounded as if a Shot had hit them.
 var hits_shown := {}
 # For each time the Stalker growled, how far from it that sounded when it began.
@@ -62,6 +73,7 @@ func _ready() -> void:
 	play_in_own_screen(main)
 	dummy().position = DUMMY_AT
 	switchable().position = SWITCHABLE_AT
+	portable().position = PORTABLE_AT
 
 
 # The launch options start the game as soon as the main node is there. Its Level has not started yet at this point.
@@ -132,6 +144,8 @@ func _process(delta: float) -> void:
 			shoot_right()
 		if part == "switcher":
 			switch_once()
+		if part in ["leaver", "grabber"]:
+			carry()
 
 	if running > next_report:
 		next_report += REPORT_EVERY
@@ -157,6 +171,35 @@ func switch_once() -> void:
 		return
 	Input.action_press("use")
 	switched = true
+
+
+# Presses E for one frame at a time, because holding it is not pressing it again.
+func carry() -> void:
+	Input.action_release("use")
+	var carries := str(multiplayer.get_unique_id()) in carrying()
+	if carries and since_complete < HOLD_FIRE_UNTIL:
+		Input.action_press("fire")
+	else:
+		Input.action_release("fire")
+	if not grabbed:
+		grabbed = true
+		Input.action_press("use")
+	elif not grabbed_again and since_complete > (LEAVER_TAKES_AT if part == "leaver" else GRABBER_PUTS_DOWN_AT):
+		grabbed_again = true
+		if carries == (part == "grabber"):
+			Input.action_press("use")
+	if part == "leaver":
+		if since_complete > LEAVER_WALKS_FROM and since_complete < LEAVER_WALKS_UNTIL:
+			Input.action_press("move_down")
+		else:
+			Input.action_release("move_down")
+
+
+# The Raiders who look as if they carry something.
+func carrying() -> Array:
+	return game.get_node("Raiders").get_children().filter(func(raider: Node) -> bool:
+		return raider.get_node("Figure/UpperBody").animation == &"carry"
+	).map(func(raider: Node) -> String: return str(raider.name))
 
 
 func has_own_raider(raiders: Array[Node]) -> bool:
@@ -235,6 +278,10 @@ func prompt() -> String:
 
 func switchable() -> Node:
 	return game.get_node("TestRoom/LightSources/Switchable")
+
+
+func portable() -> Node:
+	return game.get_node("TestRoom/LightSources/Portable")
 
 
 # There are no crates yet, but a wall that moves is in the way just like one.
@@ -326,5 +373,8 @@ func report(raiders: Array[Node]) -> void:
 		"listener_rules": rules_on(listener()),
 		"listener_heard_at": heard_at(listener()),
 		"switchable_on": switchable().IsOn,
+		"carrying": carrying(),
+		"portable": [portable().position.x, portable().position.y],
+		"portable_shines": portable().enabled and portable().is_in_group("light_sources"),
 		"prompt": prompt(),
 	}))

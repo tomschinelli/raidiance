@@ -1,7 +1,7 @@
 """Plays three short scripted sessions with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
-Source, steady Light hurting a Stalker and stopping a wind-up, one circling and Striking someone, one Sensing Shots and walking around what
+Source, two Raiders grabbing a portable one and its carrier leaving, steady Light hurting a Stalker and stopping a wind-up, one circling and Striking someone, one Sensing Shots and walking around what
 was moved into its way, and leaving. Before that, a session that goes from the menu through the Lobby into a Raid, and
 one where a Host opens a fake router and runs the Port Check.
 Fails on any wrong outcome and on any error an instance logs.
@@ -35,9 +35,13 @@ PARTS = {
     "shooter": "",
     # Starts beside the switchable Light Source and presses E once.
     "switcher": "",
+    # Reaches for the portable Light Source at the same moment as the leaver, who ends up with it and leaves.
+    "grabber": "",
 }
 # Joins once the Light Source is switched on, and leaves as soon as it sees it on too.
 LATECOMER = "latecomer"
+# What each part is prompted with on the way; everyone else with nothing.
+PROMPTS = {"switcher": {"Switch"}, "leaver": {"Carry", "Put down"}, "grabber": {"Carry"}}
 # The shooter holds the trigger this long, and fires at once and then three times a second.
 LEAST_SHOTS = 5
 # In pixels, and the same as in the probe.
@@ -47,6 +51,8 @@ LISTENER_AT = (1000, 640)
 REACHES_DARKNESS_WITHIN = 4
 # In pixels, as the figure and its sound glide after where the host has it.
 HEARD_WITHIN = 40
+# In pixels, as a carried Light Source glides along with the figure of its carrier.
+CARRIED_WITHIN = 40
 # As far as a Stalker wanders from its starting spot, and a bit.
 WANDERS_WITHIN = 4 * 32 + 5
 # Anyone further up has walked around what the host moved into the listener's way just before the Shots.
@@ -101,7 +107,7 @@ def problems_in(players):
     def moved(part):
         return math.dist(first[ids[part]], last[ids[part]])
 
-    for part in ("host", "bystander", "forger"):
+    for part in ("host", "bystander", "forger", "grabber"):
         expect(moved(part) < 0.5, f"{part} stood still but moved {moved(part):.1f} px")
 
     gap = math.dist(last[ids["pusher"]], last[ids["bystander"]])
@@ -127,6 +133,7 @@ def problems_in(players):
     problems += problems_with_listener(reports["host"], ids["shooter"])
     problems += problems_with_victim(reports)
     problems += problems_with_burning(reports)
+    problems += problems_with_carrying(reports, ids)
 
     for part in PARTS:
         if part != "leaver":
@@ -140,7 +147,9 @@ def problems_in(players):
 
     for part in PARTS:
         prompts = {report["prompt"] for report in reports[part]} - {""}
-        wanted = {"Switch"} if part == "switcher" else set()
+        wanted = PROMPTS.get(part, set())
+        # Only the leaver is sure to get the portable Light Source.
+        prompts -= {"Put down"} if part == "grabber" else set()
         expect(prompts == wanted, f"{part} was prompted with {sorted(prompts)}, not {sorted(wanted)}")
 
     for part, player in players.items():
@@ -299,6 +308,50 @@ def problems_with_burning(reports):
             problems.append(f"{part} did not see steady Light hurt the Stalker in it: {seen['burning_health']} health left")
         if seen["hits_shown"] != ["Victim"]:
             problems.append(f"{part} saw {seen['hits_shown']} hit, not just the Stalker that Shots hit")
+    return problems
+
+
+def problems_with_carrying(reports, ids):
+    """One Raider at a time has the portable Light Source, everyone sees it move with them, and it outlives its carrier."""
+    problems = []
+    leaver = ids["leaver"]
+    left_behind = reports["host"][-1]["portable"]
+    before_leaving = [report for report in reports["host"] if leaver in report["carrying"]]
+    if not before_leaving:
+        return ["the leaver never carried the portable Light Source"]
+    if math.dist(before_leaving[0]["portable"], left_behind) < 50:
+        problems.append("the portable Light Source did not move with its carrier")
+    if math.dist(before_leaving[-1]["raiders"][leaver], left_behind) > 1:
+        problems.append("the portable Light Source did not stay where its carrier left the game")
+
+    first_carriers = {tuple(next((report["carrying"] for report in reports[part] if report["carrying"]), []))
+                      for part in PARTS}
+    if first_carriers not in ({(leaver,)}, {(ids["grabber"],)}):
+        problems.append(f"two grabbed the portable Light Source at once, and these got it: {first_carriers}")
+
+    for part in [*PARTS, LATECOMER]:
+        for report in reports[part]:
+            if len(report["carrying"]) > 1:
+                problems.append(f"{part} saw more than one Raider carry the portable Light Source")
+                break
+        if any(math.dist(report["raiders"][name], report["portable"]) > CARRIED_WITHIN
+               for report in reports[part] for name in report["carrying"]):
+            problems.append(f"{part} saw the portable Light Source away from its carrier")
+        if not all(report["portable_shines"] for report in reports[part]):
+            problems.append(f"{part} saw the portable Light Source go out")
+
+    for part in PARTS:
+        if part == "leaver":
+            continue
+        seen = reports[part][-1]
+        if seen["carrying"] or math.dist(seen["portable"], left_behind) > 1:
+            problems.append(f"{part} does not see the portable Light Source lie where its carrier left the game")
+    # They may leave while it is still carried, and then have seen it as it was for the host at some moment.
+    if reports[LATECOMER]:
+        seen = reports[LATECOMER][-1]
+        if not any(seen["carrying"] == report["carrying"]
+                   and math.dist(seen["portable"], report["portable"]) <= CARRIED_WITHIN for report in reports["host"]):
+            problems.append(f"{LATECOMER} found the portable Light Source elsewhere than the host has it")
     return problems
 
 

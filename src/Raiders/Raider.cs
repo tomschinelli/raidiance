@@ -12,6 +12,8 @@ namespace Raidiance.Raiders;
 /// <remarks>
 /// <para>Each player sends their input to the Host. The Host moves the body and sends the position and the aim to all
 /// players. The figure is the part that the players see. Its position can be a small distance from the body.</para>
+/// <para><see cref="Hands"/> tells what the Raider holds, such as a <see cref="Levels.PortableLightSource"/>. While the
+/// hands are full, the Raider cannot fire.</para>
 /// <para>Some parts are only for the player at this computer, such as <see cref="Crosshair"/>, <see cref="HealthHud"/>,
 /// <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
 /// </remarks>
@@ -21,6 +23,7 @@ public partial class Raider : CharacterBody2D, ICharacter
     private static readonly StringName Walking = "legs_walk";
     private static readonly StringName Holding = "hold";
     private static readonly StringName Firing = "fire";
+    private static readonly StringName Carrying = "carry";
 
     // Kept, because a new one for every question in every tick is a lot of work for the garbage collector.
     private static readonly StringName MoveLeft = "move_left";
@@ -51,6 +54,15 @@ public partial class Raider : CharacterBody2D, ICharacter
     [Export] public float Aim { get; private set; }
 
     public Vector2 Centre => GlobalPosition;
+
+    /// <summary>What it holds, which everyone knows.</summary>
+    public Hands Hands { get; } = new();
+
+    /// <summary>Where this computer draws it, which can be a little off from where the host has it.</summary>
+    public Vector2 ShownPosition => _shownPosition;
+
+    /// <summary>Which way this computer draws it facing, in radians.</summary>
+    public float ShownAim => _shownAim;
 
     public float FieldOfViewInDegrees => Look.FieldOfViewInDegrees;
 
@@ -103,7 +115,8 @@ public partial class Raider : CharacterBody2D, ICharacter
         _legs.Tint = _upperBody.Tint = RaiderColours.Get(ColourNumber);
         _camera.Enabled = IsOwn;
         _weapon.Fired += () => _upperBody.Play(Firing);
-        _upperBody.AnimationFinished += () => _upperBody.Play(Holding);
+        _upperBody.AnimationFinished += ShowHands;
+        Hands.Changed += ShowHands;
 
         if (IsOwn)
         {
@@ -135,7 +148,7 @@ public partial class Raider : CharacterBody2D, ICharacter
             Velocity = _controls.Velocity;
             this.SlideUnlessStill();
             Aim = _controls.Aim;
-            _weapon.Hold(_controls.TriggerHeld, (float)delta);
+            _weapon.Hold(_controls.TriggerHeld && !Hands.AreFull, (float)delta);
         }
     }
 
@@ -163,6 +176,7 @@ public partial class Raider : CharacterBody2D, ICharacter
         _upperBody.GlobalRotation = _shownAim;
         ShowLegs((float)delta);
         _lineOfSight?.LookFrom(_shownPosition, _shownAim);
+        Hands.Tick((float)delta);
         OfferUse();
     }
 
@@ -175,14 +189,16 @@ public partial class Raider : CharacterBody2D, ICharacter
             return;
         }
 
-        var chosen = UseRange.Choose(GlobalPosition, Groups.Usables.Members(GetTree()));
-        _usePrompt.PointAt(chosen);
+        var chosen = Hands.Choose(GlobalPosition, Groups.Usables.Members(GetTree()));
+        _usePrompt.PointAt(chosen, Hands.Prompt(chosen));
         // The host is told which thing was prompted, so that E acts on that one and no other.
         if (chosen is Node thing && Input.IsActionJustPressed(UseAction))
         {
             RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use, thing.GetPath());
         }
     }
+
+    private void ShowHands() => _upperBody.Play(Hands.AreFull ? Carrying : Holding);
 
     private void ShowLegs(float seconds)
     {
@@ -219,9 +235,16 @@ public partial class Raider : CharacterBody2D, ICharacter
             && _controls.MayUse(Multiplayer.GetRemoteSenderId())
             && GetNodeOrNull(prompted) is IUsable thing and Node node
             && Groups.Usables.Has(node)
-            && UseRange.MayStillUse(GlobalPosition, thing))
+            && Hands.MayUse(GlobalPosition, thing))
         {
-            thing.Use();
+            if (Hands.AreFull)
+            {
+                Hands.LetGo();
+            }
+            else
+            {
+                thing.Use(this);
+            }
         }
     }
 

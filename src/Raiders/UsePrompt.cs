@@ -7,7 +7,7 @@ namespace Raidiance.Raiders;
 /// it in Darkness.
 /// </summary>
 /// <remarks>
-/// <see cref="UseRange"/> selects the object. <see cref="Raider"/> adds this prompt only for the player at this
+/// <see cref="Hands"/> selects the object and the word. <see cref="Raider"/> adds this prompt only for the player at this
 /// computer.
 /// </remarks>
 public partial class UsePrompt : CanvasLayer
@@ -30,7 +30,12 @@ public partial class UsePrompt : CanvasLayer
     private Usage? _shown;
 
     /// <summary>The word the prompt shows now, empty when it is hidden.</summary>
-    public string Word => _shown?.ToString() ?? "";
+    public string Word => _shown switch
+    {
+        null => "",
+        Usage.PutDown => "Put down",
+        var usage => usage.ToString()!,
+    };
 
     public override void _Ready()
     {
@@ -39,10 +44,9 @@ public partial class UsePrompt : CanvasLayer
         AddChild(_drawing);
     }
 
-    /// <summary>Shows the prompt beside the thing, or hides it when there is nothing to point at.</summary>
-    public void PointAt(IUsable? thing)
+    /// <summary>Shows the prompt beside the thing, or hides it when there is nothing to point at or to say.</summary>
+    public void PointAt(IUsable? thing, Usage? usage)
     {
-        var usage = thing?.Offers;
         if (thing is not null)
         {
             _drawing.Position = _drawing.GetViewport().GetCanvasTransform() * thing.Centre + Beside;

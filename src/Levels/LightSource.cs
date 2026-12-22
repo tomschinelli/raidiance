@@ -11,8 +11,8 @@ namespace Raidiance.Levels;
 /// <para>You set these values in the editor: how far it shines, how much it hurts, and if it is on at the start. You
 /// also set if it shines in all directions or as a cone. It never becomes empty, and no one can destroy it. If its
 /// scene has a body, the Light Source stands in the Room and blocks the way.</para>
-/// <para>The Host switches it for all players. For the short Light of a Weapon, see
-/// <see cref="Weapons.WeaponLight"/>.</para>
+/// <para>The Host switches it for all players. For one that Raiders can carry, see <see cref="PortableLightSource"/>.
+/// For the short Light of a Weapon, see <see cref="Weapons.WeaponLight"/>.</para>
 /// </remarks>
 [Tool]
 public partial class LightSource : PointLight2D, ILightSource, IUsable
@@ -72,12 +72,12 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         }
     }
 
-    public Vector2 Centre => GlobalPosition;
+    public virtual Vector2 Centre => GlobalPosition;
 
     /// <summary>A cone faces the way it is turned.</summary>
     public Spread Spread => new(GlobalRotation, WidthInDegrees);
 
-    public Usage? Offers => IsSwitchable ? Usage.Switch : null;
+    public virtual Usage? Offers => IsSwitchable ? Usage.Switch : null;
 
     public override void _Ready()
     {
@@ -98,7 +98,7 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         }
     }
 
-    public void Use()
+    public virtual void Use(Raider raider)
     {
         if (IsSwitchable)
         {

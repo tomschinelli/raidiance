@@ -10,7 +10,8 @@ namespace Raidiance.Raiders;
 /// </summary>
 /// <remarks>
 /// The computer of the player selects the object. The Host then does a second check. It permits a larger distance,
-/// because the Raider can move before the message arrives.
+/// because the Raider can move before the message arrives. <see cref="Hands"/> asks this class only while the Raider
+/// holds nothing.
 /// </remarks>
 public static class UseRange
 {

@@ -31,7 +31,7 @@ Anything a Raider can act on with E when it is within their Use Range, such as a
 _Avoid_: Interactable, interactive object, trigger
 
 **Usage**:
-What E does to a Usable, named on its prompt: Switch now, and later Carry, Drag and Revive. With several Usables in range, E prefers the Usage that ranks first, Revive always first, then the nearest. A Usable can offer nothing, as an always-on Light Source does.
+What E does to a Usable, named on its prompt: Switch, Carry and Put down now, and later Drag and Revive. With several Usables in range, E prefers the Usage that ranks first, Revive always first, then the nearest. A Usable can offer nothing, as an always-on Light Source does. A Raider whose hands are full can only let go of what they hold, and its prompt goes away after a few seconds.
 _Avoid_: Action, interaction, verb
 
 **Use Range**:
