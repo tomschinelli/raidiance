@@ -38,7 +38,7 @@ A ticket must fit one fresh agent session, including its checks. [Fire Shots](ht
 
 - more than about five acceptance criteria, or more than about five bullets under "What to build"
 - work in more than two of the folders listed in `CLAUDE.md`
-- it needs both the multiplayer check and the visibility check
+- it needs a new part in both the multiplayer check and the visibility check; one more pose or viewpoint in a part that exists does not count
 - it adds several behaviours that could each be played or tested alone
 - it needs a system or algorithm that is not in the code yet and also adds behaviours that use it, even if one short sentence asks for it. [A Stalker paths around Light](https://github.com/tomschinelli/raidiance/issues/67) had three criteria, but needed a new path search, a faster one and a new behaviour. Make the system with its simplest use the first ticket
 
