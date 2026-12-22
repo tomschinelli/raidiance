@@ -10,5 +10,9 @@ public enum Usage
 {
     /// <summary>A Downed Raider, which always comes first.</summary>
     Revive,
+    /// <summary>Before Carry, so that a Raider can still switch what they put something down beside.</summary>
     Switch,
+    Carry,
+    /// <summary>Only for what the Raider already holds, so it never competes with the others.</summary>
+    PutDown,
 }

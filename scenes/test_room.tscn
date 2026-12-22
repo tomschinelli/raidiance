@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/Levels/Level.cs" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/standing_light_source.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/wall_light_source.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/portable_light_source.tscn" id="11"]
 [ext_resource type="Script" path="res://src/Levels/Walls.cs" id="5"]
 [ext_resource type="TileSet" path="res://scenes/level_tiles.tres" id="6"]
 [ext_resource type="Shader" path="res://src/Levels/wall_front.gdshader" id="7"]
@@ -94,6 +95,12 @@ ReachInTiles = 8.0
 HurtRadiusInTiles = 7.0
 HurtPerSecondAtCentre = 2.0
 WidthInDegrees = 90.0
+
+[node name="Portable" parent="LightSources" instance=ExtResource("11")]
+position = Vector2(224, 224)
+ReachInTiles = 5.0
+HurtRadiusInTiles = 1.5
+HurtPerSecondAtCentre = 4.0
 
 [node name="Dummies" type="Node2D" parent="."]
 

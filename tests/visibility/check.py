@@ -130,8 +130,9 @@ LOOKS_LIT = 0.022
 LOOKS_SEEN = 0.55
 # Below this, Twilight makes up too much of a lit spot to tell how far it is dimmed.
 TOO_FAINT = 0.04
+CARRYING = "in the dark, carrying the portable Light Source"
 SWEEP_POSES = [
-    {"name": name, "at": at, "aim": aim, "spacing": SWEEP_SPACING}
+    {"name": name, "at": at, "aim": aim, "spacing": SWEEP_SPACING, "carries": name == CARRYING}
     for name, at, aim in [
         ("middle, looking left", (640, 400), LEFT),
         ("below, looking up and left", (600, 620), 225),
@@ -139,6 +140,8 @@ SWEEP_POSES = [
         ("inside the corner, looking right", (300, 300), RIGHT),
         # Up at the cone from the north wall.
         ("east, looking up", (1000, 340), UP),
+        # Beside the divider and out of reach of all other Light. The last one, because the Raider does not put it down.
+        (CARRYING, (860, 640), LEFT),
     ]
 ]
 
@@ -324,6 +327,8 @@ def problems_in_sweep(logs):
     for report in reports:
         for rule in ("exposed", "seen"):
             problems += disagreements(report, rule)
+    if not reports[-1]["viewer_exposed"]:
+        problems.append("the portable Light Source does not expose the Raider who carries it")
     return problems
 
 

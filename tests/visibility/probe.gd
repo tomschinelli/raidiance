@@ -202,6 +202,12 @@ func sweep() -> void:
 	for pose in poses:
 		viewer.position = to_vector(pose.at)
 		aim = Vector2.from_angle(deg_to_rad(pose.aim))
+		if pose.carries:
+			var portable: Node2D = game.get_node("TestRoom/LightSources/Portable")
+			# Its picture and the prompt would be in the way of the floor.
+			portable.get_node("Sprite").hide()
+			viewer.get_node("UsePrompt").hide()
+			portable.Use(viewer)
 		await get_tree().create_timer(SETTLE_SECONDS).timeout
 		var picture := await screenshot()
 		var unlimited := await screenshot_without_cover(viewer)
@@ -217,7 +223,7 @@ func sweep() -> void:
 				"brightness": color_at(picture, spot).get_luminance(),
 				"without_line_of_sight": color_at(unlimited, spot).get_luminance(),
 			})
-		report({"pose": pose.name, "spots": spots})
+		report({"pose": pose.name, "spots": spots, "viewer_exposed": view.Describe(viewer).begins_with("exposed")})
 	get_tree().quit()
 
 
@@ -360,7 +366,8 @@ func open_spots(spacing: int, within := Rect2(-1e9, -1e9, 2e9, 2e9)) -> Array[Ve
 	for wall in room.get_node("Walls").get_children():
 		taken.append(Rect2(wall.position, wall.SizeInTiles * 32).grow(1))
 	for light in room.get_node("LightSources").get_children():
-		taken.append(Rect2(light.position, Vector2.ZERO).grow(14))
+		if light.get_node("Sprite").visible:
+			taken.append(Rect2(light.position, Vector2.ZERO).grow(14))
 	var spots: Array[Vector2] = []
 	var size: Vector2i = room.get_node("Floor").SizeInTiles * 32
 	for x in range(0, size.x, spacing):

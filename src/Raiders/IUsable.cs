@@ -16,6 +16,6 @@ public interface IUsable
     /// <summary>What E would do to it right now, or nothing.</summary>
     Usage? Offers { get; }
 
-    /// <summary>For the host only, once it has chosen this.</summary>
-    void Use();
+    /// <summary>For the host only, once this Raider may use it.</summary>
+    void Use(Raider raider);
 }

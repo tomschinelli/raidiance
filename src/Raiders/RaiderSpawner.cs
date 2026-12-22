@@ -6,7 +6,8 @@ using Raidiance.Levels;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Makes a Raider for each player in the Party, and removes it when the player disconnects.
+/// Makes a Raider for each player in the Party, and removes it when the player disconnects. What the
+/// Raider holds stays in the Level.
 /// </summary>
 /// <remarks>
 /// It also finds a free spot near the start and a color for the new <see cref="Raider"/>. Only the Host does this.
@@ -52,7 +53,10 @@ public partial class RaiderSpawner : MultiplayerSpawner
 
     private void RemoveRaider(long playerId)
     {
-        GetNode(SpawnPath).GetNode(Raider.NameFor(playerId)).QueueFree();
+        var raider = GetNode(SpawnPath).GetNode<Raider>(Raider.NameFor(playerId));
+        // While everyone still has the Raider, so that what they held stays where they were.
+        raider.Hands.LetGo();
+        raider.QueueFree();
     }
 
     private Node CreateRaider(Godot.Collections.Array playerIdPositionAndColour)
