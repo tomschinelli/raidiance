@@ -4,10 +4,14 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT / "tests"))
+from logged_errors import errors_in  # noqa: E402
+
 # As slow as a busy CI machine can get, which shows what happens in the wrong order only when frames are far apart.
 SLOW_FRAMES_PER_SECOND = 10
 
@@ -28,18 +32,8 @@ class Player:
     def lines(self):
         return self.log.read_text(encoding="utf-8", errors="replace").splitlines()
 
-    def errors(self):
-        """The index of each line that logs one."""
-        lines = self.lines()
-        # Godot reports a sound that still plays when the game quits as a leak, which is no fault of the game.
-        # Only --verbose names what leaked, so that anything else still counts.
-        leaked = [line for line in lines if line.startswith("Resource still in use: ")]
-        only_sounds = leaked and all("res://sounds/" in line for line in leaked)
-        return [index for index, line in enumerate(lines) if "ERROR" in line
-                and not (only_sounds and f"ERROR: {len(leaked)} resources still in use at exit" in line)]
-
     def problems_with_errors(self):
-        errors = self.errors()
+        errors = errors_in(self.lines())
         if not errors:
             return []
         # With the lines after it, the first error shows its stack trace, so its log rarely needs opening.
