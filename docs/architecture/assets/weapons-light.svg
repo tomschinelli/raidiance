@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 350" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">The flash Exposes the Raider, the Shot lights up what it passes, and only the burst where it stops hurts Enemies</title>
+<rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<text x="173.5" y="38" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Fired</text>
+<clipPath id="c0"><rect width="307" height="230" rx="12"/></clipPath>
+<g transform="translate(20 56)" clip-path="url(#c0)">
+<rect width="307" height="230" fill="#141a2e"/>
+<circle cx="110" cy="115" r="111" fill="none" stroke="#9fd0ff" stroke-width="2" opacity="0.6"/>
+<circle cx="110" cy="115" r="137" fill="none" stroke="#9fd0ff" stroke-width="2" opacity="0.48"/>
+<circle cx="110" cy="115" r="166" fill="none" stroke="#9fd0ff" stroke-width="2" opacity="0.36"/>
+<circle cx="110" cy="115" r="198" fill="none" stroke="#9fd0ff" stroke-width="2" opacity="0.24"/>
+<circle cx="110" cy="115" r="96" fill="#f6d365" fill-opacity=".72"/>
+<circle cx="110" cy="115" r="11" fill="#5aa9ff"/><path d="M110 115H127" stroke="#ffffff" stroke-width="3"/>
+<path d="M140 115H164" stroke="#fffbe6" stroke-width="4" stroke-linecap="round"/>
+</g>
+<text x="173.5" y="312" text-anchor="middle" fill="#52606d" font-size="14">The flash Exposes the Raider for a moment,</text>
+<text x="173.5" y="332" text-anchor="middle" fill="#52606d" font-size="14">and the noise starts here</text>
+<text x="500.5" y="38" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">In flight</text>
+<clipPath id="c1"><rect width="307" height="230" rx="12"/></clipPath>
+<g transform="translate(347 56)" clip-path="url(#c1)">
+<rect width="307" height="230" fill="#141a2e"/>
+<circle cx="170" cy="115" r="80" fill="#f6d365" fill-opacity=".72"/>
+<path d="M146 115H170" stroke="#fffbe6" stroke-width="4" stroke-linecap="round"/>
+<path d="M12 115H138" stroke="#fffbe6" stroke-width="1.5" stroke-dasharray="4 6" opacity=".6"/>
+<g transform="translate(165 80) rotate(60) scale(1.1)"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<text x="50" y="84" text-anchor="middle" fill="#e4e7eb" font-size="13">seen, not hurt</text>
+<path d="M96 80H146" stroke="#e4e7eb"/>
+</g>
+<text x="500.5" y="312" text-anchor="middle" fill="#52606d" font-size="14">Its Light shows what it passes,</text>
+<text x="500.5" y="332" text-anchor="middle" fill="#52606d" font-size="14">but hurts no one</text>
+<text x="826.5" y="38" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Stopped</text>
+<clipPath id="c2"><rect width="307" height="230" rx="12"/></clipPath>
+<g transform="translate(673 56)" clip-path="url(#c2)">
+<rect width="307" height="230" fill="#141a2e"/>
+<circle cx="222" cy="115" r="80" fill="#f6d365" fill-opacity=".72"/>
+<circle cx="222" cy="115" r="48" fill="#ff8a7a" fill-opacity=".3" stroke="#ff8a7a" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="226" y="0" width="81" height="230" fill="#8a94a3"/>
+<circle cx="222" cy="115" r="4" fill="#fffbe6"/>
+<g transform="translate(198 99) rotate(60) scale(1.1)"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<g transform="translate(177 160) rotate(45) scale(1.1)"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<text x="86" y="103" text-anchor="middle" fill="#e4e7eb" font-size="13">hurt</text>
+<text x="62" y="164" text-anchor="middle" fill="#e4e7eb" font-size="13">seen, not hurt</text>
+<text x="62" y="40" text-anchor="middle" fill="#ffb3a8" font-size="13">Hurt Radius</text>
+<path d="M104 99H178M108 160H157" stroke="#e4e7eb"/>
+<path d="M102 41L187 80" stroke="#ffb3a8"/>
+</g>
+<text x="826.5" y="312" text-anchor="middle" fill="#52606d" font-size="14">It hurts once, less towards the edge;</text>
+<text x="826.5" y="332" text-anchor="middle" fill="#52606d" font-size="14">a direct hit takes the full damage</text>
+</svg>

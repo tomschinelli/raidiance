@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">Proposal: the Raider has a slot, a list names the Weapon scenes, and each scene picks a behaviour and sets its numbers</title>
+<defs>
+<marker id="in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fbf"/></marker>
+<marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<text x="105" y="40" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Raider</text>
+<text x="355" y="40" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">List</text>
+<text x="595" y="40" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Scenes: the numbers</text>
+<text x="850" y="40" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Classes: the behaviour</text>
+<rect x="20" y="220" width="170" height="60" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="105.0" y="246" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Weapon slot</text>
+<text x="105.0" y="266" text-anchor="middle" fill="#52606d" font-size="13">empty in the scene</text>
+<rect x="270" y="220" width="170" height="60" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="355.0" y="246" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">All Weapons</text>
+<text x="355.0" y="266" text-anchor="middle" fill="#52606d" font-size="13">each has a number</text>
+<rect x="510" y="130" width="170" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="595.0" y="156" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Gun</text>
+<text x="595.0" y="176" text-anchor="middle" fill="#52606d" font-size="13">today’s numbers</text>
+<rect x="510" y="220" width="170" height="60" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="595.0" y="246" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Quiet gun</text>
+<text x="595.0" y="266" text-anchor="middle" fill="#52606d" font-size="13">same, other numbers</text>
+<rect x="510" y="310" width="170" height="60" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="595.0" y="336" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Light grenade</text>
+<text x="595.0" y="356" text-anchor="middle" fill="#52606d" font-size="13">its own numbers</text>
+<rect x="755" y="70" width="190" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="850.0" y="96" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Weapon</text>
+<text x="850.0" y="116" text-anchor="middle" fill="#52606d" font-size="13">holder, noise, burst</text>
+<rect x="755" y="220" width="190" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="850.0" y="246" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Gun</text>
+<text x="850.0" y="266" text-anchor="middle" fill="#52606d" font-size="13">fires Shots</text>
+<rect x="755" y="310" width="190" height="60" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="850.0" y="336" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Light grenade</text>
+<text x="850.0" y="356" text-anchor="middle" fill="#52606d" font-size="13">thrown, then bursts</text>
+<path d="M190 250H268" fill="none" stroke="#1d5fbf" stroke-width="2.5" marker-end="url(#in)"/>
+<text x="229" y="240" text-anchor="middle" fill="#1d5fbf" font-size="14">which one</text>
+<path d="M440 250H475M475 160V340" fill="none" stroke="#1d5fbf" stroke-width="2.5"/>
+<path d="M475 160H508" fill="none" stroke="#1d5fbf" stroke-width="2.5" marker-end="url(#in)"/>
+<path d="M475 250H508" fill="none" stroke="#1d5fbf" stroke-width="2.5" marker-end="url(#in)"/>
+<path d="M475 340H508" fill="none" stroke="#1d5fbf" stroke-width="2.5" marker-end="url(#in)"/>
+<path d="M680 160H715V250" fill="none" stroke="#52606d" stroke-width="2.5"/>
+<path d="M680 250H753" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<path d="M680 340H753" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<path d="M850 220V132" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<text x="862" y="180" text-anchor="start" fill="#52606d" font-size="14">is a kind of</text>
+<path d="M945 340H970V100H947" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<rect x="20" y="396" width="26" height="18" rx="4" fill="#fff" stroke="#15803d" stroke-width="1.5"/>
+<text x="56" y="410" text-anchor="start" fill="#52606d" font-size="14">new</text>
+<rect x="110" y="396" width="26" height="18" rx="4" fill="#fff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="146" y="410" text-anchor="start" fill="#52606d" font-size="14">there today, changed where the text says so</text>
+</svg>
