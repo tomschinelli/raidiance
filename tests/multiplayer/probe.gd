@@ -98,6 +98,8 @@ func place_stalkers() -> void:
 			func() -> void: interrupted_growled_to_the_end = true)
 	stalker().position = STALKER_AT
 	stalker().rotation = PI / 2
+	# Until the Party is complete, or it could lunge onto a starting spot and so move everyone after it to another.
+	stalker().ready.connect(func() -> void: stalker().set_physics_process(false))
 
 
 # It stays where it is, so that nothing but the Shots or the Light there decides what happens to it.
@@ -133,6 +135,7 @@ func _process(delta: float) -> void:
 		if part == "host":
 			crate().position = CRATE_MOVED_TO
 			interrupted().set_physics_process(true)
+			stalker().set_physics_process(true)
 		party.assign(raiders.map(func(raider: Node) -> StringName: return raider.name))
 
 	if since_complete > ACT_FROM:

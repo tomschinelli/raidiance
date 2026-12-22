@@ -17,7 +17,7 @@ public class HandsTests
     public void With_free_hands_E_acts_on_what_is_in_reach()
     {
         Assert.Same(_portable, _hands.Choose(Raider, [_portable]));
-        Assert.True(_hands.MayUse(Raider, _portable));
+        Assert.True(_hands.MayUse(Raider, _portable, Usage.Carry));
         Assert.Equal(Usage.Carry, _hands.Prompt(_portable));
     }
 
@@ -29,9 +29,21 @@ public class HandsTests
 
         Assert.True(_hands.AreFull);
         Assert.Same(_portable, _hands.Choose(Raider, [another, _switchable]));
-        Assert.True(_hands.MayUse(Raider, _portable));
-        Assert.False(_hands.MayUse(Raider, _switchable));
-        Assert.False(_hands.MayUse(Raider, another));
+        Assert.True(_hands.MayUse(Raider, _portable, Usage.PutDown));
+        Assert.False(_hands.MayUse(Raider, _switchable, Usage.Switch));
+        Assert.False(_hands.MayUse(Raider, another, Usage.Carry));
+    }
+
+    [Fact]
+    public void Pressing_E_twice_before_the_host_answers_does_not_undo_the_first_press()
+    {
+        Assert.Equal(Usage.Carry, _hands.WhatEDoesTo(_portable));
+        _hands.Take(_portable);
+        Assert.False(_hands.MayUse(Raider, _portable, Usage.Carry));
+
+        Assert.Equal(Usage.PutDown, _hands.WhatEDoesTo(_portable));
+        _hands.LetGo();
+        Assert.False(_hands.MayUse(Raider, _portable, Usage.PutDown));
     }
 
     [Fact]
@@ -44,6 +56,7 @@ public class HandsTests
 
         _hands.Tick(3);
         Assert.Null(_hands.Prompt(_portable));
+        Assert.Equal(Usage.PutDown, _hands.WhatEDoesTo(_portable));
         Assert.Same(_portable, _hands.Choose(Raider, []));
     }
 

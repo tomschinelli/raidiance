@@ -48,13 +48,29 @@ public sealed class Hands
     /// <summary>The one thing E acts on.</summary>
     public IUsable? Choose(Vector2 raider, IEnumerable<IUsable> things) => Held ?? UseRange.Choose(raider, things);
 
-    /// <summary>What the prompt says about the chosen thing. For something held, it goes away after a while.</summary>
-    public Usage? Prompt(IUsable? chosen) =>
-        Held is null ? chosen?.Offers
-        : _secondsLeftToPrompt > 0 ? Held.OffersItsHolder
-        : null;
+    /// <summary>What E does to the chosen thing, whether a prompt says so or not.</summary>
+    public Usage? WhatEDoesTo(IUsable? chosen) => Held is null ? chosen?.Offers : Held.OffersItsHolder;
 
-    /// <summary>Whether the host lets E act on the thing its player was prompted with.</summary>
-    public bool MayUse(Vector2 raider, IUsable thing) =>
-        Held is null ? UseRange.MayStillUse(raider, thing) : ReferenceEquals(thing, Held);
+    /// <summary>What the prompt says about the chosen thing. For something held, it goes away after a while.</summary>
+    public Usage? Prompt(IUsable? chosen) => AreFull && _secondsLeftToPrompt <= 0 ? null : WhatEDoesTo(chosen);
+
+    /// <summary>
+    /// Whether the host lets E do this to the thing its player chose. By now it may do something else, such as after a
+    /// second press before the host answered the first, and then the press must not undo the first one.
+    /// </summary>
+    public bool MayUse(Vector2 raider, IUsable thing, Usage usage) =>
+        (Held is null ? UseRange.MayStillUse(raider, thing) : ReferenceEquals(thing, Held)) && usage == WhatEDoesTo(thing);
+
+    /// <summary>For the host only, once <see cref="MayUse"/> allows it.</summary>
+    public void Use(Raider raider, IUsable thing)
+    {
+        if (AreFull)
+        {
+            LetGo();
+        }
+        else
+        {
+            thing.Use(raider);
+        }
+    }
 }

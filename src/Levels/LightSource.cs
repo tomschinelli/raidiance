@@ -86,7 +86,7 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         if (!Engine.IsEditorHint())
         {
             Groups.Usables.Add(this);
-            Multiplayer.PeerConnected += TellWhetherOn;
+            Multiplayer.PeerConnected += TellLateJoiner;
         }
     }
 
@@ -94,7 +94,7 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
     {
         if (!Engine.IsEditorHint())
         {
-            Multiplayer.PeerConnected -= TellWhetherOn;
+            Multiplayer.PeerConnected -= TellLateJoiner;
         }
     }
 
@@ -116,8 +116,8 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         }
     }
 
-    // Someone who joins later starts from the Level as it was set up, not as it was switched since.
-    private void TellWhetherOn(long playerId)
+    /// <summary>Someone who joins later starts from the Level as it was set up, not as it was changed since.</summary>
+    protected virtual void TellLateJoiner(long playerId)
     {
         if (Multiplayer.IsServer() && IsSwitchable)
         {

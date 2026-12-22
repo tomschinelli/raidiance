@@ -9,7 +9,7 @@ namespace Raidiance.Levels;
 /// </summary>
 /// <remarks>
 /// <para>It blocks nothing and casts no Shadow, because its scene has no body. While a Raider carries it, its Light
-/// comes from the center of the Raider. Thus, a wall in front of the Raider cannot swallow the Light.</para>
+/// comes from the center of the Raider. Thus, a wall in front of the Raider cannot block the Light.</para>
 /// <para>The Host decides who gets it and tells all players. <see cref="Raiders.Hands"/> tells what the carrier can do.
 /// </para>
 /// </remarks>
@@ -39,18 +39,16 @@ public partial class PortableLightSource : LightSource, IHoldable
         base._Ready();
         ProcessPriority = AfterTheRaiders;
         SetProcess(false);
-        if (!Engine.IsEditorHint())
-        {
-            Multiplayer.PeerConnected += TellWhereItIs;
-        }
     }
 
-    public override void _ExitTree()
+    // It is always on and shines all round, so the editor does not offer to change that.
+    public override void _ValidateProperty(Godot.Collections.Dictionary property)
     {
-        base._ExitTree();
-        if (!Engine.IsEditorHint())
+        var name = property["name"].AsStringName();
+        if (name == LightSource.PropertyName.IsOn || name == LightSource.PropertyName.IsSwitchable
+            || name == LightSource.PropertyName.WidthInDegrees)
         {
-            Multiplayer.PeerConnected -= TellWhereItIs;
+            property["usage"] = (int)PropertyUsageFlags.None;
         }
     }
 
@@ -68,8 +66,7 @@ public partial class PortableLightSource : LightSource, IHoldable
 
     public void LetGo() => Rpc(MethodName.PutDown, Centre);
 
-    // Someone who joins later starts from the Level as it was set up, not as it is now.
-    private void TellWhereItIs(long playerId)
+    protected override void TellLateJoiner(long playerId)
     {
         if (!Multiplayer.IsServer())
         {

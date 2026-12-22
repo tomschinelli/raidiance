@@ -34,6 +34,10 @@ _Avoid_: Interactable, interactive object, trigger
 What E does to a Usable, named on its prompt: Switch, Carry and Put down now, and later Drag and Revive. With several Usables in range, E prefers the Usage that ranks first, Revive always first, then the nearest. A Usable can offer nothing, as an always-on Light Source does. A Raider whose hands are full can only let go of what they hold, and its prompt goes away after a few seconds.
 _Avoid_: Action, interaction, verb
 
+**Full Hands**:
+The state of a Raider who holds something with both hands, such as a portable Light Source. They cannot attack, or use or pick up anything else, until they let go. What they let go of stays on the spot, whatever made them do so, also when their player leaves the game.
+_Avoid_: Encumbered, busy, occupied
+
 **Use Range**:
 How close a Raider must be to a Usable to act on it with E, about one and a half tiles. It is not how far a Light Source's Light reaches.
 _Avoid_: Reach, interaction radius

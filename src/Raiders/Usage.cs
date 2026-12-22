@@ -4,7 +4,8 @@ namespace Raidiance.Raiders;
 /// What the E key does to an object, such as Switch. <see cref="UsePrompt"/> shows this name to the player.
 /// </summary>
 /// <remarks>
-/// The sequence is important. If more than one object is in range, the E key uses the first Usage in this list.
+/// The sequence is important. If more than one object is in range, the E key uses the first Usage in this list. If the
+/// <see cref="Hands"/> are full, the E key only lets go.
 /// </remarks>
 public enum Usage
 {
