@@ -118,10 +118,7 @@ public partial class PartyConnection : Node
     public override void _Process(double delta)
     {
         Internet.Poll();
-        if (DirectConnection.HeardSomething(Multiplayer.MultiplayerPeer))
-        {
-            _sinceHeard.Restart();
-        }
+        NoticeSignsOfLife();
     }
 
     /// <summary>Quitting closes the port too, also when the window closes and no one leaves the Lobby.</summary>
@@ -156,6 +153,9 @@ public partial class PartyConnection : Node
         var error = DirectConnection.Join(address, out var peer);
         if (error == Error.Ok)
         {
+            // Just before the connection closes, and before ServerDisconnected. If this computer stood still for a
+            // moment, the goodbye of the Host arrives only now, and the silence was not the Host's.
+            peer.PeerDisconnected += _ => NoticeSignsOfLife();
             Multiplayer.MultiplayerPeer = peer;
             _ownName = ownName;
             _skipsLobby = skipsLobby;
@@ -303,6 +303,14 @@ public partial class PartyConnection : Node
         _inOldRaid.Remove(playerId);
         // Later in this frame, for the same reason as the names.
         CallDeferred(MethodName.GoOnUnlessSomeoneIsLate);
+    }
+
+    private void NoticeSignsOfLife()
+    {
+        if (DirectConnection.HeardSomething(Multiplayer.MultiplayerPeer))
+        {
+            _sinceHeard.Restart();
+        }
     }
 
     private void Lose(string reason)
