@@ -22,6 +22,9 @@ public partial class Floor : Node2D
     private readonly TileLayer _plain = new();
     private readonly TileLayer _looseDetails = new();
 
+    // Also under a Raider who is Downed, who lies under everyone who stands and under what they let go of.
+    private const int UnderEveryone = -2;
+
     private Vector2I _sizeInTiles = Vector2I.One;
 
     [Export] private TileSet _tiles = null!;
@@ -42,6 +45,7 @@ public partial class Floor : Node2D
 
     public override void _Ready()
     {
+        ZIndex = UnderEveryone;
         foreach (var layer in new[] { _plain, _looseDetails })
         {
             layer.TileSet = _tiles;

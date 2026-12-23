@@ -10,6 +10,9 @@ internal sealed record TestCharacter : ICharacter
     public float Aim { get; init; }
     public float FieldOfViewInDegrees { get; init; } = 90;
     public bool IsLightAverse { get; init; }
+
+    /// <summary>Can change, because an Enemy knows a Raider who is Downed as the one they were before.</summary>
+    public bool IsDowned { get; set; }
 }
 
 internal sealed record TestLight : ILightSource

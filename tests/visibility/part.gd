@@ -68,6 +68,13 @@ func raider_of(player: String) -> Node2D:
 	return null
 
 
+# With the red flash of the last Strike over.
+func be_downed(raider: Node2D) -> void:
+	for strike in 3:
+		raider.TakeStrike(raider.position + Vector2.RIGHT)
+	await get_tree().create_timer(SETTLE_SECONDS + 1.0).timeout
+
+
 func how_much_shows(figure: CanvasItem, offset := Vector2.ZERO) -> float:
 	return await how_much_shows_at([figure.global_position + offset], figure)
 

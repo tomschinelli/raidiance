@@ -14,16 +14,22 @@ namespace Raidiance.Raiders;
 /// players. The figure is the part that the players see. Its position can be a small distance from the body.</para>
 /// <para><see cref="Hands"/> tells what the Raider holds, such as a <see cref="Levels.PortableLightSource"/>. While the
 /// hands are full, the Raider cannot fire.</para>
+/// <para>When the Health is empty, the Raider is Downed. The Host tells this to all players. The Raider then lies on the
+/// floor, lets go of what they hold and blocks nothing. <see cref="RaiderControls"/> stops the input of the player.</para>
 /// <para>Some parts are only for the player at this computer, such as <see cref="Crosshair"/>, <see cref="HealthHud"/>,
-/// <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
+/// <see cref="DownedNotice"/>, <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
 /// </remarks>
 public partial class Raider : CharacterBody2D, ICharacter
 {
+    // Above the floor, but under everyone who stands and under a Light Source they put down.
+    private const int OnTheFloor = -1;
+
     private static readonly StringName Standing = "legs_stand";
     private static readonly StringName Walking = "legs_walk";
     private static readonly StringName HoldingWeapon = "hold";
     private static readonly StringName Firing = "fire";
     private static readonly StringName Carrying = "carry";
+    private static readonly StringName Lying = "downed";
 
     // Kept, because a new one for every question in every tick is a lot of work for the garbage collector.
     private static readonly StringName MoveLeft = "move_left";
@@ -46,6 +52,9 @@ public partial class Raider : CharacterBody2D, ICharacter
     private UsePrompt? _usePrompt;
     private readonly RaiderHealth _health = new();
     private HealthHud? _healthHud;
+    private DownedNotice? _downedNotice;
+    private bool _isDowned;
+    private uint _layersWhileStanding;
     private Vector2 _shownPosition;
     private float _shownAim;
     private float _shownLegsDirection;
@@ -54,6 +63,26 @@ public partial class Raider : CharacterBody2D, ICharacter
     [Export] public float Aim { get; private set; }
 
     public Vector2 Centre => GlobalPosition;
+
+    /// <summary>
+    /// Whether it is Downed according to the host, who tells everyone, those who join late included. It is apart from
+    /// the health, which only the owner is told.
+    /// </summary>
+    [Export]
+    public bool IsDowned
+    {
+        get => _isDowned;
+        private set
+        {
+            var hasChanged = value != _isDowned;
+            _isDowned = value;
+            // Whoever joins late is told before the Raider is ready.
+            if (hasChanged && IsNodeReady())
+            {
+                LieDownOrStand();
+            }
+        }
+    }
 
     /// <summary>What it holds, which everyone knows.</summary>
     public Hands Hands { get; } = new();
@@ -96,13 +125,27 @@ public partial class Raider : CharacterBody2D, ICharacter
         Name = NameFor(playerId);
         Position = position;
         ColourNumber = colourNumber;
-        _controls = new RaiderControls(playerId);
+        _controls = new RaiderControls(playerId, _health);
     }
 
-    /// <summary>For the host only: an Enemy's Strike hit it, from where the Enemy stood. Only its owner is told.</summary>
+    /// <summary>
+    /// For the host only: an Enemy's Strike hit it, from where the Enemy stood. Only its owner is told, but everyone
+    /// learns if it is Downed now.
+    /// </summary>
     public void TakeStrike(Vector2 from)
     {
+        if (IsDowned)
+        {
+            return;
+        }
+
         _health.Strike();
+        IsDowned = _health.IsDowned;
+        if (IsDowned)
+        {
+            Hands.LetGo();
+        }
+
         RpcId(PlayerId, MethodName.Struck, _health.Fraction, from - GlobalPosition);
     }
 
@@ -112,11 +155,13 @@ public partial class Raider : CharacterBody2D, ICharacter
         _shownPosition = GlobalPosition;
         _shownAim = Aim;
         _shownLegsDirection = Aim;
+        _upperBody.GlobalRotation = Aim;
+        _layersWhileStanding = CollisionLayer;
         _legs.Tint = _upperBody.Tint = RaiderColours.Get(ColourNumber);
         _camera.Enabled = IsOwn;
         _weapon.Fired += () => _upperBody.Play(Firing);
-        _upperBody.AnimationFinished += ShowHands;
-        Hands.Changed += ShowHands;
+        _upperBody.AnimationFinished += ShowPose;
+        Hands.Changed += ShowPose;
 
         if (IsOwn)
         {
@@ -129,9 +174,13 @@ public partial class Raider : CharacterBody2D, ICharacter
             AddChild(_usePrompt);
             _healthHud = new HealthHud(_health) { Name = nameof(HealthHud) };
             AddChild(_healthHud);
+            _downedNotice = new DownedNotice { Name = nameof(DownedNotice) };
+            AddChild(_downedNotice);
             // Sounds fade with distance in the Level, which the camera's zoom would change.
             _ears.MakeCurrent();
         }
+
+        LieDownOrStand();
     }
 
     public override void _PhysicsProcess(double delta)
@@ -173,7 +222,12 @@ public partial class Raider : CharacterBody2D, ICharacter
         }
 
         _figure.GlobalPosition = _shownPosition;
-        _upperBody.GlobalRotation = _shownAim;
+        if (!IsDowned)
+        {
+            // A Downed Raider still looks around, but stays on the floor the way they fell.
+            _upperBody.GlobalRotation = _shownAim;
+        }
+
         ShowLegs((float)delta);
         _lineOfSight?.LookFrom(_shownPosition, _shownAim);
         Hands.Tick((float)delta);
@@ -189,6 +243,12 @@ public partial class Raider : CharacterBody2D, ICharacter
             return;
         }
 
+        if (IsDowned)
+        {
+            _usePrompt.PointAt(null, null);
+            return;
+        }
+
         var chosen = Hands.Choose(GlobalPosition, Groups.Usables.Members(GetTree()));
         _usePrompt.PointAt(chosen, Hands.Prompt(chosen));
         // The host is told which thing was chosen and what for, so that E does that and nothing else.
@@ -198,7 +258,22 @@ public partial class Raider : CharacterBody2D, ICharacter
         }
     }
 
-    private void ShowHands() => _upperBody.Play(Hands.AreFull ? Carrying : HoldingWeapon);
+    /// <summary>Only a standing Raider blocks movement and Shots.</summary>
+    private void LieDownOrStand()
+    {
+        CollisionLayer = IsDowned ? 0 : _layersWhileStanding;
+        // The picture of one who lies there has its own legs.
+        _legs.Visible = !IsDowned;
+        _figure.ZIndex = IsDowned ? OnTheFloor : 0;
+        ShowPose();
+        _lineOfSight?.WashOut(IsDowned);
+        if (_downedNotice is not null)
+        {
+            _downedNotice.Visible = IsDowned;
+        }
+    }
+
+    private void ShowPose() => _upperBody.Play(IsDowned ? Lying : Hands.AreFull ? Carrying : HoldingWeapon);
 
     private void ShowLegs(float seconds)
     {

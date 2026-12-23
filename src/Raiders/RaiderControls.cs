@@ -7,18 +7,22 @@ namespace Raidiance.Raiders;
 /// Keeps the last input of a player: movement, aim and trigger. The Host uses it to move the <see cref="Raider"/>.
 /// </summary>
 /// <remarks>
-/// The input comes from a different computer, and it can be incorrect or a cheat. Thus, this class does a check first.
-/// It accepts input only from the player who owns the Raider, and it sets a limit to the speed.
+/// <para>The input comes from a different computer, and it can be incorrect or a cheat. Thus, this class does a check
+/// first. It accepts input only from the player who owns the Raider, and it sets a limit to the speed.</para>
+/// <para>While <see cref="RaiderHealth"/> tells that the Raider is Downed, the player can only look around.</para>
 /// </remarks>
-public sealed class RaiderControls(long playerId)
+public sealed class RaiderControls(long playerId, RaiderHealth health)
 {
     public const float TilesPerSecond = 7.5f;
 
-    public Vector2 Velocity { get; private set; }
+    private Vector2 _velocity;
+    private bool _triggerHeld;
+
+    public Vector2 Velocity => health.IsDowned ? Vector2.Zero : _velocity;
 
     public float Aim { get; private set; }
 
-    public bool TriggerHeld { get; private set; }
+    public bool TriggerHeld => _triggerHeld && !health.IsDowned;
 
     /// <summary>The input comes from another computer, so nothing about it can be trusted.</summary>
     public void Steer(long senderId, Vector2 move, float aim, bool triggerHeld)
@@ -28,11 +32,11 @@ public sealed class RaiderControls(long playerId)
             return;
         }
 
-        Velocity = move.LimitLength() * Tiles.ToPixels(TilesPerSecond);
+        _velocity = move.LimitLength() * Tiles.ToPixels(TilesPerSecond);
         Aim = aim;
-        TriggerHeld = triggerHeld;
+        _triggerHeld = triggerHeld;
     }
 
     /// <summary>Whether pressing E, sent from another computer, may act for this Raider.</summary>
-    public bool MayUse(long senderId) => senderId == playerId;
+    public bool MayUse(long senderId) => senderId == playerId && !health.IsDowned;
 }

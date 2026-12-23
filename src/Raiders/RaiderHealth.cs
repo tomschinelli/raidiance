@@ -3,7 +3,8 @@ using Godot;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Counts the Health of a Raider. Three Strikes make it empty. It comes back if nothing hurts the Raider for some time.
+/// Counts the Health of a Raider. Three Strikes make it empty, and then the Raider is Downed. Before that, it comes back
+/// if nothing hurts the Raider for some time.
 /// </summary>
 /// <remarks>
 /// <para>The Host has the correct value. The computer of the player uses the same rules between the messages of the
@@ -23,14 +24,17 @@ public sealed class RaiderHealth
 
     public float Fraction { get; private set; } = 1;
 
-    /// <summary>Takes one Strike's worth. Until a Raider can be Downed, they simply get full health back once it runs out.</summary>
+    /// <summary>Whether it has run out. Then it neither goes down further nor comes back by itself.</summary>
+    public bool IsDowned => Fraction <= 0;
+
+    /// <summary>Takes one Strike's worth.</summary>
     public void Strike()
     {
         _secondsUnhurt = 0;
         Fraction -= 1f / StrikesToEmpty;
         if (Fraction <= Empty)
         {
-            Fraction = 1;
+            Fraction = 0;
         }
     }
 
@@ -43,6 +47,11 @@ public sealed class RaiderHealth
 
     public void Tick(float seconds)
     {
+        if (IsDowned)
+        {
+            return;
+        }
+
         _secondsUnhurt += seconds;
         var recovering = Mathf.Min(seconds, _secondsUnhurt - UnhurtSeconds);
         if (recovering > 0)

@@ -29,4 +29,7 @@ public static class Look
 
     /// <summary>Dims everything outside Line of Sight, Twilight included; 0 is black.</summary>
     public const float BrightnessOutside = 0.5f;
+
+    /// <summary>How much colour a Downed Raider still sees, from 0 for grey to 1. It changes no brightness.</summary>
+    public const float ColourLeftWhileDowned = 0.15f;
 }
