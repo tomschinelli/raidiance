@@ -19,11 +19,14 @@ const WALK_FROM := 3.0
 const WALK_UNTIL := 3.6
 const FIRE_FROM := 4.2
 const FIRE_UNTIL := 4.5
-# Then the walker stands right on the carrier and revives them: lets go once, is hurt once, and then holds on.
+# Then the walker stands right on the carrier and revives them: presses again once without a pause, lets go once, is hurt
+# once, taps E so briefly that it is pressed and let go in one frame, and then holds on.
 const REVIVER_STANDS_AT := 5.0
-const LETS_GO := Vector2(5.4, 6.0)
-const IS_HURT := Vector2(6.6, 7.9)
-const REVIVER_STRUCK_AT := 7.4
+const LETS_GO := Vector2(5.3, 6.3)
+const PRESSES_AGAIN_AT := 5.9
+const IS_HURT := Vector2(6.6, 7.7)
+const REVIVER_STRUCK_AT := 7.2
+const TAPS_AT := 7.9
 const HOLDS_ON := Vector2(8.3, 11.8)
 # Both walk off, each their own way, as soon as the carrier stands. After that the walker is Downed, and leaves while
 # the carrier revives them.
@@ -52,7 +55,7 @@ var wipes := 0
 var saw_newcomer := false
 var with_newcomer := 0.0
 var without_newcomer := 0.0
-# What the host has done so far.
+# What this part has done so far, of what it does once.
 var done := {}
 var used := 0
 var watched_guns := {}
@@ -168,6 +171,13 @@ func play_walker(raiders: Array[Node]) -> void:
 	var walks_off := since_complete > HOLDS_ON.x + 0.5 and since_complete < APART_UNTIL
 	hold("move_up", is_during(Vector2(WALK_FROM, WALK_UNTIL)) or walks_off)
 	hold("use", is_during(LETS_GO) or is_during(IS_HURT) or is_during(HOLDS_ON))
+	# Within one frame, which is always faster than the host can answer.
+	if once("press again", PRESSES_AGAIN_AT):
+		Input.action_release("use")
+		Input.action_press("use")
+	if once("tap", TAPS_AT):
+		Input.action_press("use")
+		Input.action_release("use")
 	# Well before the end, because this computer hears of the end a little late.
 	hold("fire", own != null and walks_off and own.ReviveProgress > 0.0 and own.ReviveProgress < 0.7)
 	if raiders.any(func(raider: Node) -> bool: return raider != own and raider.ReviveProgress > 0.3):
@@ -195,7 +205,8 @@ func play_carrier(raiders: Array[Node]) -> void:
 func hold(action: String, held: bool) -> void:
 	if held and not Input.is_action_pressed(action):
 		Input.action_press(action)
-	elif not held:
+	# Releasing what is not held counts as letting go too, and would hide a revive that nobody holds.
+	elif not held and Input.is_action_pressed(action):
 		Input.action_release(action)
 
 
@@ -267,6 +278,7 @@ func report(raiders: Array[Node]) -> void:
 		}
 	print("PROBE ", JSON.stringify({
 		"me": str(multiplayer.get_unique_id()),
+		"holds_use": Input.is_action_pressed("use"),
 		"raiders": seen,
 		"portable": [portable().position.x, portable().position.y],
 		# It follows someone only while they hold it.
