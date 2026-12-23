@@ -40,7 +40,7 @@ public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
         ShowTaken();
     }
 
-    public void Hurt(float amount) => Rpc(MethodName.ShowHurt, amount);
+    public void Hurt(float amount, ICharacter? attacker) => Rpc(MethodName.ShowHurt, amount);
 
     public void Sense(NoiseMade noise) => Rpc(MethodName.ShowSensed);
 

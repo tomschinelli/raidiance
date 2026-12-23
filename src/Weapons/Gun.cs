@@ -59,7 +59,7 @@ public partial class Gun : Weapon
         _bang.Play();
         var shot = _shotScene.Instantiate<Shot>();
         shot.Name = ShotName(number);
-        shot.Prepare(from, direction, _holderBody, Multiplayer.IsServer() ? (spot, struck) => BurstAt(number, spot, struck) : null);
+        shot.Prepare(from, direction, _holderBody, Multiplayer.IsServer() ? (spot, directHit) => BurstAt(number, spot, directHit) : null);
         AddChild(shot);
         EmitSignalFired();
     }
@@ -68,13 +68,13 @@ public partial class Gun : Weapon
     [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ShotStopped(int number, Vector2 spot) => GetNodeOrNull<Shot>(ShotName(number))?.StopAt(spot);
 
-    private void BurstAt(int number, Vector2 spot, ICharacter? struck)
+    private void BurstAt(int number, Vector2 spot, ICharacter? directHit)
     {
         Rpc(MethodName.ShotStopped, number, spot);
-        var burst = new Burst(spot, BurstHurtRadiusInTiles, BurstHurtAtCentre, struck);
+        var burst = new Burst(spot, BurstHurtRadiusInTiles, BurstHurtAtCentre, directHit);
         foreach (var (hurtable, amount) in IHurtable.HurtAmong(Characters(), character => Rules.HurtBy(burst, character)))
         {
-            hurtable.HurtByShot(amount, _holder);
+            hurtable.Hurt(amount, _holder);
         }
     }
 

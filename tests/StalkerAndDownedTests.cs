@@ -54,14 +54,14 @@ public class StalkerAndDownedTests
     }
 
     [Fact]
-    public void It_does_not_go_for_a_shooter_in_Darkness_who_is_Downed_by_now()
+    public void It_does_not_go_for_an_attacker_in_Darkness_who_is_Downed_by_now()
     {
-        var shooter = new TestCharacter { Centre = Along(-8) };
+        var attacker = new TestCharacter { Centre = Along(-8) };
         var other = LitRaiderAt(tilesAway: 8);
-        _mind.Stagger(shooter);
+        _mind.Stagger(attacker);
 
-        shooter.IsDowned = true;
-        Decide(shooter, other);
+        attacker.IsDowned = true;
+        Decide(attacker, other);
 
         Assert.Same(other, _mind.Noticed);
     }

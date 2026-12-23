@@ -45,10 +45,10 @@ public sealed class LevelOverseer(ISurroundings surroundings)
     public float HurtTo(ICharacter character) =>
         character.IsLightAverse ? HurtAt(character.Centre) : 0;
 
-    /// <summary>How much a burst hurts whoever this is, all at once. Whoever it struck directly takes all of it.</summary>
+    /// <summary>How much a burst hurts whoever this is, all at once. Whoever it hit directly takes all of it.</summary>
     public float HurtBy(Burst burst, ICharacter character) =>
         !character.IsLightAverse ? 0
-        : ReferenceEquals(character, burst.Struck) ? burst.HurtAtCentre
+        : ReferenceEquals(character, burst.DirectHit) ? burst.HurtAtCentre
         : FallOff(burst.Centre, burst.HurtRadiusInTiles, burst.HurtAtCentre, character.Centre);
 
     /// <summary>

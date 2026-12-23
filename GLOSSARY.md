@@ -85,7 +85,7 @@ A kind of Enemy that circles a Raider at the edge of the Light and lunges in to 
 _Avoid_: Lurker, hunter
 
 **Strike**:
-A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light. A Stalker too far away to lunge first approaches without a sound, through Light if need be. Then it growls and winds up for a moment, and lunges in a direction that no longer changes, so a Raider who hears it can step aside; a Shot that hurts it stops it. Stalkers take turns: only one at a time winds up or lunges at a given Raider, the others keep circling.
+A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light. A Stalker too far away to lunge first approaches without a sound, through Light if need be. Then it growls and winds up for a moment, and lunges in a direction that no longer changes, so a Raider who hears it can step aside; an attack by a Raider that hurts it stops it. Stalkers take turns: only one at a time winds up or lunges at a given Raider, the others keep circling.
 _Avoid_: Melee, hit, bite, claw
 
 **Ward**:
@@ -139,11 +139,11 @@ The subtle red circle on the outline of a hurt Enemy or Boss that shows its Heal
 _Avoid_: Health bar, health ring
 
 **Stagger**:
-What a Shot that hurts an Enemy does to it: it stops in its tracks for a moment, and the Raider who fired the Shot becomes the one it goes for, even if it has to Search where they fired from first. Steady damage from a Light Source does not stagger.
+What an attack by a Raider that hurts an Enemy does to it, whatever the Weapon: it stops in its tracks for a moment, and that Raider becomes the one it goes for, even if it has to Search where they attacked from first. Steady damage from a Light Source does not stagger.
 _Avoid_: Stun, flinch
 
 **Retreat**:
-What an Enemy does once Light has hurt it, after the Stagger if it was a Shot: it falls back into Darkness for a couple of seconds, then goes on with what it was after. How hurt it is changes nothing. After a Strike it does the same, but only until it is out of the Light. A Stalker without any Darkness or Shadow to go to does not Retreat or Circle, but goes straight for the Raider.
+What an Enemy does once Light has hurt it, after the Stagger if it was an attack by a Raider: it falls back into Darkness for a couple of seconds, then goes on with what it was after. How hurt it is changes nothing. After a Strike it does the same, but only until it is out of the Light. A Stalker without any Darkness or Shadow to go to does not Retreat or Circle, but goes straight for the Raider.
 _Avoid_: Flee, run away
 
 **Hurt Radius**:

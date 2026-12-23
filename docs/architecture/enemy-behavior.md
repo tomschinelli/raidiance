@@ -8,9 +8,9 @@ The Stalker is the only kind of Enemy so far.
 
 ![A Stalker Wanders until it notices a Raider, then Chases, Circles and Strikes them, and Searches when it loses track of them or Senses a noise; Light that hurts it makes it Stagger and Retreat, or kills it](assets/enemy-behavior-states.svg)
 
-- **It goes after one Raider at a time.** It picks the nearest one it is aware of and stays with them for as long as it sees or Senses them, even if another comes closer. Only a Shot that hurts it changes that: then it goes for whoever fired. If it is not aware of them, it goes to where they fired from, and no other Raider or noise draws it away before it is there.
+- **It goes after one Raider at a time.** It picks the nearest one it is aware of and stays with them for as long as it sees or Senses them, even if another comes closer. Only an attack by a Raider that hurts it changes that: then it goes for that Raider. If it is not aware of them, it goes to where they attacked from, and no other Raider or noise draws it away before it is there.
 - **Chase or Circle is a matter of distance.** It Chases slightly faster than a Raider walks, and Circles slightly slower. So a Raider can outwalk a Stalker that Circles, but not one that Chases. It Retreats as fast as it Chases, and Wanders and Searches as slowly as it Circles.
-- **Of all it does by itself, only Circling and Striking make a sound.** A Stalker that goes silent may have left, or may be on its way to you. Besides that, it can be heard when a Shot hurts it and when it dies; steady Light hurts it silently.
+- **Of all it does by itself, only Circling and Striking make a sound.** A Stalker that goes silent may have left, or may be on its way to you. Besides that, it can be heard when an attack hurts it and when it dies; steady Light hurts it silently.
 - **Each Stalker decides alone.** It never learns what another one knows, but a loud noise can draw several to the same spot.
 
 ## How it becomes aware of someone
@@ -35,7 +35,7 @@ If there is no Darkness it can get to, it does not Circle but goes straight for 
 
 Once it has Circled for a short, varying while, it Strikes. The time it Chases a Raider close enough to lunge at counts too, so walking on does not keep one safe. That while is shorter if the Raider is in Darkness or looks away. Circling a Raider in a large Light it may be too far away; then it first approaches through the Light, without a sound.
 
-It winds up with a growl and stands still for a moment, then lunges to a little past where the Raider stood **when it growled**. So whoever hears the growl can step aside. The first Raider it touches is struck, whoever it was after. A wall stops it, and so does a Shot that hurts it, during the wind-up as well. Steady Light that hurts it stops only the wind-up. If it does not lunge after all, the growl breaks off.
+It winds up with a growl and stands still for a moment, then lunges to a little past where the Raider stood **when it growled**. So whoever hears the growl can step aside. The first Raider it touches is struck, whoever it was after. A wall stops it, and so does an attack that hurts it, during the wind-up as well. Steady Light that hurts it stops only the wind-up. If it does not lunge after all, the growl breaks off.
 
 Stalkers take turns: while one winds up or lunges at a Raider, the others keep Circling them. And each Strikes only where it has a straight way to the Raider. A Hurt Radius is part of that way only for the lunge itself, so a Raider deep enough inside a large one is just Circled. Steady Light does not stop a lunge under way, but makes it Retreat once that is over.
 
@@ -43,7 +43,7 @@ Hit or miss, it then gets back out of the Light and Circles again. Where there i
 
 ## Retreating
 
-Light that hurts a Stalker interrupts whatever it was doing. A Shot first Staggers it, and then it Retreats away from whoever fired. Steady Light makes it Retreat at once, to the nearest Darkness. It backs away facing the Raider, stays in the dark for a moment, and then goes on after them. If someone or something blocks its way, it looks for another one. Only without any Darkness to go to, it does not Retreat at all.
+Light that hurts a Stalker interrupts whatever it was doing. An attack by a Raider first Staggers it, and then it Retreats away from that Raider. Steady Light makes it Retreat at once, to the nearest Darkness. It backs away facing the Raider, stays in the dark for a moment, and then goes on after them. If someone or something blocks its way, it looks for another one. Only without any Darkness to go to, it does not Retreat at all.
 
 ## Searching
 
@@ -63,6 +63,6 @@ The brief Light of Shots changes none of this, so firing does not clear a way.
 
 ## Who decides
 
-Only the Host's computer runs any of this. Everyone else gets the Stalker's position, its aim, whether it is Circling and how much health it has left, and sees a figure that glides after them, as with [Raiders](raider-movement.md). They are also told when it growls, when a Shot hurts it and when it dies, to show and sound that. What it is after and why stays with the Host.
+Only the Host's computer runs any of this. Everyone else gets the Stalker's position, its aim, whether it is Circling and how much health it has left, and sees a figure that glides after them, as with [Raiders](raider-movement.md). They are also told when it growls, when an attack hurts it and when it dies, to show and sound that. What it is after and why stays with the Host.
 
 To watch it live, press F3 on the Host: it shows each Enemy's state, Sighting and field of view.

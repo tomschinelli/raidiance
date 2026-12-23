@@ -4,7 +4,6 @@ using Godot;
 using Raidiance.Levels;
 using Raidiance.Raiders;
 using Raidiance.Sight;
-using Raidiance.Weapons;
 
 namespace Raidiance.Enemies;
 
@@ -26,8 +25,7 @@ public partial class Stalker : Enemy, IHurtable
     // So that it does not break off with a click.
     private const float FadeSeconds = 0.3f;
 
-    // Three direct Shots of the Gun kill it.
-    public const float MaxHealth = 3 * Gun.BurstHurtAtCentre;
+    public const float MaxHealth = 30;
 
     // Brief, so that it reads as a hit and not as another colour.
     private const float ShowHitSeconds = 0.12f;
@@ -91,13 +89,14 @@ public partial class Stalker : Enemy, IHurtable
 
     public override void Sense(NoiseMade noise) => _mind?.Sense(noise);
 
-    /// <summary>For the host only: steady Light takes health and drives it back, but neither staggers it nor shows as a hit.</summary>
-    public void Hurt(float amount) => Take(amount, shooter: null);
+    /// <summary>The same as by steady Light. The checks use it, because Godot cannot pass them an <see cref="ICharacter"/>.</summary>
+    public void Hurt(float amount) => Hurt(amount, attacker: null);
 
-    /// <summary>For the host only: every Shot that hurts it staggers it, and its Raider becomes the one it goes for.</summary>
-    public void HurtByShot(float amount, ICharacter shooter) => Take(amount, shooter);
-
-    private void Take(float amount, ICharacter? shooter)
+    /// <summary>
+    /// For the host only: every attack by a Raider staggers it, and that Raider becomes the one it goes for. Steady
+    /// Light takes health and drives it back, but neither staggers it nor shows as a hit.
+    /// </summary>
+    public void Hurt(float amount, ICharacter? attacker)
     {
         // Nobody can be hurt once the Raid has a result.
         if (Game.Of(this).IsDecided || !_health.Hurt(amount))
@@ -105,9 +104,9 @@ public partial class Stalker : Enemy, IHurtable
             return;
         }
 
-        if (shooter is not null)
+        if (attacker is not null)
         {
-            Mind.Stagger(shooter);
+            Mind.Stagger(attacker);
         }
 
         if (IsDead)
@@ -115,7 +114,7 @@ public partial class Stalker : Enemy, IHurtable
             Mind.Leave();
             Rpc(MethodName.Die);
         }
-        else if (shooter is not null)
+        else if (attacker is not null)
         {
             Rpc(MethodName.ShowHit);
         }
@@ -124,7 +123,7 @@ public partial class Stalker : Enemy, IHurtable
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ShowHit()
     {
-        // It no longer means a lunge, which every Shot that hurts it stops.
+        // It no longer means a lunge, which every attack that hurts it stops.
         _growlSound.Stop();
         _hitSound.Play();
         var tween = CreateTween();

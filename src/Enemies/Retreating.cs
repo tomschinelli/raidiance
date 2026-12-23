@@ -9,7 +9,7 @@ namespace Raidiance.Enemies;
 /// Moves an Enemy back into the dark after Light hurt it. It stays there for a short time.
 /// </summary>
 /// <remarks>
-/// <para>After a Shot, the Enemy goes away from the Raider who fired. After a Strike, it only goes out of the Light. If
+/// <para>After an attack, the Enemy goes away from the Raider who attacked. After a Strike, it only goes out of the Light. If
 /// there is no Darkness, it does not Retreat.</para>
 /// <para><see cref="StalkerMind"/> starts the Retreat, and <see cref="LeavingLight"/> finds the dark spot.</para>
 /// </remarks>
@@ -30,12 +30,12 @@ public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
     /// <summary>Whether it retreats because Light hurt it, and not just after a Strike.</summary>
     public bool IsFromHurt => !IsOver && _isFromHurt;
 
-    /// <summary>Starts to retreat from whoever shot it, which may cut an earlier retreat short.</summary>
-    public void StartAwayFrom(Vector2 shooter, Vector2 self)
+    /// <summary>Starts to retreat from whoever attacked it, which may cut an earlier retreat short.</summary>
+    public void StartAwayFrom(Vector2 attacker, Vector2 self)
     {
-        var farEnough = self.DistanceTo(shooter) + Tiles.ToPixels(FurtherAwayInTiles);
-        // Not past the shooter, unless that is the only way into the dark.
-        bool IsAway(Vector2 spot) => spot.DistanceTo(shooter) >= farEnough && spot.DistanceTo(self) < spot.DistanceTo(shooter);
+        var farEnough = self.DistanceTo(attacker) + Tiles.ToPixels(FurtherAwayInTiles);
+        // Not past the attacker, unless that is the only way into the dark.
+        bool IsAway(Vector2 spot) => spot.DistanceTo(attacker) >= farEnough && spot.DistanceTo(self) < spot.DistanceTo(attacker);
 
         Start(Seconds, isFromHurt: true, IsAway, _ => true);
         _leavingLight.Interrupt();

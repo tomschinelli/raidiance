@@ -33,7 +33,7 @@ public partial class Shot : Node2D
     private Vector2 _direction;
     private Rid _shooter;
     private Action<Vector2, ICharacter?>? _stoppedOnHost;
-    private ICharacter? _struck;
+    private ICharacter? _directHit;
     private Vector2? _toldToStopAt;
     private float _flownSeconds;
 
@@ -86,7 +86,7 @@ public partial class Shot : Node2D
         {
             // Only a guess for everyone but the host, until they hear where it really stopped.
             GlobalPosition = hit.Spot - _direction * StopShortInPixels;
-            _struck = hit.Body as ICharacter;
+            _directHit = hit.Body as ICharacter;
             Stop();
         }
         else if (_flownSeconds > LostAfterSeconds)
@@ -128,6 +128,6 @@ public partial class Shot : Node2D
         IsFlying = false;
         QueueRedraw();
         _light.ShineFor(LingerSeconds);
-        _stoppedOnHost?.Invoke(GlobalPosition, _struck);
+        _stoppedOnHost?.Invoke(GlobalPosition, _directHit);
     }
 }

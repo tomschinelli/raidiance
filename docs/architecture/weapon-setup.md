@@ -29,7 +29,6 @@ The code of a Raider is ready for other Weapons, because it knows only `Weapon`.
 | Shots are child nodes of the Gun | Taking the Gun away removes its Shots in flight, and they never burst. |
 | The Gun is drawn into the Raider's upper body | Every Weapon would look like the Gun, held and fired. |
 | Input is only the trigger and a direction | A grenade that lands at the cursor also needs to know how far away that is. |
-| The Stalker's health is counted in Shots of the Gun | Making the Gun stronger makes the Stalker tougher too, so nothing changes against the Stalker, but other Weapons get weaker. |
 
 The multiplayer and visibility checks also look for a node called `Gun`.
 
@@ -52,7 +51,6 @@ Neither changes the Raider or the other Weapons.
 2. **`Weapon` gets what all Weapons need.** It knows its holder, who is given to it instead of taken from its parent node, and it can make a noise and a burst. The Gun keeps only what makes it a gun.
 3. **The Raider gets an empty slot.** The Host decides which Weapon goes in, and sends its number from the list, as it already does with the Raider's colour. Every computer makes that Weapon itself. Its node has the same name for every Weapon, because messages find their node by its path.
 4. **Shots move out of the Weapon** into the Level, so that they fly on when the Raider changes Weapons or leaves.
-5. **The Stalker gets a health of its own.** How many Shots it takes then follows from both numbers, and a test can hold it in place.
 
 A plain list of scenes is enough to begin with. An armory that shows Weapons without making them also needs a name, a picture and a description for each. The entries can then become a Godot `Resource` that holds these and the scene.
 
@@ -60,7 +58,7 @@ A plain list of scenes is enough to begin with. An armory that shows Weapons wit
 
 Not all at once, and not before it is needed: the first playable has only the Gun.
 
-- **With a second gun:** the numbers, the slot and the list, and the Stalker's health.
+- **With a second gun:** the numbers, the slot and the list.
 - **With the first Weapon that is not a gun:** the shared noise and burst. Only then is it clear what the two really share.
 - **When Raiders can change Weapons during a Raid:** the Shots. The number of the Weapon must then also reach a player who joins late, who would otherwise see the Weapon that the Raider started with.
 
@@ -68,5 +66,4 @@ Not all at once, and not before it is needed: the first playable has only the Gu
 
 - **The look:** either the upper body gets a hold and a fire animation for each Weapon, or the Weapon becomes a picture of its own on top of the Raider. The second needs fewer drawings, but the hands must fit every Weapon.
 - **Aiming a throw:** whether the input also sends the spot under the cursor, or a grenade always flies equally far.
-- **Stagger:** so far only a Shot Staggers an Enemy. Whether other Weapons do too is a rule for the `GLOSSARY.md`.
 - **Choosing:** where Raiders get their Weapon, and whether they carry more than one. See [Leave a Raid through a door to a hub and spend loot](https://github.com/tomschinelli/raidiance/issues/16).
