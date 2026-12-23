@@ -37,7 +37,7 @@ func play() -> void:
 	var hold_triggers := func() -> void:
 		for shooter in shooters.slice(1):
 			# Their players are not here to steer them, so the trigger is held for them; they aim right.
-			shooter.get_node("Gun").Hold(true, 0.0)
+			shooter.get_node("Weapon").Hold(true, 0.0)
 	get_tree().physics_frame.connect(hold_triggers)
 	await get_tree().create_timer(VOLLEY_SECONDS).timeout
 	var area := Rect2(to_vector(pose.area[0]), to_vector(pose.area[1]) - to_vector(pose.area[0]))

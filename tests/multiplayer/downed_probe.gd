@@ -57,7 +57,6 @@ var with_result := 0.0
 # What this part has done so far, of what it does once.
 var done := {}
 var used := 0
-var watched_guns := {}
 # Where each Shot was when it went away, by the Raider who fired it and its name.
 var shots := {}
 
@@ -85,7 +84,7 @@ func prepare(screen: Node) -> void:
 func _process(delta: float) -> void:
 	running += delta
 	var raiders := game.get_node("Raiders").get_children()
-	watch_shots(raiders)
+	Raid.watch_shots(raiders, shots)
 	saw_latecomer = saw_latecomer or raiders.size() > PARTY_SIZE
 	if since_complete >= 0.0:
 		since_complete += delta
@@ -196,20 +195,6 @@ func look(aim: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = Vector2(screen.size) / 2 + aim * 200
 	screen.push_input(motion)
-
-
-func watch_shots(raiders: Array[Node]) -> void:
-	for raider in raiders:
-		var gun: Node = raider.get_node("Gun")
-		if not watched_guns.has(gun):
-			watched_guns[gun] = true
-			gun.child_entered_tree.connect(watch_shot.bind(str(raider.name)))
-
-
-func watch_shot(shot: Node, shooter: String) -> void:
-	if shot is Node2D:
-		shot.tree_exiting.connect(func() -> void:
-			shots["%s/%s" % [shooter, shot.name]] = [shot.global_position.x, shot.global_position.y])
 
 
 func own_of(raiders: Array[Node]) -> Node:
