@@ -42,7 +42,7 @@ The docs do not discuss plain C# classes that do not derive from `GodotObject`. 
 **Here**
 - `Game` creates the shared rules and `Main` connects the screens. That is the "ancestor mediates" pattern. There are no autoloads, and none are needed.
 - `Game.Of(node)` walks up the tree. That is a hidden dependency: a node that uses it works only inside a `Game`. It fails with a clear message, so it is fine. Prefer to hand things in where a parent creates the node, as `Prepare` does.
-- `Gun` takes its holder with `GetParent`, which ties it to its place in the tree [S2]. [weapon-setup.md](../architecture/weapon-setup.md) already plans to change that when a second Weapon comes.
+- `Weapon` takes its holder with `GetParent`, which ties it to its place in the tree [S2]. [weapon-setup.md](../architecture/weapon-setup.md) already plans to change that when a second Weapon comes.
 - The docs warn against bullets as children of the shooter, because they move along with it [S2]. `Shot` avoids that with `TopLevel`, which the docs list as the way for a child to ignore its parent's transform [S1]. It still disappears with its Gun, which that same page of ours notes.
 
 ## 2. Splitting a large CharacterBody2D script

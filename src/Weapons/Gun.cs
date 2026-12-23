@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Godot;
 using Raidiance.Levels;
 using Raidiance.Sight;
@@ -11,7 +10,8 @@ namespace Raidiance.Weapons;
 /// </summary>
 /// <remarks>
 /// Only the fire rate limits it, and <see cref="Trigger"/> controls that rate. The Host fires each <see cref="Shot"/>,
-/// decides where it stops and what it hurts, and tells all players. The Gun also makes the noise that Enemies Sense.
+/// decides where it stops, and tells all players. <see cref="Weapon"/> hurts the characters near that spot and makes the
+/// noise that Enemies Sense.
 /// </remarks>
 public partial class Gun : Weapon
 {
@@ -30,14 +30,11 @@ public partial class Gun : Weapon
 
     private readonly Trigger _trigger = new(ShotsPerSecond);
 
-    private ICharacter _holder = null!;
-    private Rid _holderBody;
     private int _shotsFired;
 
     public override void _Ready()
     {
-        _holder = GetParent<ICharacter>();
-        _holderBody = GetParent<CollisionObject2D>().GetRid();
+        base._Ready();
         _bang.MaxDistance = Tiles.ToPixels(LoudnessInTiles);
     }
 
@@ -48,8 +45,8 @@ public partial class Gun : Weapon
             return;
         }
 
-        Rpc(MethodName.Fire, ++_shotsFired, _holder.Centre, _holder.Aim);
-        MakeNoise(new NoiseMade(_holder.Centre, LoudnessInTiles));
+        Rpc(MethodName.Fire, ++_shotsFired, Holder.Centre, Holder.Aim);
+        MakeNoise(new NoiseMade(Holder.Centre, LoudnessInTiles));
     }
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -59,7 +56,7 @@ public partial class Gun : Weapon
         _bang.Play();
         var shot = _shotScene.Instantiate<Shot>();
         shot.Name = ShotName(number);
-        shot.Prepare(from, direction, _holderBody, Multiplayer.IsServer() ? (spot, directHit) => BurstAt(number, spot, directHit) : null);
+        shot.Prepare(from, direction, HolderBody, Multiplayer.IsServer() ? (spot, directHit) => BurstAt(number, spot, directHit) : null);
         AddChild(shot);
         EmitSignalFired();
     }
@@ -71,27 +68,8 @@ public partial class Gun : Weapon
     private void BurstAt(int number, Vector2 spot, ICharacter? directHit)
     {
         Rpc(MethodName.ShotStopped, number, spot);
-        var burst = new Burst(spot, BurstHurtRadiusInTiles, BurstHurtAtCentre, directHit);
-        foreach (var (hurtable, amount) in IHurtable.HurtAmong(Characters(), character => Rules.HurtBy(burst, character)))
-        {
-            hurtable.Hurt(amount, _holder);
-        }
+        HurtWith(new Burst(spot, BurstHurtRadiusInTiles, BurstHurtAtCentre, directHit));
     }
-
-    private void MakeNoise(NoiseMade noise)
-    {
-        foreach (var character in Characters())
-        {
-            if (character is ISensing listener && Rules.CanSense(character, noise))
-            {
-                listener.Sense(noise);
-            }
-        }
-    }
-
-    private LevelOverseer Rules => Game.Of(this).LevelOverseer!;
-
-    private IReadOnlyList<ICharacter> Characters() => Groups.Characters.Members(GetTree());
 
     private static string ShotName(int number) => $"Shot{number}";
 }

@@ -4,7 +4,7 @@ namespace Raidiance.Sight;
 /// A character that can Sense a noise, such as an Enemy.
 /// </summary>
 /// <remarks>
-/// <see cref="Weapons.Gun"/> makes the noise, and <see cref="LevelOverseer"/> decides who can Sense it.
+/// A <see cref="Weapons.Weapon"/> makes the noise, and <see cref="LevelOverseer"/> decides who can Sense it.
 /// </remarks>
 public interface ISensing
 {
