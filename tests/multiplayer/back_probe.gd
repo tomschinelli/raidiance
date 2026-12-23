@@ -124,6 +124,9 @@ func play_guest() -> void:
 	await marked("last_raid")
 	await report_raid("last raid", 3)
 	mark(part + "_done")
+	# Whoever quits before the other has looked takes their Raider out of the last Raid.
+	await marked("fighter_done")
+	await marked("slow_done")
 
 
 func play_newcomer() -> void:
