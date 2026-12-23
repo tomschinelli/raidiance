@@ -73,7 +73,7 @@ public partial class Game : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_partyWipe?.IsNoticedNow(Groups.Raiders.Members(GetTree())) == true)
+        if (_partyWipe?.Tick(Groups.Raiders.Members(GetTree())) == true)
         {
             EmitSignal(SignalName.PartyWipedOut);
         }

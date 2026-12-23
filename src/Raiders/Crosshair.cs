@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Sight;
 
 namespace Raidiance.Raiders;
 
@@ -10,8 +11,6 @@ namespace Raidiance.Raiders;
 /// </remarks>
 public partial class Crosshair : CanvasLayer
 {
-    // Over the cover that hides what is outside Line of Sight.
-    private const int AboveTheCover = 2;
     private const float Gap = 3;
     private const float Tick = 4;
     private const float Width = 1;
@@ -22,7 +21,7 @@ public partial class Crosshair : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = AboveTheCover;
+        Layer = LineOfSight.LayerAboveTheCover;
         _drawing.Draw += DrawCross;
         AddChild(_drawing);
         Input.MouseMode = Input.MouseModeEnum.Hidden;

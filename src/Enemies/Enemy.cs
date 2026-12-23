@@ -62,7 +62,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
             return;
         }
 
-        var intent = Decide(levelOverseer, [.. Characters().OfType<Raider>()], (float)delta);
+        var intent = Decide(levelOverseer, Groups.Raiders.Members(GetTree()), (float)delta);
         Aim = intent.Aim;
         Velocity = intent.Velocity + PushFromOthers(levelOverseer, intent.Velocity, (float)delta);
         this.SlideUnlessStill();

@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Sight;
 
 namespace Raidiance.Raiders;
 
@@ -12,8 +13,6 @@ namespace Raidiance.Raiders;
 /// </remarks>
 public partial class UsePrompt : CanvasLayer
 {
-    // Over the cover that hides what is outside Line of Sight.
-    private const int AboveTheCover = 2;
     private const int FontSize = 10;
     private const int KeySize = 12;
     private const int Gap = 3;
@@ -54,7 +53,7 @@ public partial class UsePrompt : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = AboveTheCover;
+        Layer = LineOfSight.LayerAboveTheCover;
         _drawing.Draw += DrawPrompt;
         _drawing.AddChild(_ring);
         AddChild(_drawing);

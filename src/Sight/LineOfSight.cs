@@ -16,6 +16,9 @@ namespace Raidiance.Sight;
 /// </remarks>
 public partial class LineOfSight : Node
 {
+    /// <summary>For what the player always sees, over the cover that hides what is outside Line of Sight.</summary>
+    public const int LayerAboveTheCover = 2;
+
     private static readonly StringName MaskParameter = "line_of_sight";
 
     [Export] private SubViewport _mask = null!;

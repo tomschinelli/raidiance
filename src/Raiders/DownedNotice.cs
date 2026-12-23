@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Sight;
 
 namespace Raidiance.Raiders;
 
@@ -7,13 +8,11 @@ namespace Raidiance.Raiders;
 /// other player sees it.
 /// </summary>
 /// <remarks>
-/// <see cref="Raider"/> adds it only for the player at this computer. <see cref="Sight.LineOfSight"/> removes most
+/// <see cref="Raider"/> adds it only for the player at this computer. <see cref="LineOfSight"/> removes most
 /// of the color from the picture at the same time. <see cref="ReviveRing"/> draws the ring.
 /// </remarks>
 public partial class DownedNotice : CanvasLayer
 {
-    // Over the cover that hides what is outside Line of Sight.
-    private const int AboveTheCover = 2;
     private const int FontSize = 24;
     // As a share of the screen's height. Below the middle, where the Raider lies.
     private const float Height = 0.68f;
@@ -39,7 +38,7 @@ public partial class DownedNotice : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = AboveTheCover;
+        Layer = LineOfSight.LayerAboveTheCover;
         var word = new Label
         {
             Name = "Word",

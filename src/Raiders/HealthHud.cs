@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Sight;
 
 namespace Raidiance.Raiders;
 
@@ -12,8 +13,6 @@ namespace Raidiance.Raiders;
 /// </remarks>
 public partial class HealthHud : CanvasLayer
 {
-    // Over the cover that hides what is outside Line of Sight.
-    private const int AboveTheCover = 2;
     private const float Margin = 16;
     private const float BarWidth = 96;
     private const float BarHeight = 6;
@@ -35,7 +34,7 @@ public partial class HealthHud : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = AboveTheCover;
+        Layer = LineOfSight.LayerAboveTheCover;
         _drawing.Draw += Draw;
         _drawing.Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
         AddChild(_drawing);

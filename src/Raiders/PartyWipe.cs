@@ -19,7 +19,7 @@ public sealed class PartyWipe
     /// Whether the Party is wiped out just now. It is true one time for each wipe. A standing Raider who joins ends
     /// the wipe.
     /// </returns>
-    public bool IsNoticedNow(IReadOnlyList<ICharacter> party)
+    public bool Tick(IReadOnlyList<ICharacter> party)
     {
         var wasWipedOut = _isWipedOut;
         _isWipedOut = IsWipedOut(party);

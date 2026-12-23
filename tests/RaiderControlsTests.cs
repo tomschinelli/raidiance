@@ -122,7 +122,7 @@ public class RaiderControlsTests
     [Fact]
     public void A_Raider_who_revives_another_can_neither_move_nor_act_but_look_around()
     {
-        _reviving.Begin(new RaiderToRevive());
+        _reviving.Begin(new TestCharacter { IsDowned = true });
 
         _controls.Steer(Owner, Vector2.Right, aim: 1.5f, triggerHeld: true);
 
