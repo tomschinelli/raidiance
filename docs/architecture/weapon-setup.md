@@ -48,7 +48,7 @@ Neither changes the Raider or the other Weapons.
 
 1. **Numbers move into the scenes.** The constants of the Gun and the Shot become `[Export]` fields, as `ReachInTiles` of `WeaponLight` already is. Then they can be tuned in Godot. The `Trigger` must then be made in `_Ready`, because Godot fills these fields only after the constructor.
 2. **`Weapon` is given its holder**, instead of taking its parent node.
-3. **The Raider gets an empty slot.** The Host decides which Weapon goes in, and sends its number from the list, as it already does with the Raider's colour. Every computer makes that Weapon itself. Its node has the same name for every Weapon, because messages find their node by its path.
+3. **The Raider gets an empty slot.** The Host decides which Weapon goes in, and sends its number from the list. Every computer makes that Weapon itself. Its node has the same name for every Weapon, because messages find their node by its path.
 4. **Shots move out of the Weapon** into the Level, so that they fly on when the Raider changes Weapons or leaves.
 
 A plain list of scenes is enough to begin with. An armory that shows Weapons without making them also needs a name, a picture and a description for each. The entries can then become a Godot `Resource` that holds these and the scene.

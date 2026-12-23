@@ -17,6 +17,8 @@ TIMEOUT_SECONDS = 60
 HOST, CARRIER, WALKER = PARTS = ["downed_host", "downed_carrier", "downed_walker"]
 # Joins once the carrier is Downed, and leaves as soon as it sees that.
 LATECOMER = "downed_latecomer"
+# The same as in the probe. The others have no name, so the Party List calls them "Raider".
+NAMES = {CARRIER: "Carrier", WALKER: "Walker"}
 WIPED_OUT = "Party wiped out"
 # In pixels, and the same as in the probe.
 CARRIER_AT = (640, 500)
@@ -105,14 +107,23 @@ def problems_in(players):
 
 
 def problems_with_party_list(reports):
-    """Everyone has the same name here, so only the colours tell the rows apart."""
     problems = []
+    names = {seen[0]["me"]: NAMES[part] for part, seen in reports.items() if part in NAMES}
+
+    def others(report):
+        return sorted(names.get(name, "Raider") + (" (Downed)" if raider["downed"] else "")
+                      for name, raider in report["raiders"].items() if name != report["me"])
+
     for part, seen in reports.items():
-        for report in seen:
-            others = sorted(["Raider (Downed)" if raider["downed"] else "Raider", raider["colour"]]
-                            for name, raider in report["raiders"].items() if name != report["me"])
-            if report["party_list"] != others:
-                problems.append(f"{part} reads {report['party_list']} on the Party List, not {others}")
+        # A Raider can be there before their name is, so from when the whole Party is on the list with their names.
+        since = next((index for index, report in enumerate(seen)
+                      if len(report["raiders"]) >= len(PARTS) and report["party_list"] == others(report)), None)
+        if since is None:
+            problems.append(f"{part} never read the names of the Party, but {seen[-1]['party_list']}")
+            continue
+        for report in seen[since:]:
+            if report["party_list"] != others(report):
+                problems.append(f"{part} reads {report['party_list']} on the Party List, not {others(report)}")
                 break
 
     lists = [report["party_list"] for report in reports[HOST]]

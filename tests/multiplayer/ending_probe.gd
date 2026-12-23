@@ -229,10 +229,10 @@ func result() -> String:
 	return Raid.result(current())
 
 
-# Who this player is, and what they read about the others.
+# What this player reads about the others.
 func report_party_list() -> void:
 	await until(func() -> bool: return PartyList.read(current()).size() == 3)
-	report("party list", {"own": [NAMES[part], PartyList.worn_by(own_raider())], "rows": PartyList.read(current())})
+	report("party list", {"rows": PartyList.read(current())})
 
 
 # What a Raid must not take over from the last one.

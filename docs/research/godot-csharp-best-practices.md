@@ -134,7 +134,7 @@ The basics are in [godot-multiplayer-csharp.md, section 3](godot-multiplayer-csh
 - Exported values are assigned *after* the constructor [S19]. Build what depends on them in `_Ready`.
 - The Inspector's default comes from reading the C# source, not from running it. Keep getters of exported properties simple [S6].
 - `Changed` is not raised for your own properties unless your setter calls `EmitChanged` [S18].
-- A Resource cannot be synced or sent in an RPC (see the [multiplayer note](godot-multiplayer-csharp.md#5-multiplayersynchronizer)). Send its number in a list, as `ColourNumber` does.
+- A Resource cannot be synced or sent in an RPC (see the [multiplayer note](godot-multiplayer-csharp.md#5-multiplayersynchronizer)). Send its number in a list.
 
 **When to use what (inference; the docs do not say when constants suffice)**
 

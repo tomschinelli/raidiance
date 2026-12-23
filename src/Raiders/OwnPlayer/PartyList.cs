@@ -6,13 +6,12 @@ using Raidiance.Shared;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// The Party List: it shows a player the name of each other Raider in their color, and who of them is Downed. It is at
-/// the top left of the screen.
+/// The Party List: it shows a player the name of each other Raider, and who of them is Downed. It is at the top left
+/// of the screen. All names have the same light color.
 /// </summary>
 /// <remarks>
 /// <para><see cref="Game"/> has one on each computer. It reads the <see cref="Raider"/> objects there, so a Raider who
-/// leaves is no longer on the list. <see cref="RaiderColours"/> has the colors, and
-/// <see cref="Connecting.PartyConnection"/> knows the names.</para>
+/// leaves is no longer on the list. <see cref="Connecting.PartyConnection"/> knows the names.</para>
 /// <para>It shows no Health and no position, and it changes without a flash or a sound.</para>
 /// </remarks>
 public partial class PartyList : CanvasLayer
@@ -20,6 +19,8 @@ public partial class PartyList : CanvasLayer
     private const float Margin = 16;
     private const int FontSize = 18;
     private const int OutlineSize = 4;
+
+    private static readonly Color NameColour = new("d8d8e0");
 
     private readonly Func<long, string> _nameOf;
     private readonly VBoxContainer _rows = new()
@@ -74,7 +75,6 @@ public partial class PartyList : CanvasLayer
         }
 
         var label = _rows.GetChild<Label>(row);
-        label.Modulate = RaiderColours.Get(raider.ColourNumber);
         var written = (Name: _nameOf(raider.PlayerId), raider.IsDowned);
         if (_written[row] != written)
         {
@@ -88,6 +88,7 @@ public partial class PartyList : CanvasLayer
         var row = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
         row.AddThemeFontSizeOverride("font_size", FontSize);
         // Legible also over a lit floor.
+        row.AddThemeColorOverride("font_color", NameColour);
         row.AddThemeColorOverride("font_outline_color", Colors.Black);
         row.AddThemeConstantOverride("outline_size", OutlineSize);
         return row;

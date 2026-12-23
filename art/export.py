@@ -22,8 +22,6 @@ PROJECT = ART.parent
 LIST = ART / "templates.json"
 JOIN_WALLS = ART / "join_walls.lua"
 
-# Drawn in greys and exported on its own, so that the game can tint it.
-COLOUR_LAYER = "colour"
 # The wall's front, exported once more on its own, so that the game can keep Light from behind off it.
 FRONT_LAYER = "front"
 # Durations in a SpriteFrames resource are relative to this speed.
@@ -108,13 +106,8 @@ def export(aseprite, name, rules):
     elif rules["exports"] == "picture":
         run(aseprite, "--batch", template, "--save-as", picture)
     elif rules["exports"] == "animations":
-        run(aseprite, "--batch", "--ignore-layer", COLOUR_LAYER, template,
-            "--sheet-type", "horizontal", "--sheet", picture)
+        run(aseprite, "--batch", template, "--sheet-type", "horizontal", "--sheet", picture)
         write_animations(picture, sheet)
-        if COLOUR_LAYER in rules.get("layers", []):
-            colour = beside(template, COLOUR_LAYER)
-            run(aseprite, "--batch", "--layer", COLOUR_LAYER, template, "--sheet-type", "horizontal", "--sheet", colour)
-            write_animations(colour, sheet)
     elif rules["exports"] != "nothing":
         raise Problem(f"{name}: {LIST.name} says it exports \"{rules['exports']}\", which the export does not know")
 

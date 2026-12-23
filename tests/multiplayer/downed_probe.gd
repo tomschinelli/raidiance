@@ -42,6 +42,8 @@ const CARRIER_STAYS := 1.0
 # The host goes on this long after the Party is wiped out.
 const HOST_STAYS := 1.0
 const PARTY_SIZE := 3
+# A launch option gives no name, and the Party List needs some to tell its rows apart. The same as in downed.py.
+const NAMES := {"downed_carrier": "Carrier", "downed_walker": "Walker"}
 # One more than it takes, because the last must do nothing.
 const STRIKES := 4
 
@@ -69,6 +71,10 @@ func _ready() -> void:
 	own_screen.size = get_window().size
 	own_screen.add_child(main)
 	add_child(own_screen)
+	if NAMES.has(part):
+		# After the game has said that this player has no name.
+		multiplayer.connected_to_server.connect(func() -> void:
+			main.get_node("PartyConnection").rpc_id(1, "Introduce", NAMES[part]))
 
 
 # The launch options start the game as soon as the main node is there. Its Level has not started yet at this point.
@@ -109,7 +115,9 @@ func _process(delta: float) -> void:
 		# After the Raiders had their turn, so that it has what they show in this frame and not in the one before.
 		report.call_deferred(raiders)
 
-	var latecomer_saw_it: bool = part == "downed_latecomer" and raiders.any(func(raider: Node) -> bool: return raider.IsDowned)
+	# The names can come after the Raiders.
+	var latecomer_saw_it: bool = part == "downed_latecomer" and raiders.any(func(raider: Node) -> bool: return raider.IsDowned) \
+			and PartyList.read(game).has("Carrier (Downed)")
 	if latecomer_saw_it:
 		report.call_deferred(raiders)
 	if latecomer_saw_it \
@@ -240,7 +248,6 @@ func report(raiders: Array[Node]) -> void:
 			"progress": raider.ReviveProgress,
 			"ring_at_prompt": shows_ring(raider, "UsePrompt"),
 			"ring_in_middle": shows_ring(raider, "DownedNotice"),
-			"colour": PartyList.worn_by(raider),
 		}
 	print("PROBE ", JSON.stringify({
 		"me": str(multiplayer.get_unique_id()),

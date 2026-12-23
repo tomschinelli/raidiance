@@ -112,21 +112,17 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// </summary>
     public float HealthFraction => _health.Fraction;
 
-    /// <summary>Which of the <see cref="RaiderColours"/> it wears.</summary>
-    public int ColourNumber { get; private set; }
-
     /// <summary>The player whose Raider it is.</summary>
     public long PlayerId { get; private set; }
 
     // The same for everyone, because messages find their Raider by its path.
     public static string NameFor(long playerId) => playerId.ToString();
 
-    public void Prepare(long playerId, Vector2 position, int colourNumber)
+    public void Prepare(long playerId, Vector2 position)
     {
         PlayerId = playerId;
         Name = NameFor(playerId);
         Position = position;
-        ColourNumber = colourNumber;
         _controls = new RaiderControls(playerId, _health, _reviving);
     }
 
@@ -162,7 +158,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         Raider.All.Add(this);
         IUsable.All.Add(this);
         _layersWhileStanding = CollisionLayer;
-        _figure.Prepare(GlobalPosition, Aim, RaiderColours.Get(ColourNumber));
+        _figure.Prepare(GlobalPosition, Aim);
         _weapon.Fired += _figure.ShowFiring;
         Hands.Changed += ShowPose;
 

@@ -42,10 +42,7 @@
       "revive",
       "downed"
     ],
-    "layers": [
-      "colour"
-    ],
-    "fingerprint": "d9320b66481989d4f2d8d8210c8763657d776adf971e275b3db656912a32d051"
+    "fingerprint": "23914821dc7ac25129470feebc49f771f44a85fcfe8a5306cf5b7d7eac2d7408"
   },
   "walls/walls.aseprite": {
     "exports": "wall tiles",
