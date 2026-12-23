@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cewl1iw0sdv5o"]
 
-[ext_resource type="Script" uid="uid://bcmdss5sgceua" path="res://src/Game.cs" id="1"]
+[ext_resource type="Script" uid="uid://bcmdss5sgceua" path="res://src/Raid/Game.cs" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/test_room.tscn" id="2"]
 [ext_resource type="Script" uid="uid://cnr7lxva83kn" path="res://src/Raiders/RaiderSpawner.cs" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/raider.tscn" id="4"]
