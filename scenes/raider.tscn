@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/Raiders/Raider.cs" id="1"]
-[ext_resource type="Material" path="res://src/Sight/character.tres" id="2"]
+[ext_resource type="Material" path="res://src/Sight/Picture/character.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/own_player.tscn" id="3"]
 [ext_resource type="SpriteFrames" path="res://art/raider/raider.tres" id="4"]
 [ext_resource type="SpriteFrames" path="res://art/raider/raider_colour.tres" id="5"]

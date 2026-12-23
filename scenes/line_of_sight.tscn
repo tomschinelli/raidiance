@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/Sight/LineOfSight.cs" id="1"]
-[ext_resource type="Shader" path="res://src/Sight/field_of_view.gdshader" id="2"]
-[ext_resource type="Shader" path="res://src/Sight/cover.gdshader" id="3"]
-[ext_resource type="Material" path="res://src/Sight/character.tres" id="4"]
+[ext_resource type="Script" path="res://src/Sight/Picture/LineOfSight.cs" id="1"]
+[ext_resource type="Shader" path="res://src/Sight/Picture/field_of_view.gdshader" id="2"]
+[ext_resource type="Shader" path="res://src/Sight/Picture/cover.gdshader" id="3"]
+[ext_resource type="Material" path="res://src/Sight/Picture/character.tres" id="4"]
 
 [sub_resource type="ShaderMaterial" id="field_of_view"]
 shader = ExtResource("2")
