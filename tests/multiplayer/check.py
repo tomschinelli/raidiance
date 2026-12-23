@@ -3,7 +3,8 @@
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
 Source, two Raiders grabbing a portable one and its carrier leaving, steady Light hurting a Stalker and stopping a wind-up, one circling and Striking someone, one Sensing Shots and walking around what
 was moved into its way, and leaving. Before that, a session that goes from the menu through the Lobby into a Raid, and
-one where a Host opens a fake router and runs the Port Check. After it, one where Raiders are Downed and revived.
+one where a Host opens a fake router and runs the Port Check. After it, one where Raiders are Downed and revived, and the Party is
+wiped out.
 Fails on any wrong outcome and on any error an instance logs.
 """
 

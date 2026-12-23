@@ -18,6 +18,7 @@ namespace Raidiance.Raiders;
 /// floor, lets go of what they hold and blocks nothing. <see cref="RaiderControls"/> stops the input of the player.</para>
 /// <para>A Downed Raider is a Usable: another Raider revives them. <see cref="Reviving"/> counts how long that Raider
 /// holds E. The Host tells the progress to all players, but only the two Raiders see a <see cref="ReviveRing"/>.</para>
+/// <para><see cref="PartyWipe"/> notices when all Raiders are Downed.</para>
 /// <para>Some parts are only for the player at this computer, such as <see cref="Crosshair"/>, <see cref="HealthHud"/>,
 /// <see cref="DownedNotice"/>, <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
 /// </remarks>
@@ -185,6 +186,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     public override void _Ready()
     {
         Groups.Characters.Add(this);
+        Groups.Raiders.Add(this);
         Groups.Usables.Add(this);
         _shownPosition = GlobalPosition;
         _shownAim = Aim;

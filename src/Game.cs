@@ -14,10 +14,15 @@ namespace Raidiance;
 /// <para>The computer of the Host runs the rules. It makes the shared objects for them:
 /// <see cref="Sight.LevelOverseer"/>, <see cref="Enemies.Paths"/> and <see cref="Enemies.StrikeTurns"/>. The other
 /// computers do not have these objects. They only show the results that the Host sends.</para>
+/// <para>When <see cref="PartyWipe"/> notices that the Party is wiped out, this class sends the signal
+/// <c>PartyWipedOut</c> on the computer of the Host.</para>
 /// <para>Each node in the Level can find this node with <see cref="Game.Of"/>.</para>
 /// </remarks>
 public partial class Game : Node
 {
+    /// <summary>Only the host sends it, one time for each wipe.</summary>
+    [Signal] public delegate void PartyWipedOutEventHandler();
+
     [Export] private RaiderSpawner _raiders = null!;
 
     /// <summary>Whether Stalkers attack a Raider one at a time rather than all at once. Only to change by trying it out.</summary>
@@ -28,6 +33,9 @@ public partial class Game : Node
     /// Raiders leave.
     /// </summary>
     public int PartySize { get; private set; }
+
+    /// <summary>Only the host has it.</summary>
+    private PartyWipe? _partyWipe;
 
     /// <summary>Only the host has it, because only the host runs the rules.</summary>
     public LevelOverseer? LevelOverseer { get; private set; }
@@ -63,6 +71,14 @@ public partial class Game : Node
         }
     }
 
+    public override void _PhysicsProcess(double delta)
+    {
+        if (_partyWipe?.IsNoticedNow(Groups.Raiders.Members(GetTree())) == true)
+        {
+            EmitSignal(SignalName.PartyWipedOut);
+        }
+    }
+
     private void RunRules()
     {
         var surroundings = new LevelSurroundings(this);
@@ -70,6 +86,7 @@ public partial class Game : Node
         Paths = new Paths(surroundings);
         StrikeTurns = new StrikeTurns(_stalkersTakeTurns);
         _raiders.SpawnParty();
+        _partyWipe = new PartyWipe();
         AddChild(new SteadyHurt { Name = nameof(SteadyHurt), LevelOverseer = LevelOverseer });
 
         if (OS.IsDebugBuild())
