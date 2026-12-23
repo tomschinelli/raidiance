@@ -1,6 +1,5 @@
 using Godot;
 using Raidiance.Shared;
-using Raidiance.Sight;
 
 namespace Raidiance.Raiders;
 
@@ -40,7 +39,7 @@ public partial class DownedNotice : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = LineOfSight.LayerAboveTheCover;
+        Layer = ScreenLayers.AboveTheCover;
         var word = CentredLabel.Make("Word", Height, FontSize);
         word.Text = "Downed";
         word.Modulate = Writing;

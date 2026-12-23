@@ -1,5 +1,5 @@
 using Godot;
-using Raidiance.Sight;
+using Raidiance.Shared;
 
 namespace Raidiance.Raiders;
 
@@ -34,7 +34,7 @@ public partial class HealthHud : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = LineOfSight.LayerAboveTheCover;
+        Layer = ScreenLayers.AboveTheCover;
         _drawing.Draw += Draw;
         _drawing.Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
         AddChild(_drawing);

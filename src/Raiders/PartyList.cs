@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Raidiance.Sight;
+using Raidiance.Shared;
 
 namespace Raidiance.Raiders;
 
@@ -38,7 +38,7 @@ public partial class PartyList : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = LineOfSight.LayerAboveTheCover;
+        Layer = ScreenLayers.AboveTheCover;
         // Kept from the start: once the connection has ended, this computer takes the id of the Host.
         _ownPlayerId = Multiplayer.GetUniqueId();
         AddChild(_rows);

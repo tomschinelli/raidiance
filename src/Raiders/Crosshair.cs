@@ -1,5 +1,5 @@
 using Godot;
-using Raidiance.Sight;
+using Raidiance.Shared;
 
 namespace Raidiance.Raiders;
 
@@ -22,7 +22,7 @@ public partial class Crosshair : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = LineOfSight.LayerAboveTheCover;
+        Layer = ScreenLayers.AboveTheCover;
         _drawing.Draw += DrawCross;
         AddChild(_drawing);
         MakeWayForPointer(Game.Of(this).IsMenuOpen);
