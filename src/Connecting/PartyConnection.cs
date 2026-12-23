@@ -14,9 +14,10 @@ namespace Raidiance.Connecting;
 /// <remarks>
 /// <para><see cref="Main"/> shows the correct screen for each event. This node stays in the same place in the Lobby and
 /// in the Raid, because messages find it by its path.</para>
-/// <para><see cref="DirectConnection"/> makes the connection, and <see cref="PartyNames"/> keeps the names.
-/// <see cref="JoinRules"/> decides who may join. The Host decides before Godot lets the new player into the game.
-/// Thus, a refused player never gets the Raiders, and gets the reason before the connection closes.</para>
+/// <para><see cref="DirectConnection"/> makes the connection. While this player hosts, <see cref="HostedParty"/> decides
+/// who may join and when a Raid starts or goes, and this class sends that to the others. The Host decides before Godot
+/// lets the new player into the game. Thus, a refused player never gets the Raiders, and gets the reason before the
+/// connection closes.</para>
 /// <para>A player can be between the answer of the Host and the Lobby when the Host starts the Raid. The Host then
 /// refuses that player after all, and the Raid starts when that player is gone. If it started before, Godot would send
 /// the Raiders to a player who has no Raid to put them in.</para>
@@ -48,18 +49,11 @@ public partial class PartyConnection : Node
     // The Host is heard at least twice a second, and DirectConnection gives up on a silent one only later than this.
     private static readonly TimeSpan LongestSilence = TimeSpan.FromSeconds(2.5);
 
-    private readonly PartyNames _names = new();
     private string _ownName = "";
     private readonly Stopwatch _sinceHeard = new();
 
-    // Only the Host changes it.
-    private RaidPhase _raid;
-
-    // Only the Host has them: whoever it allowed to join, until Godot lets them in or they are gone.
-    private readonly Dictionary<long, JoinRules.Joiner> _joining = [];
-
-    // Only the Host has them: who may still send messages about the Raid that has ended.
-    private readonly HashSet<long> _inOldRaid = [];
+    // Only while this player hosts. Multiplayer.IsServer is also true without any connection.
+    private HostedParty? _hosted;
 
     /// <summary>
     /// This player skipped the Lobby with a launch option, but the Host let them in while the Party is in the Lobby.
@@ -96,7 +90,7 @@ public partial class PartyConnection : Node
     private readonly Dictionary<long, string> _namesByPlayer = [];
 
     /// <summary>For the Host: the Raid starts as soon as everyone is ready, but someone is late.</summary>
-    public bool IsStartWaiting => _raid is RaidPhase.Starting or RaidPhase.EndingBeforeNext;
+    public bool IsStartWaiting => _hosted is { IsStartWaiting: true };
 
     /// <summary>The version of the game. Players with another version cannot join. Tests may pretend another one.</summary>
     public string Version { get; set; } = typeof(PartyConnection).Assembly
@@ -110,7 +104,7 @@ public partial class PartyConnection : Node
         authentication.ServerRelay = false;
         authentication.PeerAuthenticating += id =>
         {
-            if (Multiplayer.IsServer())
+            if (_hosted is not null)
             {
                 DirectConnection.WaitAsUsual(Multiplayer.MultiplayerPeer, (int)id);
                 Internet.HearKnock(id);
@@ -125,10 +119,10 @@ public partial class PartyConnection : Node
             Multiplayer.MultiplayerPeer, (int)MultiplayerPeer.TargetPeerServer);
         Multiplayer.ConnectionFailed += () => Lose(HostOutOfReach);
         Multiplayer.ServerDisconnected += () => Lose(_sinceHeard.Elapsed > LongestSilence ? BrokenOff : HostLeft);
-        Multiplayer.PeerConnected += AskAgain;
-        Multiplayer.PeerDisconnected += ForgetName;
-        Multiplayer.PeerDisconnected += StopWaitingFor;
-        authentication.PeerAuthenticationFailed += StopWaitingFor;
+        Multiplayer.PeerConnected += LetIn;
+        Multiplayer.PeerDisconnected += _ => CallDeferred(MethodName.SendNames);
+        Multiplayer.PeerDisconnected += Remove;
+        authentication.PeerAuthenticationFailed += Remove;
     }
 
     public override void _Process(double delta)
@@ -150,9 +144,9 @@ public partial class PartyConnection : Node
         var error = DirectConnection.Host(out var peer);
         if (error == Error.Ok)
         {
-            _raid = SkipsLobby ? RaidPhase.Running : RaidPhase.None;
+            _hosted = new HostedParty(Version, startsInRaid: SkipsLobby);
             Multiplayer.MultiplayerPeer = peer;
-            _names.Add(Multiplayer.GetUniqueId(), ownName);
+            _hosted.Introduce(Multiplayer.GetUniqueId(), ownName);
             SendNames();
         }
 
@@ -179,9 +173,7 @@ public partial class PartyConnection : Node
     public void Leave()
     {
         Internet.Stop();
-        _raid = RaidPhase.None;
-        _joining.Clear();
-        _inOldRaid.Clear();
+        _hosted = null;
 
         // Closed here, so that the others know at once and not when the garbage collector comes by.
         var peer = Multiplayer.MultiplayerPeer;
@@ -192,7 +184,6 @@ public partial class PartyConnection : Node
 
         // The Raiders may run for one more frame and must not use a connection that has ended.
         Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
-        _names.Clear();
         Names = [];
         _namesByPlayer.Clear();
     }
@@ -209,11 +200,10 @@ public partial class PartyConnection : Node
     /// </summary>
     public void StartRaid()
     {
-        if (_raid is RaidPhase.None or RaidPhase.Ending)
+        if (_hosted is not null && _hosted.StartRaid())
         {
-            _raid = _raid == RaidPhase.None ? RaidPhase.Starting : RaidPhase.EndingBeforeNext;
             Internet.StopPortCheck();
-            GoOnUnlessSomeoneIsLate();
+            GoOn();
         }
     }
 
@@ -221,13 +211,7 @@ public partial class PartyConnection : Node
     /// For the Host in the Raid, when it has a result. No one can join any more, also not with a launch option, until the
     /// Party is back in the Lobby.
     /// </summary>
-    public void StopJoining()
-    {
-        if (_raid == RaidPhase.Running)
-        {
-            _raid = RaidPhase.Decided;
-        }
-    }
+    public void StopJoining() => _hosted?.StopJoining();
 
     /// <summary>
     /// For the Host in the Raid. The Raid ends for everyone, and the Party stays together in the Lobby, where the Host can
@@ -236,60 +220,44 @@ public partial class PartyConnection : Node
     /// <param name="reason">Why it ends, which everyone sees in the Lobby.</param>
     public void EndRaid(string reason)
     {
-        if (_raid is not (RaidPhase.Running or RaidPhase.Decided))
+        if (_hosted is not null && _hosted.EndRaid([.. Multiplayer.GetPeers()]))
         {
-            return;
+            Internet.ResumePortCheck();
+            Rpc(MethodName.ShowRaidEnd, reason);
+            GoOn();
         }
-
-        _raid = RaidPhase.Ending;
-        foreach (var playerId in Multiplayer.GetPeers())
-        {
-            _inOldRaid.Add(playerId);
-        }
-
-        Internet.ResumePortCheck();
-        Rpc(MethodName.ShowRaidEnd, reason);
-        GoOnUnlessSomeoneIsLate();
     }
 
-    private void GoOnUnlessSomeoneIsLate()
+    // When a player is gone, this and SendNames run later in the frame. Someone else may have gone in the same moment, and
+    // Godot only knows that once it has told about everyone. Until then, it logs an error for a message to all.
+    private void GoOn()
     {
-        if (_joining.Count > 0 || _inOldRaid.Count > 0)
+        while (_hosted?.GoOn() is { } step)
         {
-            return;
-        }
-
-        if (_raid is RaidPhase.Ending or RaidPhase.EndingBeforeNext)
-        {
-            _raid = _raid == RaidPhase.Ending ? RaidPhase.None : RaidPhase.Starting;
-            // The Host first. Godot then tells the others to remove the Raiders, which they must still have.
-            OldRaidDone?.Invoke();
-            Rpc(MethodName.ForgetOldRaid);
-        }
-
-        if (_raid == RaidPhase.Starting)
-        {
-            _raid = RaidPhase.Running;
-            Rpc(MethodName.BeginRaid, Multiplayer.GetPeers().Length + 1);
+            if (step == HostedParty.Step.OldRaidGoes)
+            {
+                // The Host first. Godot then tells the others to remove the Raiders, which they must still have.
+                OldRaidDone?.Invoke();
+                Rpc(MethodName.ForgetOldRaid);
+            }
+            else
+            {
+                Rpc(MethodName.BeginRaid, Multiplayer.GetPeers().Length + 1);
+            }
         }
     }
-
-    private string? ReasonToRefuse(JoinRules.Joiner joiner) =>
-        JoinRules.ReasonToRefuse(new JoinRules.Host(Version, SkipsLobby, _raid), joiner);
 
     // The Host answers each joiner. A refused joiner closes the connection.
     private void HandleAuthentication(long peerId, byte[] data)
     {
         var id = (int)peerId;
         var authentication = (SceneMultiplayer)Multiplayer;
-        if (Multiplayer.IsServer())
+        if (_hosted is not null)
         {
-            var joiner = JoinRules.Joiner.Read(data);
-            var answer = new JoinRules.Answer(joiner is null ? JoinRules.WrongVersion : ReasonToRefuse(joiner));
+            var answer = _hosted.Answer(peerId, JoinRules.Joiner.Read(data));
             authentication.SendAuth(id, answer.ToBytes());
-            if (joiner is not null && answer.ReasonToRefuse is null)
+            if (answer.ReasonToRefuse is null)
             {
-                _joining[id] = joiner;
                 authentication.CompleteAuth(id);
             }
         }
@@ -307,36 +275,29 @@ public partial class PartyConnection : Node
         }
     }
 
-    // Godot lets a player in some time after the Host allowed it, and the Host may have started the Raid in between.
-    private void AskAgain(long playerId)
+    private void LetIn(long playerId)
     {
-        if (!_joining.TryGetValue(playerId, out var joiner))
+        if (_hosted is null)
         {
             return;
         }
 
-        if (ReasonToRefuse(joiner) is { } reason)
+        var (reasonToRefuse, mustShowLobby) = _hosted.LetIn(playerId);
+        if (reasonToRefuse is not null)
         {
-            RpcId(playerId, MethodName.Refuse, reason);
+            RpcId(playerId, MethodName.Refuse, reasonToRefuse);
             DirectConnection.ExpectToLeave(Multiplayer.MultiplayerPeer, (int)playerId);
         }
-        else
+        else if (mustShowLobby)
         {
-            if (joiner.SkipsLobby && _raid == RaidPhase.None)
-            {
-                RpcId(playerId, MethodName.JoinLobby);
-            }
-
-            StopWaitingFor(playerId);
+            RpcId(playerId, MethodName.JoinLobby);
         }
     }
 
-    private void StopWaitingFor(long playerId)
+    private void Remove(long playerId)
     {
-        _joining.Remove(playerId);
-        _inOldRaid.Remove(playerId);
-        // Later in this frame, for the same reason as the names.
-        CallDeferred(MethodName.GoOnUnlessSomeoneIsLate);
+        _hosted?.Remove(playerId);
+        CallDeferred(MethodName.GoOn);
     }
 
     private void NoticeSignsOfLife()
@@ -355,20 +316,14 @@ public partial class PartyConnection : Node
 
     private void SayOwnName() => RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Introduce, _ownName);
 
-    private void ForgetName(long playerId)
-    {
-        if (Multiplayer.IsServer())
-        {
-            _names.Remove(playerId);
-            // Later in this frame. Someone else may have gone in the same moment, and Godot only knows that once it
-            // has told about everyone. Until then, it logs an error for a message to all.
-            CallDeferred(MethodName.SendNames);
-        }
-    }
-
     private void SendNames()
     {
-        var players = _names.InJoiningOrder;
+        if (_hosted is null)
+        {
+            return;
+        }
+
+        var players = _hosted.NamesInJoiningOrder;
         long[] playerIds = [.. players.Select(player => player.PlayerId)];
         string[] names = [.. players.Select(player => player.Name)];
         Rpc(MethodName.ShowNames, playerIds, names);
@@ -377,10 +332,8 @@ public partial class PartyConnection : Node
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Introduce(string name)
     {
-        // Someone who is still joining was refused after all, and says their name before they know.
-        if (Multiplayer.IsServer() && !_joining.ContainsKey(Multiplayer.GetRemoteSenderId()))
+        if (_hosted is not null && _hosted.Introduce(Multiplayer.GetRemoteSenderId(), name))
         {
-            _names.Add(Multiplayer.GetRemoteSenderId(), name);
             SendNames();
         }
     }
@@ -417,7 +370,7 @@ public partial class PartyConnection : Node
         // The next Raid starts from the Lobby, also when a launch option started this one.
         SkipsLobby = false;
         RaidEnded?.Invoke(reason);
-        if (!Multiplayer.IsServer())
+        if (_hosted is null)
         {
             RpcId(MultiplayerPeer.TargetPeerServer, MethodName.StopSendingInput);
         }
@@ -428,10 +381,8 @@ public partial class PartyConnection : Node
         TransferChannel = InputChannel)]
     private void StopSendingInput()
     {
-        if (Multiplayer.IsServer())
-        {
-            StopWaitingFor(Multiplayer.GetRemoteSenderId());
-        }
+        _hosted?.FinishOldRaid(Multiplayer.GetRemoteSenderId());
+        CallDeferred(MethodName.GoOn);
     }
 
     [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

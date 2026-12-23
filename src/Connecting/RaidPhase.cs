@@ -5,8 +5,8 @@ namespace Raidiance.Connecting;
 /// <see cref="None"/>.
 /// </summary>
 /// <remarks>
-/// <para><see cref="PartyConnection"/> changes it on the computer of the Host, and <see cref="JoinRules"/> uses it to
-/// refuse players.</para>
+/// <para><see cref="HostedParty"/> changes it on the computer of the Host, and <see cref="JoinRules"/> uses it to refuse
+/// players.</para>
 /// <para>A Raid does not start or end for all players in the same moment, because the Host waits for slow ones. Thus,
 /// there are phases between the Lobby and the Raid.</para>
 /// <para>After a Raid has a <see cref="RaidResult"/>, everyone sees it before the Party goes back to the Lobby. No one

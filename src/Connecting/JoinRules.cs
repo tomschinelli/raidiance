@@ -6,7 +6,7 @@ namespace Raidiance.Connecting;
 /// Decides whether the Host lets a player join the Party, and says why not if the answer is no.
 /// </summary>
 /// <remarks>
-/// <para><see cref="PartyConnection"/> asks it before a player counts as joined. The Host refuses a player with another
+/// <para><see cref="HostedParty"/> asks it before a player counts as joined. The Host refuses a player with another
 /// version of the game. The Host also refuses a player from the menu while a Raid runs, starts or ends, which
 /// <see cref="RaidPhase"/> tells.</para>
 /// <para>A player who joins with a launch option may enter a Raid that a launch option started. Those Raids start
