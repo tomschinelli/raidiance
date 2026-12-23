@@ -106,7 +106,7 @@ public partial class Stalker : Enemy, IHurtable
 
         if (attacker is not null)
         {
-            Mind.Stagger(attacker);
+            Mind.Stagger(this, attacker);
         }
 
         if (IsDead)

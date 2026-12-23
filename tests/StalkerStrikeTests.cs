@@ -189,7 +189,7 @@ public class StalkerStrikeTests
         var raider = RaiderAt(2);
         var stalker = UntilItWindsUp(StalkerAt(0), raider);
 
-        _mind.Stagger(raider);
+        _mind.Stagger(stalker, raider);
         var after = Watch(stalker, StalkerMind.StaggerSeconds + 0.5f, raider);
 
         Assert.DoesNotContain(after, step => step.IsStriking);
@@ -201,7 +201,7 @@ public class StalkerStrikeTests
         var raider = _surroundings.AddLitRaider(5);
         var lunging = UntilItLunges(raider);
 
-        _mind.Stagger(raider);
+        _mind.Stagger(lunging, raider);
         var intent = _mind.Decide(lunging, [raider], Tick);
 
         Assert.False(_mind.IsLunging);

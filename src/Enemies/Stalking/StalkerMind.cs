@@ -21,8 +21,8 @@ namespace Raidiance.Enemies;
 /// <item><see cref="Searching"/>: it lost the Raider or Sensed a noise.</item>
 /// <item><see cref="Retreating"/>: Light hurt it, or it completed a Strike.</item>
 /// </list>
-/// <para>This class selects one of them. It uses only what this Stalker sees and Senses. Stalkers do not tell each
-/// other where a Raider is, and they ignore a Raider who is Downed.</para>
+/// <para>This class selects one of them. <see cref="StalkerMemory"/> tells it which Raider the Stalker is after.
+/// Stalkers do not tell each other where a Raider is.</para>
 /// <para>It is not a Godot node. Thus, the tests can run it without a scene. <see cref="Stalker"/> is the body.</para>
 /// </remarks>
 /// <param name="strikes">Whether it Strikes; without that one can watch it circle for as long as one likes.</param>
@@ -37,39 +37,38 @@ public sealed class StalkerMind(
     private const float TilesPerSecond = RaiderControls.TilesPerSecond * 0.85f;
     private const float ChasingTilesPerSecond = RaiderControls.TilesPerSecond * 1.1f;
     private const float TurnPerSecond = Mathf.Tau;
-    // Between the centres, so about two and a half Raider widths.
-    private const float SensingRangeInTiles = 2.2f;
     // How soon it notices that something was moved or switched.
     private const float SecondsBetweenRefreshes = 0.25f;
     // Following a Raider who walks away it switches between the two all the time, which no one should hear or read.
     private const float SecondsBeforeItCounts = 0.5f;
 
+    private readonly StalkerMemory _memory = new(levelOverseer);
     private readonly Wandering _wandering = new(levelOverseer, paths, startingSpot, random);
     private readonly Circling _circling = new(levelOverseer, paths, random);
     private readonly Retreating _retreating = new(levelOverseer, paths);
     private readonly Striking _striking = new(levelOverseer, paths, random, turns);
+    // Only while it Searches. A new Sighting or noise makes it start over.
     private Searching? _searching;
     private float _secondsUntilRefresh;
     private float _secondsOfTheOther;
     private float _staggeredFor;
-    private Vector2? _attackedFrom;
-    // Whoever attacked it last, until it has noticed them or got to where they attacked from.
-    private ICharacter? _unnoticedAttacker;
 
-    /// <summary>
-    /// The nearest Raider it saw or Sensed, or whoever attacked it, kept for as long as it sees or Senses them. No one
-    /// while it is after an attacker it has not noticed yet.
-    /// </summary>
-    public ICharacter? Noticed { get; private set; }
+    /// <inheritdoc cref="StalkerMemory.Noticed"/>
+    public ICharacter? Noticed => _memory.Noticed;
 
     /// <summary>Whether it circles the Raider it noticed, rather than chasing them. A short dash does not count.</summary>
     public bool IsCircling { get; private set; }
 
-    /// <summary>Where it last saw or Sensed someone, until it has Searched there.</summary>
-    public Vector2? Sighting => _searching?.Sighting;
+    /// <inheritdoc cref="StalkerMemory.Sighting"/>
+    public Vector2? Sighting => _memory.Sighting;
 
-    /// <summary>A noise tells it only where to go, never who made it, and does not draw it away from its Raider.</summary>
-    public void Sense(NoiseMade noise) => _searching = _unnoticedAttacker is null ? SearchAt(noise.At) : _searching;
+    /// <inheritdoc cref="StalkerMemory.Sense"/>
+    public void Sense(NoiseMade noise)
+    {
+        _memory.Sense(noise);
+        // Also for another noise from the same spot, which it goes back to.
+        _searching = null;
+    }
 
     /// <summary>Whether an attack has stopped it in its tracks, and it cannot move yet.</summary>
     public bool IsStaggered => _staggeredFor > 0;
@@ -90,15 +89,12 @@ public sealed class StalkerMind(
 
     /// <summary>
     /// An attack hurt it: it stops for a moment and then retreats, and the Raider who made it becomes the one it goes for.
-    /// If it neither sees nor Senses them, it goes to where they stood, and no one else draws it away before it is there.
     /// </summary>
-    public void Stagger(ICharacter attacker)
+    public void Stagger(ICharacter self, ICharacter attacker)
     {
         _staggeredFor = StaggerSeconds;
-        _attackedFrom = attacker.Centre;
-        Noticed = null;
-        _unnoticedAttacker = attacker;
-        _searching = SearchAt(attacker.Centre);
+        _memory.RememberAttacker(attacker);
+        _retreating.StartAwayFrom(attacker.Centre, self.Centre);
     }
 
     /// <summary>It is dead or gone, and must not hold anyone up.</summary>
@@ -115,38 +111,18 @@ public sealed class StalkerMind(
             paths.Refresh();
         }
 
-        ForgetWhoeverIsDowned(raiders);
-        ICharacter[] standing = [.. raiders.Where(raider => !raider.IsDowned)];
         var wasAfterSomeone = Noticed is not null;
-        Noticed = Choose(self, [.. standing.Where(raider => IsAwareOf(self, raider))]);
-        _searching = Noticed is null ? _searching : SearchAt(Noticed.Centre);
+        _memory.Update(self, raiders, IsStaggered);
         return Reel(self, seconds)
-            ?? Lunge(self, standing, seconds)
+            ?? Lunge(self, raiders, seconds)
             ?? Retreat(self, seconds)
             ?? WindUp(self, seconds)
             ?? GoAfterSomeone(self, wasAfterSomeone, seconds);
     }
 
-    /// <summary>It is done with the one it is after once they are Downed, so it does not Search for them either.</summary>
-    private void ForgetWhoeverIsDowned(IReadOnlyCollection<ICharacter> raiders)
-    {
-        if (raiders.Any(raider => raider.IsDowned && IsAfter(raider)))
-        {
-            Noticed = null;
-            _unnoticedAttacker = null;
-            _searching = null;
-        }
-    }
-
     /// <summary>Nothing unless it is staggered.</summary>
     private Intent? Reel(ICharacter self, float seconds)
     {
-        if (_attackedFrom is { } attacker)
-        {
-            _attackedFrom = null;
-            _retreating.StartAwayFrom(attacker, self.Centre);
-        }
-
         if (!IsStaggered)
         {
             return null;
@@ -165,7 +141,7 @@ public sealed class StalkerMind(
             return null;
         }
 
-        var velocity = _striking.Lunge(self, raiders, seconds);
+        var velocity = _striking.Lunge(self, raiders.Where(raider => !raider.IsDowned), seconds);
         if (!IsLunging)
         {
             _retreating.PullBack();
@@ -206,7 +182,7 @@ public sealed class StalkerMind(
         _circling.Interrupt();
         _striking.Interrupt();
         _wandering.Interrupt();
-        _searching = Sighting is { } sighting ? SearchAt(sighting) : null;
+        _searching = null;
     }
 
     private Intent GoAfterSomeone(ICharacter self, bool wasAfterSomeone, float seconds)
@@ -214,6 +190,7 @@ public sealed class StalkerMind(
         if (Noticed is not null)
         {
             _wandering.Interrupt();
+            _searching = null;
             if (!wasAfterSomeone)
             {
                 _striking.Interrupt();
@@ -237,14 +214,31 @@ public sealed class StalkerMind(
         }
 
         IsCircling = false;
-        if (_searching is { IsOver: false })
+        if (Sighting is { } sighting)
         {
             _wandering.Interrupt();
-            return Walk(self, _searching.Heading(self, seconds), seconds);
+            return Walk(self, Search(self, sighting, seconds), seconds);
         }
 
         _searching = null;
         return Walk(self, _wandering.Heading(self, seconds), seconds);
+    }
+
+    private Vector2 Search(ICharacter self, Vector2 sighting, float seconds)
+    {
+        _searching ??= new Searching(levelOverseer, paths, sighting, random);
+        var heading = _searching.Heading(self, seconds);
+        if (_searching.IsLookingAround)
+        {
+            _memory.ForgetAttacker();
+        }
+
+        if (_searching.IsOver)
+        {
+            _memory.ForgetSighting();
+        }
+
+        return heading;
     }
 
     /// <summary>Nothing unless it is time to Strike and it can get to the Raider.</summary>
@@ -269,29 +263,6 @@ public sealed class StalkerMind(
             IsCircling = isCirclingNow;
             _secondsOfTheOther = 0;
         }
-    }
-
-    private Searching SearchAt(Vector2 sighting) => new(levelOverseer, paths, sighting, random);
-
-    private bool IsAwareOf(ICharacter self, ICharacter raider) =>
-        levelOverseer.Sees(self, raider) || levelOverseer.SensesNearby(self, raider, SensingRangeInTiles);
-
-    /// <summary>Whether this is the one it goes for: an attacker it has not noticed yet comes before the one it noticed.</summary>
-    private bool IsAfter(ICharacter raider) => raider == (_unnoticedAttacker ?? Noticed);
-
-    // Only looks the kept one up, because whoever left the Raid is gone and cannot be asked anything.
-    private ICharacter? Choose(ICharacter self, IReadOnlyCollection<ICharacter> raiders)
-    {
-        var kept = raiders.FirstOrDefault(IsAfter);
-        // The brief Light of the attack itself may show the attacker too, but goes out before the stagger wears off.
-        if (!IsStaggered && (kept is not null || _searching is not { IsLookingAround: false }))
-        {
-            _unnoticedAttacker = null;
-        }
-
-        return kept ?? (_unnoticedAttacker is null
-            ? raiders.MinBy(raider => self.Centre.DistanceSquaredTo(raider.Centre))
-            : null);
     }
 
     private Intent Walk(ICharacter self, Vector2 heading, float seconds) =>

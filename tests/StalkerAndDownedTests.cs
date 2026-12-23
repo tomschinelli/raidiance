@@ -58,7 +58,7 @@ public class StalkerAndDownedTests
     {
         var attacker = new TestCharacter { Centre = Along(-8) };
         var other = _surroundings.AddLitRaider(x: 8);
-        _mind.Stagger(attacker);
+        _mind.Stagger(TestCharacter.Stalker(), attacker);
 
         attacker.IsDowned = true;
         Decide(attacker, other);
