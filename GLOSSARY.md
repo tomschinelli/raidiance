@@ -115,7 +115,7 @@ Something a Raider attacks with by making Light, such as a gun that fires Shots 
 _Avoid_: Light gun, blaster
 
 **Shot**:
-A burst of Light fired from a gun that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired, but has a Hurt Radius only where it stops. A Raider in its path blocks it but is not hurt. Whoever it hits directly takes its full damage, and others near where it stops only as much as how near they are.
+A burst of Light fired from a gun that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired, but has a Hurt Radius only where it stops. A standing Raider in its path blocks it but is not hurt. Whoever it hits directly takes its full damage, and others near where it stops only as much as how near they are.
 _Avoid_: Bullet, projectile, beam
 
 **Exposure**:
@@ -123,7 +123,7 @@ Anyone standing in Light, whatever its source; only someone exposed, and within 
 _Avoid_: Visibility, aggro, detection
 
 **Health**:
-How much more hurt a Raider, an Enemy or the Boss can take. An Enemy's never comes back, and once it runs out the Enemy is dead for good. A Raider's health runs out after three Strikes, but comes back by itself, from empty to full in about 10 seconds, once they have gone about 8 seconds unhurt. Each player sees only their own, as a small bar and a red edge of the screen.
+How much more hurt a Raider, an Enemy or the Boss can take. An Enemy's never comes back, and once it runs out the Enemy is dead for good. A Raider's health runs out after three Strikes; they are then Downed, and it comes back only when another Raider Revives them. Before that it comes back by itself once they have gone about 8 seconds unhurt, about a tenth of full Health per second. Each player sees only their own, as a small bar and a red edge of the screen.
 _Avoid_: Hit points, life
 
 **Health Circle**:

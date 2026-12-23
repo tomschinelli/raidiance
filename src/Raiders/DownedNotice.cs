@@ -7,8 +7,8 @@ namespace Raidiance.Raiders;
 /// other player sees it.
 /// </summary>
 /// <remarks>
-/// <see cref="Raider"/> adds it only for the player at this computer. <see cref="Sight.LineOfSight"/> washes out the
-/// colors of the picture at the same time. <see cref="ReviveRing"/> draws the ring.
+/// <see cref="Raider"/> adds it only for the player at this computer. <see cref="Sight.LineOfSight"/> removes most
+/// of the color from the picture at the same time. <see cref="ReviveRing"/> draws the ring.
 /// </remarks>
 public partial class DownedNotice : CanvasLayer
 {

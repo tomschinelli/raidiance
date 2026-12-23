@@ -3,11 +3,11 @@ using Godot;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// An object that a Raider can use with the E key, such as a <see cref="Levels.LightSource"/> with a switch. A class
-/// must implement this interface to become a Usable.
+/// Something that a Raider can use with the E key, such as a <see cref="Levels.LightSource"/> with a switch or a Downed
+/// <see cref="Raider"/>. A class must implement this interface to become a Usable.
 /// </summary>
 /// <remarks>
-/// <see cref="Hands"/> selects the object, and <see cref="UsePrompt"/> shows it to the player.
+/// <see cref="Hands"/> selects the Usable, and <see cref="UsePrompt"/> shows it to the player.
 /// </remarks>
 public interface IUsable
 {

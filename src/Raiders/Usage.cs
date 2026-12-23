@@ -1,10 +1,11 @@
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// What the E key does to an object, such as Switch. <see cref="UsePrompt"/> shows this name to the player.
+/// What the E key does to a Usable, such as Switch for a <see cref="Levels.LightSource"/> or Revive for a Downed
+/// <see cref="Raider"/>. <see cref="UsePrompt"/> shows this name to the player.
 /// </summary>
 /// <remarks>
-/// The sequence is important. If more than one object is in range, the E key uses the first Usage in this list. If the
+/// The sequence is important. If more than one Usable is in range, the E key uses the first Usage in this list. If the
 /// <see cref="Hands"/> are full, the E key only lets go.
 /// </remarks>
 public enum Usage
