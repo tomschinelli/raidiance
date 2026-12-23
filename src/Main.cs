@@ -13,7 +13,8 @@ namespace Raidiance;
 /// connects the players and tells it when the Host starts or ends the Raid. <see cref="Game"/> is the Raid.</para>
 /// <para>After a Raid, the Lobby shows at once. The old Raid stays behind it, put aside, until <see cref="PartyConnection"/>
 /// says that no more messages about it can come.</para>
-/// <para><see cref="LaunchOptions"/> can skip the menu and the Lobby. Then a problem with the connection stops the
+/// <para><see cref="LaunchOptions"/> can skip the menu and the Lobby. If the Party of the Host is in the Lobby, the
+/// player goes there after all. While the Lobby is skipped, a problem with the connection stops the
 /// program, because the player did not come from a menu. After the player has seen the menu or the Lobby, such a problem
 /// shows the menu with the reason instead.</para>
 /// </remarks>
@@ -31,6 +32,7 @@ public partial class Main : Node
 
     public override void _Ready()
     {
+        _connection.LobbyJoined += ShowLobby;
         _connection.RaidStarted += ShowRaid;
         _connection.RaidEnded += ShowLobbyAfterRaid;
         _connection.OldRaidDone += RemoveOldRaid;

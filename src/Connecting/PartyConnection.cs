@@ -20,6 +20,8 @@ namespace Raidiance.Connecting;
 /// <para>A player can be between the answer of the Host and the Lobby when the Host starts the Raid. The Host then
 /// refuses that player after all, and the Raid starts when that player is gone. If it started before, Godot would send
 /// the Raiders to a player who has no Raid to put them in.</para>
+/// <para>A player with a launch option shows the Raid before the Host answers. If the Party is in the Lobby, the Host
+/// tells that player to show the Lobby too.</para>
 /// <para>When the Raid ends, all players see the Lobby at once, but the old Raid stays for a moment. Messages about it can
 /// still be under way, and Godot logs an error for a message about something that is gone. Thus, each player tells the
 /// Host when they stop sending. Then the Host removes the old Raid, and then the others do. No one can join and no new
@@ -59,6 +61,11 @@ public partial class PartyConnection : Node
     // Only the Host has them: who may still send messages about the Raid that has ended.
     private readonly HashSet<long> _inOldRaid = [];
 
+    /// <summary>
+    /// This player skipped the Lobby with a launch option, but the Host let them in while the Party is in the Lobby.
+    /// </summary>
+    public event Action? LobbyJoined;
+
     /// <summary>The Host started the Raid. The number is how many Raiders the Party has at that moment.</summary>
     public event Action<int>? RaidStarted;
 
@@ -77,8 +84,8 @@ public partial class PartyConnection : Node
     public InternetAccess Internet { get; } = new();
 
     /// <summary>
-    /// Whether this player goes into the Raid at once, because of a launch option. It is over when a Raid ends, because
-    /// everyone is in the Lobby then.
+    /// Whether this player goes into the Raid at once, because of a launch option. It is over when a Raid ends or when
+    /// this player joins a Party in the Lobby, because everyone is in the Lobby then.
     /// </summary>
     public bool SkipsLobby { get; set; }
 
@@ -315,6 +322,11 @@ public partial class PartyConnection : Node
         }
         else
         {
+            if (joiner.SkipsLobby && _raid == RaidPhase.None)
+            {
+                RpcId(playerId, MethodName.JoinLobby);
+            }
+
             StopWaitingFor(playerId);
         }
     }
@@ -386,6 +398,13 @@ public partial class PartyConnection : Node
         }
 
         NamesChanged?.Invoke();
+    }
+
+    [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void JoinLobby()
+    {
+        SkipsLobby = false;
+        LobbyJoined?.Invoke();
     }
 
     // Reaches the others before their Raiders do, because Godot keeps reliable messages in order.

@@ -1,5 +1,7 @@
 """Raids end with a result, and everyone goes back to the Lobby. First a Raid started with launch options: the Party is
-wiped out, and two others with a launch option come too late, one of them already allowed to join. Then from the menu:
+wiped out, and two others with a launch option come too late, one of them already allowed to join. Back
+in the Lobby, two more join with a launch option, and the host starts the next Raid the moment the second one is let in.
+Then from the menu:
 the Party wins with one Raider Downed, nobody can be hurt or join while the result shows, and someone new joins in the
 Lobby, with the name of another. In the second Raid, everyone reads the others on the Party List. Then a win and a wipe
 come in the same tick while one player stands still, and the host does not wait but starts the third Raid at once. That
@@ -31,7 +33,8 @@ PARTS = {"host": "Anna", "guest": "Ben", "slow": "Cleo"}
 # The same name as one in the Party already.
 NEWCOMER = ("newcomer", "Ben")
 JOIN = ["--join", "127.0.0.1"]
-LAUNCHED = {"launched_host": ["--host"], "launched_guest": JOIN, "launched_straggler": JOIN, "launched_late": JOIN}
+LAUNCHED = {"launched_host": ["--host"], "launched_guest": JOIN, "launched_straggler": JOIN, "launched_late": JOIN,
+            "launched_to_lobby": JOIN, "launched_to_start": JOIN}
 TOO_LATE = ("launched_straggler", "launched_late")
 # In seconds. The slow runs have 10 frames per second, and the news may take a few of them.
 RESULT_SHOWS = (4, 6.5)
@@ -79,6 +82,17 @@ def problems_in(players):
     expect(seen["launched_host"]["most raiders"]["count"] == 2, "someone got into a Raid that had a result")
     for part in TOO_LATE:
         expect(STILL_ENDING in players[part].lines(), f"{part} was not told that the Raid is ending")
+
+    in_lobby = seen["launched_to_lobby"]["back"]
+    expect(in_lobby["message"] == "" and not in_lobby["may_start"] and in_lobby["pointer"],
+           f"whoever joined the Lobby with a launch option does not see it as from the menu: {in_lobby}")
+    in_next = {part: seen[part]["next raid"] for part in LAUNCHED if part not in TOO_LATE}
+    for part, state in in_next.items():
+        expect(state["result"] == "" and state["standing"] == 4 and state["screens"] == 1,
+               f"{part} did not start the next Raid afresh: {state}")
+        if part != "launched_host":
+            message = seen[part]["host left"]["message"]
+            expect(message == "The host left", f"{part} read {message!r} in the menu after the host left")
 
     for part in PARTS:
         expect_end(part, "win", WON, names=len(PARTS))

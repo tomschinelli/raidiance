@@ -9,9 +9,9 @@ namespace Raidiance.Connecting;
 /// <para><see cref="PartyConnection"/> asks it before a player counts as joined. The Host refuses a player with another
 /// version of the game. The Host also refuses a player from the menu while a Raid runs, starts or ends, which
 /// <see cref="RaidPhase"/> tells.</para>
-/// <para>A player who joins with a launch option may enter a Raid that a launch option started. Those Raids have no
-/// Lobby, and the test sessions of the game depend on this. No one can enter a Raid that has a
-/// <see cref="RaidResult"/>.</para>
+/// <para>A player who joins with a launch option may enter a Raid that a launch option started. Those Raids start
+/// without a Lobby, and the test sessions of the game depend on this. No one can enter a Raid that has a
+/// <see cref="RaidResult"/>. If the Party is in the Lobby, a player with a launch option joins it there.</para>
 /// </remarks>
 public static class JoinRules
 {

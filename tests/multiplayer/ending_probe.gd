@@ -16,8 +16,13 @@ var take_answer: Callable
 
 # Connects only once the others have come as far as the part needs, because a launch option joins at once.
 func before_start() -> void:
-	if part == "launched_late":
-		await marked("wiped_out")
+	match part:
+		"launched_late":
+			await marked("wiped_out")
+		"launched_to_lobby":
+			await marked("launched_guest_back")
+		"launched_to_start":
+			await marked("launched_to_lobby_there")
 
 
 func play() -> void:
@@ -32,10 +37,18 @@ func play() -> void:
 			await report_result("wipe")
 			await report_back()
 			mark("launched_guest_back")
+			await play_next_launched_raid()
 		"launched_straggler":
 			await play_launched_straggler()
 		"launched_late":
 			await refused_at_the_command_line()
+		"launched_to_lobby":
+			await until(func() -> bool: return names().size() == 3)
+			await report_back()
+			mark("launched_to_lobby_there")
+			await play_next_launched_raid()
+		"launched_to_start":
+			await play_next_launched_raid()
 		"host":
 			await play_host()
 		"newcomer":
@@ -57,7 +70,24 @@ func play_launched_host() -> void:
 	await report_result("wipe", func() -> void: most[0] = maxi(most[0], raiders()))
 	report("most raiders", {"count": most[0]})
 	await report_back()
-	await marked("launched_guest_back")
+	# Starts the next Raid in the same moment in which the second one is let in. The game listens first.
+	multiplayer.peer_connected.connect(func(_id: int) -> void:
+		if is_marked("launched_to_lobby_there"):
+			button("Start").pressed.emit())
+	await until(func() -> bool: return raiders() == 4)
+	keep_stalkers_still()
+	report("next raid", state())
+	for other in ["launched_guest", "launched_to_lobby", "launched_to_start"]:
+		await marked(other + "_in_next")
+
+
+# The host starts it from the Lobby, and leaves once everyone is in it.
+func play_next_launched_raid() -> void:
+	await until(func() -> bool: return raiders() == 4)
+	report("next raid", state())
+	mark(part + "_in_next")
+	await until(func() -> bool: return current().name == "MainMenu")
+	report("host left", {"message": message()})
 
 
 # The host allows this player to join while the Raid goes on, but the Raid has a result before they are in.
