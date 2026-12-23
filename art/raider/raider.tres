@@ -102,11 +102,34 @@ region = Rect2(1104, 0, 48, 48)
 atlas = ExtResource("sheet")
 region = Rect2(1152, 0, 48, 48)
 
+[sub_resource type="AtlasTexture" id="frame_25"]
+atlas = ExtResource("sheet")
+region = Rect2(1200, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_26"]
+atlas = ExtResource("sheet")
+region = Rect2(1248, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_27"]
+atlas = ExtResource("sheet")
+region = Rect2(1296, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_28"]
+atlas = ExtResource("sheet")
+region = Rect2(1344, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_29"]
+atlas = ExtResource("sheet")
+region = Rect2(1392, 0, 48, 48)
+
 [resource]
 animations = [{
 "frames": [{
-"duration": 1.0,
+"duration": 3.0,
 "texture": SubResource("frame_21")
+}, {
+"duration": 3.0,
+"texture": SubResource("frame_22")
 }],
 "loop": 1,
 "name": &"carry",
@@ -114,15 +137,18 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("frame_24")
+"texture": SubResource("frame_29")
 }],
 "loop": 1,
 "name": &"downed",
 "speed": 10.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("frame_22")
+"duration": 3.0,
+"texture": SubResource("frame_23")
+}, {
+"duration": 3.0,
+"texture": SubResource("frame_24")
 }],
 "loop": 1,
 "name": &"drag",
@@ -194,8 +220,17 @@ animations = [{
 "speed": 10.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("frame_23")
+"duration": 1.7,
+"texture": SubResource("frame_25")
+}, {
+"duration": 1.7,
+"texture": SubResource("frame_26")
+}, {
+"duration": 1.7,
+"texture": SubResource("frame_27")
+}, {
+"duration": 1.7,
+"texture": SubResource("frame_28")
 }],
 "loop": 1,
 "name": &"revive",
