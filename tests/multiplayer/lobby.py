@@ -31,6 +31,7 @@ UNREACHABLE = "unreachable"
 # In seconds. ENet's own patience of 30 seconds is too long to look at a menu that does nothing.
 MOST_WAITING_FOR_NOBODY = 8
 REFUSED_FOR_VERSION = "Your version does not match the host's"
+REFUSED_FOR_START = "A Raid is starting, try again when it is over"
 REFUSED_FOR_RAID = "A Raid is running, try again when it is over"
 OUT_OF_REACH = "Could not reach the host"
 # Only tools/export.py gives a build a version of its own.
@@ -94,7 +95,7 @@ def problems_in(players):
             expect(not raid, f"{part} got into the Raid")
             expect(all(len(report["names"]) == 0 for report in lobby), f"{part} was listed in a Lobby")
             if part == STRAGGLER:
-                expect(messages[:1] == [REFUSED_FOR_RAID], f"{part} was not refused for the Raid: {messages[:1]}")
+                expect(messages[:1] == [REFUSED_FOR_START], f"{part} was not refused for the Raid: {messages[:1]}")
             elif part == LATECOMER:
                 expect(messages[0] == REFUSED_FOR_RAID, f"{part} was not refused for the Raid: {messages[:1]}")
                 expect(messages[1].startswith(PORT_IN_USE), f"{part} did not see that the port is in use: {messages[1:2]}")

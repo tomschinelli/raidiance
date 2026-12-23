@@ -7,13 +7,16 @@ namespace Raidiance.Connecting;
 /// </summary>
 /// <remarks>
 /// <para><see cref="PartyConnection"/> asks it before a player counts as joined. The Host refuses a player with another
-/// version of the game. The Host also refuses a player from the menu while a Raid runs.</para>
+/// version of the game. The Host also refuses a player from the menu while a Raid runs, starts or ends, which
+/// <see cref="RaidPhase"/> tells.</para>
 /// <para>A player who joins with a launch option may enter a Raid that a launch option started. Those Raids have no
 /// Lobby, and the test sessions of the game depend on this.</para>
 /// </remarks>
 public static class JoinRules
 {
     public const string WrongVersion = "Your version does not match the host's";
+    public const string RaidStarting = "A Raid is starting, try again when it is over";
+    public const string RaidEnding = "The last Raid is still ending, try again in a moment";
     public const string RaidRunning = "A Raid is running, try again when it is over";
 
     /// <summary>What the Host knows about its own game.</summary>
@@ -66,7 +69,12 @@ public static class JoinRules
             return WrongVersion;
         }
 
-        var mayEnterRunningRaid = joiner.SkipsLobby && host.SkipsLobby;
-        return host.Raid != RaidPhase.None && !mayEnterRunningRaid ? RaidRunning : null;
+        return host.Raid switch
+        {
+            RaidPhase.None => null,
+            RaidPhase.Running => joiner.SkipsLobby && host.SkipsLobby ? null : RaidRunning,
+            RaidPhase.Ending => RaidEnding,
+            _ => RaidStarting,
+        };
     }
 }

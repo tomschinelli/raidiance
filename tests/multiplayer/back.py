@@ -80,6 +80,9 @@ def problems_in(players):
     expect(not seen["fighter"]["menu"]["has_back"], "someone other than the host can end the Raid")
 
     host = seen["host"]
+    waiting = host["waiting for slow"]
+    expect(waiting["says"] == "Waiting for a player, then the Raid starts" and not waiting["may_start"],
+           f"the Lobby did not show the host that it waits for the slow player: {waiting}")
     first, second = (host[f"start of raid {number}"] for number in (1, 2))
     moved = host["end of raid 1"]
     expect(moved["raiders"] != first["raiders"], "nobody moved in the first Raid, so it shows nothing about the second")

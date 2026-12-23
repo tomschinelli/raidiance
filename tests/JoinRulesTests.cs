@@ -33,6 +33,15 @@ public class JoinRulesTests
         Assert.Equal("A Raid is running, try again when it is over", JoinRules.ReasonToRefuse(WithoutLobby, new("1.0", SkipsLobby: false)));
     }
 
+    [Theory]
+    [InlineData(RaidPhase.Starting, "A Raid is starting, try again when it is over")]
+    [InlineData(RaidPhase.Ending, "The last Raid is still ending, try again in a moment")]
+    [InlineData(RaidPhase.EndingBeforeNext, "A Raid is starting, try again when it is over")]
+    public void Nobody_joins_while_the_Host_waits_in_the_Lobby_and_the_reason_says_what_for(RaidPhase raid, string reason)
+    {
+        Assert.Equal(reason, JoinRules.ReasonToRefuse(InLobby with { Raid = raid }, new("1.0", SkipsLobby: false)));
+    }
+
     [Fact]
     public void A_launch_option_joins_the_Raid_of_a_launch_option_Host()
     {
