@@ -87,8 +87,8 @@ public partial class PartyList : CanvasLayer
     {
         var row = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
         row.AddThemeFontSizeOverride("font_size", FontSize);
-        // Legible also over a lit floor.
         row.AddThemeColorOverride("font_color", NameColour);
+        // Legible also over a lit floor.
         row.AddThemeColorOverride("font_outline_color", Colors.Black);
         row.AddThemeConstantOverride("outline_size", OutlineSize);
         return row;

@@ -69,7 +69,7 @@ public partial class RaiderFigure : Figure
         _legs.Play(_isWalking ? Walking : Standing);
         // Each read makes a new name, which would wait for the garbage collector in every frame.
         using var shown = _upperBody.Animation;
-        // An attack goes on to its end, also when they start or stop to walk.
+        // An attack goes on to its end, also when they start or stop walking.
         if (shown != Firing)
         {
             PlayPose();

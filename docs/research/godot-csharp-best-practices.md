@@ -64,7 +64,7 @@ The rules are already out: `RaiderControls`, `RaiderHealth`, `Reviving`, `Hands`
 
 1. The body on the Host: `_PhysicsProcess`, `TickReviving`, `StandUp`, `TakeStrike`.
 2. What the network needs: four exported synced properties and five RPCs.
-3. What everyone sees: smoothing, `ShowPose`, `ShowLegs`, `LieDownOrStand`.
+3. What everyone sees: smoothing, `ShowPose`, `ShowMovement`, `LieDownOrStand`.
 4. What only the owner sees: Line of Sight, prompt, Health, Downed notice, zoom, ears.
 5. What only the owner presses: `OfferUse` and `SendUseKey`.
 
