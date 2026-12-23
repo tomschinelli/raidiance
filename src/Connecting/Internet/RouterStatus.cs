@@ -6,8 +6,8 @@ namespace Raidiance.Connecting;
 /// </summary>
 /// <remarks>
 /// It puts together the <see cref="RouterAnswer"/>, the <see cref="InternetAddressKind"/> of the address in it and the
-/// <see cref="PortCheckState"/>. It adds the <see cref="RouterGuide"/> only where that can help. <see cref="Menus.Lobby"/>
-/// shows the text.
+/// <see cref="PortCheckState"/>. It adds a short guide on what to do by hand, but only where that
+/// can help. <see cref="Menus.Lobby"/> shows the text.
 /// </remarks>
 public static class RouterStatus
 {
@@ -26,7 +26,7 @@ public static class RouterStatus
 
         var opened = answer.IsOpen
             ? $"Your router opened UDP port {port}."
-            : $"Warning: {answer.Problem}.\n{RouterGuide.For(port, localAddress)}";
+            : $"Warning: {answer.Problem}.\n{Guide(port, localAddress)}";
         return check switch
         {
             PortCheckState.Running => $"{opened}\nChecking whether the port can be reached...",
@@ -35,5 +35,12 @@ public static class RouterStatus
             _ when answer.IsOpen => $"{opened} It did not say what your internet address is.",
             _ => opened,
         };
+    }
+
+    private static string Guide(int port, string? localAddress)
+    {
+        var pc = localAddress is null ? "this PC" : $"this PC ({localAddress})";
+        return $"Open UDP port {port} in your router and send it to {pc}. "
+            + $"The Windows firewall must also allow the game to receive on UDP port {port}.";
     }
 }
