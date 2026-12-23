@@ -3,7 +3,7 @@ extends "part.gd"
 
 # Where the host's Raider stands, in the Light.
 const STANDS_AT := Vector2(512, 470)
-# The one light colour of every name.
+# The one light colour of every name. The same as in PartyList.cs.
 const NAME_COLOUR := Color("d8d8e0")
 
 

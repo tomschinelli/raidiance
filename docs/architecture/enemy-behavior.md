@@ -19,7 +19,7 @@ The Stalker is the only kind of Enemy so far.
 
 Seeing and Sensing nearby tell it who is there, so it goes after them. A noise tells it only where to look. While it is after a Raider, noise does not draw it away.
 
-The flash of a gun counts as Light here: whoever fires can be seen for a moment, on top of being Sensed.
+The flash of a Weapon counts as Light here: whoever fires can be seen for a moment, on top of being Sensed.
 
 ## Circling
 
