@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Godot;
-using Raidiance.Levels;
 using Raidiance.Sight;
 
 namespace Raidiance.Weapons;
@@ -58,5 +57,5 @@ public abstract partial class Weapon : Node2D
         }
     }
 
-    private IReadOnlyList<ICharacter> Characters() => Groups.Characters.Members(GetTree());
+    private IReadOnlyList<ICharacter> Characters() => ICharacter.All.Members(GetTree());
 }

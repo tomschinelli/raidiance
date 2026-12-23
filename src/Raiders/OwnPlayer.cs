@@ -1,5 +1,4 @@
 using Godot;
-using Raidiance.Levels;
 using Raidiance.Sight;
 
 namespace Raidiance.Raiders;
@@ -102,7 +101,7 @@ public partial class OwnPlayer : Node2D
         float? most = null;
         if (_raider.IsDowned)
         {
-            foreach (var other in Groups.Raiders.Members(GetTree()))
+            foreach (var other in Raider.All.Members(GetTree()))
             {
                 if (other.RevivesPlayerId == _raider.PlayerId)
                 {
@@ -137,7 +136,7 @@ public partial class OwnPlayer : Node2D
         else
         {
             var hands = _raider.Hands;
-            var chosen = hands.Choose(_raider.GlobalPosition, Groups.Usables.Members(GetTree()));
+            var chosen = hands.Choose(_raider.GlobalPosition, IUsable.All.Members(GetTree()));
             _usePrompt.PointAt(chosen, hands.Prompt(chosen));
             SendUseKey(chosen, hands.WhatEDoesTo(chosen));
         }

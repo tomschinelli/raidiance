@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Shared;
 
 namespace Raidiance.Raiders;
 
@@ -11,6 +12,9 @@ namespace Raidiance.Raiders;
 /// </remarks>
 public interface IUsable
 {
+    /// <summary>All Usables in the Level.</summary>
+    public static readonly Group<IUsable> All = new("usables");
+
     Vector2 Centre { get; }
 
     /// <summary>What E would do to it right now, or nothing.</summary>

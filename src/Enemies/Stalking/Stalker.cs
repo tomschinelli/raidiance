@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Raidiance.Levels;
 using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
@@ -163,7 +162,7 @@ public partial class Stalker : Enemy, IHurtable
         }
 
         _isGone = true;
-        Groups.Characters.Remove(this);
+        ICharacter.All.Remove(this);
         SetDeferred(CollisionObject2D.PropertyName.CollisionLayer, 0);
         SetPhysicsProcess(false);
         IsCircling = false;

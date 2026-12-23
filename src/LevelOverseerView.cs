@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Raidiance.Enemies;
-using Raidiance.Levels;
 using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
@@ -84,11 +83,11 @@ public partial class LevelOverseerView : CanvasLayer
     private ICharacter[] SeenBy(ICharacter viewer) =>
         [.. Characters().Where(other => other != viewer && LevelOverseer.Sees(viewer, other))];
 
-    private IReadOnlyList<ICharacter> Characters() => Groups.Characters.Members(GetTree());
+    private IReadOnlyList<ICharacter> Characters() => ICharacter.All.Members(GetTree());
 
     private void DrawAll()
     {
-        foreach (var light in Groups.LightSources.Members(GetTree()))
+        foreach (var light in ILightSource.AllOn.Members(GetTree()))
         {
             DrawHurtRadius(light);
         }

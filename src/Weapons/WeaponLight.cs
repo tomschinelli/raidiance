@@ -1,5 +1,4 @@
 using Godot;
-using Raidiance.Levels;
 using Raidiance.Shared;
 using Raidiance.Sight;
 
@@ -43,7 +42,7 @@ public partial class WeaponLight : PointLight2D, ILightSource
     {
         _secondsLeft = seconds;
         Enabled = true;
-        Groups.LightSources.Add(this);
+        ILightSource.AllOn.Add(this);
     }
 
     public override void _Process(double delta)
@@ -64,6 +63,6 @@ public partial class WeaponLight : PointLight2D, ILightSource
     {
         _secondsLeft = 0;
         Enabled = false;
-        Groups.LightSources.Remove(this);
+        ILightSource.AllOn.Remove(this);
     }
 }

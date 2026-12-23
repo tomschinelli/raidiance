@@ -144,7 +144,7 @@ public partial class Game : Node
             return;
         }
 
-        _ending.Tick(Groups.Raiders.Members(GetTree()), (float)delta);
+        _ending.Tick(Raider.All.Members(GetTree()), (float)delta);
         if (_ending.Result is not { } result)
         {
             return;

@@ -1,5 +1,4 @@
 using Godot;
-using Raidiance.Levels;
 
 namespace Raidiance.Sight;
 
@@ -27,7 +26,7 @@ public partial class SteadyHurt : Node
             return;
         }
 
-        var characters = Groups.Characters.Members(GetTree());
+        var characters = ICharacter.All.Members(GetTree());
         foreach (var (hurtable, amount) in IHurtable.HurtAmong(characters, character => LevelOverseer.HurtTo(character) * _secondsSinceHurt))
         {
             hurtable.Hurt(amount, attacker: null);
