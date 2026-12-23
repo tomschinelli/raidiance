@@ -201,7 +201,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
             _figure.GlideTo(GlobalPosition, Aim, (float)delta);
         }
 
-        _figure.ShowLegs(Velocity, (float)delta);
+        _figure.ShowMovement(Velocity, (float)delta);
         Hands.Tick((float)delta);
         _ownPlayer?.ShowFrame((float)delta);
     }

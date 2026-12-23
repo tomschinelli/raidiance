@@ -97,6 +97,9 @@ def problems_in(players):
     expect(own["prompt"] == "", f"the Downed carrier is prompted to {own['prompt']}")
     expect(any(report["raiders"][ids[WALKER]]["at"][1] < BEYOND_CARRIER for report in reports[HOST]
                if ids[WALKER] in report["raiders"]), "the walker could not walk over the Downed carrier")
+    for part in PARTS:
+        poses = {report["raiders"][ids[WALKER]]["pose"] for report in reports[part] if ids[WALKER] in report["raiders"]}
+        expect({"hold", "walk"} <= poses, f"{part} does not see the walker stand and walk, but {sorted(poses)}")
 
     expect(not any(shot.startswith(f"{carrier}/") for shot in decided["shots"]), "the Downed carrier fired")
     fired = [spot for shot, spot in decided["shots"].items() if shot.startswith(f"{ids[HOST]}/")]

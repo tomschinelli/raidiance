@@ -62,11 +62,51 @@ region = Rect2(624, 0, 48, 48)
 atlas = ExtResource("sheet")
 region = Rect2(672, 0, 48, 48)
 
+[sub_resource type="AtlasTexture" id="frame_15"]
+atlas = ExtResource("sheet")
+region = Rect2(720, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_16"]
+atlas = ExtResource("sheet")
+region = Rect2(768, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_17"]
+atlas = ExtResource("sheet")
+region = Rect2(816, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_18"]
+atlas = ExtResource("sheet")
+region = Rect2(864, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_19"]
+atlas = ExtResource("sheet")
+region = Rect2(912, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_20"]
+atlas = ExtResource("sheet")
+region = Rect2(960, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_21"]
+atlas = ExtResource("sheet")
+region = Rect2(1008, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_22"]
+atlas = ExtResource("sheet")
+region = Rect2(1056, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_23"]
+atlas = ExtResource("sheet")
+region = Rect2(1104, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="frame_24"]
+atlas = ExtResource("sheet")
+region = Rect2(1152, 0, 48, 48)
+
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("frame_10")
+"texture": SubResource("frame_21")
 }],
 "loop": 1,
 "name": &"carry",
@@ -74,7 +114,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("frame_14")
+"texture": SubResource("frame_24")
 }],
 "loop": 1,
 "name": &"downed",
@@ -82,26 +122,41 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("frame_11")
+"texture": SubResource("frame_22")
 }],
 "loop": 1,
 "name": &"drag",
 "speed": 10.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("frame_8")
+"duration": 0.7,
+"texture": SubResource("frame_17")
 }, {
-"duration": 1.0,
-"texture": SubResource("frame_9")
+"duration": 0.7,
+"texture": SubResource("frame_18")
+}, {
+"duration": 0.7,
+"texture": SubResource("frame_19")
+}, {
+"duration": 0.7,
+"texture": SubResource("frame_20")
 }],
 "loop": 0,
 "name": &"fire",
 "speed": 10.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 2.3,
 "texture": SubResource("frame_7")
+}, {
+"duration": 2.3,
+"texture": SubResource("frame_8")
+}, {
+"duration": 2.3,
+"texture": SubResource("frame_9")
+}, {
+"duration": 2.3,
+"texture": SubResource("frame_10")
 }],
 "loop": 1,
 "name": &"hold",
@@ -140,12 +195,32 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("frame_23")
+}],
+"loop": 1,
+"name": &"revive",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_11")
+}, {
+"duration": 1.0,
 "texture": SubResource("frame_12")
 }, {
 "duration": 1.0,
 "texture": SubResource("frame_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_16")
 }],
 "loop": 1,
-"name": &"revive",
+"name": &"walk",
 "speed": 10.0
 }]

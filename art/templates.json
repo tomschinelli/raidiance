@@ -24,7 +24,7 @@
       8,
       4
     ],
-    "fingerprint": "b67eb5f0d4fdea3b5935b62e75af7601811e6517e8e9d7e01d37a65771628ac3"
+    "fingerprint": "08586c4a61c19fb2653ec26dc41692045dff9892a0cba83e4771f7053eebfc15"
   },
   "raider/raider.aseprite": {
     "exports": "animations",
@@ -36,13 +36,14 @@
       "legs_stand",
       "legs_walk",
       "hold",
+      "walk",
       "fire",
       "carry",
       "drag",
       "revive",
       "downed"
     ],
-    "fingerprint": "23914821dc7ac25129470feebc49f771f44a85fcfe8a5306cf5b7d7eac2d7408"
+    "fingerprint": "1a7e7aa8ece5089596293486290211cd3c99c3cfd75993f00fb6e9cca8e80ff9"
   },
   "walls/walls.aseprite": {
     "exports": "wall tiles",
