@@ -7,6 +7,9 @@ where a Host opens a fake router and runs the Port Check, one where players leav
 host brings the Party back to the Lobby, and one where connections break. After it, one where Raiders are Downed and
 revived, and the last standing one leaves, and one where Raids end with a win or a wipe.
 Fails on any wrong outcome and on any error an instance logs.
+
+With --only SESSION it plays just that session, or several: --only leave back. "raid" is the one in this file; each other
+one has its own file, such as leave.py.
 """
 
 import argparse
@@ -399,10 +402,27 @@ def sighting_in(rules):
     return [float(number) for number in spots[0]] if spots else [math.inf, math.inf]
 
 
+# One after the other, because each session hosts.
+SESSIONS = {
+    "lobby": (lobby.play, lobby.problems_in),
+    "router": (router.play, router.problems_in),
+    "leave": (leave.play, leave.problems_in),
+    "back": (back.play, back.problems_in),
+    "lost": (lost.play, lost.problems_in),
+    "raid": (play, problems_in),
+    "downed": (downed.play, downed.problems_in),
+    "ending": (ending.play, ending.problems_in),
+}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--only", metavar="SESSION", nargs="+", choices=SESSIONS, default=list(SESSIONS),
+                        help="play just these: " + ", ".join(SESSIONS))
     parser.add_argument("--repeat", metavar="N", type=int, default=1,
                         help="play it N times, every other time with few frames per second, to find random failures")
+    parser.add_argument("--slow", action="store_true",
+                        help="play every run with few frames per second, which shows timing bugs")
     parser.add_argument("--keep-logs", action="store_true", help="keep the logs of a run that passes too")
     options = parser.parse_args()
     if options.repeat < 1:
@@ -412,30 +432,28 @@ def main():
     # A fresh clone has none of the art imported yet, and running the game does not import it.
     subprocess.run([shutil.which("godot"), "--headless", "--path", str(PROJECT), "--import"],
                    capture_output=True, check=True)
-    failed = sum(not passes(options.keep_logs, is_slow=run % 2 == 1) for run in range(options.repeat))
+    sessions = {name: session for name, session in SESSIONS.items() if name in options.only}
+    failed = sum(not passes(sessions, options.keep_logs, is_slow=options.slow or run % 2 == 1)
+                 for run in range(options.repeat))
     if options.repeat > 1:
         print(f"{failed} of {options.repeat} runs failed")
     return 1 if failed else 0
 
 
-def passes(keeps_logs, is_slow):
+def passes(sessions, keeps_logs, is_slow):
     logs = Path(tempfile.mkdtemp(prefix="raidiance-multiplayer-"))
-    lobby_problems, lobby_count = problems_after(lobby.play, lobby.problems_in, logs, is_slow)
-    router_problems, _ = problems_after(router.play, router.problems_in, logs, is_slow)
-    leave_problems, leave_count = problems_after(leave.play, leave.problems_in, logs, is_slow)
-    back_problems, back_count = problems_after(back.play, back.problems_in, logs, is_slow)
-    lost_problems, lost_count = problems_after(lost.play, lost.problems_in, logs, is_slow)
-    raid_problems, raid_count = problems_after(play, problems_in, logs, is_slow)
-    downed_problems, downed_count = problems_after(downed.play, downed.problems_in, logs, is_slow)
-    ending_problems, ending_count = problems_after(ending.play, ending.problems_in, logs, is_slow)
-    problems = (lobby_problems + router_problems + leave_problems + back_problems + lost_problems + raid_problems
-                + downed_problems + ending_problems)
+    problems, counts = [], []
+    for name, (play_session, find_problems) in sessions.items():
+        found, count = problems_after(play_session, find_problems, logs, is_slow)
+        problems += found
+        counts.append(f"{name} ({count})")
 
     pace = f" at {SLOW_FRAMES_PER_SECOND} frames per second" if is_slow else ""
     if problems:
         print(f"FAILED{pace}", *problems, f"Logs: {logs}", sep="\n- ", flush=True)
         return False
-    print(f"Passed with {lobby_count} instances from the menu, one with a fake router, {leave_count} around the Esc menu, {back_count} back to the Lobby, {lost_count} with broken connections, {raid_count} with launch options, {downed_count} around Downed Raiders and {ending_count} around the end of a Raid{pace}", flush=True)
+    scope = "Passed" if len(sessions) == len(SESSIONS) else "Passed, but only some sessions"
+    print(f"{scope}{pace}, with this many instances: {', '.join(counts)}", flush=True)
     if keeps_logs:
         print(f"Logs: {logs}", flush=True)
     else:
