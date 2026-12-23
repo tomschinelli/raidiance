@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://sounds/stalker_death.wav" id="5"]
 [ext_resource type="Script" path="res://src/Enemies/Stalking/HealthCircle.cs" id="6"]
 [ext_resource type="AudioStream" path="res://sounds/growl.wav" id="7"]
+[ext_resource type="Script" path="res://src/Shared/Figure.cs" id="8"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 14.0
@@ -41,6 +42,7 @@ shape = SubResource("body")
 
 [node name="Figure" type="Node2D" parent="."]
 material = ExtResource("2")
+script = ExtResource("8")
 
 [node name="Body" type="Polygon2D" parent="Figure"]
 use_parent_material = true

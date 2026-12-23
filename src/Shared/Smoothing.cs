@@ -7,8 +7,8 @@ namespace Raidiance.Shared;
 /// class, the characters jump.
 /// </summary>
 /// <remarks>
-/// <see cref="Raiders.Raider"/> and <see cref="Enemies.Enemy"/> use it to move the visible figure to the last
-/// position from the Host.
+/// <see cref="Figure"/> uses it to follow the last position and aim from the Host. <see cref="Raiders.RaiderFigure"/>
+/// also uses it to turn the legs.
 /// </remarks>
 public static class Smoothing
 {
