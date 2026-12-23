@@ -7,7 +7,8 @@ namespace Raidiance.Raiders;
 /// Draws the small crosshair at the mouse, where the player aims. The player also sees it in Darkness.
 /// </summary>
 /// <remarks>
-/// It does not show if a Shot hits. <see cref="Raider"/> adds it only for the player at this computer.
+/// It does not show if a Shot hits. <see cref="Raider"/> adds it only for the player at this computer. While the
+/// <see cref="Menus.RaidMenu"/> is open, the mouse pointer shows instead.
 /// </remarks>
 public partial class Crosshair : CanvasLayer
 {
@@ -24,12 +25,27 @@ public partial class Crosshair : CanvasLayer
         Layer = LineOfSight.LayerAboveTheCover;
         _drawing.Draw += DrawCross;
         AddChild(_drawing);
-        Input.MouseMode = Input.MouseModeEnum.Hidden;
+        MakeWayForPointer(Game.Of(this).IsMenuOpen);
     }
 
     public override void _ExitTree() => Input.MouseMode = Input.MouseModeEnum.Visible;
 
-    public override void _Process(double delta) => _drawing.Position = _drawing.GetViewport().GetMousePosition();
+    public override void _Process(double delta)
+    {
+        var isMenuOpen = Game.Of(this).IsMenuOpen;
+        if (Visible == isMenuOpen)
+        {
+            MakeWayForPointer(isMenuOpen);
+        }
+
+        _drawing.Position = _drawing.GetViewport().GetMousePosition();
+    }
+
+    private void MakeWayForPointer(bool makesWay)
+    {
+        Visible = !makesWay;
+        Input.MouseMode = makesWay ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Hidden;
+    }
 
     private void DrawCross()
     {

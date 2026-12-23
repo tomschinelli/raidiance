@@ -21,6 +21,7 @@ namespace Raidiance.Raiders;
 /// <para><see cref="PartyWipe"/> notices when all Raiders are Downed.</para>
 /// <para>Some parts are only for the player at this computer, such as <see cref="Crosshair"/>, <see cref="HealthHud"/>,
 /// <see cref="DownedNotice"/>, <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
+/// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move, shoot or use.</para>
 /// </remarks>
 public partial class Raider : CharacterBody2D, ICharacter, IUsable
 {
@@ -52,6 +53,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     [Export] private AudioListener2D _ears = null!;
 
     private RaiderControls _controls = null!;
+    private Game _game = null!;
     private LineOfSight? _lineOfSight;
     private UsePrompt? _usePrompt;
     private readonly RaiderHealth _health = new();
@@ -185,6 +187,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     public override void _Ready()
     {
+        _game = Game.Of(this);
         Groups.Characters.Add(this);
         Groups.Raiders.Add(this);
         Groups.Usables.Add(this);
@@ -223,8 +226,11 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     {
         if (IsOwn)
         {
-            var move = Input.GetVector(MoveLeft, MoveRight, MoveUp, MoveDown);
-            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Steer, move, AimAtMouse(), Input.IsActionPressed(FireAction));
+            // Behind the menu, the Raider stands and holds its fire, but still turns to the mouse.
+            var listens = !_game.IsMenuOpen;
+            var move = listens ? Input.GetVector(MoveLeft, MoveRight, MoveUp, MoveDown) : Vector2.Zero;
+            var triggerHeld = listens && Input.IsActionPressed(FireAction);
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Steer, move, AimAtMouse(), triggerHeld);
         }
 
         if (Multiplayer.IsServer())
@@ -341,6 +347,11 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
             _usePrompt.PointAt(revived, Usage.Revive, ReviveProgress);
             // The host may already have cancelled this, so it has to hear of a new press.
             SendUseKey(revived, Usage.Revive);
+        }
+        else if (_game.IsMenuOpen)
+        {
+            _usePrompt.PointAt(null, null);
+            SendUseKey(null, null);
         }
         else
         {

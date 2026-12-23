@@ -4,10 +4,12 @@
 [ext_resource type="PackedScene" path="res://scenes/test_room.tscn" id="2"]
 [ext_resource type="Script" uid="uid://cnr7lxva83kn" path="res://src/Raiders/RaiderSpawner.cs" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/raider.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/raid_menu.tscn" id="5"]
 
-[node name="Game" type="Node" unique_id=1958320234 node_paths=PackedStringArray("_raiders")]
+[node name="Game" type="Node" unique_id=1958320234 node_paths=PackedStringArray("_raiders", "_menu")]
 script = ExtResource("1")
 _raiders = NodePath("RaiderSpawner")
+_menu = NodePath("Menu")
 
 [node name="TestRoom" parent="." unique_id=820611351 instance=ExtResource("2")]
 
@@ -18,3 +20,5 @@ spawn_path = NodePath("../Raiders")
 script = ExtResource("3")
 _raiderScene = ExtResource("4")
 _start = NodePath("../TestRoom/Start")
+
+[node name="Menu" parent="." instance=ExtResource("5")]

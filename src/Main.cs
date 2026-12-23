@@ -9,10 +9,10 @@ namespace Raidiance;
 /// The top node of the program. It shows one screen at a time: the main menu, the Lobby or the Raid.
 /// </summary>
 /// <remarks>
-/// <para><see cref="MainMenu"/> and <see cref="Lobby"/> tell it what the player chose. <see cref="PartyConnection"/>
+/// <para><see cref="MainMenu"/>, <see cref="Lobby"/> and <see cref="Game"/> tell it what the player chose. <see cref="PartyConnection"/>
 /// connects the players and tells it when the Host starts the Raid. <see cref="Game"/> is the Raid.</para>
 /// <para><see cref="LaunchOptions"/> can skip the menu and the Lobby. Then a problem with the connection stops the
-/// program, because the player did not come from a menu.</para>
+/// program, because the player did not come from a menu. That ends when the player leaves and sees the menu.</para>
 /// </remarks>
 public partial class Main : Node
 {
@@ -86,8 +86,16 @@ public partial class Main : Node
         }
     }
 
+    private void Leave()
+    {
+        _connection.Leave();
+        ShowMenu();
+    }
+
     private void ShowMenu(string? message = null)
     {
+        // Whoever sees the menu goes through the Lobby from now on, also after a launch option skipped it.
+        _skipsLobby = false;
         var menu = _menuScene.Instantiate<MainMenu>();
         menu.Message = message ?? "";
         menu.Version = _connection.Version;
@@ -101,11 +109,7 @@ public partial class Main : Node
     {
         var lobby = _lobbyScene.Instantiate<Lobby>();
         lobby.Prepare(_connection);
-        lobby.LeaveChosen += () =>
-        {
-            _connection.Leave();
-            ShowMenu();
-        };
+        lobby.LeaveChosen += Leave;
         Show(lobby);
     }
 
@@ -116,6 +120,7 @@ public partial class Main : Node
     {
         var game = _gameScene.Instantiate<Game>();
         game.Prepare(partySize);
+        game.LeaveChosen += Leave;
         Show(game);
     }
 
