@@ -2,6 +2,15 @@ using System;
 
 namespace Raidiance.Connecting;
 
+/// <summary>What the Host knows about how friends on the internet can reach them.</summary>
+/// <remarks>
+/// <see cref="InternetAccess"/> makes it, and <see cref="Menus.Lobby"/> shows it in the words of
+/// <see cref="RouterStatus"/>.
+/// </remarks>
+/// <param name="Answer">What the router answered.</param>
+/// <param name="Check">How far the Port Check is.</param>
+public sealed record InternetStatus(RouterAnswer Answer, PortCheckState Check);
+
 /// <summary>
 /// Helps friends on the internet to reach the Host. If the Host agrees, it opens the port in the router and then tries
 /// whether friends can reach the port. It closes the port again when hosting stops.
@@ -30,7 +39,7 @@ public sealed class InternetAccess
     public bool IsRouterAsked => _opening is not null;
 
     /// <summary>What the router answered, and how far the Port Check is. Nothing until the router has answered.</summary>
-    public (RouterAnswer Answer, PortCheckState Check)? Status { get; private set; }
+    public InternetStatus? Status { get; private set; }
 
     /// <summary>The router of the Host. Tests use a fake one, so that no check changes the real router.</summary>
     public IRouter Router { get; set; } = new UpnpRouter();
@@ -84,7 +93,7 @@ public sealed class InternetAccess
         {
             _check.Stop();
             _check = null;
-            Status = (status.Answer, PortCheckState.NotPossible);
+            Status = status with { Check = PortCheckState.NotPossible };
         }
     }
 
@@ -128,7 +137,7 @@ public sealed class InternetAccess
 
     private void Show(RouterAnswer answer, PortCheckState check)
     {
-        Status = (answer, check);
+        Status = new InternetStatus(answer, check);
         StatusChanged?.Invoke();
     }
 }
