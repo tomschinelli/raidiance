@@ -170,7 +170,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// </summary>
     public void TakeStrike(Vector2 from)
     {
-        if (IsDowned || _game.Result is not null)
+        if (IsDowned || _game.IsDecided)
         {
             return;
         }

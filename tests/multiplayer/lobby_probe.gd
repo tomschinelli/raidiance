@@ -2,6 +2,9 @@ extends Node
 # Plays one part in lobby.py: runs the real game without launch options, uses its menu and its Lobby like a player,
 # and reports what this player sees.
 
+const Raid := preload("res://tests/multiplayer/raid.gd")
+const HeldAnswer := preload("res://tests/multiplayer/held_answer.gd")
+
 # Long enough for everyone to see what changed before the next thing happens, also with few frames per second.
 const PAUSE := 1.0
 const GIVE_UP_AFTER := 40.0
@@ -22,9 +25,8 @@ var menu_visits := 0
 var waited_for_message := -1.0
 var joined_at := 0.0
 var real_version := ""
-# What the host answered, for the straggler, who takes it only once the host has pressed Start.
-var held_answer := []
-var take_answer: Callable
+# For the straggler, who takes what the host answered only once the host has pressed Start.
+var held: HeldAnswer
 
 
 func _ready() -> void:
@@ -33,21 +35,17 @@ func _ready() -> void:
 	add_child(main)
 	real_version = main.get_node("PartyConnection").Version
 	if part == "straggler":
-		take_answer = multiplayer.auth_callback
-		multiplayer.auth_callback = hold_answer
+		held = HeldAnswer.new(multiplayer, touch.bind("PROBE_ANSWERED_FILE"))
 
 
-# Else they could wipe out the Party, which ends the Raid.
 func remove_stalkers(screen: Node) -> void:
 	if screen.name == "Game":
-		for stalker in screen.get_node("TestRoom/Stalkers").get_children():
-			stalker.free()
+		Raid.remove_stalkers(screen)
 
 
 func _process(delta: float) -> void:
-	if not held_answer.is_empty() and FileAccess.file_exists(OS.get_environment("PROBE_STARTED_FILE")):
-		take_answer.callv(held_answer)
-		held_answer = []
+	if held != null and held.is_held() and FileAccess.file_exists(OS.get_environment("PROBE_STARTED_FILE")):
+		held.take()
 	running += delta
 	unchanged_for += delta
 	var seen := look()
@@ -61,11 +59,6 @@ func _process(delta: float) -> void:
 	elif unchanged_for > PAUSE:
 		unchanged_for = 0.0
 		act(seen)
-
-
-func hold_answer(from: int, answer: PackedByteArray) -> void:
-	held_answer = [from, answer]
-	touch("PROBE_ANSWERED_FILE")
 
 
 func touch(file_variable: String) -> void:
