@@ -12,20 +12,17 @@ namespace Raidiance.Enemies;
 /// </summary>
 /// <remarks>
 /// <para>You put an Enemy in a Level by hand, and it starts in the direction in which you turned it. The Host moves the
-/// body and sends its position and direction to all players. The figure is the part that the players see. It follows
-/// the body smoothly.</para>
+/// body and sends its position and direction to all players. The <see cref="Shared.Figure"/> is the part that the
+/// players see.</para>
 /// <para>This class does not know what the Enemy wants to do. Each type of Enemy, such as <see cref="Stalker"/>, tells
 /// it that with an <see cref="Intent"/>.</para>
 /// </remarks>
 public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 {
-    [Export] private Node2D _figure = null!;
+    [Export] private Figure _figure = null!;
 
     /// <summary>What everyone sees of it, which glides after the body.</summary>
-    public Node2D Figure => _figure;
-
-    private Vector2 _shownPosition;
-    private float _shownAim;
+    public Figure Figure => _figure;
 
     /// <summary>The direction it faces according to the host, in radians.</summary>
     [Export] public float Aim { get; private set; }
@@ -51,8 +48,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
     {
         ICharacter.All.Add(this);
         Aim = GlobalRotation;
-        _shownPosition = GlobalPosition;
-        _shownAim = Aim;
+        _figure.ShowAt(GlobalPosition, Aim);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -68,13 +64,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
         this.SlideUnlessStill();
     }
 
-    public override void _Process(double delta)
-    {
-        _shownPosition = Smoothing.Position(_shownPosition, GlobalPosition, (float)delta);
-        _shownAim = Smoothing.Angle(_shownAim, Aim, (float)delta);
-        _figure.GlobalPosition = _shownPosition;
-        _figure.GlobalRotation = _shownAim;
-    }
+    public override void _Process(double delta) => _figure.GlideTo(GlobalPosition, Aim, (float)delta);
 
     /// <summary>Nothing where it would push it into a Hurt Radius.</summary>
     private Vector2 PushFromOthers(LevelOverseer levelOverseer, Vector2 velocity, float seconds)

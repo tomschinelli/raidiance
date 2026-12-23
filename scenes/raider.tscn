@@ -7,6 +7,7 @@
 [ext_resource type="SpriteFrames" path="res://art/raider/raider_colour.tres" id="5"]
 [ext_resource type="Script" path="res://src/Raiders/TintedSprite.cs" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/gun.tscn" id="7"]
+[ext_resource type="Script" path="res://src/Raiders/RaiderFigure.cs" id="8"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 14.0
@@ -31,22 +32,23 @@ properties/5/path = NodePath(".:ReviveProgress")
 properties/5/spawn = true
 properties/5/replication_mode = 1
 
-[node name="Raider" type="CharacterBody2D" node_paths=PackedStringArray("_figure", "_legs", "_upperBody", "_weapon")]
+[node name="Raider" type="CharacterBody2D" node_paths=PackedStringArray("_figure", "_weapon")]
 collision_layer = 18
 collision_mask = 35
 motion_mode = 1
 script = ExtResource("1")
 _figure = NodePath("Figure")
-_legs = NodePath("Figure/Legs")
-_upperBody = NodePath("Figure/UpperBody")
 _ownPlayerScene = ExtResource("3")
 _weapon = NodePath("Weapon")
 
 [node name="Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("body")
 
-[node name="Figure" type="Node2D" parent="."]
+[node name="Figure" type="Node2D" parent="." node_paths=PackedStringArray("_legs", "_upperBody")]
 material = ExtResource("2")
+script = ExtResource("8")
+_legs = NodePath("Legs")
+_upperBody = NodePath("UpperBody")
 
 [node name="Legs" type="AnimatedSprite2D" parent="Figure" node_paths=PackedStringArray("_colourLayer")]
 use_parent_material = true
