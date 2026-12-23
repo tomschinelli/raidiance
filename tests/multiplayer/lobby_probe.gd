@@ -29,11 +29,19 @@ var take_answer: Callable
 
 func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
+	main.child_entered_tree.connect(remove_stalkers)
 	add_child(main)
 	real_version = main.get_node("PartyConnection").Version
 	if part == "straggler":
 		take_answer = multiplayer.auth_callback
 		multiplayer.auth_callback = hold_answer
+
+
+# Else they could wipe out the Party, which ends the Raid.
+func remove_stalkers(screen: Node) -> void:
+	if screen.name == "Game":
+		for stalker in screen.get_node("TestRoom/Stalkers").get_children():
+			stalker.free()
 
 
 func _process(delta: float) -> void:

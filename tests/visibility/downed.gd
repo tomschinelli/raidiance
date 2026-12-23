@@ -1,6 +1,6 @@
 extends "part.gd"
-# Is Downed, and compares the picture before and after, and while looking the other way. Then a second Raider without a
-# player revives them, and the other way round.
+# Is Downed, and compares the picture before and after, and while looking the other way. Then the second Raider, who has no
+# player, revives them, and the other way round.
 
 # Where "downed" stands, in the Light, and the floor to either side of them, clear of them and of the word.
 const LYING_AT := Vector2(512, 470)
@@ -23,6 +23,7 @@ func play() -> void:
 	raider.position = LYING_AT
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	report(await seen_by("standing", raider))
+	add_someone_out_of_sight()
 	await be_downed(raider)
 	report(await seen_by("downed", raider))
 	aim = Vector2.LEFT
@@ -30,8 +31,7 @@ func play() -> void:
 	report(await seen_by("downed, looking left", raider))
 	aim = Vector2.RIGHT
 
-	game.get_node("RaiderSpawner").SpawnRaider(2)
-	var other: Node2D = raider_of("other")
+	var other := raider_of("other")
 	other.position = LYING_AT + OTHER_BESIDE
 	raider.Use(other)
 	await get_tree().create_timer(HALF_A_REVIVE).timeout
@@ -94,11 +94,3 @@ func floor_look(picture: Image, offset: Vector2) -> Dictionary:
 			colour += maxf(here.r, maxf(here.g, here.b)) - minf(here.r, minf(here.g, here.b))
 			count += 1
 	return {"brightness": brightness / count, "colour": colour / count}
-
-
-func largest_difference(a: Image, b: Image, area: Rect2i) -> float:
-	var largest := 0.0
-	for x in range(area.position.x, area.end.x):
-		for y in range(area.position.y, area.end.y):
-			largest = maxf(largest, difference(a.get_pixel(x, y), b.get_pixel(x, y)))
-	return largest

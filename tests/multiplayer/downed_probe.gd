@@ -33,12 +33,10 @@ const HOLDS_ON := Vector2(8.3, 11.8)
 const APART_UNTIL := 12.2
 const WALKER_DOWNED_AT := 12.4
 const CARRIER_REVIVES_AT := 12.9
-# After the walker has left: the host is Downed, then the carrier, so that the Party is wiped out.
+# After the walker has left: the host is Downed, and the carrier, the last one who stands, leaves this much later.
 const HOST_DOWNED_AT := 14.8
-const CARRIER_DOWNED_AT := 15.6
-# Whoever joins a wiped-out Party stands this long with the others before they leave again.
-const NEWCOMER_STAYS := 1.0
-# The host goes on this long after that, so that a wipe that is noticed again would show.
+const CARRIER_STAYS := 1.0
+# The host goes on this long after the Party is wiped out.
 const HOST_STAYS := 1.0
 const PARTY_SIZE := 3
 # One more than it takes, because the last must do nothing.
@@ -50,11 +48,9 @@ var running := 0.0
 var since_complete := -1.0
 var next_report := 0.0
 var saw_latecomer := false
-# How often this computer noticed that the Party is wiped out.
-var wipes := 0
-var saw_newcomer := false
-var with_newcomer := 0.0
-var without_newcomer := 0.0
+# How long this player has seen the host Downed, and the result of the Raid.
+var with_downed_host := 0.0
+var with_result := 0.0
 # What this part has done so far, of what it does once.
 var done := {}
 var used := 0
@@ -78,7 +74,6 @@ func prepare(screen: Node) -> void:
 	if screen.name != "Game":
 		return
 	game = screen
-	game.PartyWipedOut.connect(func() -> void: wipes += 1)
 	for stalker in game.get_node("TestRoom/Stalkers").get_children():
 		stalker.free()
 	portable().position = PORTABLE_AT
@@ -92,7 +87,7 @@ func _process(delta: float) -> void:
 	saw_latecomer = saw_latecomer or raiders.size() > PARTY_SIZE
 	if since_complete >= 0.0:
 		since_complete += delta
-	elif raiders.size() >= PARTY_SIZE and part != "downed_latecomer" and part != "downed_newcomer":
+	elif raiders.size() >= PARTY_SIZE and part != "downed_latecomer":
 		since_complete = 0.0
 		if part == "downed_host":
 			for index in PARTY_SIZE:
@@ -107,8 +102,6 @@ func _process(delta: float) -> void:
 			play_carrier(raiders)
 		"downed_walker":
 			play_walker(raiders)
-		"downed_newcomer":
-			play_newcomer(delta, raiders)
 
 	if running > next_report:
 		next_report = running + REPORT_EVERY
@@ -119,7 +112,7 @@ func _process(delta: float) -> void:
 	if latecomer_saw_it:
 		report(raiders)
 	if latecomer_saw_it \
-			or (part == "downed_host" and without_newcomer > HOST_STAYS and saw_latecomer) \
+			or (part == "downed_host" and with_result > HOST_STAYS and saw_latecomer) \
 			or running > GIVE_UP_AFTER:
 		get_tree().quit()
 
@@ -135,23 +128,16 @@ func play_host(raiders: Array[Node]) -> void:
 		raiders[1].position = raiders[2].position + Vector2(40, 0)
 		strike(raiders[2], STRIKES)
 	# Not before the walker is gone.
-	if raiders.size() < PARTY_SIZE:
-		if once("down the host", HOST_DOWNED_AT):
-			strike(own_of(raiders), STRIKES)
-		if once("down the carrier again", CARRIER_DOWNED_AT):
-			strike(raiders[1], STRIKES)
-	if wipes > 0 and raiders.size() == PARTY_SIZE:
-		saw_newcomer = true
-	elif saw_newcomer:
-		without_newcomer += get_process_delta_time()
+	if raiders.size() < PARTY_SIZE and once("down the host", HOST_DOWNED_AT):
+		strike(own_of(raiders), STRIKES)
+	if result() != "":
+		with_result += get_process_delta_time()
 
 
-func play_newcomer(delta: float, raiders: Array[Node]) -> void:
-	var others_downed := raiders.filter(func(raider: Node) -> bool: return not is_own(raider) and raider.IsDowned)
-	if others_downed.size() == PARTY_SIZE - 1:
-		with_newcomer += delta
-	if with_newcomer > NEWCOMER_STAYS:
-		get_tree().quit()
+# What this player reads about how the Raid ended.
+func result() -> String:
+	var notice: CanvasLayer = game.get_node("RaidResultNotice")
+	return notice.get_node("Words").text if notice.visible else ""
 
 
 func once(what: String, at: float) -> bool:
@@ -200,6 +186,10 @@ func play_carrier(raiders: Array[Node]) -> void:
 	hold("move_right", is_downed or is_during(Vector2(HOLDS_ON.x, APART_UNTIL)) or since_complete > 0 and not has_company)
 	hold("fire", is_downed)
 	look(Vector2.DOWN if is_downed else Vector2.RIGHT)
+	if raiders.any(func(raider: Node) -> bool: return raider.name == "1" and raider.IsDowned):
+		with_downed_host += get_process_delta_time()
+	if with_downed_host > CARRIER_STAYS:
+		get_tree().quit()
 
 
 func hold(action: String, held: bool) -> void:
@@ -285,5 +275,5 @@ func report(raiders: Array[Node]) -> void:
 		"portable_held": portable().is_processing(),
 		"portable_shines": portable().enabled and portable().is_in_group("light_sources"),
 		"shots": shots,
-		"wipes": wipes,
+		"result": result(),
 	}))

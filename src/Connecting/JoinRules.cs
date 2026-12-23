@@ -10,7 +10,8 @@ namespace Raidiance.Connecting;
 /// version of the game. The Host also refuses a player from the menu while a Raid runs, starts or ends, which
 /// <see cref="RaidPhase"/> tells.</para>
 /// <para>A player who joins with a launch option may enter a Raid that a launch option started. Those Raids have no
-/// Lobby, and the test sessions of the game depend on this.</para>
+/// Lobby, and the test sessions of the game depend on this. No one can enter a Raid that has a
+/// <see cref="RaidResult"/>.</para>
 /// </remarks>
 public static class JoinRules
 {
@@ -73,7 +74,7 @@ public static class JoinRules
         {
             RaidPhase.None => null,
             RaidPhase.Running => joiner.SkipsLobby && host.SkipsLobby ? null : RaidRunning,
-            RaidPhase.Ending => RaidEnding,
+            RaidPhase.Decided or RaidPhase.Ending => RaidEnding,
             _ => RaidStarting,
         };
     }

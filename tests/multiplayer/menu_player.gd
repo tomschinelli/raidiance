@@ -13,10 +13,16 @@ func _ready() -> void:
 	screen.size = get_window().size
 	main = load("res://scenes/main.tscn").instantiate()
 	screen.add_child(main)
-	add_child(screen)
 	get_tree().create_timer(float(OS.get_environment("PROBE_GIVE_UP_AFTER"))).timeout.connect(give_up)
+	await before_start()
+	add_child(screen)
 	await play()
 	get_tree().quit()
+
+
+# Before the game starts, for a part whose launch options would do something too early.
+func before_start() -> void:
+	pass
 
 
 # What this part does. The game quits after it.
@@ -35,6 +41,12 @@ func host_a_raid(number: int, party_size: int) -> void:
 	await until(func() -> bool: return raiders() == party_size)
 
 
+# For the host only. Else they could wipe out the Party, which ends the Raid.
+func keep_stalkers_still() -> void:
+	for each in current().get_node("TestRoom/Stalkers").get_children():
+		each.set_physics_process(false)
+
+
 func join_a_raid(number: int, party_size: int) -> void:
 	await marked("hosting_%d" % number)
 	await join()
@@ -50,10 +62,14 @@ func join() -> void:
 
 
 func press_escape() -> void:
+	press_key(KEY_ESCAPE)
+
+
+func press_key(code: Key) -> void:
 	for pressed in [true, false]:
 		var key := InputEventKey.new()
-		key.keycode = KEY_ESCAPE
-		key.physical_keycode = KEY_ESCAPE
+		key.keycode = code
+		key.physical_keycode = code
 		key.pressed = pressed
 		screen.push_input(key)
 
@@ -112,6 +128,19 @@ func own_raider() -> Node2D:
 	if main == null or current().name != "Game":
 		return null
 	return current().get_node_or_null("Raiders/%d" % screen.multiplayer.get_unique_id())
+
+
+func report_back() -> void:
+	await until(func() -> bool: return current().name == "Lobby")
+	report("back", {"names": names(), "message": message(), "may_start": button_shows("Start"),
+			"pointer": Input.mouse_mode == Input.MOUSE_MODE_VISIBLE})
+
+
+func report_level(what: String, game: Node) -> void:
+	var places := func(parent: String) -> Array:
+		return game.get_node(parent).get_children().map(
+				func(someone: Node2D) -> Array: return [someone.position.x, someone.position.y])
+	report(what, {"raiders": places.call("Raiders"), "stalkers": places.call("TestRoom/Stalkers")})
 
 
 func report(what: String, seen: Dictionary = {}) -> void:

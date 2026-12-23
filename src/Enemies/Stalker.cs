@@ -99,7 +99,8 @@ public partial class Stalker : Enemy, IHurtable
 
     private void Take(float amount, ICharacter? shooter)
     {
-        if (!_health.Hurt(amount))
+        // Nobody can be hurt once the Raid has a result.
+        if (Game.Of(this).Result is not null || !_health.Hurt(amount))
         {
             return;
         }

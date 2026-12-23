@@ -16,8 +16,11 @@ namespace Raidiance;
 /// <para>The computer of the Host runs the rules. It makes the shared objects for them:
 /// <see cref="Sight.LevelOverseer"/>, <see cref="Enemies.Paths"/> and <see cref="Enemies.StrikeTurns"/>. The other
 /// computers do not have these objects. They only show the results that the Host sends.</para>
-/// <para>When <see cref="PartyWipe"/> notices that the Party is wiped out, this class sends the signal
-/// <c>PartyWipedOut</c> on the computer of the Host.</para>
+/// <para><see cref="RaidEnding"/> decides when the Party wins or loses. This class then tells all computers the
+/// <see cref="RaidResult"/>, and <see cref="RaidResultNotice"/> shows it. From then on, nobody can be hurt and nobody can
+/// join. A moment later, this class tells <see cref="Main"/> that the Party can go back to the
+/// <see cref="Lobby"/>.</para>
+/// <para>The Boss does not exist yet. In debug builds, the Host pushes F4 to defeat it.</para>
 /// <para><see cref="RaidMenu"/> lies over the Raid on each computer.</para>
 /// <para>When the Raid ends and the Party goes back to the <see cref="Lobby"/>, <see cref="Main"/> puts the Raid aside
 /// first and removes it a moment later.</para>
@@ -25,8 +28,14 @@ namespace Raidiance;
 /// </remarks>
 public partial class Game : Node
 {
-    /// <summary>Only the host sends it, one time for each wipe.</summary>
-    [Signal] public delegate void PartyWipedOutEventHandler();
+    // A stand-in for the Boss, only in debug builds.
+    private const Key DefeatBossKey = Key.F4;
+
+    /// <summary>Only the host sends it: the Raid has a result now.</summary>
+    public event Action? ResultDecided;
+
+    /// <summary>Only the host sends it: everyone has seen the result for long enough.</summary>
+    public event Action<RaidResult>? ResultSeen;
 
     /// <summary>The player at this computer chose to leave the Raid.</summary>
     public event Action? LeaveChosen;
@@ -49,8 +58,13 @@ public partial class Game : Node
     /// <summary>Whether the player at this computer has the <see cref="RaidMenu"/> in front of the Raid.</summary>
     public bool IsMenuOpen => _menu.IsOpen;
 
+    /// <summary>How the Raid ended according to the host, who tells everyone, or nothing while it goes on.</summary>
+    public RaidResult? Result { get; private set; }
+
+    private readonly RaidResultNotice _resultNotice = new() { Name = nameof(RaidResultNotice) };
+
     /// <summary>Only the host has it.</summary>
-    private PartyWipe? _partyWipe;
+    private RaidEnding? _ending;
 
     /// <summary>Only the host has it, because only the host runs the rules.</summary>
     public LevelOverseer? LevelOverseer { get; private set; }
@@ -105,6 +119,7 @@ public partial class Game : Node
     {
         _menu.LeaveChosen += () => LeaveChosen?.Invoke();
         _menu.BackToLobbyChosen += () => BackToLobbyChosen?.Invoke();
+        AddChild(_resultNotice);
         if (Multiplayer.IsServer())
         {
             RunRules();
@@ -113,10 +128,45 @@ public partial class Game : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_partyWipe?.Tick(Groups.Raiders.Members(GetTree())) == true)
+        if (_ending is null || _ending.IsOver)
         {
-            EmitSignal(SignalName.PartyWipedOut);
+            return;
         }
+
+        _ending.Tick(Groups.Raiders.Members(GetTree()), (float)delta);
+        if (_ending.Result is not { } result)
+        {
+            return;
+        }
+
+        if (Result is null)
+        {
+            Rpc(MethodName.ShowResult, (int)result);
+            ResultDecided?.Invoke();
+        }
+
+        if (_ending.IsOver)
+        {
+            ResultSeen?.Invoke(result);
+        }
+    }
+
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (OS.IsDebugBuild() && @event is InputEventKey { Keycode: DefeatBossKey, Pressed: true, Echo: false })
+        {
+            DefeatBoss();
+        }
+    }
+
+    /// <summary>For the host only: the Party wins, unless the Raid already has a result.</summary>
+    public void DefeatBoss() => _ending?.DefeatBoss();
+
+    [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ShowResult(int result)
+    {
+        Result = (RaidResult)result;
+        _resultNotice.Show((RaidResult)result);
     }
 
     private void RunRules()
@@ -126,7 +176,7 @@ public partial class Game : Node
         Paths = new Paths(surroundings);
         StrikeTurns = new StrikeTurns(_stalkersTakeTurns);
         _raiders.SpawnParty();
-        _partyWipe = new PartyWipe();
+        _ending = new RaidEnding();
         AddChild(new SteadyHurt { Name = nameof(SteadyHurt), LevelOverseer = LevelOverseer });
 
         if (OS.IsDebugBuild())

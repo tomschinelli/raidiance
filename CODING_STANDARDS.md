@@ -14,7 +14,7 @@ The section above each type in `src/` follows the rule under **Documentation** i
 
 ## Names
 
-A method that changes state has a verb as its name, and a name that starts with `Is` or `Has` only answers a question: `PartyWipe.Tick`, not `PartyWipe.IsNoticedNow`. One word does not name both doing something and having it done: `TickReviving` for reviving another, `Revive` for being revived.
+A method that changes state has a verb as its name, and a name that starts with `Is` or `Has` only answers a question: `RaidEnding.Tick`, not `RaidEnding.IsDecidedNow`. One word does not name both doing something and having it done: `TickReviving` for reviving another, `Revive` for being revived.
 
 ## Reuse
 

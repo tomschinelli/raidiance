@@ -33,6 +33,7 @@ func play() -> void:
 		press(pose.press, false)
 		await get_tree().create_timer(SETTLE_SECONDS).timeout
 	if pose.downed:
+		add_someone_out_of_sight()
 		await be_downed(raider_of("host"))
 	var picture := await screenshot()
 	if pose.close_up:

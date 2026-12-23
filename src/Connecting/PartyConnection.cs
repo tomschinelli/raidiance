@@ -200,13 +200,25 @@ public partial class PartyConnection : Node
     }
 
     /// <summary>
+    /// For the Host in the Raid, when it has a result. No one can join any more, also not with a launch option, until the
+    /// Party is back in the Lobby.
+    /// </summary>
+    public void StopJoining()
+    {
+        if (_raid == RaidPhase.Running)
+        {
+            _raid = RaidPhase.Decided;
+        }
+    }
+
+    /// <summary>
     /// For the Host in the Raid. The Raid ends for everyone, and the Party stays together in the Lobby, where the Host can
     /// start the next Raid.
     /// </summary>
     /// <param name="reason">Why it ends, which everyone sees in the Lobby.</param>
     public void EndRaid(string reason)
     {
-        if (_raid != RaidPhase.Running)
+        if (_raid is not (RaidPhase.Running or RaidPhase.Decided))
         {
             return;
         }

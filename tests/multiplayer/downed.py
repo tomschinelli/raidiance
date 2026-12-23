@@ -1,8 +1,7 @@
 """A Raider who carries the portable Light Source is Downed, and one walks and one fires over them. Then one stands
 right on them and revives them, after pressing E again without a pause, letting go, being hurt and only tapping E, once
-each. Both walk off, and the revived one revives the other, who leaves the game during it. Then the two who are left are
-Downed, which wipes out the Party. A new Raider joins them and leaves again, so that the last standing one has left and
-the Party is wiped out once more.
+each. Both walk off, and the revived one revives the other, who leaves the game during it. Then the host is Downed, and
+the last standing Raider leaves, which wipes out the Party.
 
 Strikes come from the script instead of a Stalker, so that they come at the same moment in every run.
 """
@@ -18,8 +17,7 @@ TIMEOUT_SECONDS = 60
 HOST, CARRIER, WALKER = PARTS = ["downed_host", "downed_carrier", "downed_walker"]
 # Joins once the carrier is Downed, and leaves as soon as it sees that.
 LATECOMER = "downed_latecomer"
-# Joins once the Party is wiped out, stands there for a moment, and leaves.
-NEWCOMER = "downed_newcomer"
+WIPED_OUT = "Party wiped out"
 # In pixels, and the same as in the probe.
 CARRIER_AT = (640, 500)
 # Whoever is further up than this has walked over the carrier.
@@ -50,9 +48,6 @@ def play(logs, players, is_slow):
     wait_until(lambda: any(raider["downed"] for raider in host.reports()[-1]["raiders"].values()),
                "a Raider to be Downed", deadline)
     start(LATECOMER)
-    wait_until(lambda: any(report["wipes"] for report in host.reports()) or host.process.poll() is not None,
-               "the Party to be wiped out", deadline)
-    start(NEWCOMER)
     for player in players.values():
         wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
 
@@ -66,7 +61,6 @@ def problems_in(players):
 
     reports = {part: [report for report in before_host_left(player.reports(), HOST_ID) if report["raiders"]]
                for part, player in players.items()}
-    newcomer_reports = reports.pop(NEWCOMER, [])
     if not all(reports.values()):
         return [*problems, f"no reports from {[part for part, seen in reports.items() if not seen]}"]
     ids = {part: seen[0]["me"] for part, seen in reports.items()}
@@ -110,38 +104,27 @@ def problems_in(players):
     fired = [spot for shot, spot in decided["shots"].items() if shot.startswith(f"{ids[HOST]}/")]
     expect(fired, "the host did not fire")
     expect(all(x > CARRIER_AT[0] + 50 for x, _ in fired), f"the Downed carrier stopped a Shot: {fired}")
-    return problems + problems_with_reviving(everything, ids) + problems_with_wiping_out(everything, newcomer_reports)
+    return problems + problems_with_reviving(everything, ids) + problems_with_wiping_out(everything)
 
 
-def problems_with_wiping_out(reports, newcomer_reports):
+def problems_with_wiping_out(reports):
     problems = []
 
     def expect(condition, problem):
         if not condition:
             problems.append(problem)
 
-    for part, seen in [*reports.items(), (NEWCOMER, newcomer_reports)]:
+    for part, seen in reports.items():
         if part != HOST:
-            expect(not any(report["wipes"] for report in seen), f"{part} noticed a wipe, which only the host does")
-    expect(newcomer_reports, "the newcomer never saw the Raid")
+            expect(not any(report["result"] for report in seen), f"{part} saw the Raid end while they were in it")
 
     host = reports[HOST]
-
-    def standing(report):
-        return sum(not raider["downed"] for raider in report["raiders"].values())
-
-    counts = [report["wipes"] for report in host]
-    expect(counts == sorted(counts) and counts[-1] == 2,
-           f"the host noticed a wipe {counts[-1]} times instead of 2, one for each")
-    expect(any(report["wipes"] == 0 and len(report["raiders"]) == 2 and standing(report) == 1 for report in host),
-           "the host was never Downed while the carrier stood")
-    for wipe in (1, 2):
-        first = next((report for report in host if report["wipes"] == wipe), None)
-        if first:
-            expect(len(first["raiders"]) == 2 and standing(first) == 0,
-                   f"the host noticed wipe {wipe} with these Raiders: {first['raiders']}")
-    expect(any(report["wipes"] == 1 and len(report["raiders"]) == 3 and standing(report) == 1 for report in host),
-           "the host did not see the newcomer stand in the wiped-out Party")
+    alone = [report for report in host if list(report["raiders"]) == [HOST_ID] and report["raiders"][HOST_ID]["downed"]]
+    expect(any(report["raiders"][HOST_ID]["downed"] and len(report["raiders"]) == 2 and not report["result"]
+               for report in host), "the Raid did not go on with the host Downed while the carrier stood")
+    expect(alone and alone[-1]["result"] == WIPED_OUT,
+           "the Party was not wiped out when the last standing Raider left")
+    expect(all(report in alone for report in host if report["result"]), "the Raid ended before the last one had left")
     return problems
 
 
@@ -227,7 +210,8 @@ def problems_with_reviving(reports, ids):
     host = reports[HOST]
     expect(not any(shot.startswith(f"{walker}/") for shot in host[-1]["shots"]), "the walker fired while reviving")
     for part in (HOST, CARRIER):
-        last = reports[part][-1]["raiders"]
+        # The carrier leaves too, later on.
+        last = [report["raiders"] for report in reports[part] if carrier in report["raiders"]][-1]
         expect(len(attempts_of(reports[part], carrier)) == 1, f"{part} did not see the carrier revive the walker once")
         expect(walker not in last, f"{part} still sees the walker, who left while being revived")
         expect(not last[carrier]["revives"], f"{part} still sees the carrier revive the walker, who left")

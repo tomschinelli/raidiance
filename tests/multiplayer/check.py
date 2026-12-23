@@ -1,11 +1,11 @@
-"""Plays seven short scripted sessions with several real instances of the game, without windows.
+"""Plays eight short scripted sessions with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
 Source, two Raiders grabbing a portable one and its carrier leaving, steady Light hurting a Stalker and stopping a wind-up, one circling and Striking someone, one Sensing Shots and walking around what
 was moved into its way, and leaving. Before that, a session that goes from the menu through the Lobby into a Raid, one
 where a Host opens a fake router and runs the Port Check, one where players leave through the Esc menu, one where the
 host brings the Party back to the Lobby, and one where connections break. After it, one where Raiders are Downed and
-revived, and the Party is wiped out.
+revived, and the last standing one leaves, and one where Raids end with a win or a wipe.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -21,6 +21,7 @@ from pathlib import Path
 
 import back
 import downed
+import ending
 import leave
 import lobby
 import lost
@@ -426,13 +427,15 @@ def passes(keeps_logs, is_slow):
     lost_problems, lost_count = problems_after(lost.play, lost.problems_in, logs, is_slow)
     raid_problems, raid_count = problems_after(play, problems_in, logs, is_slow)
     downed_problems, downed_count = problems_after(downed.play, downed.problems_in, logs, is_slow)
-    problems = lobby_problems + router_problems + leave_problems + back_problems + lost_problems + raid_problems + downed_problems
+    ending_problems, ending_count = problems_after(ending.play, ending.problems_in, logs, is_slow)
+    problems = (lobby_problems + router_problems + leave_problems + back_problems + lost_problems + raid_problems
+                + downed_problems + ending_problems)
 
     pace = f" at {SLOW_FRAMES_PER_SECOND} frames per second" if is_slow else ""
     if problems:
         print(f"FAILED{pace}", *problems, f"Logs: {logs}", sep="\n- ", flush=True)
         return False
-    print(f"Passed with {lobby_count} instances from the menu, one with a fake router, {leave_count} around the Esc menu, {back_count} back to the Lobby, {lost_count} with broken connections, {raid_count} with launch options and {downed_count} around Downed Raiders{pace}", flush=True)
+    print(f"Passed with {lobby_count} instances from the menu, one with a fake router, {leave_count} around the Esc menu, {back_count} back to the Lobby, {lost_count} with broken connections, {raid_count} with launch options, {downed_count} around Downed Raiders and {ending_count} around the end of a Raid{pace}", flush=True)
     if keeps_logs:
         print(f"Logs: {logs}", flush=True)
     else:

@@ -36,6 +36,7 @@ func play() -> void:
 
 func play_host() -> void:
 	await host_a_raid(1, PARTY_SIZE)
+	keep_stalkers_still()
 	for other in ["quitter", "other_quitter", "cut", "stayer"]:
 		await marked(other + "_there")
 	mark("host_hiccups")
@@ -54,6 +55,7 @@ func play_host() -> void:
 	await click("Leave")
 	await click("EndRaid")
 	await host_a_raid(2, 3)
+	keep_stalkers_still()
 	await marked("cut_in_second")
 	await marked("stayer_in_second")
 

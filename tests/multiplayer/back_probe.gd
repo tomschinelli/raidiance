@@ -156,12 +156,6 @@ func stand_still(once_marked: String, then_mark: String) -> void:
 	OS.delay_msec(STANDSTILL)
 
 
-func report_back() -> void:
-	await until(func() -> bool: return current().name == "Lobby")
-	report("back", {"names": names(), "message": message(), "may_start": button_shows("Start"),
-			"pointer": Input.mouse_mode == Input.MOUSE_MODE_VISIBLE})
-
-
 func report_someone_new() -> void:
 	await until(func() -> bool: return names().size() == 4)
 	report("someone new", {"names": names()})
@@ -171,10 +165,3 @@ func report_raid(what: String, party_size: int) -> void:
 	await until(func() -> bool: return raiders() == party_size and current().PartySize == party_size)
 	# What is there besides the connection.
 	report(what, {"party_size": current().PartySize, "screens": main.get_child_count() - 1})
-
-
-func report_level(what: String, game: Node) -> void:
-	var places := func(parent: String) -> Array:
-		return game.get_node(parent).get_children().map(
-				func(someone: Node2D) -> Array: return [someone.position.x, someone.position.y])
-	report(what, {"raiders": places.call("Raiders"), "stalkers": places.call("TestRoom/Stalkers")})

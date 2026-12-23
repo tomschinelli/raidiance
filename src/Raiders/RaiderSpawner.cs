@@ -48,6 +48,12 @@ public partial class RaiderSpawner : MultiplayerSpawner
 
     private void SpawnRaider(long playerId)
     {
+        // The Host allowed them to join just before the Raid got its result. PartyConnection sends them away again.
+        if (Game.Of(this).Result is not null)
+        {
+            return;
+        }
+
         Spawn(new Godot.Collections.Array { playerId, FindFreeSpot(), FindFreeColour() });
     }
 
@@ -63,7 +69,12 @@ public partial class RaiderSpawner : MultiplayerSpawner
             return;
         }
 
-        var raider = GetNode(SpawnPath).GetNode<Raider>(Raider.NameFor(playerId));
+        // Whoever came too late for this Raid never had a Raider.
+        if (GetNode(SpawnPath).GetNodeOrNull<Raider>(Raider.NameFor(playerId)) is not { } raider)
+        {
+            return;
+        }
+
         // While everyone still has the Raider, so that what they held stays where they were.
         raider.Hands.LetGo();
         raider.QueueFree();
