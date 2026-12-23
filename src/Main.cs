@@ -28,7 +28,6 @@ public partial class Main : Node
 
     private Node? _screen;
     private Game? _oldRaid;
-    private bool _skipsLobby;
 
     public override void _Ready()
     {
@@ -38,7 +37,7 @@ public partial class Main : Node
         _connection.ConnectionLost += GiveUp;
 
         var options = LaunchOptions.Parse(OS.GetCmdlineUserArgs());
-        _skipsLobby = options is not LaunchOptions.Menu;
+        _connection.SkipsLobby = options is not LaunchOptions.Menu;
         switch (options)
         {
             case LaunchOptions.Menu:
@@ -68,7 +67,7 @@ public partial class Main : Node
 
     private void Host(string ownName, Action thenShow)
     {
-        var error = _connection.Host(ownName, _skipsLobby);
+        var error = _connection.Host(ownName);
         if (error == Error.Ok)
         {
             thenShow();
@@ -83,7 +82,7 @@ public partial class Main : Node
 
     private void Join(string ownName, string address, Action thenShow)
     {
-        var error = _connection.Join(ownName, address, _skipsLobby);
+        var error = _connection.Join(ownName, address);
         if (error == Error.Ok)
         {
             thenShow();
@@ -103,7 +102,7 @@ public partial class Main : Node
     private void ShowMenu(string? message = null)
     {
         // Whoever sees the menu goes through the Lobby from now on, also after a launch option skipped it.
-        _skipsLobby = false;
+        _connection.SkipsLobby = false;
         RemoveOldRaid();
         var menu = _menuScene.Instantiate<MainMenu>();
         menu.Message = message ?? "";
@@ -120,8 +119,6 @@ public partial class Main : Node
         _oldRaid = _screen as Game;
         _oldRaid?.PutAside();
         _screen = null;
-        // A launch option skipped only the way into the first Raid.
-        _skipsLobby = false;
         ShowLobby(message);
     }
 
@@ -174,7 +171,7 @@ public partial class Main : Node
     private void GiveUp(string reason)
     {
         GD.PrintErr(reason);
-        if (_skipsLobby)
+        if (_connection.SkipsLobby)
         {
             GetTree().Quit(exitCode: 1);
         }
