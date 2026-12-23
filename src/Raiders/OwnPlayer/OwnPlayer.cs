@@ -54,6 +54,7 @@ public partial class OwnPlayer : Node2D
         AddChild(_healthHud);
         _downedNotice = new DownedNotice { Name = nameof(DownedNotice) };
         AddChild(_downedNotice);
+        _lineOfSight.SetFieldOfView(_raider.FieldOfViewInDegrees);
         // Sounds fade with distance in the Level, which the camera's zoom would change.
         _ears.MakeCurrent();
     }
