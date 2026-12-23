@@ -117,7 +117,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// <summary>Which way this computer draws it facing, in radians.</summary>
     public float ShownAim => _shownAim;
 
-    public float FieldOfViewInDegrees => Look.FieldOfViewInDegrees;
+    public float FieldOfViewInDegrees => 160;
 
     public bool IsLightAverse => false;
 

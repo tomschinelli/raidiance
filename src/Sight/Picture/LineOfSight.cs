@@ -31,7 +31,6 @@ public partial class LineOfSight : Node
         _mask.CanvasCullMask = _eye.VisibilityLayer;
         screen.CanvasCullMask &= ~_eye.VisibilityLayer;
 
-        _fieldOfView.SetShaderParameter("half_angle", Mathf.DegToRad(Look.FieldOfViewInDegrees / 2));
         _fieldOfView.SetShaderParameter("side_softness", Mathf.DegToRad(Look.SideSoftnessInDegrees));
         _fieldOfView.SetShaderParameter("always_seen_radius", Tiles.ToPixels(Look.AlwaysSeenRadiusInTiles));
         _cover.SetShaderParameter("glow", Look.GlowOutside);
@@ -43,6 +42,10 @@ public partial class LineOfSight : Node
     }
 
     public override void _ExitTree() => RenderingServer.FramePreDraw -= MatchScreen;
+
+    /// <summary>How wide it is, as the rules have it for the Raider who looks.</summary>
+    public void SetFieldOfView(float inDegrees) =>
+        _fieldOfView.SetShaderParameter("half_angle", Mathf.DegToRad(inDegrees / 2));
 
     /// <summary>Takes most of the colour out of the picture, for a Raider who is Downed, or gives it back.</summary>
     public void WashOut(bool isWashedOut) =>

@@ -5,15 +5,10 @@ namespace Raidiance.Sight;
 /// <summary>
 /// The values for how Darkness and Line of Sight look. Change them here to adjust the picture.
 /// </summary>
-/// <remarks>
-/// Be careful: the rules also use the field of view of the Raider from this class.
-/// </remarks>
 public static class Look
 {
     /// <summary>For Levels that do not set their own.</summary>
     public static readonly Color DefaultTwilight = new(0.04f, 0.0425f, 0.06f);
-
-    public const float FieldOfViewInDegrees = 160;
 
     /// <summary>
     /// How far the sides fade, both inwards and outwards from the edge of the field of view. The rules cut
