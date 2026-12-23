@@ -1,6 +1,6 @@
 # Network cases
 
-Walk through these cases for every change to what the computers of a Party send each other, or to when a Raid starts or ends. For each case, the report of the work names the test that covers it, or says in one line why the case cannot happen.
+Walk through these cases for every change to what the computers of a Party send each other, or to when a Raid starts or ends. A case that friends are likely to run into in a normal Raid gets a test, and the report of the work names it. For each other case, one line in the report is enough: why it cannot happen, or what goes wrong, as a known flaw (see **How careful to be** in `CLAUDE.md`).
 
 The multiplayer check runs on one PC, where answers arrive almost at once, so a case only shows if a session plays it on purpose. Each example is a bug that passed every check and was found in review.
 
