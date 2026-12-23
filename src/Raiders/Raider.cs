@@ -329,30 +329,49 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
             return;
         }
 
-        if (Input.IsActionJustReleased(UseAction))
+        if (IsDowned)
+        {
+            _usePrompt.PointAt(null, null);
+            SendUseKey(null, null);
+        }
+        else if (RevivesPlayerId != 0)
+        {
+            // Another Downed Raider may be nearer, but the ring belongs to this one.
+            var revived = GetParent().GetNodeOrNull<Raider>(NameFor(RevivesPlayerId));
+            _usePrompt.PointAt(revived, Usage.Revive, ReviveProgress);
+            // The host may already have cancelled this, so it has to hear of a new press.
+            SendUseKey(revived, Usage.Revive);
+        }
+        else
+        {
+            var chosen = Hands.Choose(GlobalPosition, Groups.Usables.Members(GetTree()));
+            _usePrompt.PointAt(chosen, Hands.Prompt(chosen));
+            SendUseKey(chosen, Hands.WhatEDoesTo(chosen));
+        }
+    }
+
+    /// <summary>
+    /// Tells the host that the player pressed E or let go of it, in the order in which they did. Both can happen within
+    /// one frame, and then whether E is held now tells which came last.
+    /// </summary>
+    private void SendUseKey(IUsable? chosen, Usage? usage)
+    {
+        var isReleased = Input.IsActionJustReleased(UseAction);
+        var isHeld = Input.IsActionPressed(UseAction);
+        if (isReleased && isHeld)
         {
             RpcId(MultiplayerPeer.TargetPeerServer, MethodName.ReleaseUse);
         }
 
-        if (IsDowned)
-        {
-            _usePrompt.PointAt(null, null);
-            return;
-        }
-
-        if (RevivesPlayerId != 0)
-        {
-            // Another Downed Raider may be nearer, but the ring belongs to this one.
-            _usePrompt.PointAt(GetParent().GetNodeOrNull<Raider>(NameFor(RevivesPlayerId)), Usage.Revive, ReviveProgress);
-            return;
-        }
-
-        var chosen = Hands.Choose(GlobalPosition, Groups.Usables.Members(GetTree()));
-        _usePrompt.PointAt(chosen, Hands.Prompt(chosen));
         // The host is told which thing was chosen and what for, so that E does that and nothing else.
-        if (chosen is Node thing && Hands.WhatEDoesTo(chosen) is { } usage && Input.IsActionJustPressed(UseAction))
+        if (Input.IsActionJustPressed(UseAction) && chosen is Node thing && usage is { } wanted)
         {
-            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use, thing.GetPath(), (int)usage);
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use, thing.GetPath(), (int)wanted);
+        }
+
+        if (isReleased && !isHeld)
+        {
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.ReleaseUse);
         }
     }
 

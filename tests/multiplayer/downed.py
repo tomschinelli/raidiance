@@ -1,7 +1,8 @@
 """A Raider who carries the portable Light Source is Downed, and one walks and one fires over them. Then one stands
-right on them and revives them, after letting go once and being hurt once, both walk off, and the revived one revives
-the other, who leaves the game during it. Then the two who are left are Downed, which wipes out the Party. A new
-Raider joins them and leaves again, so that the last standing one has left and the Party is wiped out once more.
+right on them and revives them, after pressing E again without a pause, letting go, being hurt and only tapping E, once
+each. Both walk off, and the revived one revives the other, who leaves the game during it. Then the two who are left are
+Downed, which wipes out the Party. A new Raider joins them and leaves again, so that the last standing one has left and
+the Party is wiped out once more.
 
 Strikes come from the script instead of a Stalker, so that they come at the same moment in every run.
 """
@@ -153,13 +154,16 @@ def anyone_revives(report):
 
 
 def attempts_of(seen, reviver):
-    """Each run of reports in a row in which this Raider revives someone."""
+    """Each run of reports in a row in which this Raider revives someone, without losing progress."""
     attempts = [[]]
     for report in seen:
-        if report["raiders"].get(reviver, {}).get("revives"):
-            attempts[-1].append(report)
-        elif attempts[-1]:
+        raider = report["raiders"].get(reviver, {})
+        if not raider.get("revives"):
             attempts.append([])
+            continue
+        if attempts[-1] and raider["progress"] < attempts[-1][-1]["raiders"][reviver]["progress"]:
+            attempts.append([])
+        attempts[-1].append(report)
     return [attempt for attempt in attempts if attempt]
 
 
@@ -173,14 +177,14 @@ def problems_with_reviving(reports, ids):
     carrier, walker = ids[CARRIER], ids[WALKER]
     for part in PARTS:
         attempts = attempts_of(reports[part], walker)
-        if len(attempts) != 3:
-            problems.append(f"{part} saw the walker revive {len(attempts)} times instead of 3")
+        if len(attempts) != 4:
+            problems.append(f"{part} saw the walker revive {len(attempts)} times instead of 4")
             continue
         ends = [attempt[-1]["raiders"][walker]["progress"] for attempt in attempts]
         starts = [attempt[0]["raiders"][walker]["progress"] for attempt in attempts]
-        expect(max(ends[:2]) < CANCELLED_BEFORE, f"{part} saw a cancelled revive get as far as {ends}")
+        expect(max(ends[:3]) < CANCELLED_BEFORE, f"{part} saw a cancelled revive get as far as {ends}")
         expect(max(starts) < 0.25, f"{part} saw a revive start with progress left: {starts}")
-        expect(ends[2] > 0.8, f"{part} saw the last revive end at {ends[2]}")
+        expect(ends[3] > 0.8, f"{part} saw the last revive end at {ends[3]}")
         during = [report["raiders"] for attempt in attempts for report in attempt]
         expect(all(raiders[walker]["pose"] == "revive" for raiders in during), f"{part} does not see the walker revive")
         expect(all(math.dist(raiders[walker]["at"], CARRIER_AT) < 1 for raiders in during),
@@ -201,7 +205,7 @@ def problems_with_reviving(reports, ids):
                 problems.append(f"{part} is prompted to {own['prompt']} while reviving")
                 break
 
-        stood = [report["raiders"] for report in reports[part][reports[part].index(attempts[2][-1]) + 1:]
+        stood = [report["raiders"] for report in reports[part][reports[part].index(attempts[3][-1]) + 1:]
                  if walker in report["raiders"] and not report["raiders"][walker]["downed"]]
         # In the last one the walker may already be told of the next Strikes, but not yet that they are Downed.
         stood = stood[:-1]
@@ -218,6 +222,8 @@ def problems_with_reviving(reports, ids):
         expect(told == {CARRIER: {carrier: STRIKES_TO_BE_DOWNED + 1}, WALKER: {walker: 1}}.get(part, {}),
                f"{part} was told of these Raiders' health this often after the revive: {told}")
 
+    expect(all(attempt[0]["holds_use"] for attempt in attempts_of(reports[WALKER], walker)),
+           "the walker began to revive without holding E")
     host = reports[HOST]
     expect(not any(shot.startswith(f"{walker}/") for shot in host[-1]["shots"]), "the walker fired while reviving")
     for part in (HOST, CARRIER):
