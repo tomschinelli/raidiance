@@ -150,9 +150,10 @@ func _process(delta: float) -> void:
 		if part in ["leaver", "grabber"]:
 			carry()
 
+	# The reports come at the end of the frame, once everything has moved to where this player sees it.
 	if running > next_report:
 		next_report += REPORT_EVERY
-		report(raiders)
+		report.call_deferred()
 
 	# Joins after the Light Source was switched and the Stalker killed, and must find them as everyone else left
 	# them. The Stalker only counts as dead for it once the host's health has reached it and it has vanished
@@ -160,7 +161,7 @@ func _process(delta: float) -> void:
 	var latecomer_saw_it: bool = part == "latecomer" and has_own_raider(raiders) and switchable().IsOn \
 			and ((victim().HealthLeft == 0.0 and victim().collision_layer == 0) or running > GIVE_UP_AFTER - 5.0)
 	if latecomer_saw_it:
-		report(raiders)
+		report.call_deferred()
 	if latecomer_saw_it \
 			or (part == "leaver" and since_complete > LEAVE_AT) \
 			or (part == "host" and since_complete > HOST_LEAVES_AT) \
@@ -342,14 +343,19 @@ func dummy() -> Node:
 	return game.get_node("TestRoom/Dummies/InFront")
 
 
-func report(raiders: Array[Node]) -> void:
+func report() -> void:
+	var raiders := game.get_node("Raiders").get_children()
 	var positions := {}
+	var drawn_at := {}
 	for raider in raiders:
 		positions[raider.name] = [raider.position.x, raider.position.y]
+		drawn_at[raider.name] = [raider.ShownPosition.x, raider.ShownPosition.y]
 	print("PROBE ", JSON.stringify({
 		"me": str(multiplayer.get_unique_id()),
 		"since_complete": since_complete,
 		"raiders": positions,
+		# Where this player sees them, as the figures glide after the positions that the host sends.
+		"drawn_at": drawn_at,
 		"shots": shots,
 		"dummy_hurt": dummy().HurtTaken,
 		# Stands inside the Hurt Radius of the cone from the wall.
