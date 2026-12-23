@@ -79,6 +79,9 @@ public partial class PartyConnection : Node
     /// <summary>In the order in which they joined, or nothing until the Host has sent them.</summary>
     public IReadOnlyList<string> Names { get; private set; } = [];
 
+    /// <summary>For the Host: the Raid starts as soon as everyone is ready, but someone is late.</summary>
+    public bool IsStartWaiting => _raid is RaidPhase.Starting or RaidPhase.EndingBeforeNext;
+
     /// <summary>The version of the game. Players with another version cannot join. Tests may pretend another one.</summary>
     public string Version { get; set; } = typeof(PartyConnection).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;

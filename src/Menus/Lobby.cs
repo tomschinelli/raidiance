@@ -6,7 +6,8 @@ namespace Raidiance.Menus;
 
 /// <summary>
 /// The screen of the Lobby. It shows the names in the Party. The Host also sees the addresses for friends and the
-/// button that starts the Raid. After a Raid, everyone sees why it ended.
+/// button that starts the Raid. If the Raid must wait for a player, the Host sees that too. After a Raid, everyone sees
+/// why it ended.
 /// </summary>
 /// <remarks>
 /// <see cref="PartyConnection"/> has the names and starts the Raid. <see cref="LocalAddress"/> finds the address on the
@@ -48,7 +49,6 @@ public partial class Lobby : CanvasLayer
 
         var isHost = Multiplayer.IsServer();
         _forHost.Visible = _start.Visible = isHost;
-        _waiting.Visible = !isHost;
         if (isHost)
         {
             _localAddress = LocalAddress.Find();
@@ -66,16 +66,27 @@ public partial class Lobby : CanvasLayer
             _routerQuestion.Visible = _routerStatus.Visible = _forInternet.Visible = false;
         }
 
-        _start.Pressed += _connection.StartRaid;
+        _start.Pressed += StartRaid;
         _leave.Pressed += () => LeaveChosen?.Invoke();
         _connection.NamesChanged += ShowNames;
+        _connection.NamesChanged += ShowWaiting;
         ShowNames();
+        ShowWaiting();
     }
 
     public override void _ExitTree()
     {
         _connection.NamesChanged -= ShowNames;
+        _connection.NamesChanged -= ShowWaiting;
         _connection.Internet.StatusChanged -= ShowRouter;
+    }
+
+    private void StartRaid()
+    {
+        _connection.StartRaid();
+        // If nobody is late, the Raid has already started, and this Lobby is gone.
+        _start.Disabled = _connection.IsStartWaiting;
+        ShowWaiting();
     }
 
     private void AskRouter()
@@ -109,11 +120,16 @@ public partial class Lobby : CanvasLayer
         button.Text = "Copied";
     }
 
-    private void ShowNames()
+    private void ShowNames() => _names.Text = string.Join('\n', _connection.Names);
+
+    private void ShowWaiting()
     {
-        _names.Text = string.Join('\n', _connection.Names);
-        _waiting.Text = _connection.Names.Count == 0
-            ? "Connecting to the host..."
-            : "Waiting for the host to start the Raid";
+        _waiting.Visible = !_start.Visible || _connection.IsStartWaiting;
+        _waiting.Text = _connection switch
+        {
+            { IsStartWaiting: true } => "Waiting for a player, then the Raid starts",
+            { Names.Count: 0 } => "Connecting to the host...",
+            _ => "Waiting for the host to start the Raid",
+        };
     }
 }

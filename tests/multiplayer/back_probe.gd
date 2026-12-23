@@ -79,6 +79,10 @@ func play_host() -> void:
 	mark("slow_stands_still")
 	await marked("slow_still")
 	end_raid_and_start_next()
+	await frames(2)
+	var waiting: Label = current().find_child("Waiting", true, false)
+	report("waiting for slow", {"says": waiting.text if waiting != null and waiting.is_visible_in_tree() else "",
+			"may_start": button_shows("Start")})
 	await until(func() -> bool: return raiders() == 4)
 	# Before anyone else can know that this Raid has begun.
 	end_raid_and_start_next()
