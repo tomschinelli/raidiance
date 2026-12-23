@@ -64,7 +64,7 @@
 <text x="875.0" y="625" text-anchor="middle" fill="#1f2933" font-size="16" font-weight="600">Dead</text>
 <text x="875.0" y="647" text-anchor="middle" fill="#52606d" font-size="13">never comes back</text>
 <path d="M50 630H168" fill="none" stroke="#c0392b" stroke-width="2.5" marker-end="url(#h)"/>
-<text x="106" y="618" text-anchor="middle" fill="#c0392b" font-size="14">a Shot</text>
+<text x="106" y="618" text-anchor="middle" fill="#c0392b" font-size="14">an attack</text>
 <path d="M360 630H468" fill="none" stroke="#c0392b" stroke-width="2.5" marker-end="url(#h)"/>
 <text x="413" y="618" text-anchor="middle" fill="#c0392b" font-size="14">a moment</text>
 <path d="M580 548V593" fill="none" stroke="#c0392b" stroke-width="2.5" marker-end="url(#h)"/>
@@ -73,5 +73,5 @@
 <text x="863" y="570" text-anchor="end" fill="#c0392b" font-size="14">health runs out</text>
 <path d="M580 665V712" fill="none" stroke="#c0392b" stroke-width="2.5" marker-end="url(#h)"/>
 <text x="592" y="690" text-anchor="start" fill="#c0392b" font-size="14">after a while in the dark it goes on,</text>
-<text x="592" y="708" text-anchor="start" fill="#c0392b" font-size="14">or goes for whoever shot it</text>
+<text x="592" y="708" text-anchor="start" fill="#c0392b" font-size="14">or goes for whoever attacked it</text>
 </svg>

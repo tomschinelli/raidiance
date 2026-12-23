@@ -31,7 +31,7 @@ public sealed class StalkerMind(
 {
     public const float FieldOfViewInDegrees = 120;
 
-    /// <summary>How long a Shot that hurts it stops it in its tracks.</summary>
+    /// <summary>How long an attack that hurts it stops it in its tracks.</summary>
     public const float StaggerSeconds = 0.6f;
 
     private const float TilesPerSecond = RaiderControls.TilesPerSecond * 0.85f;
@@ -52,13 +52,13 @@ public sealed class StalkerMind(
     private float _secondsUntilRefresh;
     private float _secondsOfTheOther;
     private float _staggeredFor;
-    private Vector2? _shotFrom;
-    // Whoever shot it last, until it has noticed them or got to where they shot from.
-    private ICharacter? _unnoticedShooter;
+    private Vector2? _attackedFrom;
+    // Whoever attacked it last, until it has noticed them or got to where they attacked from.
+    private ICharacter? _unnoticedAttacker;
 
     /// <summary>
-    /// The nearest Raider it saw or Sensed, or whoever shot it, kept for as long as it sees or Senses them. No one
-    /// while it is after a shooter it has not noticed yet.
+    /// The nearest Raider it saw or Sensed, or whoever attacked it, kept for as long as it sees or Senses them. No one
+    /// while it is after an attacker it has not noticed yet.
     /// </summary>
     public ICharacter? Noticed { get; private set; }
 
@@ -69,9 +69,9 @@ public sealed class StalkerMind(
     public Vector2? Sighting => _searching?.Sighting;
 
     /// <summary>A noise tells it only where to go, never who made it, and does not draw it away from its Raider.</summary>
-    public void Sense(NoiseMade noise) => _searching = _unnoticedShooter is null ? SearchAt(noise.At) : _searching;
+    public void Sense(NoiseMade noise) => _searching = _unnoticedAttacker is null ? SearchAt(noise.At) : _searching;
 
-    /// <summary>Whether a Shot has stopped it in its tracks, and it cannot move yet.</summary>
+    /// <summary>Whether an attack has stopped it in its tracks, and it cannot move yet.</summary>
     public bool IsStaggered => _staggeredFor > 0;
 
     /// <summary>Whether it stands still, about to lunge in a direction that no longer changes.</summary>
@@ -89,16 +89,16 @@ public sealed class StalkerMind(
     public bool IsRetreating => !IsStaggered && !_retreating.IsOver;
 
     /// <summary>
-    /// A Shot hurt it: it stops for a moment and then retreats, and the Raider who fired it becomes the one it goes for.
+    /// An attack hurt it: it stops for a moment and then retreats, and the Raider who made it becomes the one it goes for.
     /// If it neither sees nor Senses them, it goes to where they stood, and no one else draws it away before it is there.
     /// </summary>
-    public void Stagger(ICharacter shooter)
+    public void Stagger(ICharacter attacker)
     {
         _staggeredFor = StaggerSeconds;
-        _shotFrom = shooter.Centre;
+        _attackedFrom = attacker.Centre;
         Noticed = null;
-        _unnoticedShooter = shooter;
-        _searching = SearchAt(shooter.Centre);
+        _unnoticedAttacker = attacker;
+        _searching = SearchAt(attacker.Centre);
     }
 
     /// <summary>It is dead or gone, and must not hold anyone up.</summary>
@@ -133,7 +133,7 @@ public sealed class StalkerMind(
         if (raiders.Any(raider => raider.IsDowned && IsAfter(raider)))
         {
             Noticed = null;
-            _unnoticedShooter = null;
+            _unnoticedAttacker = null;
             _searching = null;
         }
     }
@@ -141,10 +141,10 @@ public sealed class StalkerMind(
     /// <summary>Nothing unless it is staggered.</summary>
     private Intent? Reel(ICharacter self, float seconds)
     {
-        if (_shotFrom is { } shooter)
+        if (_attackedFrom is { } attacker)
         {
-            _shotFrom = null;
-            _retreating.StartAwayFrom(shooter, self.Centre);
+            _attackedFrom = null;
+            _retreating.StartAwayFrom(attacker, self.Centre);
         }
 
         if (!IsStaggered)
@@ -276,20 +276,20 @@ public sealed class StalkerMind(
     private bool IsAwareOf(ICharacter self, ICharacter raider) =>
         levelOverseer.Sees(self, raider) || levelOverseer.SensesNearby(self, raider, SensingRangeInTiles);
 
-    /// <summary>Whether this is the one it goes for: a shooter it has not noticed yet comes before the one it noticed.</summary>
-    private bool IsAfter(ICharacter raider) => raider == (_unnoticedShooter ?? Noticed);
+    /// <summary>Whether this is the one it goes for: an attacker it has not noticed yet comes before the one it noticed.</summary>
+    private bool IsAfter(ICharacter raider) => raider == (_unnoticedAttacker ?? Noticed);
 
     // Only looks the kept one up, because whoever left the Raid is gone and cannot be asked anything.
     private ICharacter? Choose(ICharacter self, IReadOnlyCollection<ICharacter> raiders)
     {
         var kept = raiders.FirstOrDefault(IsAfter);
-        // The flash of the Shot itself shows the shooter too, but goes out before the stagger wears off.
+        // The brief Light of the attack itself may show the attacker too, but goes out before the stagger wears off.
         if (!IsStaggered && (kept is not null || _searching is not { IsLookingAround: false }))
         {
-            _unnoticedShooter = null;
+            _unnoticedAttacker = null;
         }
 
-        return kept ?? (_unnoticedShooter is null
+        return kept ?? (_unnoticedAttacker is null
             ? raiders.MinBy(raider => self.Centre.DistanceSquaredTo(raider.Centre))
             : null);
     }

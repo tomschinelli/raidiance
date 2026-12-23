@@ -9,5 +9,5 @@ namespace Raidiance.Sight;
 /// <see cref="Weapons.Gun"/> makes it, and <see cref="LevelOverseer"/> calculates how much it hurts each character. For
 /// continuous damage, see <see cref="SteadyHurt"/>.
 /// </remarks>
-/// <param name="Struck">Whoever the Shot hit directly, who is hurt in full; others only by how near they are.</param>
-public readonly record struct Burst(Vector2 Centre, float HurtRadiusInTiles, float HurtAtCentre, ICharacter? Struck = null);
+/// <param name="DirectHit">Whoever the Shot hit directly, who is hurt in full; others only by how near they are.</param>
+public readonly record struct Burst(Vector2 Centre, float HurtRadiusInTiles, float HurtAtCentre, ICharacter? DirectHit = null);

@@ -30,7 +30,7 @@ public partial class SteadyHurt : Node
         var characters = Groups.Characters.Members(GetTree());
         foreach (var (hurtable, amount) in IHurtable.HurtAmong(characters, character => LevelOverseer.HurtTo(character) * _secondsSinceHurt))
         {
-            hurtable.Hurt(amount);
+            hurtable.Hurt(amount, attacker: null);
         }
 
         _secondsSinceHurt = 0;
