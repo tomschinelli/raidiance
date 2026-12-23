@@ -12,6 +12,8 @@ const WALK := 0.2
 const STOPS_WITHIN := 1.0
 # So that a game that stands still goes on at some time, also when nobody notices.
 const LONGEST_STANDSTILL := 40000
+# Longer than the silence after which a connection counts as lost, but not so long that it is lost.
+const OWN_STANDSTILL := 3500
 
 # What the host sees the Raider of the lost player do, before and after it must stand still. The others never walk.
 var walked_before := 0.0
@@ -86,6 +88,10 @@ func play_stayer() -> void:
 	mark("stayer_noticed_host")
 	await join_a_raid(2, 3)
 	mark("stayer_in_second")
+	# The host leaves meanwhile. The silence was this game's own, and the goodbye is there when it goes on.
+	# From a physics tick, because Godot asks the network right after those, before the game can notice the time.
+	await get_tree().physics_frame
+	OS.delay_msec(OWN_STANDSTILL)
 	await until_in_menu()
 	report("host closed", {"message": message()})
 	await host_a_raid(3, 2)
