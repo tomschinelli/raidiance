@@ -1,6 +1,7 @@
 using Godot;
 using Raidiance.Connecting;
 using Raidiance.Levels;
+using Raidiance.Shared;
 using Raidiance.Sight;
 using Raidiance.Weapons;
 

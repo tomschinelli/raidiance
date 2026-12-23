@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using Raidiance.Levels;
 using Raidiance.Raiders;
+using Raidiance.Shared;
 using Raidiance.Sight;
 
 namespace Raidiance.Enemies;

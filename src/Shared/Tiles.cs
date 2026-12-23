@@ -1,4 +1,4 @@
-namespace Raidiance.Levels;
+namespace Raidiance.Shared;
 
 /// <summary>
 /// Changes a distance in tiles to a distance in pixels. The rules use tiles, but Godot uses pixels.

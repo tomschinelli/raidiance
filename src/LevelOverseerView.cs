@@ -4,6 +4,7 @@ using Godot;
 using Raidiance.Enemies;
 using Raidiance.Levels;
 using Raidiance.Raiders;
+using Raidiance.Shared;
 using Raidiance.Sight;
 
 namespace Raidiance;

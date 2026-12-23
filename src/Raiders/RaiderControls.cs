@@ -1,5 +1,5 @@
 using Godot;
-using Raidiance.Levels;
+using Raidiance.Shared;
 
 namespace Raidiance.Raiders;
 

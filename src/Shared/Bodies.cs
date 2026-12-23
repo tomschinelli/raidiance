@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Raidiance.Levels;
+namespace Raidiance.Shared;
 
 /// <summary>
 /// Adds one function to the bodies of Raiders and Enemies: move, but only if the body has a velocity.

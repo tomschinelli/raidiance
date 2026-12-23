@@ -1,6 +1,6 @@
 using Godot;
 using Raidiance.Enemies;
-using Raidiance.Levels;
+using Raidiance.Shared;
 using Raidiance.Sight;
 
 namespace Raidiance.Tests;
