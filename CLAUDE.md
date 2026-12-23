@@ -37,6 +37,7 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 - **Host** a Raid at once, which is also the quickest way to play alone: `godot --path . -- --host`
 - **Join** such a Raid: `godot --path . -- --join 127.0.0.1`
 - **Debug view**: F3 on the host shows who is exposed, who sees whom, the Hurt Radii, and each Enemy's state, Sighting and field of view, as the rules decide them. Debug builds only.
+- **Win a Raid**: F4 on the host defeats the Boss, which does not exist yet. Debug builds only.
 - **Several instances on one PC**: start one host, then one joining instance per extra Raider, each in its own terminal or in the background. `--resolution 960x540 --position 0,0` before the `--` places a window.
 
 ## Git
