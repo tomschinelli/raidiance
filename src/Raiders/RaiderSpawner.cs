@@ -38,11 +38,11 @@ public partial class RaiderSpawner : MultiplayerSpawner
 
         // Only a Raid started with the launch options lets others in later. PartyConnection makes sure of that.
         Multiplayer.PeerConnected += SpawnRaider;
-        Multiplayer.PeerDisconnected += RemoveRaider;
+        Multiplayer.PeerDisconnected += RemoveRaiderLater;
         TreeExiting += () =>
         {
             Multiplayer.PeerConnected -= SpawnRaider;
-            Multiplayer.PeerDisconnected -= RemoveRaider;
+            Multiplayer.PeerDisconnected -= RemoveRaiderLater;
         };
     }
 
@@ -51,8 +51,18 @@ public partial class RaiderSpawner : MultiplayerSpawner
         Spawn(new Godot.Collections.Array { playerId, FindFreeSpot(), FindFreeColour() });
     }
 
+    // Later in this frame. Someone else may have gone in the same moment, and until Godot has told about everyone, it
+    // logs an error for a message to all, such as where something held was let go.
+    private void RemoveRaiderLater(long playerId) => CallDeferred(MethodName.RemoveRaider, playerId);
+
     private void RemoveRaider(long playerId)
     {
+        // The Raid may have ended in the same frame.
+        if (!IsInsideTree())
+        {
+            return;
+        }
+
         var raider = GetNode(SpawnPath).GetNode<Raider>(Raider.NameFor(playerId));
         // While everyone still has the Raider, so that what they held stays where they were.
         raider.Hands.LetGo();

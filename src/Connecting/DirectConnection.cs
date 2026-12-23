@@ -27,9 +27,9 @@ public static class DirectConnection
     private const int ShortestConnectingPatience = 1000;
     private const int LongestConnectingPatience = 3000;
 
-    // These are ENet's defaults.
-    private const int ShortestUsualPatience = 5000;
-    private const int LongestUsualPatience = 30000;
+    // ENet asks less and less often, each time after twice as long, and only gives up when it would ask again. So it
+    // takes up to twice this long, which is about 10 seconds.
+    private const int UsualPatience = 4500;
 
     public static Error Host(out MultiplayerPeer peer)
     {
@@ -46,17 +46,24 @@ public static class DirectConnection
     }
 
     /// <summary>
-    /// For the moment when the Host has answered. From then on, a slow Host is more likely than a missing one, so ENet
-    /// gets its usual patience back.
+    /// For the moment when the other computer has answered. From then on, a slow one is more likely than a missing one,
+    /// so ENet waits longer than for the first answer. After about 10 seconds without a sign of life, it gives up.
     /// </summary>
-    public static void WaitAsUsual(MultiplayerPeer peer)
+    public static void WaitAsUsual(MultiplayerPeer peer, int playerId)
     {
         if (peer is ENetMultiplayerPeer enet)
         {
-            enet.GetPeer((int)MultiplayerPeer.TargetPeerServer)
-                .SetTimeout(TimeoutFactor, ShortestUsualPatience, LongestUsualPatience);
+            enet.GetPeer(playerId).SetTimeout(TimeoutFactor, UsualPatience, UsualPatience);
         }
     }
+
+    /// <summary>
+    /// Whether anything has arrived since the last time it was asked, which includes ENet's own signs of life.
+    /// </summary>
+    public static bool HeardSomething(MultiplayerPeer peer) =>
+        peer is ENetMultiplayerPeer enet
+        && enet.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Disconnected
+        && enet.Host.PopStatistic(ENetConnection.HostStatistic.ReceivedPackets) > 0;
 
     /// <summary>
     /// For the Host, about a player who must leave now. If that player does not answer, ENet gives up on them quickly.

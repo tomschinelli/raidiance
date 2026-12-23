@@ -3,26 +3,17 @@ menu: a guest tries the menu and leaves, the host leaves, and they all play a se
 
 import time
 
-from player import Player, wait_until
+from player import start_from_menu, wait_until
 
 PROBE = "res://tests/multiplayer/leave_probe.tscn"
+GIVE_UP_AFTER_SECONDS = 40
 TIMEOUT_SECONDS = 45
 # In joining order.
 PARTS = ["host", "guest", "stayer"]
 
 
 def start(part, logs, is_slow, options=()):
-    own_folder = logs / f"leave_{part}-files"
-    own_folder.mkdir()
-    markers = logs / "leave-markers"
-    markers.mkdir(exist_ok=True)
-    return Player(f"leave_{part}", logs, is_slow, PROBE, options, environment={
-        "PROBE_PART": part,
-        "PROBE_MARKERS": str(markers),
-        # Where Godot remembers the name and address, on Windows and on Linux: not those of whoever runs this.
-        "APPDATA": str(own_folder),
-        "XDG_DATA_HOME": str(own_folder),
-    })
+    return start_from_menu("leave", part, logs, is_slow, PROBE, GIVE_UP_AFTER_SECONDS, options)
 
 
 def play(logs, players, is_slow):
@@ -78,7 +69,7 @@ def problems_in(players):
     expect(warning["shows"] and warning["screen"] == "Game", "the host was not warned before leaving")
     expect(not warning["shows_after_reopening"], "the menu did not start over after the host backed out")
     expect(host["left"]["message"] == "", f"leaving showed the host a message: {host['left']['message']}")
-    expect(stayer["host left"]["message"] == "The connection to the host ended",
+    expect(stayer["host left"]["message"] == "The host left",
            f"the stayer was not told that the host left: {stayer['host left']['message']}")
     expect(guest["refused"]["message"] == "A Raid is running, try again when it is over",
            f"the guest got back into the Raid they had left: {guest['refused']['message']}")

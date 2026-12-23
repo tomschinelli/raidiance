@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Reflection;
 using Godot;
 
@@ -18,6 +19,9 @@ namespace Raidiance.Connecting;
 /// <para>A player can be between the answer of the Host and the Lobby when the Host starts the Raid. The Host then
 /// refuses that player after all, and the Raid starts when that player is gone. If it started before, Godot would send
 /// the Raiders to a player who has no Raid to put them in.</para>
+/// <para>When the connection ends, Godot does not say why. If the Host was silent before, the connection is lost. If
+/// not, the Host left.</para>
+/// <para>Only the Host knows all connections. The other players send messages to the Host only.</para>
 /// <para><see cref="InternetAccess"/> lets friends on the internet reach the Host, if the Host agrees. This class tells
 /// it when the Raid starts, when hosting stops, and which connections reach the Host.</para>
 /// </remarks>
@@ -25,10 +29,17 @@ public partial class PartyConnection : Node
 {
     public const string HostOutOfReach = "Could not reach the host";
 
+    private const string HostLeft = "The host left";
+    private const string BrokenOff = "Connection lost";
+
+    // The Host is heard at least twice a second, and DirectConnection gives up on a silent one only later than this.
+    private static readonly TimeSpan LongestSilence = TimeSpan.FromSeconds(2.5);
+
     private readonly PartyNames _names = new();
     private string _ownName = "";
     private bool _skipsLobby;
     private bool _raidRunning;
+    private readonly Stopwatch _sinceHeard = new();
 
     // Only the Host has them: whoever it allowed to join, until Godot lets them in or they are gone.
     private readonly Dictionary<long, JoinRules.Joiner> _joining = [];
@@ -56,10 +67,13 @@ public partial class PartyConnection : Node
     {
         var authentication = (SceneMultiplayer)Multiplayer;
         authentication.AuthCallback = Callable.From<long, byte[]>(HandleAuthentication);
+        // Else the Host passes on who comes and goes, which logs an error when two are gone in the same moment.
+        authentication.ServerRelay = false;
         authentication.PeerAuthenticating += id =>
         {
             if (Multiplayer.IsServer())
             {
+                DirectConnection.WaitAsUsual(Multiplayer.MultiplayerPeer, (int)id);
                 Internet.HearKnock(id);
             }
             else
@@ -68,16 +82,24 @@ public partial class PartyConnection : Node
             }
         };
         Multiplayer.ConnectedToServer += SayOwnName;
-        Multiplayer.ConnectedToServer += () => DirectConnection.WaitAsUsual(Multiplayer.MultiplayerPeer);
+        Multiplayer.ConnectedToServer += () => DirectConnection.WaitAsUsual(
+            Multiplayer.MultiplayerPeer, (int)MultiplayerPeer.TargetPeerServer);
         Multiplayer.ConnectionFailed += () => Lose(HostOutOfReach);
-        Multiplayer.ServerDisconnected += () => Lose("The connection to the host ended");
+        Multiplayer.ServerDisconnected += () => Lose(_sinceHeard.Elapsed > LongestSilence ? BrokenOff : HostLeft);
         Multiplayer.PeerConnected += AskAgain;
         Multiplayer.PeerDisconnected += ForgetName;
         Multiplayer.PeerDisconnected += StopJoining;
         authentication.PeerAuthenticationFailed += StopJoining;
     }
 
-    public override void _Process(double delta) => Internet.Poll();
+    public override void _Process(double delta)
+    {
+        Internet.Poll();
+        if (DirectConnection.HeardSomething(Multiplayer.MultiplayerPeer))
+        {
+            _sinceHeard.Restart();
+        }
+    }
 
     /// <summary>Quitting closes the port too, also when the window closes and no one leaves the Lobby.</summary>
     public override void _ExitTree()
@@ -217,7 +239,8 @@ public partial class PartyConnection : Node
     private void StopJoining(long playerId)
     {
         _joining.Remove(playerId);
-        BeginRaidUnlessSomeoneJoins();
+        // Later in this frame, for the same reason as the names.
+        CallDeferred(MethodName.BeginRaidUnlessSomeoneJoins);
     }
 
     private void Lose(string reason)
@@ -233,7 +256,9 @@ public partial class PartyConnection : Node
         if (Multiplayer.IsServer())
         {
             _names.Remove(playerId);
-            SendNames();
+            // Later in this frame. Someone else may have gone in the same moment, and Godot only knows that once it
+            // has told about everyone. Until then, it logs an error for a message to all.
+            CallDeferred(MethodName.SendNames);
         }
     }
 
