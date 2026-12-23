@@ -1,4 +1,5 @@
-"""A Host lets the game open the router and runs the Port Check, against a fake router and never the real one."""
+"""A Host lets the game open the router and runs the Port Check, against a fake router and never the real one. After
+a Raid, the Lobby must still know about the router."""
 
 import time
 
@@ -15,7 +16,8 @@ SAID = [
     [("Checking", True), ("Could not confirm", True)],
     [("Checking", True)],
     [("will not help", False)],
-    [("Checking", True)],
+    # The first Raid interrupts the Port Check, so it runs again after that Raid. After the second, its result still counts.
+    [("Checking", True), ("Checking", True), ("Confirmed", True), ("Confirmed", True)],
 ]
 # The router refuses to open the port in the fourth visit, so there is nothing to close. The last close is at quitting.
 CALLS = ["open", "close", "open", "close", "open", "close", "open", "open", "close"]
@@ -46,9 +48,12 @@ def problems_in(players):
             problems.append(f"in visit {visit + 1} the Lobby did not say {wanted}, but {seen}")
         if any(len(report["names"]) != 1 for report in lobby):
             problems.append(f"in visit {visit + 1} the Port Check showed up in the Party")
+        if [report["asked"] for report in lobby].count(True) != 1:
+            problems.append(f"in visit {visit + 1} the Lobby did not ask about the router exactly once")
 
-    if reports[-1]["screen"] != "Game" or reports[-1]["party_size"] != 1:
-        problems.append(f"the Raid did not start with the Host alone while the Port Check ran: {reports[-1]}")
+    raids = [report["party_size"] for report in reports if report["screen"] == "Game"]
+    if raids != [1, 1]:
+        problems.append(f"two Raids did not start with the Host alone, the first while the Port Check ran: {raids}")
 
     wanted = [f"ROUTER {call} 7000 {moment}" for call in CALLS for moment in ("begins", "ends")]
     calls = [line for line in host.lines() if line.startswith("ROUTER ")]

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using Raidiance.Enemies;
 using Raidiance.Levels;
@@ -18,6 +19,8 @@ namespace Raidiance;
 /// <para>When <see cref="PartyWipe"/> notices that the Party is wiped out, this class sends the signal
 /// <c>PartyWipedOut</c> on the computer of the Host.</para>
 /// <para><see cref="RaidMenu"/> lies over the Raid on each computer.</para>
+/// <para>When the Raid ends and the Party goes back to the <see cref="Lobby"/>, <see cref="Main"/> puts the Raid aside
+/// first and removes it a moment later.</para>
 /// <para>Each node in the Level can find this node with <see cref="Game.Of"/>.</para>
 /// </remarks>
 public partial class Game : Node
@@ -27,6 +30,9 @@ public partial class Game : Node
 
     /// <summary>The player at this computer chose to leave the Raid.</summary>
     public event Action? LeaveChosen;
+
+    /// <summary>The Host at this computer chose to end the Raid and to bring the Party back to the Lobby.</summary>
+    public event Action? BackToLobbyChosen;
 
     [Export] private RaiderSpawner _raiders = null!;
     [Export] private RaidMenu _menu = null!;
@@ -72,9 +78,31 @@ public partial class Game : Node
     /// <summary>To be called before it enters the tree, so that the whole Level can rely on it from the start.</summary>
     public void Prepare(int partySize) => PartySize = partySize;
 
+    /// <summary>
+    /// The Raid is over. Nothing in it happens, shows or sounds any more, but it is still there for messages about it
+    /// that are under way.
+    /// </summary>
+    public void PutAside()
+    {
+        ProcessMode = ProcessModeEnum.Disabled;
+        foreach (var child in GetChildren().OfType<CanvasItem>())
+        {
+            child.Hide();
+        }
+
+        // Each of them shows whether or not what it belongs to is hidden.
+        foreach (var layer in FindChildren("*", nameof(CanvasLayer), recursive: true, owned: false).Cast<CanvasLayer>())
+        {
+            layer.Hide();
+        }
+
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
+
     public override void _Ready()
     {
         _menu.LeaveChosen += () => LeaveChosen?.Invoke();
+        _menu.BackToLobbyChosen += () => BackToLobbyChosen?.Invoke();
         if (Multiplayer.IsServer())
         {
             RunRules();

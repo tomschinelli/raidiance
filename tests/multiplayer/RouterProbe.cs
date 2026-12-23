@@ -9,7 +9,7 @@ namespace Raidiance.Tests.Multiplayer;
 
 /// <summary>
 /// Plays the Host in router.py: hosts again and again from the menu, each time with another router, and reports what the
-/// Lobby says. In C#, because only that can put a fake router into the game.
+/// Lobby says. In the last visit, it starts two Raids and comes back to the Lobby after each. In C#, because only that can put a fake router into the game.
 /// </summary>
 public partial class RouterProbe : Node
 {
@@ -23,6 +23,7 @@ public partial class RouterProbe : Node
 
     private const double GiveUpAfter = 40;
     private const double RaidLasts = 1;
+    private const int RaidsToPlay = 2;
 
     // The Host does the last thing as soon as the Lobby says the text. SAID and CALLS in router.py list what each visit must
     // lead to, so change them together.
@@ -41,6 +42,7 @@ public partial class RouterProbe : Node
     private int _visit = -1;
     private double _running;
     private double _inRaid;
+    private int _raidsPlayed;
     private string _lastReport = "";
 
     public override void _Ready()
@@ -73,6 +75,13 @@ public partial class RouterProbe : Node
             case "Lobby" when Shown(screen, "RouterQuestion"):
                 Press(screen, "RouterQuestion/Buttons/Yes");
                 break;
+            case "Lobby" when _raidsPlayed > 0:
+                if (Text(screen, "RouterStatus").Contains("Confirmed"))
+                {
+                    AfterRaid(screen);
+                }
+
+                break;
             case "Lobby" when Text(screen, "RouterStatus").Contains(Visits[_visit].Until):
                 Press(screen, Visits[_visit].ThenPress);
                 break;
@@ -80,10 +89,24 @@ public partial class RouterProbe : Node
                 _inRaid += delta;
                 if (_inRaid > RaidLasts)
                 {
-                    GetTree().Quit();
+                    _inRaid = 0;
+                    _raidsPlayed++;
+                    screen.GetNode<Button>("Menu/Middle/Rows/BackToLobby").EmitSignal(BaseButton.SignalName.Pressed);
                 }
 
                 break;
+        }
+    }
+
+    private void AfterRaid(Node lobby)
+    {
+        if (_raidsPlayed < RaidsToPlay)
+        {
+            Press(lobby, "Start");
+        }
+        else
+        {
+            GetTree().Quit();
         }
     }
 
@@ -95,6 +118,7 @@ public partial class RouterProbe : Node
             ["visit"] = _visit,
             ["screen"] = screen.Name.ToString(),
             ["names"] = _connection.Names.ToArray(),
+            ["asked"] = isLobby && Shown(screen, "RouterQuestion"),
             ["status"] = isLobby ? Text(screen, "RouterStatus") : "",
             ["internet_address"] = isLobby ? Text(screen, "ForInternet/Address") : "",
             ["party_size"] = screen is Game game ? game.PartySize : 0,

@@ -8,7 +8,7 @@ namespace Raidiance.Connecting;
 /// </summary>
 /// <remarks>
 /// <para><see cref="PartyConnection"/> has one of these for as long as the game runs. <see cref="Menus.Lobby"/> asks it to
-/// open the router and shows the answer.</para>
+/// open the router and shows the answer, also when the Party comes back after a Raid.</para>
 /// <para><see cref="PortOpening"/> speaks with the <see cref="IRouter"/>, and <see cref="PortCheck"/> does the Port
 /// Check.</para>
 /// </remarks>
@@ -20,15 +20,17 @@ public sealed class InternetAccess
 
     private readonly RouterCalls _calls = new();
     private PortOpening? _opening;
-    private RouterAnswer? _answer;
     private PortCheck? _check;
     private bool _checkIsUseful = true;
 
-    /// <summary>
-    /// The router answered the request of <see cref="OpenRouter"/>. If the Port Check is still running then, the same
-    /// answer comes again with the result of the check.
-    /// </summary>
-    public event Action<RouterAnswer, PortCheckState>? RouterAnswered;
+    /// <summary>The <see cref="Status"/> is new: the router answered, or the Port Check went on.</summary>
+    public event Action? StatusChanged;
+
+    /// <summary>Whether the Host agreed to open the router since hosting began, whatever the router answered.</summary>
+    public bool IsRouterAsked => _opening is not null;
+
+    /// <summary>What the router answered, and how far the Port Check is. Nothing until the router has answered.</summary>
+    public (RouterAnswer Answer, PortCheckState Check)? Status { get; private set; }
 
     /// <summary>The router of the Host. Tests use a fake one, so that no check changes the real router.</summary>
     public IRouter Router { get; set; } = new UpnpRouter();
@@ -40,7 +42,7 @@ public sealed class InternetAccess
     public string? PortCheckAddress { get; set; }
 
     /// <summary>
-    /// Asks the router to open the port. The answer comes with <see cref="RouterAnswered"/>. The port stays open until
+    /// Asks the router to open the port. The answer comes in <see cref="Status"/>. The port stays open until
     /// <see cref="Stop"/>, also when the Raid starts.
     /// </summary>
     public void OpenRouter()
@@ -57,17 +59,16 @@ public sealed class InternetAccess
     {
         if (_opening?.TakeAnswer() is { } answer)
         {
-            _answer = answer;
             CheckPort(answer);
         }
 
-        if (_check is { } check)
+        if (_check is { } check && Status is { } status)
         {
             check.Poll();
             if (check.State != PortCheckState.Running)
             {
                 _check = null;
-                RouterAnswered?.Invoke(_answer!, check.State);
+                Show(status.Answer, check.State);
             }
         }
     }
@@ -79,8 +80,22 @@ public sealed class InternetAccess
     public void StopPortCheck()
     {
         _checkIsUseful = false;
-        _check?.Stop();
-        _check = null;
+        if (_check is not null && Status is { } status)
+        {
+            _check.Stop();
+            _check = null;
+            Status = (status.Answer, PortCheckState.NotPossible);
+        }
+    }
+
+    /// <summary>The Raid is over, and others can join again. A Port Check that did not finish before starts again.</summary>
+    public void ResumePortCheck()
+    {
+        _checkIsUseful = true;
+        if (Status is (var answer, PortCheckState.NotPossible))
+        {
+            CheckPort(answer);
+        }
     }
 
     /// <summary>Hosting stops, so the port closes. The Host can host again after that.</summary>
@@ -90,6 +105,7 @@ public sealed class InternetAccess
         _checkIsUseful = true;
         _opening?.Stop();
         _opening = null;
+        Status = null;
     }
 
     /// <summary>
@@ -102,11 +118,17 @@ public sealed class InternetAccess
     {
         if (!_checkIsUseful || answer.AddressKind != InternetAddressKind.Public)
         {
-            RouterAnswered?.Invoke(answer, PortCheckState.NotPossible);
+            Show(answer, PortCheckState.NotPossible);
             return;
         }
 
         _check = new PortCheck(PortCheckAddress ?? answer.InternetAddress!);
-        RouterAnswered?.Invoke(answer, PortCheckState.Running);
+        Show(answer, PortCheckState.Running);
+    }
+
+    private void Show(RouterAnswer answer, PortCheckState check)
+    {
+        Status = (answer, check);
+        StatusChanged?.Invoke();
     }
 }

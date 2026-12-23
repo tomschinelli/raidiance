@@ -6,7 +6,7 @@ namespace Raidiance.Menus;
 
 /// <summary>
 /// The screen of the Lobby. It shows the names in the Party. The Host also sees the addresses for friends and the
-/// button that starts the Raid.
+/// button that starts the Raid. After a Raid, everyone sees why it ended.
 /// </summary>
 /// <remarks>
 /// <see cref="PartyConnection"/> has the names and starts the Raid. <see cref="LocalAddress"/> finds the address on the
@@ -15,6 +15,7 @@ namespace Raidiance.Menus;
 /// </remarks>
 public partial class Lobby : CanvasLayer
 {
+    [Export] private Label _message = null!;
     [Export] private Label _names = null!;
     [Export] private Control _forHost = null!;
     [Export] private Label _address = null!;
@@ -35,10 +36,16 @@ public partial class Lobby : CanvasLayer
 
     public event Action? LeaveChosen;
 
+    /// <summary>Why the Party is back here, such as that the Host ended the Raid. Empty shows nothing.</summary>
+    public string Message { get; set; } = "";
+
     public void Prepare(PartyConnection connection) => _connection = connection;
 
     public override void _Ready()
     {
+        _message.Text = Message;
+        _message.Visible = Message.Length > 0;
+
         var isHost = Multiplayer.IsServer();
         _forHost.Visible = _start.Visible = isHost;
         _waiting.Visible = !isHost;
@@ -51,14 +58,13 @@ public partial class Lobby : CanvasLayer
             _copyInternet.Pressed += () => Copy(_internetAddress, _copyInternet);
             _routerYes.Pressed += AskRouter;
             _routerNo.Pressed += () => _routerQuestion.Visible = false;
-            _connection.Internet.RouterAnswered += ShowRouterAnswer;
+            _connection.Internet.StatusChanged += ShowRouter;
+            ShowRouter();
         }
         else
         {
-            _routerQuestion.Visible = false;
+            _routerQuestion.Visible = _routerStatus.Visible = _forInternet.Visible = false;
         }
-
-        _routerStatus.Visible = _forInternet.Visible = false;
 
         _start.Pressed += _connection.StartRaid;
         _leave.Pressed += () => LeaveChosen?.Invoke();
@@ -69,19 +75,27 @@ public partial class Lobby : CanvasLayer
     public override void _ExitTree()
     {
         _connection.NamesChanged -= ShowNames;
-        _connection.Internet.RouterAnswered -= ShowRouterAnswer;
+        _connection.Internet.StatusChanged -= ShowRouter;
     }
 
     private void AskRouter()
     {
-        _routerQuestion.Visible = false;
-        _routerStatus.Visible = true;
-        _routerStatus.Text = "Asking your router to open the port...";
         _connection.Internet.OpenRouter();
+        ShowRouter();
     }
 
-    private void ShowRouterAnswer(RouterAnswer answer, PortCheckState check)
+    /// <summary>Asks about the router only once, also when the Party comes back after a Raid.</summary>
+    private void ShowRouter()
     {
+        _routerStatus.Visible = _connection.Internet.IsRouterAsked;
+        _routerQuestion.Visible = !_connection.Internet.IsRouterAsked;
+        if (_connection.Internet.Status is not var (answer, check))
+        {
+            _routerStatus.Text = "Asking your router to open the port...";
+            _forInternet.Visible = false;
+            return;
+        }
+
         _routerStatus.Text = RouterStatus.For(answer, check, DirectConnection.UdpPort, _localAddress);
 
         // Only a public one, because friends cannot use any other.

@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Connecting;
 using Raidiance.Levels;
 using Raidiance.Sight;
 using Raidiance.Weapons;
@@ -418,7 +419,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     // Sent every physics tick, so a lost message is made up for by the next one.
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true,
-        TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered)]
+        TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = PartyConnection.InputChannel)]
     private void Steer(Vector2 move, float aim, bool triggerHeld)
     {
         if (Multiplayer.IsServer())
@@ -445,7 +446,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     }
 
     // Reliable like the press, so that the two arrive in the order in which the player did them.
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
+        TransferChannel = PartyConnection.InputChannel)]
     private void ReleaseUse()
     {
         if (Multiplayer.IsServer() && _controls.IsOwner(Multiplayer.GetRemoteSenderId()))
@@ -455,7 +457,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     }
 
     // The host's own E press arrives here too, with the host's id as the sender.
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
+        TransferChannel = PartyConnection.InputChannel)]
     private void Use(NodePath chosen, int usage)
     {
         if (Multiplayer.IsServer()
