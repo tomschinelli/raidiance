@@ -14,11 +14,7 @@ public class StalkerPathTests
     private readonly LevelOverseer _levelOverseer;
     private readonly StalkerMind _mind;
 
-    private TestCharacter _stalker = new()
-    {
-        FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees,
-        IsLightAverse = true,
-    };
+    private TestCharacter _stalker = TestCharacter.Stalker();
 
     public StalkerPathTests()
         : this(seed: 1)
@@ -275,7 +271,7 @@ public class StalkerPathTests
     [Fact]
     public void Chasing_its_Raider_it_goes_around_a_pillar_in_its_way()
     {
-        var raider = LitRaiderAt(20, 0);
+        var raider = _surroundings.AddLitRaider(20, 0, reach: 2);
         _surroundings.AddLowBox(x: 8, y: -1, width: 2, height: 2);
 
         Walk(seconds: 3.5f, raider);
@@ -287,7 +283,7 @@ public class StalkerPathTests
     [Fact]
     public void Chasing_its_Raider_it_does_not_get_stuck_in_a_dead_end()
     {
-        var raider = LitRaiderAt(20, 0);
+        var raider = _surroundings.AddLitRaider(20, 0, reach: 2);
         _surroundings.AddLowBox(x: 8, y: -4, width: 1, height: 8);
         _surroundings.AddLowBox(x: 1, y: -5, width: 8, height: 1);
         _surroundings.AddLowBox(x: 1, y: 4, width: 8, height: 1);
@@ -301,7 +297,7 @@ public class StalkerPathTests
     [Fact]
     public void Chasing_its_Raider_it_goes_around_another_Light()
     {
-        var raider = LitRaiderAt(20, 0);
+        var raider = _surroundings.AddLitRaider(20, 0, reach: 2);
         _surroundings.Add(HurtingLight(9, 0.5f, reach: 4, hurtRadius: 3));
 
         var spots = Walk(seconds: 5, raider);
@@ -371,13 +367,6 @@ public class StalkerPathTests
         HurtRadiusInTiles = hurtRadius,
         HurtPerSecondAtCentre = 1,
     };
-
-    private TestCharacter LitRaiderAt(float x, float y)
-    {
-        var raider = new TestCharacter { Centre = At(x, y) };
-        _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = 2 });
-        return raider;
-    }
 
     /// <summary>A Room with a wall across at x 5, which has a gap at y -1 to 1 and another at 9 to 11.</summary>
     private void CloseInWithTwoGaps()

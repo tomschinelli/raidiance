@@ -142,12 +142,7 @@ public class StalkerInFloodedRoomTests
             && _levelOverseer.HurtAt(after.Centre) == 0);
     }
 
-    private static TestCharacter StalkerAt(float x, float y) => new()
-    {
-        Centre = At(x, y),
-        FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees,
-        IsLightAverse = true,
-    };
+    private static TestCharacter StalkerAt(float x, float y) => TestCharacter.Stalker() with { Centre = At(x, y) };
 
     private static TestCharacter RaiderAt(float x, float y) => new() { Centre = At(x, y) };
 

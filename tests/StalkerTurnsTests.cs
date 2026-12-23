@@ -68,7 +68,7 @@ public class StalkerTurnsTests
             var at = Vector2.Right.Rotated(index * Mathf.Tau / 3) * Tiles.ToPixels(3);
             var mind = new StalkerMind(
                 new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: at, new Random(index + 1), turns);
-            return new Member(mind, new TestCharacter { Centre = at, FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees, IsLightAverse = true });
+            return new Member(mind, TestCharacter.Stalker() with { Centre = at });
         }),
     ];
 
