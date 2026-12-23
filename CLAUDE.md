@@ -20,13 +20,14 @@ Read the folders that your ticket needs:
 - `src/Shared`: small helpers that several folders use. It uses no other folder and holds no rules of the game.
 - `src/Sight`: the rules on who is exposed, who sees whom and how much Light hurts (`LevelOverseer`), and noise. `Picture` has how Line of Sight and Darkness look, with the shaders. F3's view of the rules is `src/LevelOverseerView.cs`.
 - `src/Levels`: the Room: walls, floor, tiles and Light Sources.
-- `src/Raiders`: a Raider's controls, movement, spawning and camera.
+- `src/Raiders`: a Raider's controls, movement, Health and spawning. `OwnPlayer` has what exists only for the player at this computer, such as the input, the camera and the displays, and `Using` has what E does.
 - `src/Enemies`: what all Enemies share, such as the body and Health. `Stalking` has the Stalker and how it decides what to do, and `Pathfinding` has how an Enemy finds its way.
 - `src/Weapons`: Weapons, their Shots and the brief Light they make.
-- `src/Connecting`: hosting and joining, the names in the Party, opening the router and the Port Check, launch options.
-- `src/Menus`: the main menu, the Lobby and the Raid's Esc menu. `src/Main.cs` switches between them and the Raid (`src/Game.cs`).
+- `src/Connecting`: hosting and joining, the names in the Party, launch options. `Internet` has opening the router and the Port Check.
+- `src/Menus`: the main menu, the Lobby and the Raid's Esc menu.
+- `src/Raid`: a Raid from its start to its Raid Result (`Game`). `src/Main.cs` switches between the menus and the Raid.
 - **A fight** spans four of these: attacks in `src/Weapons`, how much Light hurts in `src/Sight`, how Enemies take it and Strike in `src/Enemies`, a Raider's Health in `src/Raiders`.
-- **Subfolders** in `src/Sight` and `src/Enemies` only sort the files: their types keep the namespace of the folder above.
+- **Subfolders** in `src/Sight`, `src/Enemies`, `src/Raiders` and `src/Connecting` only sort the files: their types keep the namespace of the folder above. So does `src/Raid`, whose types are in `Raidiance`.
 - `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
 - `tests/`: the rule tests; `tests/multiplayer`, `tests/visibility` and `tests/performance` hold the three checks that run the game.
 
