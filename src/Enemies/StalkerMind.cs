@@ -22,7 +22,7 @@ namespace Raidiance.Enemies;
 /// <item><see cref="Retreating"/>: Light hurt it, or it completed a Strike.</item>
 /// </list>
 /// <para>This class selects one of them. It uses only what this Stalker sees and Senses. Stalkers do not tell each
-/// other where a Raider is.</para>
+/// other where a Raider is, and they ignore a Raider who is Downed.</para>
 /// <para>It is not a Godot node. Thus, the tests can run it without a scene. <see cref="Stalker"/> is the body.</para>
 /// </remarks>
 /// <param name="strikes">Whether it Strikes; without that one can watch it circle for as long as one likes.</param>
@@ -115,14 +115,27 @@ public sealed class StalkerMind(
             paths.Refresh();
         }
 
+        ForgetWhoeverIsDowned(raiders);
+        ICharacter[] standing = [.. raiders.Where(raider => !raider.IsDowned)];
         var wasAfterSomeone = Noticed is not null;
-        Noticed = Choose(self, [.. raiders.Where(raider => IsAwareOf(self, raider))]);
+        Noticed = Choose(self, [.. standing.Where(raider => IsAwareOf(self, raider))]);
         _searching = Noticed is null ? _searching : SearchAt(Noticed.Centre);
         return Reel(self, seconds)
-            ?? Lunge(self, raiders, seconds)
+            ?? Lunge(self, standing, seconds)
             ?? Retreat(self, seconds)
             ?? WindUp(self, seconds)
             ?? GoAfterSomeone(self, wasAfterSomeone, seconds);
+    }
+
+    /// <summary>It is done with the one it is after once they are Downed, so it does not Search for them either.</summary>
+    private void ForgetWhoeverIsDowned(IReadOnlyCollection<ICharacter> raiders)
+    {
+        if (raiders.Any(raider => raider.IsDowned && raider == (_unnoticedShooter ?? Noticed)))
+        {
+            Noticed = null;
+            _unnoticedShooter = null;
+            _searching = null;
+        }
     }
 
     /// <summary>Nothing unless it is staggered.</summary>

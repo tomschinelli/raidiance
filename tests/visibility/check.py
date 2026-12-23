@@ -2,7 +2,8 @@
 host's rules say the same there and all over the test Room, also while five Raiders fire at once, whom a
 Stalker notices, when it shows and that it blocks a Raider, and then that Line of Sight lines up with the
 walls in a window that is stretched and zoomed. A Raider who is struck must see the red edge and the health bar
-without any pixel getting darker.
+without any pixel getting darker. One who is Downed must see washed-out colours and the word "Downed", and still look
+around.
 
 Each part has a script here for the poses and the verdict, such as sweep.py, and one that plays it in the game, such as
 sweep.gd. What the parts share is in instances.py and part.gd, and in floor.py and floor.gd.
@@ -16,6 +17,7 @@ With --shoot X,Y it only photographs one spot instead: one Raider stands at X,Y 
 --press ACTION if given, and the window is saved as a PNG to --out PATH or a temporary file.
 --stalker X,Y,DEGREES stands a Stalker there, facing that way (0 is right, 90 down), for the Raider to look at,
 and --health SHARE hurts it until that share is left, such as 0.4. --close-up enlarges the Stalker, or else the Raider.
+--downed makes the Raider Downed, after the action.
 """
 
 import argparse
@@ -25,6 +27,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import downed
 import health
 import players
 import scaled
@@ -38,6 +41,7 @@ PARTS = {
     "players": players,
     "stalker": stalker,
     "health": health,
+    "downed": downed,
     "scaled": scaled,
     "sweep": sweep,
     "volley": volley,
@@ -85,6 +89,7 @@ def main():
     parser.add_argument("--stalker", metavar="X,Y,DEGREES", type=numbers(3))
     parser.add_argument("--health", metavar="SHARE", type=share, default=1)
     parser.add_argument("--close-up", action="store_true")
+    parser.add_argument("--downed", action="store_true")
     parser.add_argument("--out", metavar="PATH")
     arguments = parser.parse_args()
 
@@ -95,7 +100,8 @@ def main():
     logs = Path(tempfile.mkdtemp(prefix="raidiance-visibility-"))
     if arguments.shoot:
         pose = {"at": arguments.shoot, "press": arguments.press, "stalker": arguments.stalker,
-                "health": arguments.health, "close_up": arguments.close_up}
+                "health": arguments.health, "close_up": arguments.close_up,
+                "downed": arguments.downed}
         return shoot(logs, pose, arguments.out)
     parts = {arguments.only: PARTS[arguments.only]} if arguments.only else PARTS
     try:

@@ -13,7 +13,7 @@ The group of Raiders playing a Raid together. A single Raider playing alone is s
 _Avoid_: Group, team, squad
 
 **Downed**:
-The state of a Raider whose health has run out; they cannot act until another Raider revives them. Until then nothing can hurt them, and they block neither movement nor Shots. The Party is wiped out when every Raider is Downed, so a lone Raider who is Downed ends the Raid.
+The state of a Raider whose health has run out; they cannot act until another Raider revives them. Until then nothing can hurt them, Enemies ignore them, and they block neither movement nor Shots. The Party is wiped out when every Raider is Downed, so a lone Raider who is Downed ends the Raid.
 _Avoid_: Dead, knocked out, incapacitated
 
 **Host**:

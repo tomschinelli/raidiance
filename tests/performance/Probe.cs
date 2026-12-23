@@ -28,6 +28,7 @@ public partial class Probe : Node
     private readonly Dictionary<string, int> _doing = [];
 
     private Stalker[] _stalkers = [];
+    private Node? _raiders;
     private double _running;
     private bool _isMeasuring;
     private long? _tickStart;
@@ -48,6 +49,7 @@ public partial class Probe : Node
     public override void _Process(double delta)
     {
         EndTick();
+        KeepRaiderUnhurt();
         _running += delta;
         if (!_isMeasuring && _running >= _warmUpSeconds)
         {
@@ -60,12 +62,23 @@ public partial class Probe : Node
         }
     }
 
+    // Or they would soon be Downed, and the Stalkers would leave them alone. This is how the host tells a Raider's
+    // health, and here it tells itself.
+    private void KeepRaiderUnhurt()
+    {
+        foreach (var raider in _raiders?.GetChildren() ?? [])
+        {
+            raider.Call("Struck", 1f, Vector2.Zero);
+        }
+    }
+
     // The launch options start the game as soon as the main node is there. Its Level has not started yet at this point.
     private void PlaceStalkersIn(Node screen)
     {
         if (screen is Game)
         {
             PlaceStalkers(screen.GetNode("TestRoom/Stalkers"));
+            _raiders = screen.GetNode("Raiders");
         }
     }
 

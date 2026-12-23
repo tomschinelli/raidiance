@@ -8,7 +8,10 @@ public class RaiderControlsTests
     private const long Owner = 7;
     private const long SomeoneElse = 8;
 
-    private readonly RaiderControls _controls = new(Owner);
+    private readonly RaiderHealth _health = new();
+    private readonly RaiderControls _controls;
+
+    public RaiderControlsTests() => _controls = new RaiderControls(Owner, _health);
 
     [Fact]
     public void A_Raider_stands_still_until_steered()
@@ -86,5 +89,32 @@ public class RaiderControlsTests
     public void No_one_else_can_use_things_for_it()
     {
         Assert.False(_controls.MayUse(SomeoneElse));
+    }
+
+    [Fact]
+    public void A_Downed_Raider_stops_and_can_no_longer_move_or_act()
+    {
+        _controls.Steer(Owner, Vector2.Right, aim: 0, triggerHeld: true);
+
+        _health.Set(0);
+
+        Assert.Equal(Vector2.Zero, _controls.Velocity);
+        Assert.False(_controls.TriggerHeld);
+        Assert.False(_controls.MayUse(Owner));
+
+        _controls.Steer(Owner, Vector2.Left, aim: 0, triggerHeld: true);
+
+        Assert.Equal(Vector2.Zero, _controls.Velocity);
+        Assert.False(_controls.TriggerHeld);
+    }
+
+    [Fact]
+    public void A_Downed_Raider_can_still_look_around()
+    {
+        _health.Set(0);
+
+        _controls.Steer(Owner, Vector2.Zero, aim: 1.5f, triggerHeld: false);
+
+        Assert.Equal(1.5f, _controls.Aim);
     }
 }

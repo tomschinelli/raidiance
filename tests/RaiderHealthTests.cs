@@ -18,14 +18,37 @@ public class RaiderHealthTests
     }
 
     [Fact]
-    public void The_third_Strike_runs_health_out_and_until_Downed_exists_gives_it_back_in_full()
+    public void The_third_Strike_makes_a_Raider_Downed()
     {
         _health.Strike();
         _health.Strike();
+        Assert.False(_health.IsDowned);
 
         _health.Strike();
 
-        Assert.Equal(1, _health.Fraction);
+        Assert.True(_health.IsDowned);
+        Assert.Equal(0, _health.Fraction);
+    }
+
+    [Fact]
+    public void The_health_of_a_Downed_Raider_does_not_come_back_by_itself()
+    {
+        BeDowned();
+
+        Tick(60);
+
+        Assert.True(_health.IsDowned);
+        Assert.Equal(0, _health.Fraction);
+    }
+
+    [Fact]
+    public void Nothing_hurts_a_Downed_Raider_further()
+    {
+        BeDowned();
+
+        _health.Strike();
+
+        Assert.Equal(0, _health.Fraction);
     }
 
     [Fact]
@@ -51,12 +74,12 @@ public class RaiderHealthTests
     }
 
     [Fact]
-    public void Health_recovers_from_empty_to_full_in_10_seconds_once_8_have_passed()
+    public void Health_recovers_a_tenth_every_second_once_8_have_passed()
     {
-        _health.Set(0);
+        _health.Set(0.1f);
         Tick(RaiderHealth.UnhurtSeconds);
 
-        Tick(5);
+        Tick(4);
         Assert.Equal(0.5f, _health.Fraction, tolerance: 0.01f);
         Tick(5);
         Assert.Equal(1, _health.Fraction, tolerance: 0.001f);
@@ -79,6 +102,14 @@ public class RaiderHealthTests
         Tick(RaiderHealth.UnhurtSeconds - 0.1f);
 
         Assert.Equal(0.5f, _health.Fraction, tolerance: 0.001f);
+    }
+
+    private void BeDowned()
+    {
+        for (var strike = 0; strike < RaiderHealth.StrikesToEmpty; strike++)
+        {
+            _health.Strike();
+        }
     }
 
     private void Tick(float seconds)
