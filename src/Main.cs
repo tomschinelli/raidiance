@@ -14,8 +14,8 @@ namespace Raidiance;
 /// <para>After a Raid, the Lobby shows at once. The old Raid stays behind it, put aside, until <see cref="PartyConnection"/>
 /// says that no more messages about it can come.</para>
 /// <para><see cref="LaunchOptions"/> can skip the menu and the Lobby. Then a problem with the connection stops the
-/// program, because the player did not come from a menu. That ends when the player sees the menu or
-/// the Lobby.</para>
+/// program, because the player did not come from a menu. After the player has seen the menu or the Lobby, such a problem
+/// shows the menu with the reason instead.</para>
 /// </remarks>
 public partial class Main : Node
 {

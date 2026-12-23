@@ -22,7 +22,8 @@ namespace Raidiance.Raiders;
 /// <para><see cref="PartyWipe"/> notices when all Raiders are Downed.</para>
 /// <para>Some parts are only for the player at this computer, such as <see cref="Crosshair"/>, <see cref="HealthHud"/>,
 /// <see cref="DownedNotice"/>, <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
-/// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move, shoot or use.</para>
+/// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move or shoot, and does not start to
+/// use anything. A Revive that already began goes on while the player holds E.</para>
 /// </remarks>
 public partial class Raider : CharacterBody2D, ICharacter, IUsable
 {

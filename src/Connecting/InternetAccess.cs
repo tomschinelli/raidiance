@@ -32,7 +32,10 @@ public sealed class InternetAccess
     private PortCheck? _check;
     private bool _checkIsUseful = true;
 
-    /// <summary>The <see cref="Status"/> is new: the router answered, or the Port Check went on.</summary>
+    /// <summary>
+    /// The router answered, or the Port Check began or finished, so the <see cref="Status"/> is new. It is not raised when
+    /// the Raid starts or hosting stops. The <see cref="Status"/> changes then too, but the Lobby goes away soon.
+    /// </summary>
     public event Action? StatusChanged;
 
     /// <summary>Whether the Host agreed to open the router since hosting began, whatever the router answered.</summary>
