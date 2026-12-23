@@ -47,7 +47,6 @@ public partial class PartyConnection : Node
 
     private readonly PartyNames _names = new();
     private string _ownName = "";
-    private bool _skipsLobby;
     private readonly Stopwatch _sinceHeard = new();
 
     // Only the Host changes it.
@@ -76,6 +75,12 @@ public partial class PartyConnection : Node
     /// <summary>For the Host: opens the router for friends on the internet.</summary>
     public InternetAccess Internet { get; } = new();
 
+    /// <summary>
+    /// Whether this player goes into the Raid at once, because of a launch option. It is over when a Raid ends, because
+    /// everyone is in the Lobby then.
+    /// </summary>
+    public bool SkipsLobby { get; set; }
+
     /// <summary>In the order in which they joined, or nothing until the Host has sent them.</summary>
     public IReadOnlyList<string> Names { get; private set; } = [];
 
@@ -101,7 +106,7 @@ public partial class PartyConnection : Node
             }
             else
             {
-                authentication.SendAuth((int)id, new JoinRules.Joiner(Version, _skipsLobby).ToBytes());
+                authentication.SendAuth((int)id, new JoinRules.Joiner(Version, SkipsLobby).ToBytes());
             }
         };
         Multiplayer.ConnectedToServer += SayOwnName;
@@ -129,14 +134,12 @@ public partial class PartyConnection : Node
     }
 
     /// <param name="ownName">The name of the player.</param>
-    /// <param name="skipsLobby">The Raid starts at once, because of a launch option.</param>
-    public Error Host(string ownName, bool skipsLobby)
+    public Error Host(string ownName)
     {
         var error = DirectConnection.Host(out var peer);
         if (error == Error.Ok)
         {
-            _skipsLobby = skipsLobby;
-            _raid = skipsLobby ? RaidPhase.Running : RaidPhase.None;
+            _raid = SkipsLobby ? RaidPhase.Running : RaidPhase.None;
             Multiplayer.MultiplayerPeer = peer;
             _names.Add(Multiplayer.GetUniqueId(), ownName);
             SendNames();
@@ -147,8 +150,7 @@ public partial class PartyConnection : Node
 
     /// <param name="ownName">The name of the player.</param>
     /// <param name="address">The network address of the Host.</param>
-    /// <param name="skipsLobby">The player goes into the Raid at once, because of a launch option.</param>
-    public Error Join(string ownName, string address, bool skipsLobby)
+    public Error Join(string ownName, string address)
     {
         var error = DirectConnection.Join(address, out var peer);
         if (error == Error.Ok)
@@ -158,7 +160,6 @@ public partial class PartyConnection : Node
             peer.PeerDisconnected += _ => NoticeSignsOfLife();
             Multiplayer.MultiplayerPeer = peer;
             _ownName = ownName;
-            _skipsLobby = skipsLobby;
         }
 
         return error;
@@ -210,8 +211,6 @@ public partial class PartyConnection : Node
             return;
         }
 
-        // The next Raid starts from the Lobby, also when a launch option started this one.
-        _skipsLobby = false;
         _raid = RaidPhase.Ending;
         foreach (var playerId in Multiplayer.GetPeers())
         {
@@ -246,7 +245,7 @@ public partial class PartyConnection : Node
     }
 
     private string? ReasonToRefuse(JoinRules.Joiner joiner) =>
-        JoinRules.ReasonToRefuse(new JoinRules.Host(Version, _skipsLobby, _raid), joiner);
+        JoinRules.ReasonToRefuse(new JoinRules.Host(Version, SkipsLobby, _raid), joiner);
 
     // The Host answers each joiner. A refused joiner closes the connection.
     private void HandleAuthentication(long peerId, byte[] data)
@@ -362,6 +361,8 @@ public partial class PartyConnection : Node
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ShowRaidEnd(string reason)
     {
+        // The next Raid starts from the Lobby, also when a launch option started this one.
+        SkipsLobby = false;
         RaidEnded?.Invoke(reason);
         if (!Multiplayer.IsServer())
         {
