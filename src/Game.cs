@@ -94,6 +94,8 @@ public partial class Game : Node
         foreach (var layer in FindChildren("*", nameof(CanvasLayer), recursive: true, owned: false).Cast<CanvasLayer>())
         {
             layer.Hide();
+            // A message under way can still show one, such as the news that a Raider is Downed.
+            layer.VisibilityChanged += layer.Hide;
         }
 
         Input.MouseMode = Input.MouseModeEnum.Visible;

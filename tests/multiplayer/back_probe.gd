@@ -78,7 +78,15 @@ func play_host() -> void:
 
 	mark("slow_stands_still")
 	await marked("slow_still")
+	var own_name := own_raider().name
 	end_raid_and_start_next()
+	# The old Raid is still there, because the slow one has not answered. News about it that was under way comes now.
+	var old_raid := main.get_children().filter(func(child: Node) -> bool: return child.name == "Game")[0] as Node
+	old_raid.get_node("Raiders/%s" % own_name).IsDowned = true
+	report("late news", {"downed": old_raid.get_node("Raiders/%s" % own_name).IsDowned,
+			"shows": old_raid.find_children("*", "CanvasLayer", true, false).filter(
+					func(layer: CanvasLayer) -> bool: return layer.visible).map(
+					func(layer: CanvasLayer) -> String: return layer.name)})
 	await frames(2)
 	var waiting: Label = current().find_child("Waiting", true, false)
 	report("waiting for slow", {"says": waiting.text if waiting != null and waiting.is_visible_in_tree() else "",
