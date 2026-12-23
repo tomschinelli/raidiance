@@ -25,20 +25,8 @@ public class EnemyHealthTests
         var health = new EnemyHealth(30);
         health.Hurt(40);
 
-        health.Hurt(-5);
-        health.Hurt(0);
-
+        Assert.False(health.Hurt(5));
         Assert.True(health.IsDead);
         Assert.Equal(0, health.Current);
-    }
-
-    [Fact]
-    public void Hurting_by_nothing_or_less_changes_nothing()
-    {
-        var health = new EnemyHealth(30);
-
-        Assert.False(health.Hurt(0));
-        Assert.False(health.Hurt(-3));
-        Assert.Equal(30, health.Current);
     }
 }

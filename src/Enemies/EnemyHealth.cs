@@ -15,10 +15,10 @@ public sealed class EnemyHealth(float left)
 
     public bool IsDead => Current <= 0;
 
-    /// <returns>Whether it took any harm.</returns>
+    /// <returns>Whether it was still alive to be hurt.</returns>
     public bool Hurt(float amount)
     {
-        if (amount <= 0 || IsDead)
+        if (IsDead)
         {
             return false;
         }

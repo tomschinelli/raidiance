@@ -45,7 +45,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
     public abstract void Sense(NoiseMade noise);
 
     /// <summary>Called on the host only, once every physics tick.</summary>
-    protected abstract Intent Decide(LevelOverseer levelOverseer, IReadOnlyCollection<Raider> raiders, float seconds);
+    protected abstract Intent Decide(IReadOnlyCollection<Raider> raiders, float seconds);
 
     public override void _Ready()
     {
@@ -62,7 +62,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
             return;
         }
 
-        var intent = Decide(levelOverseer, Groups.Raiders.Members(GetTree()), (float)delta);
+        var intent = Decide(Groups.Raiders.Members(GetTree()), (float)delta);
         Aim = intent.Aim;
         Velocity = intent.Velocity + PushFromOthers(levelOverseer, intent.Velocity, (float)delta);
         this.SlideUnlessStill();

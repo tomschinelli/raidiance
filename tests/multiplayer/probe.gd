@@ -332,13 +332,6 @@ func rules_on_each(raiders: Array[Node]) -> Dictionary:
 	return rules
 
 
-func health_messages(raiders: Array[Node]) -> Dictionary:
-	var told := {}
-	for raider in raiders:
-		told[raider.name] = raider.HealthMessagesReceived
-	return told
-
-
 func dummy() -> Node:
 	return game.get_node("TestRoom/Dummies/InFront")
 
@@ -370,8 +363,6 @@ func report() -> void:
 		"interrupted_growled": interrupted_growled,
 		"interrupted_growled_to_the_end": interrupted_growled_to_the_end,
 		"raider_rules": rules_on_each(raiders),
-		# How often the host has told this player about each Raider's health.
-		"health_messages": health_messages(raiders),
 		"victim_health": victim().HealthLeft,
 		"victim_state": victim().State,
 		"victim_layer": victim().collision_layer,

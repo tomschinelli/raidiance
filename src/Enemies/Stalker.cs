@@ -172,7 +172,7 @@ public partial class Stalker : Enemy, IHurtable
         Figure.Hide();
     }
 
-    protected override Intent Decide(LevelOverseer levelOverseer, IReadOnlyCollection<Raider> raiders, float seconds)
+    protected override Intent Decide(IReadOnlyCollection<Raider> raiders, float seconds)
     {
         var wasWindingUp = Mind.IsWindingUp;
         var intent = Mind.Decide(this, raiders, seconds);

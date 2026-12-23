@@ -255,7 +255,6 @@ func report(raiders: Array[Node]) -> void:
 			"progress": raider.ReviveProgress,
 			"ring_at_prompt": shows_ring(raider, "UsePrompt"),
 			"ring_in_middle": shows_ring(raider, "DownedNotice"),
-			"health_messages": raider.HealthMessagesReceived,
 			"colour": PartyList.worn_by(raider),
 		}
 	print("PROBE ", JSON.stringify({

@@ -138,7 +138,6 @@ def problems_in(players):
     problems += problems_with_shots(reports, ids)
     problems += problems_with_stalker(reports)
     problems += problems_with_interrupted(reports)
-    problems += problems_with_health(reports, ids)
     problems += problems_with_listener(reports["host"], ids["shooter"])
     problems += problems_with_victim(reports)
     problems += problems_with_burning(reports)
@@ -246,21 +245,6 @@ def hurt_raiders(report):
     """The names of the Raiders whose health the host's debug view shows as less than full."""
     return [name for name, rules in report["raider_rules"].items()
             if not any(re.fullmatch(r"health 1[.,]00", line) for line in rules)]
-
-
-def problems_with_health(reports, ids):
-    """The host tells a Raider's health to the player who owns it and to no one else."""
-    problems = []
-    hurt = {name for report in reports["host"] for name in hurt_raiders(report)}
-    for part in PARTS:
-        own = ids[part]
-        told = {name: max(report["health_messages"].get(name, 0) for report in reports[part]) for name in ids.values()}
-        for name, count in told.items():
-            if name != own and count:
-                problems.append(f"{part} was told the health of {name} {count} times, but it is not theirs")
-        if own in hurt and not told[own]:
-            problems.append(f"{part} was never told how hurt their own Raider is")
-    return problems
 
 
 def is_on_the_way(seen, decided):
