@@ -80,6 +80,8 @@ def problems_in(players):
     expect(not seen["fighter"]["menu"]["has_back"], "someone other than the host can end the Raid")
 
     host = seen["host"]
+    expect(host["late news"]["downed"] and not host["late news"]["shows"],
+           f"news about the old Raid shows over the Lobby: {host['late news']}")
     waiting = host["waiting for slow"]
     expect(waiting["says"] == "Waiting for a player, then the Raid starts" and not waiting["may_start"],
            f"the Lobby did not show the host that it waits for the slow player: {waiting}")
