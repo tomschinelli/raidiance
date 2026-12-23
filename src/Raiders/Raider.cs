@@ -20,6 +20,7 @@ namespace Raidiance.Raiders;
 /// <para>A Downed Raider is a Usable: another Raider revives them. <see cref="Reviving"/> counts how long that Raider
 /// holds E. The Host tells the progress to all players, but only the two Raiders see a <see cref="ReviveRing"/>.</para>
 /// <para><see cref="RaidEnding"/> notices when all Raiders are Downed. After that, no Strike hurts a Raider.</para>
+/// <para><see cref="PartyList"/> shows each player the other Raiders of the Party.</para>
 /// <para>Some parts are only for the player at this computer, such as <see cref="Crosshair"/>, <see cref="HealthHud"/>,
 /// <see cref="DownedNotice"/>, <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
 /// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move or shoot, and does not start to
@@ -146,7 +147,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// <summary>Which of the <see cref="RaiderColours"/> it wears.</summary>
     public int ColourNumber { get; private set; }
 
-    private long PlayerId { get; set; }
+    /// <summary>The player whose Raider it is.</summary>
+    public long PlayerId { get; private set; }
 
     private bool IsOwn => PlayerId == Multiplayer.GetUniqueId();
 

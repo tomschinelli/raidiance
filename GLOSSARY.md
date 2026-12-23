@@ -12,6 +12,10 @@ _Avoid_: Hero, player (when meaning the character), avatar
 The group of Raiders playing a Raid together. A single Raider playing alone is still a Party. There is no hard cap on its size, but the game is designed for up to five Raiders. Raiders can leave it at any time but join it only between Raids, and how hard a Raid is depends on its size when the Raid starts.
 _Avoid_: Group, team, squad
 
+**Party List**:
+What each player reads in a top corner during a Raid: the name of each other Raider of the Party, in that Raider's colour, and who of them is Downed. It tells no Health and nothing of where they are, and there is none for a Raider who is alone.
+_Avoid_: Roster, team list, scoreboard
+
 **Downed**:
 The state of a Raider whose health has run out; they cannot act until another Raider revives them. Until then nothing can hurt them, Enemies ignore them, and they block neither movement nor Shots. The Party is wiped out when every Raider is Downed, so a lone Raider who is Downed ends the Raid.
 _Avoid_: Dead, knocked out, incapacitated

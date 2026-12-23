@@ -21,7 +21,7 @@ namespace Raidiance;
 /// join. A moment later, this class tells <see cref="Main"/> that the Party can go back to the
 /// <see cref="Lobby"/>.</para>
 /// <para>The Boss does not exist yet. In debug builds, the Host pushes F4 to defeat it.</para>
-/// <para><see cref="RaidMenu"/> lies over the Raid on each computer.</para>
+/// <para><see cref="RaidMenu"/> lies over the Raid on each computer, and each computer has a <see cref="PartyList"/>.</para>
 /// <para>When the Raid ends and the Party goes back to the <see cref="Lobby"/>, <see cref="Main"/> puts the Raid aside
 /// first and removes it a moment later.</para>
 /// <para>Each node in the Level can find this node with <see cref="Game.Of"/>.</para>
@@ -61,6 +61,8 @@ public partial class Game : Node
     /// <summary>How the Raid ended according to the host, who tells everyone, or nothing while it goes on.</summary>
     public RaidResult? Result { get; private set; }
 
+    private Func<long, string> _nameOf = null!;
+
     private readonly RaidResultNotice _resultNotice = new() { Name = nameof(RaidResultNotice) };
 
     /// <summary>Only the host has it.</summary>
@@ -90,7 +92,12 @@ public partial class Game : Node
     }
 
     /// <summary>To be called before it enters the tree, so that the whole Level can rely on it from the start.</summary>
-    public void Prepare(int partySize) => PartySize = partySize;
+    /// <param name="nameOf">The name of a player, which can arrive later than their Raider.</param>
+    public void Prepare(int partySize, Func<long, string> nameOf)
+    {
+        PartySize = partySize;
+        _nameOf = nameOf;
+    }
 
     /// <summary>
     /// The Raid is over. Nothing in it happens, shows or sounds any more, but it is still there for messages about it
@@ -120,6 +127,7 @@ public partial class Game : Node
         _menu.LeaveChosen += () => LeaveChosen?.Invoke();
         _menu.BackToLobbyChosen += () => BackToLobbyChosen?.Invoke();
         AddChild(_resultNotice);
+        AddChild(new PartyList(_nameOf) { Name = nameof(PartyList) });
         if (Multiplayer.IsServer())
         {
             RunRules();

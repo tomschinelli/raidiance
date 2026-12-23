@@ -24,6 +24,8 @@ func lay_even_floor() -> void:
 	for dummy in room.get_node("Dummies").get_children():
 		dummy.hide()
 		dummy.get_node("Writing").hide()
+	# Nor the words of the Party List, which lie over its top left.
+	game.get_node("PartyList").hide()
 
 
 # Everywhere on the floor that no wall or Light Source is drawn over.

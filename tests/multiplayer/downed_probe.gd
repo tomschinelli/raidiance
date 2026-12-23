@@ -1,6 +1,8 @@
 extends Node
 # Plays one part in downed.py: runs the real game, plays its moment, and reports what this player sees.
 
+const PartyList := preload("res://tests/multiplayer/party_list.gd")
+
 const REPORT_EVERY := 0.1
 const GIVE_UP_AFTER := 40.0
 # On a line, so that the host's Shots fly over the carrier to the dummy. The same as in downed.py.
@@ -110,7 +112,7 @@ func _process(delta: float) -> void:
 
 	var latecomer_saw_it: bool = part == "downed_latecomer" and raiders.any(func(raider: Node) -> bool: return raider.IsDowned)
 	if latecomer_saw_it:
-		report(raiders)
+		report.call_deferred(raiders)
 	if latecomer_saw_it \
 			or (part == "downed_host" and with_result > HOST_STAYS and saw_latecomer) \
 			or running > GIVE_UP_AFTER:
@@ -265,6 +267,7 @@ func report(raiders: Array[Node]) -> void:
 			"ring_at_prompt": shows_ring(raider, "UsePrompt"),
 			"ring_in_middle": shows_ring(raider, "DownedNotice"),
 			"health_messages": raider.HealthMessagesReceived,
+			"colour": PartyList.worn_by(raider),
 		}
 	print("PROBE ", JSON.stringify({
 		"me": str(multiplayer.get_unique_id()),
@@ -276,4 +279,5 @@ func report(raiders: Array[Node]) -> void:
 		"portable_shines": portable().enabled and portable().is_in_group("light_sources"),
 		"shots": shots,
 		"result": result(),
+		"party_list": PartyList.read(game),
 	}))

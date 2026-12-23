@@ -1,7 +1,8 @@
 extends "res://tests/multiplayer/menu_player.gd"
 # Plays one part in ending.py.
 
-const NAMES := {"host": "Anna", "guest": "Ben", "slow": "Cleo", "newcomer": "Dora"}
+const PartyList := preload("res://tests/multiplayer/party_list.gd")
+const NAMES := {"host": "Anna", "guest": "Ben", "slow": "Cleo", "newcomer": "Ben"}
 const STRIKES_TO_BE_DOWNED := 3
 const STANDSTILL := 1500
 # Longer than the result shows, so that the end of the last Raid would show in the next.
@@ -108,6 +109,7 @@ func play_host() -> void:
 	keep_stalkers_still()
 	report_level("start of raid 2", current())
 	report("fresh 2", state())
+	await report_party_list()
 	for other in ["guest", "newcomer"]:
 		await marked(other + "_in_second")
 	await marked("slow_still")
@@ -169,6 +171,7 @@ func play_from_the_lobby() -> void:
 	mark(part + "_in_lobby")
 	await until(func() -> bool: return raiders() == 4)
 	report("fresh 2", state())
+	await report_party_list()
 	# Not the Raid itself, which is gone when it is asked for.
 	var second := current().get_instance_id()
 	mark(part + "_in_second")
@@ -202,6 +205,12 @@ func result() -> String:
 		return ""
 	var notice: CanvasLayer = current().get_node("RaidResultNotice")
 	return notice.get_node("Words").text if notice.visible else ""
+
+
+# Who this player is, and what they read about the others.
+func report_party_list() -> void:
+	await until(func() -> bool: return PartyList.read(current()).size() == 3)
+	report("party list", {"own": [NAMES[part], PartyList.worn_by(own_raider())], "rows": PartyList.read(current())})
 
 
 # What a Raid must not take over from the last one.

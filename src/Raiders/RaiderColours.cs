@@ -9,7 +9,7 @@ namespace Raidiance.Raiders;
 /// </summary>
 /// <remarks>
 /// If there are more Raiders than colors, some Raiders have the same color. <see cref="RaiderSpawner"/> selects the
-/// color, and <see cref="TintedSprite"/> shows it.
+/// color. <see cref="TintedSprite"/> shows it on the Raider, and <see cref="PartyList"/> shows it on the name.
 /// </remarks>
 public static class RaiderColours
 {

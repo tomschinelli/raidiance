@@ -1,8 +1,9 @@
 """Raids end with a result, and everyone goes back to the Lobby. First a Raid started with launch options: the Party is
 wiped out, and two others with a launch option come too late, one of them already allowed to join. Then from the menu:
 the Party wins with one Raider Downed, nobody can be hurt or join while the result shows, and someone new joins in the
-Lobby. In the second Raid, a win and a wipe come in the same tick while one player stands still, and the host does not
-wait but starts the third Raid at once. That one must not end by itself. A wipe ends it, a win after that changes
+Lobby, with the name of another. In the second Raid, everyone reads the others on the Party List. Then a win and a wipe
+come in the same tick while one player stands still, and the host does not wait but starts the third Raid at once. That
+one must not end by itself. A wipe ends it, a win after that changes
 nothing, and the host leaves while the result shows.
 
 Strikes and wins come from the script, so that they come at the same moment in every run.
@@ -27,7 +28,8 @@ WIPED_OUT = "Party wiped out"
 STILL_ENDING = "The last Raid is still ending, try again in a moment"
 # In joining order. They type these names into the menu.
 PARTS = {"host": "Anna", "guest": "Ben", "slow": "Cleo"}
-NEWCOMER = ("newcomer", "Dora")
+# The same name as one in the Party already.
+NEWCOMER = ("newcomer", "Ben")
 JOIN = ["--join", "127.0.0.1"]
 LAUNCHED = {"launched_host": ["--host"], "launched_guest": JOIN, "launched_straggler": JOIN, "launched_late": JOIN}
 TOO_LATE = ("launched_straggler", "launched_late")
@@ -100,6 +102,14 @@ def problems_in(players):
                    f"{part} did not start raid {number} afresh: {fresh}")
     first, second = (host[f"start of raid {number}"] for number in (1, 2))
     expect(second["raiders"][:len(PARTS)] == first["raiders"], "the Raiders did not start the second Raid like the first")
+
+    everyone = [*PARTS, NEWCOMER[0]]
+    own = {part: seen[part]["party list"]["own"] for part in everyone}
+    expect(len({colour for _, colour in own.values()}) == len(everyone), f"two Raiders wear one colour: {own}")
+    for part in everyone:
+        rows = seen[part]["party list"]["rows"]
+        others = sorted(own[other] for other in everyone if other != part)
+        expect(rows == others, f"{part} reads {rows} on the Party List, not {others}")
 
     both = host["win and wipe"]
     expect(both["result"] == WON and both["standing"] == 0, f"a win and a wipe in one tick were not a win: {both}")

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Reflection;
 using Godot;
 
@@ -83,6 +84,9 @@ public partial class PartyConnection : Node
 
     /// <summary>In the order in which they joined, or nothing until the Host has sent them.</summary>
     public IReadOnlyList<string> Names { get; private set; } = [];
+
+    // The same names, each with its player. It keeps the name of who has left, whose Raider can be there a moment longer.
+    private readonly Dictionary<long, string> _namesByPlayer = [];
 
     /// <summary>For the Host: the Raid starts as soon as everyone is ready, but someone is late.</summary>
     public bool IsStartWaiting => _raid is RaidPhase.Starting or RaidPhase.EndingBeforeNext;
@@ -183,7 +187,14 @@ public partial class PartyConnection : Node
         Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
         _names.Clear();
         Names = [];
+        _namesByPlayer.Clear();
     }
+
+    /// <summary>
+    /// The name of this player, or <see cref="PartyNames.Nameless"/> until the Host has sent it. With a launch option,
+    /// the Raider of a player can be there before their name.
+    /// </summary>
+    public string NameOf(long playerId) => _namesByPlayer.GetValueOrDefault(playerId, PartyNames.Nameless);
 
     /// <summary>
     /// For the Host in the Lobby. No one can join the Party from then on. The Raid starts at once, or a moment later if
@@ -343,7 +354,13 @@ public partial class PartyConnection : Node
         }
     }
 
-    private void SendNames() => Rpc(MethodName.ShowNames, _names.InJoiningOrder);
+    private void SendNames()
+    {
+        var players = _names.InJoiningOrder;
+        long[] playerIds = [.. players.Select(player => player.PlayerId)];
+        string[] names = [.. players.Select(player => player.Name)];
+        Rpc(MethodName.ShowNames, playerIds, names);
+    }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Introduce(string name)
@@ -360,9 +377,14 @@ public partial class PartyConnection : Node
     private void Refuse(string reason) => Lose(reason);
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ShowNames(string[] names)
+    private void ShowNames(long[] playerIds, string[] names)
     {
         Names = names;
+        for (var index = 0; index < playerIds.Length; index++)
+        {
+            _namesByPlayer[playerIds[index]] = names[index];
+        }
+
         NamesChanged?.Invoke();
     }
 
