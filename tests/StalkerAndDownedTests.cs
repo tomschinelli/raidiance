@@ -18,8 +18,8 @@ public class StalkerAndDownedTests
     [Fact]
     public void It_turns_to_another_Raider_once_its_chosen_one_is_Downed()
     {
-        var chosen = LitRaiderAt(tilesAway: 5);
-        var other = LitRaiderAt(tilesAway: 8);
+        var chosen = _surroundings.AddLitRaider(x: 5);
+        var other = _surroundings.AddLitRaider(x: 8);
         Decide(chosen, other);
         Assert.Same(chosen, _mind.Noticed);
 
@@ -32,7 +32,7 @@ public class StalkerAndDownedTests
     [Fact]
     public void It_does_not_notice_a_Downed_Raider()
     {
-        var downed = LitRaiderAt(tilesAway: 5);
+        var downed = _surroundings.AddLitRaider(x: 5);
         downed.IsDowned = true;
 
         Decide(downed);
@@ -43,7 +43,7 @@ public class StalkerAndDownedTests
     [Fact]
     public void With_no_one_else_around_it_does_not_Search_for_a_Raider_who_is_Downed()
     {
-        var chosen = LitRaiderAt(tilesAway: 5);
+        var chosen = _surroundings.AddLitRaider(x: 5);
         Decide(chosen);
 
         chosen.IsDowned = true;
@@ -57,7 +57,7 @@ public class StalkerAndDownedTests
     public void It_does_not_go_for_an_attacker_in_Darkness_who_is_Downed_by_now()
     {
         var attacker = new TestCharacter { Centre = Along(-8) };
-        var other = LitRaiderAt(tilesAway: 8);
+        var other = _surroundings.AddLitRaider(x: 8);
         _mind.Stagger(attacker);
 
         attacker.IsDowned = true;
@@ -70,7 +70,7 @@ public class StalkerAndDownedTests
     public void Its_lunge_passes_over_a_Downed_Raider_and_strikes_whoever_is_behind_them()
     {
         var standing = new TestCharacter { Centre = Along(2) };
-        var stalker = new TestCharacter { FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees, IsLightAverse = true };
+        var stalker = TestCharacter.Stalker();
         while (!_mind.IsWindingUp)
         {
             stalker = _mind.Walk(stalker, Tick, [standing])[^1];
@@ -88,13 +88,7 @@ public class StalkerAndDownedTests
     }
 
     private void Decide(params ICharacter[] raiders) => _mind.Decide(
-        new TestCharacter { FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees, IsLightAverse = true }, raiders, Tick);
-
-    private TestCharacter LitRaiderAt(float tilesAway)
-    {
-        _surroundings.Add(new TestLight { Centre = Along(tilesAway), ReachInTiles = 1 });
-        return new TestCharacter { Centre = Along(tilesAway) };
-    }
+        TestCharacter.Stalker(), raiders, Tick);
 
     private static Vector2 Along(float tilesAway) => new(Tiles.ToPixels(tilesAway), 0);
 }

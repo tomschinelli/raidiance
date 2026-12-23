@@ -1,5 +1,4 @@
 using Godot;
-using Raidiance.Raiders;
 using Raidiance.Shared;
 
 namespace Raidiance.Tests;

@@ -76,7 +76,7 @@ public class StalkerStrikeTests
     [Fact]
     public void Only_the_first_Raider_in_its_way_is_struck()
     {
-        var raider = LitRaiderAt(10, reach: 4);
+        var raider = _surroundings.AddLitRaider(10, reach: 4);
         var stalker = UntilItWindsUp(StalkerAt(0), raider);
         var between = new TestCharacter { Centre = stalker.Centre.Lerp(raider.Centre, 0.5f) };
 
@@ -89,7 +89,7 @@ public class StalkerStrikeTests
     [Fact]
     public void A_wall_stops_the_lunge_short_of_the_Raider()
     {
-        var raider = LitRaiderAt(10, reach: 4);
+        var raider = _surroundings.AddLitRaider(10, reach: 4);
         var stalker = UntilItWindsUp(StalkerAt(0), raider);
         var toWall = Tiles.ToPixels(2);
 
@@ -110,7 +110,7 @@ public class StalkerStrikeTests
     [Fact]
     public void It_does_not_Strike_while_a_wall_is_in_the_way()
     {
-        var raider = LitRaiderAt(5);
+        var raider = _surroundings.AddLitRaider(5);
         _surroundings.AddLowBox(x: 3.5f, y: -1.5f, width: 0.5f, height: 3);
         _surroundings.AddLowBox(x: 6, y: -1.5f, width: 0.5f, height: 3);
         _surroundings.AddLowBox(x: 3.5f, y: -1.5f, width: 3, height: 0.5f);
@@ -198,7 +198,7 @@ public class StalkerStrikeTests
     [Fact]
     public void A_Shot_stops_a_lunge_too()
     {
-        var raider = LitRaiderAt(5);
+        var raider = _surroundings.AddLitRaider(5);
         var lunging = UntilItLunges(raider);
 
         _mind.Stagger(raider);
@@ -211,7 +211,7 @@ public class StalkerStrikeTests
     [Fact]
     public void Steady_Light_stops_the_wind_up_without_a_lunge()
     {
-        var raider = LitRaiderAt(5);
+        var raider = _surroundings.AddLitRaider(5);
         var stalker = Until(() => _mind.IsWindingUp, StalkerAt(0), out _, raider);
         _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = 6, HurtRadiusInTiles = 6, HurtPerSecondAtCentre = 1 });
 
@@ -223,7 +223,7 @@ public class StalkerStrikeTests
     [Fact]
     public void Steady_Light_does_not_stop_a_lunge_under_way_but_makes_it_retreat_afterwards()
     {
-        var raider = LitRaiderAt(5);
+        var raider = _surroundings.AddLitRaider(5);
         var lunging = UntilItLunges(raider);
         _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = 6, HurtRadiusInTiles = 6, HurtPerSecondAtCentre = 1 });
 
@@ -318,7 +318,7 @@ public class StalkerStrikeTests
     private float WaitFor(bool isLit, bool isWatching)
     {
         // Within reach of a lunge already, so that it need not come closer first.
-        var raider = isLit ? LitRaiderAt(2) : RaiderAt(2);
+        var raider = isLit ? _surroundings.AddLitRaider(2) : RaiderAt(2);
         var stalker = StalkerAt(0.2f);
         var seconds = 0f;
         for (; !_mind.IsWindingUp && seconds < 10; seconds += Tick)
@@ -383,21 +383,9 @@ public class StalkerStrikeTests
         public bool IsStriking => IsWindingUp || IsLunging;
     }
 
-    private static TestCharacter StalkerAt(float x) => new()
-    {
-        Centre = At(x, 0),
-        FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees,
-        IsLightAverse = true,
-    };
+    private static TestCharacter StalkerAt(float x) => TestCharacter.Stalker() with { Centre = At(x, 0) };
 
     private static TestCharacter RaiderAt(float x) => new() { Centre = At(x, 0) };
-
-    private TestCharacter LitRaiderAt(float x, float reach = 1)
-    {
-        var raider = RaiderAt(x);
-        _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = reach });
-        return raider;
-    }
 
     private static Vector2 At(float x, float y) => new(Tiles.ToPixels(x), Tiles.ToPixels(y));
 }

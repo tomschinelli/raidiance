@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Enemies;
 using Raidiance.Shared;
 using Raidiance.Sight;
 
@@ -13,6 +14,13 @@ internal sealed record TestCharacter : ICharacter
 
     /// <summary>Can change, because an Enemy knows a Raider who is Downed as the one they were before.</summary>
     public bool IsDowned { get; set; }
+
+    /// <summary>At the middle of the Level, facing right.</summary>
+    public static TestCharacter Stalker() => new()
+    {
+        FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees,
+        IsLightAverse = true,
+    };
 }
 
 internal sealed record TestLight : ILightSource
@@ -41,6 +49,14 @@ internal sealed class TestSurroundings : ISurroundings
     public void Add(ILightSource light) => _lightSources.Add(light);
 
     public void Remove(ILightSource light) => _lightSources.Remove(light);
+
+    /// <summary>Someone who stands in a Light that hurts no one, measured in tiles.</summary>
+    public TestCharacter AddLitRaider(float x, float y = 0, float reach = 1)
+    {
+        var raider = new TestCharacter { Centre = new Vector2(x, y) * Tiles.PixelsPerTile };
+        Add(new TestLight { Centre = raider.Centre, ReachInTiles = reach });
+        return raider;
+    }
 
     public void AddWallAt(float x) => Place(Across(x), castsShadow: true, blocksLineOfSight: true);
 
