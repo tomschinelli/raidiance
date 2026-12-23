@@ -7,7 +7,7 @@ namespace Raidiance.Raiders;
 /// art stays sharp.
 /// </summary>
 /// <remarks>
-/// <see cref="Raider"/> applies the zoom to its camera.
+/// <see cref="OwnPlayer"/> applies the zoom to its camera.
 /// </remarks>
 public static class CameraZoom
 {

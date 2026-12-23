@@ -23,7 +23,7 @@ func play() -> void:
 	var view := game.get_node("LevelOverseerView")
 	for raider in raiders():
 		raider.get_node("Figure").hide()
-	raider_of("host").get_node("Crosshair").hide()
+	raider_of("host").get_node("OwnPlayer/Crosshair").hide()
 	lay_even_floor()
 
 	var pose: Dictionary = poses[0]

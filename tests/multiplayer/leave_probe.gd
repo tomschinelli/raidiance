@@ -151,4 +151,4 @@ func own_position() -> Vector2:
 
 
 func crosshair_shows() -> bool:
-	return own_raider().get_node("Crosshair").visible
+	return own_raider().get_node("OwnPlayer/Crosshair").visible

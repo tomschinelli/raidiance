@@ -8,7 +8,7 @@ namespace Raidiance.Raiders;
 /// other player sees it.
 /// </summary>
 /// <remarks>
-/// <see cref="Raider"/> adds it only for the player at this computer. <see cref="LineOfSight"/> removes most
+/// <see cref="OwnPlayer"/> adds it only for the player at this computer. <see cref="LineOfSight"/> removes most
 /// of the color from the picture at the same time. <see cref="ReviveRing"/> draws the ring, and
 /// <see cref="CentredLabel"/> makes the word.
 /// </remarks>

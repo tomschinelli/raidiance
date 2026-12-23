@@ -8,7 +8,7 @@ namespace Raidiance.Raiders;
 /// it in Darkness. While the player revives a Downed Raider, a ring fills around the "E".
 /// </summary>
 /// <remarks>
-/// <see cref="Hands"/> selects the Usable and the word. <see cref="Raider"/> adds this prompt only for the player at this
+/// <see cref="Hands"/> selects the Usable and the word. <see cref="OwnPlayer"/> adds this prompt only for the player at this
 /// computer. <see cref="ReviveRing"/> draws the ring.
 /// </remarks>
 public partial class UsePrompt : CanvasLayer

@@ -20,7 +20,7 @@ func play() -> void:
 	var raider := raider_of("host")
 	raider.position = SUFFERING_AT
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
-	var hud: CanvasLayer = raider.get_node("HealthHud")
+	var hud: CanvasLayer = raider.get_node("OwnPlayer/HealthHud")
 	report(await added_by("full", hud))
 	raider.TakeStrike(SUFFERING_AT + STRIKE_FROM)
 	await get_tree().process_frame

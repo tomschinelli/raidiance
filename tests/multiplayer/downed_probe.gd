@@ -214,20 +214,20 @@ func portable() -> Node:
 
 # Whether this player sees a ring that fills, there on the screen.
 func shows_ring(raider: Node, hud: String) -> bool:
-	var shows: Node = raider.get_node_or_null(hud)
+	var shows: Node = raider.get_node_or_null("OwnPlayer/" + hud)
 	return shows != null and shows.visible and shows.find_child("Ring", true, false).is_visible_in_tree()
 
 
 # Whether this player reads that they are Downed, on whichever Raider it hangs.
 func reads_downed(raider: Node) -> bool:
-	var notice: CanvasLayer = raider.get_node_or_null("DownedNotice")
+	var notice: CanvasLayer = raider.get_node_or_null("OwnPlayer/DownedNotice")
 	return notice != null and notice.visible
 
 
 func report(raiders: Array[Node]) -> void:
 	var seen := {}
 	for raider in raiders:
-		var prompt: Node = raider.get_node_or_null("UsePrompt")
+		var prompt: Node = raider.get_node_or_null("OwnPlayer/UsePrompt")
 		seen[raider.name] = {
 			"at": [raider.position.x, raider.position.y],
 			"aim": raider.Aim,

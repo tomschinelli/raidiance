@@ -34,5 +34,5 @@ func play() -> void:
 
 # Leaves only walls to limit what the Raider sees, so that it does not matter where the real mouse is.
 func see_in_all_directions(raider: Node2D) -> void:
-	var surface: CanvasItem = raider.get_node("LineOfSight/Eye/Surface")
+	var surface: CanvasItem = raider.get_node("OwnPlayer/LineOfSight/Eye/Surface")
 	surface.material.set_shader_parameter("half_angle", TAU)

@@ -263,7 +263,7 @@ func interrupt_wind_up(delta: float) -> void:
 
 
 func prompt() -> String:
-	var own: Node = game.get_node_or_null("Raiders/%s/UsePrompt" % multiplayer.get_unique_id())
+	var own: Node = game.get_node_or_null("Raiders/%s/OwnPlayer/UsePrompt" % multiplayer.get_unique_id())
 	return own.Word if own else ""
 
 
