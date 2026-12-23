@@ -74,6 +74,19 @@ public class RouterStatusTests
     }
 
     [Fact]
+    public void The_guide_names_the_port_the_address_of_this_PC_and_the_firewall()
+    {
+        var text = Text(Answer(false, null), PortCheckState.NotPossible);
+
+        Assert.Contains($"Open UDP port 7000 in your router and send it to this PC ({Local})", text);
+        Assert.Contains("firewall", text);
+    }
+
+    [Fact]
+    public void The_guide_still_helps_on_a_PC_without_a_network() =>
+        Assert.Contains("Open UDP port 7000", RouterStatus.For(Answer(false, null), PortCheckState.NotPossible, 7000, null));
+
+    [Fact]
     public void No_guide_is_needed_when_the_check_shows_that_the_port_already_works() =>
         Assert.DoesNotContain(Guide, Text(Answer(false, Public), PortCheckState.Confirmed));
 
