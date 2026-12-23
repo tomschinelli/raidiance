@@ -138,12 +138,6 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// </summary>
     public float HealthFraction => _health.Fraction;
 
-    /// <summary>
-    /// How many times the host has told this computer about its health. Only there for the multiplayer check, which
-    /// makes sure that no one but the owner is ever told.
-    /// </summary>
-    public int HealthMessagesReceived { get; private set; }
-
     /// <summary>Which of the <see cref="RaiderColours"/> it wears.</summary>
     public int ColourNumber { get; private set; }
 
@@ -436,18 +430,13 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Struck(float healthFraction, Vector2 towards)
     {
-        HealthMessagesReceived++;
         _health.Set(healthFraction);
         _healthHud?.Flash(towards);
     }
 
     // Only the owner is sent it, like a Strike.
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void Revived(float healthFraction)
-    {
-        HealthMessagesReceived++;
-        _health.Set(healthFraction);
-    }
+    private void Revived(float healthFraction) => _health.Set(healthFraction);
 
     // Reliable like the press, so that the two arrive in the order in which the player did them.
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,

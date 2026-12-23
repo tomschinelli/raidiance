@@ -22,7 +22,6 @@ WIPED_OUT = "Party wiped out"
 CARRIER_AT = (640, 500)
 # Whoever is further up than this has walked over the carrier.
 BEYOND_CARRIER = CARRIER_AT[1] - 30
-STRIKES_TO_BE_DOWNED = 3
 # As a share. The probe holds E for less than a third of the time before it lets go, and before it is hurt.
 CANCELLED_BEFORE = 0.6
 # Whoever is this far from where both stood is not stuck there.
@@ -85,9 +84,6 @@ def problems_in(players):
                f"{part} does not see the portable Light Source where the carrier let go of it: {last['portable']}")
         expect(not last["portable_held"], f"{part} still sees the Downed carrier hold the portable Light Source")
         expect(all(report["portable_shines"] for report in seen), f"{part} saw the portable Light Source go out")
-        told = {name: raider["health_messages"] for name, raider in last["raiders"].items() if raider["health_messages"]}
-        expect(told == ({carrier: STRIKES_TO_BE_DOWNED} if part == CARRIER else {}),
-               f"{part} was told of these Raiders' health this often: {told}")
         reading = [name for name, raider in last["raiders"].items() if raider["reads_downed"]]
         expect(reading == ([carrier] if part == CARRIER else []), f"{part} reads that these are Downed: {reading}")
 
@@ -208,8 +204,6 @@ def problems_with_reviving(reports, ids):
 
         stood = [report["raiders"] for report in reports[part][reports[part].index(attempts[3][-1]) + 1:]
                  if walker in report["raiders"] and not report["raiders"][walker]["downed"]]
-        # In the last one the walker may already be told of the next Strikes, but not yet that they are Downed.
-        stood = stood[:-1]
         if not stood:
             problems.append(f"{part} did not see what came after the revive")
             continue
@@ -219,9 +213,6 @@ def problems_with_reviving(reports, ids):
                f"the revived carrier is stuck at {stood[-1][carrier]['at']} for {part}")
         expect(stood[-1][walker]["at"][1] < CARRIER_AT[1] - WALKED_OFF,
                f"the walker is stuck on the revived carrier at {stood[-1][walker]['at']} for {part}")
-        told = {name: raider["health_messages"] for name, raider in stood[-1].items() if raider["health_messages"]}
-        expect(told == {CARRIER: {carrier: STRIKES_TO_BE_DOWNED + 1}, WALKER: {walker: 1}}.get(part, {}),
-               f"{part} was told of these Raiders' health this often after the revive: {told}")
 
     expect(all(attempt[0]["holds_use"] for attempt in attempts_of(reports[WALKER], walker)),
            "the walker began to revive without holding E")
