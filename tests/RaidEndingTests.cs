@@ -107,6 +107,26 @@ public class RaidEndingTests
     }
 
     [Fact]
+    public void A_Raider_who_stands_again_after_a_wipe_changes_nothing()
+    {
+        var raider = Downed();
+        _ending.Tick([raider], Tick);
+
+        // A Revive that was almost done finishes.
+        raider.IsDowned = false;
+        for (var seconds = Tick; seconds < 5; seconds += Tick)
+        {
+            _ending.Tick([raider], Tick);
+            Assert.False(_ending.IsOver);
+        }
+
+        _ending.Tick([raider], Tick);
+
+        Assert.True(_ending.IsOver);
+        Assert.Equal(RaidResult.PartyWipedOut, _ending.Result);
+    }
+
+    [Fact]
     public void A_Raid_without_a_result_is_never_over()
     {
         for (var seconds = 0f; seconds < 20; seconds += Tick)
