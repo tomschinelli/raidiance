@@ -17,7 +17,7 @@ public static class JoinRules
 {
     public const string WrongVersion = "Your version does not match the host's";
     public const string RaidStarting = "A Raid is starting, try again when it is over";
-    public const string RaidEnding = "The last Raid is still ending, try again in a moment";
+    public const string RaidStillEnding = "The last Raid is still ending, try again in a moment";
     public const string RaidRunning = "A Raid is running, try again when it is over";
 
     /// <summary>What the Host knows about its own game.</summary>
@@ -74,7 +74,7 @@ public static class JoinRules
         {
             RaidPhase.None => null,
             RaidPhase.Running => joiner.SkipsLobby && host.SkipsLobby ? null : RaidRunning,
-            RaidPhase.Decided or RaidPhase.Ending => RaidEnding,
+            RaidPhase.Decided or RaidPhase.Ending => RaidStillEnding,
             _ => RaidStarting,
         };
     }

@@ -61,6 +61,9 @@ public partial class Game : Node
     /// <summary>How the Raid ended according to the host, who tells everyone, or nothing while it goes on.</summary>
     public RaidResult? Result { get; private set; }
 
+    /// <summary>Whether the Raid has a <see cref="Result"/>. From then on, nobody can be hurt and nobody can join.</summary>
+    public bool IsDecided => Result is not null;
+
     private Func<long, string> _nameOf = null!;
 
     private readonly RaidResultNotice _resultNotice = new() { Name = nameof(RaidResultNotice) };
@@ -147,7 +150,7 @@ public partial class Game : Node
             return;
         }
 
-        if (Result is null)
+        if (!IsDecided)
         {
             Rpc(MethodName.ShowResult, (int)result);
             ResultDecided?.Invoke();

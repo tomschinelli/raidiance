@@ -2,6 +2,7 @@ extends Node
 # Plays one part in downed.py: runs the real game, plays its moment, and reports what this player sees.
 
 const PartyList := preload("res://tests/multiplayer/party_list.gd")
+const Raid := preload("res://tests/multiplayer/raid.gd")
 
 const REPORT_EVERY := 0.1
 const GIVE_UP_AFTER := 40.0
@@ -76,8 +77,7 @@ func prepare(screen: Node) -> void:
 	if screen.name != "Game":
 		return
 	game = screen
-	for stalker in game.get_node("TestRoom/Stalkers").get_children():
-		stalker.free()
+	Raid.remove_stalkers(game)
 	portable().position = PORTABLE_AT
 	game.get_node("TestRoom/Dummies/InFront").position = DUMMY_AT
 
@@ -121,25 +121,19 @@ func _process(delta: float) -> void:
 
 func play_host(raiders: Array[Node]) -> void:
 	if once("strikes", STRIKES_AT):
-		strike(raiders[1], STRIKES)
+		Raid.strike(raiders[1], STRIKES)
 	if once("stand on the carrier", REVIVER_STANDS_AT):
 		raiders[2].position = raiders[1].position
 	if once("hurt the reviver", REVIVER_STRUCK_AT):
-		strike(raiders[2], 1)
+		Raid.strike(raiders[2], 1)
 	if once("down the walker", WALKER_DOWNED_AT):
 		raiders[1].position = raiders[2].position + Vector2(40, 0)
-		strike(raiders[2], STRIKES)
+		Raid.strike(raiders[2], STRIKES)
 	# Not before the walker is gone.
 	if raiders.size() < PARTY_SIZE and once("down the host", HOST_DOWNED_AT):
-		strike(own_of(raiders), STRIKES)
-	if result() != "":
+		Raid.strike(own_of(raiders), STRIKES)
+	if Raid.result(game) != "":
 		with_result += get_process_delta_time()
-
-
-# What this player reads about how the Raid ended.
-func result() -> String:
-	var notice: CanvasLayer = game.get_node("RaidResultNotice")
-	return notice.get_node("Words").text if notice.visible else ""
 
 
 func once(what: String, at: float) -> bool:
@@ -147,11 +141,6 @@ func once(what: String, at: float) -> bool:
 		return false
 	done[what] = true
 	return true
-
-
-func strike(raider: Node, times: int) -> void:
-	for count in times:
-		raider.TakeStrike(raider.position + Vector2.LEFT)
 
 
 func play_walker(raiders: Array[Node]) -> void:
@@ -278,6 +267,6 @@ func report(raiders: Array[Node]) -> void:
 		"portable_held": portable().is_processing(),
 		"portable_shines": portable().enabled and portable().is_in_group("light_sources"),
 		"shots": shots,
-		"result": result(),
+		"result": Raid.result(game),
 		"party_list": PartyList.read(game),
 	}))

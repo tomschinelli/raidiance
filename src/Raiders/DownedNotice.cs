@@ -9,7 +9,8 @@ namespace Raidiance.Raiders;
 /// </summary>
 /// <remarks>
 /// <see cref="Raider"/> adds it only for the player at this computer. <see cref="LineOfSight"/> removes most
-/// of the color from the picture at the same time. <see cref="ReviveRing"/> draws the ring.
+/// of the color from the picture at the same time. <see cref="ReviveRing"/> draws the ring, and
+/// <see cref="CentredLabel"/> makes the word.
 /// </remarks>
 public partial class DownedNotice : CanvasLayer
 {
@@ -39,18 +40,9 @@ public partial class DownedNotice : CanvasLayer
     public override void _Ready()
     {
         Layer = LineOfSight.LayerAboveTheCover;
-        var word = new Label
-        {
-            Name = "Word",
-            Text = "Downed",
-            HorizontalAlignment = HorizontalAlignment.Center,
-            AnchorRight = 1,
-            AnchorTop = Height,
-            AnchorBottom = Height,
-            Modulate = Writing,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        word.AddThemeFontSizeOverride("font_size", FontSize);
+        var word = CentredLabel.Make("Word", Height, FontSize);
+        word.Text = "Downed";
+        word.Modulate = Writing;
         AddChild(word);
         AddChild(_ring);
     }

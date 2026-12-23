@@ -7,7 +7,7 @@ namespace Raidiance.Raiders;
 
 /// <summary>
 /// Makes a Raider for each player in the Party, and removes it when the player disconnects. What the
-/// Raider holds stays in the Level.
+/// Raider holds stays in the Level. A player who comes after the Raid has a <see cref="RaidResult"/> gets no Raider.
 /// </summary>
 /// <remarks>
 /// It also finds a free spot near the start and a color for the new <see cref="Raider"/>. Only the Host does this.
@@ -49,7 +49,7 @@ public partial class RaiderSpawner : MultiplayerSpawner
     private void SpawnRaider(long playerId)
     {
         // The Host allowed them to join just before the Raid got its result. PartyConnection sends them away again.
-        if (Game.Of(this).Result is not null)
+        if (Game.Of(this).IsDecided)
         {
             return;
         }

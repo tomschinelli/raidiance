@@ -2,16 +2,14 @@ extends "res://tests/multiplayer/menu_player.gd"
 # Plays one part in ending.py.
 
 const PartyList := preload("res://tests/multiplayer/party_list.gd")
+const Raid := preload("res://tests/multiplayer/raid.gd")
+const HeldAnswer := preload("res://tests/multiplayer/held_answer.gd")
 const NAMES := {"host": "Anna", "guest": "Ben", "slow": "Cleo", "newcomer": "Ben"}
 const STRIKES_TO_BE_DOWNED := 3
 const STANDSTILL := 1500
 # Longer than the result shows, so that the end of the last Raid would show in the next.
 const LONGER_THAN_RESULT := 6.0
 const A_MOMENT := 1.0
-
-# What the host answered the straggler, who takes it only once the Raid has a result.
-var held_answer := []
-var take_answer: Callable
 
 
 # Connects only once the others have come as far as the part needs, because a launch option joins at once.
@@ -92,12 +90,9 @@ func play_next_launched_raid() -> void:
 
 # The host allows this player to join while the Raid goes on, but the Raid has a result before they are in.
 func play_launched_straggler() -> void:
-	take_answer = multiplayer.auth_callback
-	multiplayer.auth_callback = func(from: int, answer: PackedByteArray) -> void:
-		held_answer = [from, answer]
-		mark("straggler_allowed")
+	var held := HeldAnswer.new(multiplayer, mark.bind("straggler_allowed"))
 	await marked("wiped_out")
-	take_answer.callv(held_answer)
+	held.take()
 	await refused_at_the_command_line()
 
 
@@ -231,10 +226,7 @@ func report_result(what: String, watch := func() -> void: pass) -> void:
 
 
 func result() -> String:
-	if current().name != "Game":
-		return ""
-	var notice: CanvasLayer = current().get_node("RaidResultNotice")
-	return notice.get_node("Words").text if notice.visible else ""
+	return Raid.result(current())
 
 
 # Who this player is, and what they read about the others.
@@ -263,5 +255,4 @@ func stalker() -> Node:
 
 # For the host only.
 func down(raider: Node) -> void:
-	for strike in STRIKES_TO_BE_DOWNED:
-		raider.TakeStrike(raider.position + Vector2.LEFT)
+	Raid.strike(raider, STRIKES_TO_BE_DOWNED)
