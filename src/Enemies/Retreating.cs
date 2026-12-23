@@ -9,8 +9,8 @@ namespace Raidiance.Enemies;
 /// Moves an Enemy back into the dark after Light hurt it. It stays there for a short time.
 /// </summary>
 /// <remarks>
-/// <para>After an attack, the Enemy goes away from the Raider who attacked. After a Strike, it only goes out of the Light. If
-/// there is no Darkness, it does not Retreat.</para>
+/// <para>After an attack by a Raider, the Enemy goes away from that Raider. After a Strike, it only goes out of the
+/// Light. If there is no Darkness, it does not Retreat.</para>
 /// <para><see cref="StalkerMind"/> starts the Retreat, and <see cref="LeavingLight"/> finds the dark spot.</para>
 /// </remarks>
 public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
