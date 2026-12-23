@@ -13,7 +13,7 @@ public static class Groups
 
     public static readonly Group<ICharacter> Characters = new("characters");
 
-    public static readonly Group<ICharacter> Raiders = new("raiders");
+    public static readonly Group<Raider> Raiders = new("raiders");
 
     public static readonly Group<IUsable> Usables = new("usables");
 }

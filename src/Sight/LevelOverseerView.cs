@@ -17,7 +17,6 @@ namespace Raidiance.Sight;
 public partial class LevelOverseerView : CanvasLayer
 {
     private const Key Toggle = Key.F3;
-    private const int AboveTheCover = 2;
     private const float RingRadiusInTiles = 0.55f;
     // Line of Sight itself has no end; this only shows which way it goes.
     private const float FieldOfViewRadiusInTiles = 4;
@@ -36,7 +35,7 @@ public partial class LevelOverseerView : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = AboveTheCover;
+        Layer = LineOfSight.LayerAboveTheCover;
         FollowViewportEnabled = true;
         Visible = false;
 

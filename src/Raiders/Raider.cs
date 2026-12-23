@@ -230,7 +230,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         if (Multiplayer.IsServer())
         {
             _health.Tick((float)delta);
-            Revive((float)delta);
+            TickReviving((float)delta);
             Velocity = _controls.Velocity;
             this.SlideUnlessStill();
             Aim = _controls.Aim;
@@ -276,7 +276,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     }
 
     /// <summary>For the host only.</summary>
-    private void Revive(float seconds)
+    private void TickReviving(float seconds)
     {
         var downed = _reviving.Whom as Raider;
         if (downed is not null && !IsInstanceValid(downed))
@@ -308,9 +308,9 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         float? most = null;
         if (IsDowned)
         {
-            foreach (var character in Groups.Characters.Members(GetTree()))
+            foreach (var raider in Groups.Raiders.Members(GetTree()))
             {
-                if (character is Raider raider && raider.RevivesPlayerId == PlayerId)
+                if (raider.RevivesPlayerId == PlayerId)
                 {
                     most = Mathf.Max(most ?? 0, raider.ReviveProgress);
                 }
@@ -390,7 +390,13 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         }
     }
 
-    private void ShowPose() => _upperBody.Play(IsDowned ? Lying : RevivesPlayerId != 0 ? RevivingSomeone : Hands.AreFull ? Carrying : HoldingWeapon);
+    private void ShowPose() => _upperBody.Play(this switch
+    {
+        { IsDowned: true } => Lying,
+        { RevivesPlayerId: not 0 } => RevivingSomeone,
+        { Hands.AreFull: true } => Carrying,
+        _ => HoldingWeapon,
+    });
 
     private void ShowLegs(float seconds)
     {

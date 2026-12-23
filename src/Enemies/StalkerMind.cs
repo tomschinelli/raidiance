@@ -130,7 +130,7 @@ public sealed class StalkerMind(
     /// <summary>It is done with the one it is after once they are Downed, so it does not Search for them either.</summary>
     private void ForgetWhoeverIsDowned(IReadOnlyCollection<ICharacter> raiders)
     {
-        if (raiders.Any(raider => raider.IsDowned && raider == (_unnoticedShooter ?? Noticed)))
+        if (raiders.Any(raider => raider.IsDowned && IsAfter(raider)))
         {
             Noticed = null;
             _unnoticedShooter = null;
@@ -276,10 +276,13 @@ public sealed class StalkerMind(
     private bool IsAwareOf(ICharacter self, ICharacter raider) =>
         levelOverseer.Sees(self, raider) || levelOverseer.SensesNearby(self, raider, SensingRangeInTiles);
 
+    /// <summary>Whether this is the one it goes for: a shooter it has not noticed yet comes before the one it noticed.</summary>
+    private bool IsAfter(ICharacter raider) => raider == (_unnoticedShooter ?? Noticed);
+
     // Only looks the kept one up, because whoever left the Raid is gone and cannot be asked anything.
     private ICharacter? Choose(ICharacter self, IReadOnlyCollection<ICharacter> raiders)
     {
-        var kept = raiders.FirstOrDefault(raider => raider == (_unnoticedShooter ?? Noticed));
+        var kept = raiders.FirstOrDefault(IsAfter);
         // The flash of the Shot itself shows the shooter too, but goes out before the stagger wears off.
         if (!IsStaggered && (kept is not null || _searching is not { IsLookingAround: false }))
         {

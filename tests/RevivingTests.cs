@@ -5,7 +5,7 @@ namespace Raidiance.Tests;
 public class RevivingTests
 {
     private readonly Reviving _reviving = new();
-    private readonly RaiderToRevive _downed = new();
+    private readonly TestCharacter _downed = new() { IsDowned = true };
 
     [Fact]
     public void Holding_E_for_3_seconds_revives()
