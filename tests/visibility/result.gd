@@ -31,5 +31,5 @@ func seen_by(pose: String, raider: Node2D) -> Dictionary:
 		"shows": largest_difference(picture, without_words, Rect2i(area)),
 		"text": words.text,
 		"middle": area.get_center().x / picture.get_width(),
-		"covers_downed": area.intersects(raider.get_node("DownedNotice/Word").get_global_rect()),
+		"covers_downed": area.intersects(raider.get_node("OwnPlayer/DownedNotice/Word").get_global_rect()),
 	}

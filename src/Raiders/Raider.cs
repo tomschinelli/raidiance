@@ -7,8 +7,8 @@ using Raidiance.Weapons;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// The character of a player. This class connects all parts of a Raider: movement, aim, Weapon, Health, camera and
-/// display.
+/// The character of a player. This class connects all parts of a Raider: movement, aim, Weapon, Health and
+/// figure.
 /// </summary>
 /// <remarks>
 /// <para>Each player sends their input to the Host. The Host moves the body and sends the position and the aim to all
@@ -21,10 +21,8 @@ namespace Raidiance.Raiders;
 /// holds E. The Host tells the progress to all players, but only the two Raiders see a <see cref="ReviveRing"/>.</para>
 /// <para><see cref="RaidEnding"/> notices when all Raiders are Downed. After that, no Strike hurts a Raider.</para>
 /// <para><see cref="PartyList"/> shows each player the other Raiders of the Party.</para>
-/// <para>Some parts are only for the player at this computer, such as <see cref="Crosshair"/>, <see cref="HealthHud"/>,
-/// <see cref="DownedNotice"/>, <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
-/// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move or shoot, and does not start to
-/// use anything. A Revive that already began goes on while the player holds E.</para>
+/// <para><see cref="OwnPlayer"/> has the parts that are only for the player at this computer: the input, the camera and
+/// the displays. Only the Raider of that player has it.</para>
 /// </remarks>
 public partial class Raider : CharacterBody2D, ICharacter, IUsable
 {
@@ -39,30 +37,18 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     private static readonly StringName Lying = "downed";
     private static readonly StringName RevivingSomeone = "revive";
 
-    // Kept, because a new one for every question in every tick is a lot of work for the garbage collector.
-    private static readonly StringName MoveLeft = "move_left";
-    private static readonly StringName MoveRight = "move_right";
-    private static readonly StringName MoveUp = "move_up";
-    private static readonly StringName MoveDown = "move_down";
-    private static readonly StringName FireAction = "fire";
-    private static readonly StringName UseAction = "use";
-
     [Export] private Node2D _figure = null!;
     [Export] private TintedSprite _legs = null!;
     [Export] private TintedSprite _upperBody = null!;
-    [Export] private Camera2D _camera = null!;
-    [Export] private PackedScene _lineOfSightScene = null!;
+    [Export] private PackedScene _ownPlayerScene = null!;
     [Export] private Weapon _weapon = null!;
-    [Export] private AudioListener2D _ears = null!;
 
     private RaiderControls _controls = null!;
     private Game _game = null!;
-    private LineOfSight? _lineOfSight;
-    private UsePrompt? _usePrompt;
+    // Only on the computer of its player.
+    private OwnPlayer? _ownPlayer;
     private readonly RaiderHealth _health = new();
     private readonly Reviving _reviving = new();
-    private HealthHud? _healthHud;
-    private DownedNotice? _downedNotice;
     private bool _isDowned;
     private long _revivesPlayerId;
     private uint _layersWhileStanding;
@@ -144,8 +130,6 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// <summary>The player whose Raider it is.</summary>
     public long PlayerId { get; private set; }
 
-    private bool IsOwn => PlayerId == Multiplayer.GetUniqueId();
-
     // The same for everyone, because messages find their Raider by its path.
     public static string NameFor(long playerId) => playerId.ToString();
 
@@ -195,26 +179,18 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _upperBody.GlobalRotation = Aim;
         _layersWhileStanding = CollisionLayer;
         _legs.Tint = _upperBody.Tint = RaiderColours.Get(ColourNumber);
-        _camera.Enabled = IsOwn;
         _weapon.Fired += () => _upperBody.Play(Firing);
         _upperBody.AnimationFinished += ShowPose;
         Hands.Changed += ShowPose;
 
-        if (IsOwn)
+        // Only asked here: once the connection to the host has ended, this computer takes the host's id.
+        if (PlayerId == Multiplayer.GetUniqueId())
         {
             // Players can always make out their own Raider, even in Darkness.
             _figure.Material = null;
-            _lineOfSight = _lineOfSightScene.Instantiate<LineOfSight>();
-            AddChild(_lineOfSight);
-            AddChild(new Crosshair { Name = nameof(Crosshair) });
-            _usePrompt = new UsePrompt { Name = nameof(UsePrompt) };
-            AddChild(_usePrompt);
-            _healthHud = new HealthHud(_health) { Name = nameof(HealthHud) };
-            AddChild(_healthHud);
-            _downedNotice = new DownedNotice { Name = nameof(DownedNotice) };
-            AddChild(_downedNotice);
-            // Sounds fade with distance in the Level, which the camera's zoom would change.
-            _ears.MakeCurrent();
+            _ownPlayer = _ownPlayerScene.Instantiate<OwnPlayer>();
+            _ownPlayer.Prepare(this, _health);
+            AddChild(_ownPlayer);
         }
 
         LieDownOrStand();
@@ -222,15 +198,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     public override void _PhysicsProcess(double delta)
     {
-        if (IsOwn)
-        {
-            // Behind the menu, the Raider stands and holds its fire, but still turns to the mouse.
-            var listens = !_game.IsMenuOpen;
-            var move = listens ? Input.GetVector(MoveLeft, MoveRight, MoveUp, MoveDown) : Vector2.Zero;
-            var triggerHeld = listens && Input.IsActionPressed(FireAction);
-            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Steer, move, AimAtMouse(), triggerHeld);
-        }
-
+        _ownPlayer?.SendInput();
         if (Multiplayer.IsServer())
         {
             _health.Tick((float)delta);
@@ -245,17 +213,10 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     public override void _Process(double delta)
     {
-        if (_healthHud is not null && !Multiplayer.IsServer())
-        {
-            // The host's rules, run between its messages.
-            _health.Tick((float)delta);
-        }
-
-        if (IsOwn)
+        if (_ownPlayer is not null)
         {
             _shownPosition = GlobalPosition;
-            _shownAim = AimAtMouse();
-            ApplyZoom();
+            _shownAim = _ownPlayer.AimAtMouse();
         }
         else
         {
@@ -271,13 +232,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         }
 
         ShowLegs((float)delta);
-        _lineOfSight?.LookFrom(_shownPosition, _shownAim);
         Hands.Tick((float)delta);
-        OfferUse();
-        if (_downedNotice is not null)
-        {
-            _downedNotice.ReviveProgress = ProgressOfWhoeverRevivesIt();
-        }
+        _ownPlayer?.ShowFrame((float)delta);
     }
 
     /// <summary>For the host only.</summary>
@@ -307,84 +263,6 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         RpcId(PlayerId, MethodName.Revived, _health.Fraction);
     }
 
-    /// <summary>With several of them, whoever is done first counts.</summary>
-    private float? ProgressOfWhoeverRevivesIt()
-    {
-        float? most = null;
-        if (IsDowned)
-        {
-            foreach (var raider in Groups.Raiders.Members(GetTree()))
-            {
-                if (raider.RevivesPlayerId == PlayerId)
-                {
-                    most = Mathf.Max(most ?? 0, raider.ReviveProgress);
-                }
-            }
-        }
-
-        return most;
-    }
-
-    private void OfferUse()
-    {
-        // Not IsOwn: once the connection to the host has ended, this computer takes the host's id, so the
-        // host's Raider would count as own too. Only the Raider that was own from the start has a prompt.
-        if (_usePrompt is null)
-        {
-            return;
-        }
-
-        if (IsDowned)
-        {
-            _usePrompt.PointAt(null, null);
-            SendUseKey(null, null);
-        }
-        else if (RevivesPlayerId != 0)
-        {
-            // Another Downed Raider may be nearer, but the ring belongs to this one.
-            var revived = GetParent().GetNodeOrNull<Raider>(NameFor(RevivesPlayerId));
-            _usePrompt.PointAt(revived, Usage.Revive, ReviveProgress);
-            // The host may already have cancelled this, so it has to hear of a new press.
-            SendUseKey(revived, Usage.Revive);
-        }
-        else if (_game.IsMenuOpen)
-        {
-            _usePrompt.PointAt(null, null);
-            SendUseKey(null, null);
-        }
-        else
-        {
-            var chosen = Hands.Choose(GlobalPosition, Groups.Usables.Members(GetTree()));
-            _usePrompt.PointAt(chosen, Hands.Prompt(chosen));
-            SendUseKey(chosen, Hands.WhatEDoesTo(chosen));
-        }
-    }
-
-    /// <summary>
-    /// Tells the host that the player pressed E or let go of it, in the order in which they did. Both can happen within
-    /// one frame, and then whether E is held now tells which came last.
-    /// </summary>
-    private void SendUseKey(IUsable? chosen, Usage? usage)
-    {
-        var isReleased = Input.IsActionJustReleased(UseAction);
-        var isHeld = Input.IsActionPressed(UseAction);
-        if (isReleased && isHeld)
-        {
-            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.ReleaseUse);
-        }
-
-        // The host is told which thing was chosen and what for, so that E does that and nothing else.
-        if (Input.IsActionJustPressed(UseAction) && chosen is Node thing && usage is { } wanted)
-        {
-            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.Use, thing.GetPath(), (int)wanted);
-        }
-
-        if (isReleased && !isHeld)
-        {
-            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.ReleaseUse);
-        }
-    }
-
     /// <summary>Only a standing Raider blocks movement and Shots.</summary>
     private void LieDownOrStand()
     {
@@ -393,11 +271,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _legs.Visible = !IsDowned;
         _figure.ZIndex = IsDowned ? OnTheFloor : 0;
         ShowPose();
-        _lineOfSight?.WashOut(IsDowned);
-        if (_downedNotice is not null)
-        {
-            _downedNotice.Visible = IsDowned;
-        }
+        _ownPlayer?.ShowDowned(IsDowned);
     }
 
     private void ShowPose() => _upperBody.Play(this switch
@@ -431,7 +305,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     private void Struck(float healthFraction, Vector2 towards)
     {
         _health.Set(healthFraction);
-        _healthHud?.Flash(towards);
+        _ownPlayer?.ShowStrike(towards);
     }
 
     // Only the owner is sent it, like a Strike.
@@ -462,14 +336,5 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         {
             Hands.Use(this, thing);
         }
-    }
-
-    private float AimAtMouse() => GlobalPosition.AngleToPoint(GetGlobalMousePosition());
-
-    private void ApplyZoom()
-    {
-        // The window already stretches its content by a fraction, which has to be taken out again.
-        var stretch = GetViewport().GetStretchTransform().Scale;
-        _camera.Zoom = Vector2.One * CameraZoom.For(GetWindow().Size) / stretch;
     }
 }

@@ -7,7 +7,7 @@ namespace Raidiance.Raiders;
 /// Draws the small crosshair at the mouse, where the player aims. The player also sees it in Darkness.
 /// </summary>
 /// <remarks>
-/// It does not show if a Shot hits. <see cref="Raider"/> adds it only for the player at this computer. While the
+/// It does not show if a Shot hits. <see cref="OwnPlayer"/> adds it only for the player at this computer. While the
 /// <see cref="Menus.RaidMenu"/> is open, the mouse pointer shows instead.
 /// </remarks>
 public partial class Crosshair : CanvasLayer

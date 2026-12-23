@@ -10,7 +10,7 @@
 <text x="48" y="89" text-anchor="start" fill="#1f2933" font-size="14" font-weight="600">Raider</text>
 <text x="272" y="89" text-anchor="end" fill="#52606d" font-size="13">Raider.cs</text>
 <rect x="58" y="108" width="226" height="32" rx="6" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
-<text x="70" y="129" text-anchor="start" fill="#1f2933" font-size="14" font-weight="600">Figure, Camera, …</text>
+<text x="70" y="129" text-anchor="start" fill="#1f2933" font-size="14" font-weight="600">Figure, Collision, …</text>
 <text x="272" y="129" text-anchor="end" fill="#52606d" font-size="13"></text>
 <rect x="58" y="148" width="226" height="32" rx="6" fill="#ffffff" stroke="#1d5fbf" stroke-width="1.5"/>
 <text x="70" y="169" text-anchor="start" fill="#1f2933" font-size="14" font-weight="600">Gun</text>
