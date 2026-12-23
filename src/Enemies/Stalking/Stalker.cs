@@ -221,7 +221,7 @@ public partial class Stalker : Enemy, IHurtable
     {
         if (raider != _noticed.Raider)
         {
-            _noticed = (raider, ((Node)raider).Name);
+            _noticed = (raider, ((Node)raider).Name.ToString());
         }
 
         return _noticed.Name;
