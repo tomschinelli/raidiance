@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Raidiance.Levels;
 using Raidiance.Sight;
 
 namespace Raidiance.Raiders;
@@ -47,7 +46,7 @@ public partial class PartyList : CanvasLayer
 
     public override void _Process(double delta)
     {
-        var raiders = Groups.Raiders.Members(GetTree());
+        var raiders = Raider.All.Members(GetTree());
         var count = 0;
         for (var index = 0; index < raiders.Count; index++)
         {

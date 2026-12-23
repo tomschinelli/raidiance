@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Shared;
 
 namespace Raidiance.Sight;
 
@@ -12,6 +13,9 @@ namespace Raidiance.Sight;
 /// </remarks>
 public interface ICharacter
 {
+    /// <summary>All characters in the Level.</summary>
+    public static readonly Group<ICharacter> All = new("characters");
+
     Vector2 Centre { get; }
 
     /// <summary>The direction it faces, in radians.</summary>

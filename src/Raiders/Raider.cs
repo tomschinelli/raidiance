@@ -1,6 +1,5 @@
 using Godot;
 using Raidiance.Connecting;
-using Raidiance.Levels;
 using Raidiance.Shared;
 using Raidiance.Sight;
 using Raidiance.Weapons;
@@ -27,6 +26,9 @@ namespace Raidiance.Raiders;
 /// </remarks>
 public partial class Raider : CharacterBody2D, ICharacter, IUsable
 {
+    /// <summary>All Raiders in the Level, also those who are Downed.</summary>
+    public static readonly Group<Raider> All = new("raiders");
+
     // Above the floor, but under everyone who stands and under a Light Source they put down.
     private const int OnTheFloor = -1;
 
@@ -171,9 +173,9 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     public override void _Ready()
     {
         _game = Game.Of(this);
-        Groups.Characters.Add(this);
-        Groups.Raiders.Add(this);
-        Groups.Usables.Add(this);
+        ICharacter.All.Add(this);
+        Raider.All.Add(this);
+        IUsable.All.Add(this);
         _shownPosition = GlobalPosition;
         _shownAim = Aim;
         _shownLegsDirection = Aim;
@@ -332,7 +334,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         if (Multiplayer.IsServer()
             && _controls.MayUse(Multiplayer.GetRemoteSenderId())
             && GetNodeOrNull(chosen) is IUsable thing and Node node
-            && Groups.Usables.Has(node)
+            && IUsable.All.Has(node)
             && Hands.MayUse(GlobalPosition, thing, (Usage)usage))
         {
             Hands.Use(this, thing);

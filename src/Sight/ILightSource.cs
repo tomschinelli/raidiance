@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Shared;
 
 namespace Raidiance.Sight;
 
@@ -11,6 +12,9 @@ namespace Raidiance.Sight;
 /// </remarks>
 public interface ILightSource
 {
+    /// <summary>All Light Sources in the Level that are on. The others do not count for the rules.</summary>
+    public static readonly Group<ILightSource> AllOn = new("light_sources");
+
     Vector2 Centre { get; }
 
     float ReachInTiles { get; }

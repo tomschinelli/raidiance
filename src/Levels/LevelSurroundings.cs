@@ -35,7 +35,7 @@ public sealed class LevelSurroundings : ISurroundings
         anyInLevel.AddChild(_sightRay);
     }
 
-    public IEnumerable<ILightSource> LightSources => Groups.LightSources.Members(_anyInLevel.GetTree());
+    public IEnumerable<ILightSource> LightSources => ILightSource.AllOn.Members(_anyInLevel.GetTree());
 
     public bool IsLightBlocked(Vector2 from, Vector2 to) =>
         IsAnyBetween(from, to, _lightRay);

@@ -11,7 +11,8 @@ namespace Raidiance.Shared;
 /// <remarks>
 /// <para>Godot makes a new list each time you ask for a group. Many such lists cause the garbage collector to stop the
 /// game for some frames. Thus, this class keeps the list until a member comes or goes.</para>
-/// <para>See <see cref="Levels.Groups"/> for the groups that the game has.</para>
+/// <para>The type of the members has its group, such as <see cref="Sight.ICharacter.All"/>,
+/// <see cref="Sight.ILightSource.AllOn"/>, <see cref="Raiders.Raider.All"/> and <see cref="Raiders.IUsable.All"/>.</para>
 /// </remarks>
 public sealed class Group<T>(StringName name)
     where T : class

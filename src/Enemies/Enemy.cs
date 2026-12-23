@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Raidiance.Levels;
 using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
@@ -50,7 +49,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 
     public override void _Ready()
     {
-        Groups.Characters.Add(this);
+        ICharacter.All.Add(this);
         Aim = GlobalRotation;
         _shownPosition = GlobalPosition;
         _shownAim = Aim;
@@ -63,7 +62,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
             return;
         }
 
-        var intent = Decide(Groups.Raiders.Members(GetTree()), (float)delta);
+        var intent = Decide(Raider.All.Members(GetTree()), (float)delta);
         Aim = intent.Aim;
         Velocity = intent.Velocity + PushFromOthers(levelOverseer, intent.Velocity, (float)delta);
         this.SlideUnlessStill();
@@ -88,5 +87,5 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 
     private IEnumerable<Enemy> OtherEnemies() => Characters().OfType<Enemy>().Where(enemy => enemy != this);
 
-    private IReadOnlyList<ICharacter> Characters() => Groups.Characters.Members(GetTree());
+    private IReadOnlyList<ICharacter> Characters() => ICharacter.All.Members(GetTree());
 }
