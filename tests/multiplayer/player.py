@@ -46,6 +46,22 @@ class Player:
                 if line.startswith("PROBE ") and line.endswith("}")]
 
 
+def start_from_menu(session, part, logs, is_slow, probe, gives_up_after, options=()):
+    """For a probe that extends menu_player.gd. All parts of a session share the folder with its markers."""
+    own_folder = logs / f"{session}_{part}-files"
+    own_folder.mkdir()
+    markers = logs / f"{session}-markers"
+    markers.mkdir(exist_ok=True)
+    return Player(f"{session}_{part}", logs, is_slow, probe, options, environment={
+        "PROBE_PART": part,
+        "PROBE_MARKERS": str(markers),
+        "PROBE_GIVE_UP_AFTER": str(gives_up_after),
+        # Where Godot remembers the name and address, on Windows and on Linux: not those of whoever runs this.
+        "APPDATA": str(own_folder),
+        "XDG_DATA_HOME": str(own_folder),
+    })
+
+
 def wait_until(condition, what, deadline):
     while not condition():
         if time.monotonic() > deadline:
