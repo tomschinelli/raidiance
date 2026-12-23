@@ -7,8 +7,9 @@ namespace Raidiance.Connecting;
 /// The names of all players in the Party, each with its player, in the order in which they joined.
 /// </summary>
 /// <remarks>
-/// Only the Host keeps this list. <see cref="PartyConnection"/> sends the names to the other players. A name comes
-/// from a different computer. Thus, this class makes sure that each name fits on one line.
+/// Only the Host keeps this list, in <see cref="HostedParty"/>. <see cref="PartyConnection"/> sends the names to
+/// the other players. A name comes from a different computer. Thus, this class makes sure that each name fits on one
+/// line.
 /// </remarks>
 public sealed class PartyNames
 {
@@ -36,8 +37,6 @@ public sealed class PartyNames
     }
 
     public void Remove(long playerId) => _players.RemoveAll(player => player.PlayerId == playerId);
-
-    public void Clear() => _players.Clear();
 
     private static string OnOneLine(string name)
     {
