@@ -1,4 +1,6 @@
-"""A Raider who carries the portable Light Source is Downed, and one walks and one fires over them.
+"""A Raider who carries the portable Light Source is Downed, and one walks and one fires over them. Then one stands
+right on them and revives them, after letting go once and being hurt once, both walk off, and the revived one revives
+the other, who leaves the game during it.
 
 Strikes come from the script instead of a Stalker, so that they come at the same moment in every run.
 """
@@ -9,7 +11,7 @@ import time
 from player import Player, before_host_left, wait_until
 
 PROBE = "res://tests/multiplayer/downed_probe.tscn"
-TIMEOUT_SECONDS = 45
+TIMEOUT_SECONDS = 60
 # In joining order.
 HOST, CARRIER, WALKER = PARTS = ["downed_host", "downed_carrier", "downed_walker"]
 # Joins once the carrier is Downed, and leaves as soon as it sees that.
@@ -19,6 +21,10 @@ CARRIER_AT = (640, 500)
 # Whoever is further up than this has walked over the carrier.
 BEYOND_CARRIER = CARRIER_AT[1] - 30
 STRIKES_TO_BE_DOWNED = 3
+# As a share. The probe holds E for less than a third of the time before it lets go, and before it is hurt.
+CANCELLED_BEFORE = 0.6
+# Whoever is this far from where both stood is not stuck there.
+WALKED_OFF = 28
 LOOKING_DOWN = math.pi / 2
 # Godot gives this one to every host.
 HOST_ID = "1"
@@ -57,6 +63,10 @@ def problems_in(players):
         return [*problems, f"no reports from {[part for part, seen in reports.items() if not seen]}"]
     ids = {part: seen[0]["me"] for part, seen in reports.items()}
     carrier = ids[CARRIER]
+    everything = reports
+    reports = {part: before_reviving(seen) for part, seen in everything.items()}
+    if not all(reports.values()):
+        return [*problems, "someone was revived before anyone was Downed"]
 
     for part, seen in reports.items():
         last = seen[-1]
@@ -92,4 +102,88 @@ def problems_in(players):
     fired = [spot for shot, spot in decided["shots"].items() if shot.startswith(f"{ids[HOST]}/")]
     expect(fired, "the host did not fire")
     expect(all(x > CARRIER_AT[0] + 50 for x, _ in fired), f"the Downed carrier stopped a Shot: {fired}")
+    return problems + problems_with_reviving(everything, ids)
+
+
+def before_reviving(seen):
+    return seen[:next((index for index, report in enumerate(seen) if anyone_revives(report)), len(seen))]
+
+
+def anyone_revives(report):
+    return any(raider["revives"] for raider in report["raiders"].values())
+
+
+def attempts_of(seen, reviver):
+    """Each run of reports in a row in which this Raider revives someone."""
+    attempts = [[]]
+    for report in seen:
+        if report["raiders"].get(reviver, {}).get("revives"):
+            attempts[-1].append(report)
+        elif attempts[-1]:
+            attempts.append([])
+    return [attempt for attempt in attempts if attempt]
+
+
+def problems_with_reviving(reports, ids):
+    problems = []
+
+    def expect(condition, problem):
+        if not condition:
+            problems.append(problem)
+
+    carrier, walker = ids[CARRIER], ids[WALKER]
+    for part in PARTS:
+        attempts = attempts_of(reports[part], walker)
+        if len(attempts) != 3:
+            problems.append(f"{part} saw the walker revive {len(attempts)} times instead of 3")
+            continue
+        ends = [attempt[-1]["raiders"][walker]["progress"] for attempt in attempts]
+        starts = [attempt[0]["raiders"][walker]["progress"] for attempt in attempts]
+        expect(max(ends[:2]) < CANCELLED_BEFORE, f"{part} saw a cancelled revive get as far as {ends}")
+        expect(max(starts) < 0.25, f"{part} saw a revive start with progress left: {starts}")
+        expect(ends[2] > 0.8, f"{part} saw the last revive end at {ends[2]}")
+        during = [report["raiders"] for attempt in attempts for report in attempt]
+        expect(all(raiders[walker]["pose"] == "revive" for raiders in during), f"{part} does not see the walker revive")
+        expect(all(math.dist(raiders[walker]["at"], CARRIER_AT) < 1 for raiders in during),
+               f"{part} saw the walker move while reviving")
+
+        for report in reports[part]:
+            raiders = report["raiders"]
+            at_prompt = [name for name, raider in raiders.items() if raider["ring_at_prompt"]]
+            in_middle = [name for name, raider in raiders.items() if raider["ring_in_middle"]]
+            own = raiders.get(report["me"], {})
+            revives = own.get("revives")
+            is_revived = own.get("downed") and any(raider["revives"] == report["me"] for raider in raiders.values())
+            if (at_prompt, in_middle) != ([report["me"]] if revives else [], [report["me"]] if is_revived else []):
+                problems.append(f"{part} sees a wrong ring: {at_prompt} at the prompt and {in_middle} in the middle, "
+                                f"of {raiders}")
+                break
+            if revives and own["prompt"] != "Revive":
+                problems.append(f"{part} is prompted to {own['prompt']} while reviving")
+                break
+
+        stood = [report["raiders"] for report in reports[part][reports[part].index(attempts[2][-1]) + 1:]
+                 if walker in report["raiders"] and not report["raiders"][walker]["downed"]]
+        # In the last one the walker may already be told of the next Strikes, but not yet that they are Downed.
+        stood = stood[:-1]
+        if not stood:
+            problems.append(f"{part} did not see what came after the revive")
+            continue
+        expect(not stood[-1][carrier]["downed"] and stood[-1][carrier]["layer"] != 0,
+               f"{part} does not see the revived carrier stand")
+        expect(stood[-1][carrier]["at"][0] > CARRIER_AT[0] + WALKED_OFF,
+               f"the revived carrier is stuck at {stood[-1][carrier]['at']} for {part}")
+        expect(stood[-1][walker]["at"][1] < CARRIER_AT[1] - WALKED_OFF,
+               f"the walker is stuck on the revived carrier at {stood[-1][walker]['at']} for {part}")
+        told = {name: raider["health_messages"] for name, raider in stood[-1].items() if raider["health_messages"]}
+        expect(told == {CARRIER: {carrier: STRIKES_TO_BE_DOWNED + 1}, WALKER: {walker: 1}}.get(part, {}),
+               f"{part} was told of these Raiders' health this often after the revive: {told}")
+
+    host = reports[HOST]
+    expect(not any(shot.startswith(f"{walker}/") for shot in host[-1]["shots"]), "the walker fired while reviving")
+    for part in (HOST, CARRIER):
+        last = reports[part][-1]["raiders"]
+        expect(len(attempts_of(reports[part], carrier)) == 1, f"{part} did not see the carrier revive the walker once")
+        expect(walker not in last, f"{part} still sees the walker, who left while being revived")
+        expect(not last[carrier]["revives"], f"{part} still sees the carrier revive the walker, who left")
     return problems

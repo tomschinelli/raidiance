@@ -3,7 +3,7 @@
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
 Source, two Raiders grabbing a portable one and its carrier leaving, steady Light hurting a Stalker and stopping a wind-up, one circling and Striking someone, one Sensing Shots and walking around what
 was moved into its way, and leaving. Before that, a session that goes from the menu through the Lobby into a Raid, and
-one where a Host opens a fake router and runs the Port Check. After it, one where a Raider is Downed.
+one where a Host opens a fake router and runs the Port Check. After it, one where Raiders are Downed and revived.
 Fails on any wrong outcome and on any error an instance logs.
 """
 
@@ -417,7 +417,7 @@ def passes(keeps_logs, is_slow):
     if problems:
         print(f"FAILED{pace}", *problems, f"Logs: {logs}", sep="\n- ", flush=True)
         return False
-    print(f"Passed with {lobby_count} instances from the menu, one with a fake router, {raid_count} with launch options and {downed_count} around a Downed Raider{pace}", flush=True)
+    print(f"Passed with {lobby_count} instances from the menu, one with a fake router, {raid_count} with launch options and {downed_count} around Downed Raiders{pace}", flush=True)
     if keeps_logs:
         print(f"Logs: {logs}", flush=True)
     else:

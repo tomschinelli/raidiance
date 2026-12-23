@@ -3,7 +3,7 @@ host's rules say the same there and all over the test Room, also while five Raid
 Stalker notices, when it shows and that it blocks a Raider, and then that Line of Sight lines up with the
 walls in a window that is stretched and zoomed. A Raider who is struck must see the red edge and the health bar
 without any pixel getting darker. One who is Downed must see washed-out colours and the word "Downed", and still look
-around.
+around. While one is revived, both Raiders see a ring that fills.
 
 Each part has a script here for the poses and the verdict, such as sweep.py, and one that plays it in the game, such as
 sweep.gd. What the parts share is in instances.py and part.gd, and in floor.py and floor.gd.

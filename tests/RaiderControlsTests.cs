@@ -9,9 +9,10 @@ public class RaiderControlsTests
     private const long SomeoneElse = 8;
 
     private readonly RaiderHealth _health = new();
+    private readonly Reviving _reviving = new();
     private readonly RaiderControls _controls;
 
-    public RaiderControlsTests() => _controls = new RaiderControls(Owner, _health);
+    public RaiderControlsTests() => _controls = new RaiderControls(Owner, _health, _reviving);
 
     [Fact]
     public void A_Raider_stands_still_until_steered()
@@ -116,5 +117,31 @@ public class RaiderControlsTests
         _controls.Steer(Owner, Vector2.Zero, aim: 1.5f, triggerHeld: false);
 
         Assert.Equal(1.5f, _controls.Aim);
+    }
+
+    [Fact]
+    public void A_Raider_who_revives_another_can_neither_move_nor_act_but_look_around()
+    {
+        _reviving.Begin(new RaiderToRevive());
+
+        _controls.Steer(Owner, Vector2.Right, aim: 1.5f, triggerHeld: true);
+
+        Assert.Equal(Vector2.Zero, _controls.Velocity);
+        Assert.False(_controls.TriggerHeld);
+        Assert.False(_controls.MayUse(Owner));
+        Assert.Equal(1.5f, _controls.Aim);
+
+        _reviving.Cancel();
+
+        Assert.Equal(new Vector2(240, 0), _controls.Velocity);
+        Assert.True(_controls.TriggerHeld);
+        Assert.True(_controls.MayUse(Owner));
+    }
+
+    [Fact]
+    public void Only_its_own_player_lets_go_of_E()
+    {
+        Assert.True(_controls.IsOwner(Owner));
+        Assert.False(_controls.IsOwner(SomeoneElse));
     }
 }

@@ -104,6 +104,41 @@ public class RaiderHealthTests
         Assert.Equal(0.5f, _health.Fraction, tolerance: 0.001f);
     }
 
+    [Fact]
+    public void A_revived_Raider_stands_up_with_a_third_of_their_health()
+    {
+        BeDowned();
+
+        _health.Revive();
+
+        Assert.False(_health.IsDowned);
+        Assert.Equal(1 / 3f, _health.Fraction, tolerance: 0.001f);
+    }
+
+    [Fact]
+    public void A_revived_Raider_is_Downed_again_by_the_next_Strike()
+    {
+        BeDowned();
+        _health.Revive();
+
+        _health.Strike();
+
+        Assert.True(_health.IsDowned);
+    }
+
+    [Fact]
+    public void The_health_of_a_revived_Raider_comes_back_after_8_seconds()
+    {
+        BeDowned();
+        _health.Revive();
+
+        Tick(RaiderHealth.UnhurtSeconds - 0.1f);
+        Assert.Equal(1 / 3f, _health.Fraction, tolerance: 0.001f);
+
+        Tick(1.1f);
+        Assert.Equal(1 / 3f + 0.1f, _health.Fraction, tolerance: 0.01f);
+    }
+
     private void BeDowned()
     {
         for (var strike = 0; strike < RaiderHealth.StrikesToEmpty; strike++)

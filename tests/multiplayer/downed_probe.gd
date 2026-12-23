@@ -19,7 +19,18 @@ const WALK_FROM := 3.0
 const WALK_UNTIL := 3.6
 const FIRE_FROM := 4.2
 const FIRE_UNTIL := 4.5
-const HOST_LEAVES_FROM := 6.5
+# Then the walker stands right on the carrier and revives them: lets go once, is hurt once, and then holds on.
+const REVIVER_STANDS_AT := 5.0
+const LETS_GO := Vector2(5.4, 6.0)
+const IS_HURT := Vector2(6.6, 7.9)
+const REVIVER_STRUCK_AT := 7.4
+const HOLDS_ON := Vector2(8.3, 11.8)
+# Both walk off, each their own way, as soon as the carrier stands. After that the walker is Downed, and leaves while
+# the carrier revives them.
+const APART_UNTIL := 12.2
+const WALKER_DOWNED_AT := 12.4
+const CARRIER_REVIVES_AT := 12.9
+const HOST_LEAVES_FROM := 15.0
 const PARTY_SIZE := 3
 # One more than it takes, because the last must do nothing.
 const STRIKES := 4
@@ -30,7 +41,8 @@ var running := 0.0
 var since_complete := -1.0
 var next_report := 0.0
 var saw_latecomer := false
-var struck := false
+# What the host has done so far.
+var done := {}
 var used := 0
 var watched_guns := {}
 # Where each Shot was when it went away, by the Raider who fired it and its name.
@@ -75,44 +87,83 @@ func _process(delta: float) -> void:
 		"downed_host":
 			look(Vector2.RIGHT)
 			hold("fire", since_complete > FIRE_FROM and since_complete < FIRE_UNTIL)
-			if since_complete > STRIKES_AT and not struck:
-				struck = true
-				for strike in STRIKES:
-					raiders[1].TakeStrike(CARRIER_AT + Vector2.LEFT)
+			play_host(raiders)
 		"downed_carrier":
 			play_carrier(raiders)
 		"downed_walker":
-			hold("move_up", since_complete > WALK_FROM and since_complete < WALK_UNTIL)
+			play_walker(raiders)
 
 	if running > next_report:
 		next_report = running + REPORT_EVERY
-		report(raiders)
+		# After the Raiders had their turn, so that it has what they show in this frame and not in the one before.
+		report.call_deferred(raiders)
 
 	var latecomer_saw_it: bool = part == "downed_latecomer" and raiders.any(func(raider: Node) -> bool: return raider.IsDowned)
 	if latecomer_saw_it:
 		report(raiders)
 	if latecomer_saw_it \
-			or (part == "downed_host" and since_complete > HOST_LEAVES_FROM and saw_latecomer and raiders.size() == PARTY_SIZE) \
+			or (part == "downed_host" and since_complete > HOST_LEAVES_FROM and saw_latecomer and raiders.size() < PARTY_SIZE) \
 			or running > GIVE_UP_AFTER:
 		get_tree().quit()
 
 
+func play_host(raiders: Array[Node]) -> void:
+	if once("strikes", STRIKES_AT):
+		strike(raiders[1], STRIKES)
+	if once("stand on the carrier", REVIVER_STANDS_AT):
+		raiders[2].position = raiders[1].position
+	if once("hurt the reviver", REVIVER_STRUCK_AT):
+		strike(raiders[2], 1)
+	if once("down the walker", WALKER_DOWNED_AT):
+		raiders[1].position = raiders[2].position + Vector2(40, 0)
+		strike(raiders[2], STRIKES)
+
+
+func once(what: String, at: float) -> bool:
+	if since_complete < at or done.has(what):
+		return false
+	done[what] = true
+	return true
+
+
+func strike(raider: Node, times: int) -> void:
+	for count in times:
+		raider.TakeStrike(raider.position + Vector2.LEFT)
+
+
+func play_walker(raiders: Array[Node]) -> void:
+	var own := own_of(raiders)
+	var walks_off := since_complete > HOLDS_ON.x + 0.5 and since_complete < APART_UNTIL
+	hold("move_up", is_during(Vector2(WALK_FROM, WALK_UNTIL)) or walks_off)
+	hold("use", is_during(LETS_GO) or is_during(IS_HURT) or is_during(HOLDS_ON))
+	# Well before the end, because this computer hears of the end a little late.
+	hold("fire", own != null and walks_off and own.ReviveProgress > 0.0 and own.ReviveProgress < 0.7)
+	if raiders.any(func(raider: Node) -> bool: return raider != own and raider.ReviveProgress > 0.3):
+		get_tree().quit()
+
+
+func is_during(seconds: Vector2) -> bool:
+	return since_complete > seconds.x and since_complete < seconds.y
+
+
 # Once Downed, they try all that a standing Raider can do.
 func play_carrier(raiders: Array[Node]) -> void:
-	Input.action_release("use")
+	var has_company := raiders.size() >= PARTY_SIZE
+	var revives := since_complete > CARRIER_REVIVES_AT and has_company
+	hold("use", revives)
 	if used == 0 and since_complete > CARRY_AT or used == 1 and since_complete > USE_AGAIN_AT:
 		used += 1
 		Input.action_press("use")
 	var is_downed: bool = raiders.any(func(raider: Node) -> bool: return is_own(raider) and raider.IsDowned)
-	hold("move_right", is_downed)
+	hold("move_right", is_downed or is_during(Vector2(HOLDS_ON.x, APART_UNTIL)) or since_complete > 0 and not has_company)
 	hold("fire", is_downed)
 	look(Vector2.DOWN if is_downed else Vector2.RIGHT)
 
 
 func hold(action: String, held: bool) -> void:
-	if held:
+	if held and not Input.is_action_pressed(action):
 		Input.action_press(action)
-	else:
+	elif not held:
 		Input.action_release(action)
 
 
@@ -137,12 +188,25 @@ func watch_shot(shot: Node, shooter: String) -> void:
 			shots["%s/%s" % [shooter, shot.name]] = [shot.global_position.x, shot.global_position.y])
 
 
+func own_of(raiders: Array[Node]) -> Node:
+	for raider in raiders:
+		if is_own(raider):
+			return raider
+	return null
+
+
 func is_own(raider: Node) -> bool:
 	return raider.name == str(multiplayer.get_unique_id())
 
 
 func portable() -> Node:
 	return game.get_node("TestRoom/LightSources/Portable")
+
+
+# Whether this player sees a ring that fills, there on the screen.
+func shows_ring(raider: Node, hud: String) -> bool:
+	var shows: Node = raider.get_node_or_null(hud)
+	return shows != null and shows.visible and shows.find_child("Ring", true, false).is_visible_in_tree()
 
 
 # Whether this player reads that they are Downed, on whichever Raider it hangs.
@@ -163,6 +227,10 @@ func report(raiders: Array[Node]) -> void:
 			"layer": raider.collision_layer,
 			"reads_downed": reads_downed(raider),
 			"prompt": prompt.Word if prompt else "",
+			"revives": str(raider.RevivesPlayerId) if raider.RevivesPlayerId else "",
+			"progress": raider.ReviveProgress,
+			"ring_at_prompt": shows_ring(raider, "UsePrompt"),
+			"ring_in_middle": shows_ring(raider, "DownedNotice"),
 			"health_messages": raider.HealthMessagesReceived,
 		}
 	print("PROBE ", JSON.stringify({

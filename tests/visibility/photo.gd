@@ -28,7 +28,6 @@ func play() -> void:
 		stalker.Hurt(stalker.HealthLeft * (1 - pose.health))
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	if pose.press:
-		# As an event, so that the game sees the action as just pressed on a whole frame.
 		press(pose.press, true)
 		await get_tree().create_timer(HOLD_TRIGGER).timeout
 		press(pose.press, false)
@@ -48,10 +47,3 @@ func close_up_of(picture: Image, world: Vector2) -> Image:
 	var part_of_it := picture.get_region(Rect2i(corner, CLOSE_UP))
 	part_of_it.resize(CLOSE_UP.x * 4, CLOSE_UP.y * 4, Image.INTERPOLATE_NEAREST)
 	return part_of_it
-
-
-func press(action: String, pressed: bool) -> void:
-	var event := InputEventAction.new()
-	event.action = action
-	event.pressed = pressed
-	Input.parse_input_event(event)

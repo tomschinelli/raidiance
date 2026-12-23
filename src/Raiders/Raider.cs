@@ -16,10 +16,12 @@ namespace Raidiance.Raiders;
 /// hands are full, the Raider cannot fire.</para>
 /// <para>When the Health is empty, the Raider is Downed. The Host tells this to all players. The Raider then lies on the
 /// floor, lets go of what they hold and blocks nothing. <see cref="RaiderControls"/> stops the input of the player.</para>
+/// <para>A Downed Raider is a Usable: another Raider revives them. <see cref="Reviving"/> counts how long that Raider
+/// holds E. The Host tells the progress to all players, but only the two Raiders see a <see cref="ReviveRing"/>.</para>
 /// <para>Some parts are only for the player at this computer, such as <see cref="Crosshair"/>, <see cref="HealthHud"/>,
 /// <see cref="DownedNotice"/>, <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
 /// </remarks>
-public partial class Raider : CharacterBody2D, ICharacter
+public partial class Raider : CharacterBody2D, ICharacter, IUsable
 {
     // Above the floor, but under everyone who stands and under a Light Source they put down.
     private const int OnTheFloor = -1;
@@ -30,6 +32,7 @@ public partial class Raider : CharacterBody2D, ICharacter
     private static readonly StringName Firing = "fire";
     private static readonly StringName Carrying = "carry";
     private static readonly StringName Lying = "downed";
+    private static readonly StringName RevivingSomeone = "revive";
 
     // Kept, because a new one for every question in every tick is a lot of work for the garbage collector.
     private static readonly StringName MoveLeft = "move_left";
@@ -51,9 +54,11 @@ public partial class Raider : CharacterBody2D, ICharacter
     private LineOfSight? _lineOfSight;
     private UsePrompt? _usePrompt;
     private readonly RaiderHealth _health = new();
+    private readonly Reviving _reviving = new();
     private HealthHud? _healthHud;
     private DownedNotice? _downedNotice;
     private bool _isDowned;
+    private long _revivesPlayerId;
     private uint _layersWhileStanding;
     private Vector2 _shownPosition;
     private float _shownAim;
@@ -83,6 +88,30 @@ public partial class Raider : CharacterBody2D, ICharacter
             }
         }
     }
+
+    /// <summary>
+    /// The player whose Raider it revives according to the host, or 0. The host tells everyone, because all can see it
+    /// at work.
+    /// </summary>
+    [Export]
+    public long RevivesPlayerId
+    {
+        get => _revivesPlayerId;
+        private set
+        {
+            var hasChanged = value != _revivesPlayerId;
+            _revivesPlayerId = value;
+            if (hasChanged && IsNodeReady())
+            {
+                ShowPose();
+            }
+        }
+    }
+
+    /// <summary>How far it is with that according to the host, from 0 to 1.</summary>
+    [Export] public float ReviveProgress { get; private set; }
+
+    public Usage? Offers => IsDowned ? Usage.Revive : null;
 
     /// <summary>What it holds, which everyone knows.</summary>
     public Hands Hands { get; } = new();
@@ -125,7 +154,7 @@ public partial class Raider : CharacterBody2D, ICharacter
         Name = NameFor(playerId);
         Position = position;
         ColourNumber = colourNumber;
-        _controls = new RaiderControls(playerId, _health);
+        _controls = new RaiderControls(playerId, _health, _reviving);
     }
 
     /// <summary>
@@ -139,6 +168,7 @@ public partial class Raider : CharacterBody2D, ICharacter
             return;
         }
 
+        _reviving.Cancel();
         _health.Strike();
         IsDowned = _health.IsDowned;
         if (IsDowned)
@@ -149,9 +179,13 @@ public partial class Raider : CharacterBody2D, ICharacter
         RpcId(PlayerId, MethodName.Struck, _health.Fraction, from - GlobalPosition);
     }
 
+    /// <summary>For the host only: this Raider begins to revive it.</summary>
+    public void Use(Raider raider) => raider._reviving.Begin(this);
+
     public override void _Ready()
     {
         Groups.Characters.Add(this);
+        Groups.Usables.Add(this);
         _shownPosition = GlobalPosition;
         _shownAim = Aim;
         _shownLegsDirection = Aim;
@@ -194,6 +228,7 @@ public partial class Raider : CharacterBody2D, ICharacter
         if (Multiplayer.IsServer())
         {
             _health.Tick((float)delta);
+            Revive((float)delta);
             Velocity = _controls.Velocity;
             this.SlideUnlessStill();
             Aim = _controls.Aim;
@@ -232,6 +267,55 @@ public partial class Raider : CharacterBody2D, ICharacter
         _lineOfSight?.LookFrom(_shownPosition, _shownAim);
         Hands.Tick((float)delta);
         OfferUse();
+        if (_downedNotice is not null)
+        {
+            _downedNotice.ReviveProgress = ProgressOfWhoeverRevivesIt();
+        }
+    }
+
+    /// <summary>For the host only.</summary>
+    private void Revive(float seconds)
+    {
+        var downed = _reviving.Whom as Raider;
+        if (downed is not null && !IsInstanceValid(downed))
+        {
+            // Their player left the game.
+            _reviving.Cancel();
+        }
+
+        if (_reviving.Tick(seconds))
+        {
+            downed!.StandUp();
+        }
+
+        RevivesPlayerId = (_reviving.Whom as Raider)?.PlayerId ?? 0;
+        ReviveProgress = _reviving.Progress;
+    }
+
+    /// <summary>For the host only. Everyone sees it, but only its owner is told the health.</summary>
+    private void StandUp()
+    {
+        _health.Revive();
+        IsDowned = false;
+        RpcId(PlayerId, MethodName.Revived, _health.Fraction);
+    }
+
+    /// <summary>With several of them, whoever is done first counts.</summary>
+    private float? ProgressOfWhoeverRevivesIt()
+    {
+        float? most = null;
+        if (IsDowned)
+        {
+            foreach (var character in Groups.Characters.Members(GetTree()))
+            {
+                if (character is Raider raider && raider.RevivesPlayerId == PlayerId)
+                {
+                    most = Mathf.Max(most ?? 0, raider.ReviveProgress);
+                }
+            }
+        }
+
+        return most;
     }
 
     private void OfferUse()
@@ -243,9 +327,21 @@ public partial class Raider : CharacterBody2D, ICharacter
             return;
         }
 
+        if (Input.IsActionJustReleased(UseAction))
+        {
+            RpcId(MultiplayerPeer.TargetPeerServer, MethodName.ReleaseUse);
+        }
+
         if (IsDowned)
         {
             _usePrompt.PointAt(null, null);
+            return;
+        }
+
+        if (RevivesPlayerId != 0)
+        {
+            // Another Downed Raider may be nearer, but the ring belongs to this one.
+            _usePrompt.PointAt(GetParent().GetNodeOrNull<Raider>(NameFor(RevivesPlayerId)), Usage.Revive, ReviveProgress);
             return;
         }
 
@@ -273,7 +369,7 @@ public partial class Raider : CharacterBody2D, ICharacter
         }
     }
 
-    private void ShowPose() => _upperBody.Play(IsDowned ? Lying : Hands.AreFull ? Carrying : HoldingWeapon);
+    private void ShowPose() => _upperBody.Play(IsDowned ? Lying : RevivesPlayerId != 0 ? RevivingSomeone : Hands.AreFull ? Carrying : HoldingWeapon);
 
     private void ShowLegs(float seconds)
     {
@@ -300,6 +396,24 @@ public partial class Raider : CharacterBody2D, ICharacter
         HealthMessagesReceived++;
         _health.Set(healthFraction);
         _healthHud?.Flash(towards);
+    }
+
+    // Only the owner is sent it, like a Strike.
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void Revived(float healthFraction)
+    {
+        HealthMessagesReceived++;
+        _health.Set(healthFraction);
+    }
+
+    // Reliable like the press, so that the two arrive in the order in which the player did them.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ReleaseUse()
+    {
+        if (Multiplayer.IsServer() && _controls.IsOwner(Multiplayer.GetRemoteSenderId()))
+        {
+            _reviving.Cancel();
+        }
     }
 
     // The host's own E press arrives here too, with the host's id as the sender.
