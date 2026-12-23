@@ -2,6 +2,7 @@ using System;
 using Godot;
 using Raidiance.Enemies;
 using Raidiance.Levels;
+using Raidiance.Menus;
 using Raidiance.Raiders;
 using Raidiance.Sight;
 
@@ -16,6 +17,7 @@ namespace Raidiance;
 /// computers do not have these objects. They only show the results that the Host sends.</para>
 /// <para>When <see cref="PartyWipe"/> notices that the Party is wiped out, this class sends the signal
 /// <c>PartyWipedOut</c> on the computer of the Host.</para>
+/// <para><see cref="RaidMenu"/> lies over the Raid on each computer.</para>
 /// <para>Each node in the Level can find this node with <see cref="Game.Of"/>.</para>
 /// </remarks>
 public partial class Game : Node
@@ -23,7 +25,11 @@ public partial class Game : Node
     /// <summary>Only the host sends it, one time for each wipe.</summary>
     [Signal] public delegate void PartyWipedOutEventHandler();
 
+    /// <summary>The player at this computer chose to leave the Raid.</summary>
+    public event Action? LeaveChosen;
+
     [Export] private RaiderSpawner _raiders = null!;
+    [Export] private RaidMenu _menu = null!;
 
     /// <summary>Whether Stalkers attack a Raider one at a time rather than all at once. Only to change by trying it out.</summary>
     [Export] private bool _stalkersTakeTurns = true;
@@ -33,6 +39,9 @@ public partial class Game : Node
     /// Raiders leave.
     /// </summary>
     public int PartySize { get; private set; }
+
+    /// <summary>Whether the player at this computer has the <see cref="RaidMenu"/> in front of the Raid.</summary>
+    public bool IsMenuOpen => _menu.IsOpen;
 
     /// <summary>Only the host has it.</summary>
     private PartyWipe? _partyWipe;
@@ -65,6 +74,7 @@ public partial class Game : Node
 
     public override void _Ready()
     {
+        _menu.LeaveChosen += () => LeaveChosen?.Invoke();
         if (Multiplayer.IsServer())
         {
             RunRules();

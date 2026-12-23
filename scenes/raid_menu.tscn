@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Menus/RaidMenu.cs" id="1"]
+
+[node name="RaidMenu" type="CanvasLayer" node_paths=PackedStringArray("_resume", "_leave", "_warning", "_endRaid")]
+script = ExtResource("1")
+_resume = NodePath("Middle/Rows/Resume")
+_leave = NodePath("Middle/Rows/Leave")
+_warning = NodePath("Middle/Rows/Warning")
+_endRaid = NodePath("Middle/Rows/EndRaid")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.6)
+
+[node name="Middle" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Rows" type="VBoxContainer" parent="Middle"]
+custom_minimum_size = Vector2(360, 0)
+theme_override_constants/separation = 12
+
+[node name="Resume" type="Button" parent="Middle/Rows"]
+text = "Resume"
+
+[node name="Leave" type="Button" parent="Middle/Rows"]
+text = "Leave"
+
+[node name="Warning" type="Label" parent="Middle/Rows"]
+visible = false
+theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
+text = "Leaving ends the Raid for everyone."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="EndRaid" type="Button" parent="Middle/Rows"]
+visible = false
+text = "Leave and end the Raid"
