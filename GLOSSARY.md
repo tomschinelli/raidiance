@@ -16,6 +16,10 @@ _Avoid_: Group, team, squad
 The state of a Raider whose health has run out; they cannot act until another Raider revives them. Until then nothing can hurt them, Enemies ignore them, and they block neither movement nor Shots. The Party is wiped out when every Raider is Downed, so a lone Raider who is Downed ends the Raid.
 _Avoid_: Dead, knocked out, incapacitated
 
+**Revive**:
+What a Raider does to bring back a Downed Raider within their Use Range: they hold E for about 3 seconds, and can neither move nor attack meanwhile. Letting go or being hurt cancels it and loses all progress. A ring that only these two see fills as it goes. The Downed Raider then stands up with about a third of their Health. There is no limit on it, and no one can revive themselves.
+_Avoid_: Resurrect, heal, rescue
+
 **Host**:
 The player whose game the rest of the Party joins. They alone start a Raid and can end it early, and when they leave it ends for everyone.
 _Avoid_: Server, leader, owner
@@ -31,7 +35,7 @@ Anything a Raider can act on with E when it is within their Use Range, such as a
 _Avoid_: Interactable, interactive object, trigger
 
 **Usage**:
-What E does to a Usable, named on its prompt: Switch, Carry and Put down now, and later Drag and Revive. With several Usables in range, E prefers the Usage that ranks first, Revive always first, then the nearest. A Usable can offer nothing, as an always-on Light Source does. A Raider whose hands are full can only let go of what they hold, and its prompt goes away after a few seconds.
+What E does to a Usable, named on its prompt: Switch, Carry, Put down and Revive now, and later Drag. With several Usables in range, E prefers the Usage that ranks first, Revive always first, then the nearest. A Usable can offer nothing, as an always-on Light Source does. A Raider whose hands are full can only let go of what they hold, and its prompt goes away after a few seconds.
 _Avoid_: Action, interaction, verb
 
 **Full Hands**:

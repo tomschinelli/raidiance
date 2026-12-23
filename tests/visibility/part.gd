@@ -75,6 +75,14 @@ func be_downed(raider: Node2D) -> void:
 	await get_tree().create_timer(SETTLE_SECONDS + 1.0).timeout
 
 
+# As an event, so that the game sees the action as just pressed on a whole frame.
+func press(action: String, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
 func how_much_shows(figure: CanvasItem, offset := Vector2.ZERO) -> float:
 	return await how_much_shows_at([figure.global_position + offset], figure)
 

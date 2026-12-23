@@ -4,7 +4,7 @@ namespace Raidiance.Raiders;
 
 /// <summary>
 /// Counts the Health of a Raider. Three Strikes make it empty, and then the Raider is Downed. Before that, it comes back
-/// if nothing hurts the Raider for some time.
+/// if nothing hurts the Raider for some time. A Raider who is revived starts again with one third.
 /// </summary>
 /// <remarks>
 /// <para>The Host has the correct value. The computer of the player uses the same rules between the messages of the
@@ -37,6 +37,11 @@ public sealed class RaiderHealth
             Fraction = 0;
         }
     }
+
+    /// <summary>
+    /// Another Raider brought them back, with one Strike's worth. The rest comes back as it does after being hurt.
+    /// </summary>
+    public void Revive() => Set(1f / StrikesToEmpty);
 
     /// <summary>What the host says it is, which counts as being hurt just now.</summary>
     public void Set(float fraction)

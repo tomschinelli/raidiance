@@ -9,7 +9,7 @@ namespace Raidiance.Raiders;
 /// </remarks>
 public enum Usage
 {
-    /// <summary>A Downed Raider, which always comes first.</summary>
+    /// <summary>A Downed Raider, which always comes first. The player must hold E until it is done.</summary>
     Revive,
     /// <summary>Before Carry, so that a Raider can still switch what they put something down beside.</summary>
     Switch,
