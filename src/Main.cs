@@ -151,7 +151,10 @@ public partial class Main : Node
         var game = _gameScene.Instantiate<Game>();
         game.Prepare(partySize);
         game.LeaveChosen += Leave;
-        game.BackToLobbyChosen += () => _connection.EndRaid(HostEndedRaid);
+        game.ResultDecided += _connection.StopJoining;
+        game.ResultSeen += result => _connection.EndRaid(result.InWords());
+        // A result stands, also if the Host does not wait until everyone has seen it.
+        game.BackToLobbyChosen += () => _connection.EndRaid(game.Result?.InWords() ?? HostEndedRaid);
         Show(game);
     }
 

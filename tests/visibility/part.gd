@@ -4,6 +4,8 @@ extends Node
 
 const SETTLE_SECONDS := 0.5
 const GIVE_UP_AFTER := 60.0
+# Far outside the Level.
+const OUT_OF_SIGHT := Vector2(-5000, -5000)
 
 var poses: Array = JSON.parse_string(OS.get_environment("PROBE_POSES"))
 var instance := OS.get_environment("PROBE_INSTANCE")
@@ -68,6 +70,12 @@ func raider_of(player: String) -> Node2D:
 	return null
 
 
+# A Raider without a player, who still stands when the others are Downed, so that the Raid goes on.
+func add_someone_out_of_sight() -> void:
+	game.get_node("RaiderSpawner").SpawnRaider(2)
+	raider_of("other").position = OUT_OF_SIGHT
+
+
 # With the red flash of the last Strike over.
 func be_downed(raider: Node2D) -> void:
 	for strike in 3:
@@ -81,6 +89,14 @@ func press(action: String, pressed: bool) -> void:
 	event.action = action
 	event.pressed = pressed
 	Input.parse_input_event(event)
+
+
+func largest_difference(a: Image, b: Image, area: Rect2i) -> float:
+	var largest := 0.0
+	for x in range(area.position.x, area.end.x):
+		for y in range(area.position.y, area.end.y):
+			largest = maxf(largest, difference(a.get_pixel(x, y), b.get_pixel(x, y)))
+	return largest
 
 
 func how_much_shows(figure: CanvasItem, offset := Vector2.ZERO) -> float:

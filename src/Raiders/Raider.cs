@@ -19,7 +19,7 @@ namespace Raidiance.Raiders;
 /// floor, lets go of what they hold and blocks nothing. <see cref="RaiderControls"/> stops the input of the player.</para>
 /// <para>A Downed Raider is a Usable: another Raider revives them. <see cref="Reviving"/> counts how long that Raider
 /// holds E. The Host tells the progress to all players, but only the two Raiders see a <see cref="ReviveRing"/>.</para>
-/// <para><see cref="PartyWipe"/> notices when all Raiders are Downed.</para>
+/// <para><see cref="RaidEnding"/> notices when all Raiders are Downed. After that, no Strike hurts a Raider.</para>
 /// <para>Some parts are only for the player at this computer, such as <see cref="Crosshair"/>, <see cref="HealthHud"/>,
 /// <see cref="DownedNotice"/>, <see cref="UsePrompt"/> and <see cref="Sight.LineOfSight"/>.</para>
 /// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move or shoot, and does not start to
@@ -164,11 +164,11 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     /// <summary>
     /// For the host only: an Enemy's Strike hit it, from where the Enemy stood. Only its owner is told, but everyone
-    /// learns if it is Downed now.
+    /// learns if it is Downed now. Once the Raid has a result, it does nothing.
     /// </summary>
     public void TakeStrike(Vector2 from)
     {
-        if (IsDowned)
+        if (IsDowned || _game.Result is not null)
         {
             return;
         }

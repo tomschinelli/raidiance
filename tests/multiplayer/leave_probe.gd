@@ -43,6 +43,7 @@ func leave_a_launched_raid() -> void:
 
 func play_host() -> void:
 	await host_a_raid(1, PARTY_SIZE)
+	keep_stalkers_still()
 	# The guest leaves.
 	await marked("guest_left")
 	await until(func() -> bool: return raiders() == 2)

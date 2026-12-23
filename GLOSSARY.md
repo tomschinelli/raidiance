@@ -21,7 +21,7 @@ What a Raider does to bring back a Downed Raider within their Use Range: they ho
 _Avoid_: Resurrect, heal, rescue
 
 **Host**:
-The player whose game the rest of the Party joins. They alone start a Raid and can end it early, and when they leave it ends for everyone.
+The player whose game the rest of the Party joins. They alone start a Raid and can end it early, which gives it no Raid Result, and when they leave it ends for everyone.
 _Avoid_: Server, leader, owner
 
 **Port Check**:
@@ -61,8 +61,12 @@ A walled space within a Level, joined to other Rooms by openings and corridors. 
 _Avoid_: Chamber, area, zone
 
 **Raid**:
-One attempt by a Party at a Level, from entry until the Boss is defeated, the Party is wiped out or the Host ends it.
+One attempt by a Party at a Level, from entry until it has a Raid Result or the Host ends it.
 _Avoid_: Run, match, session
+
+**Raid Result**:
+How a Raid ended: "Boss defeated" or "Party wiped out". The first one stands, but a win and a wipe at the same moment are a win. Everyone reads it over the Level for about 5 seconds, then the Party returns to the Lobby. Meanwhile nobody can be hurt and nobody can join, and standing Raiders can still move. The Host can go back to the Lobby sooner.
+_Avoid_: Outcome, score, game over
 
 **Boss**:
 The single enemy that guards a Level and must be defeated to complete it. Like Enemies it is light-averse, and only its Ward lets it withstand Light. Each Boss behaves in its own way.

@@ -19,6 +19,9 @@ public enum RaidPhase
 
     Running,
 
+    /// <summary>The Raid has a <see cref="RaidResult"/>, and everyone sees it before the Party goes back to the Lobby.</summary>
+    Decided,
+
     /// <summary>The Party is back in the Lobby, but messages about the old Raid can still come.</summary>
     Ending,
 

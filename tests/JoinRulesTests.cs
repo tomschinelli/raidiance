@@ -48,6 +48,15 @@ public class JoinRulesTests
         Assert.Null(JoinRules.ReasonToRefuse(WithoutLobby, new("1.0", SkipsLobby: true)));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Nobody_joins_once_the_Raid_has_a_result_also_not_with_a_launch_option(bool skipsLobby)
+    {
+        Assert.Equal("The last Raid is still ending, try again in a moment",
+            JoinRules.ReasonToRefuse(WithoutLobby with { Raid = RaidPhase.Decided }, new("1.0", skipsLobby)));
+    }
+
     [Fact]
     public void A_launch_option_does_not_join_the_running_Raid_of_a_menu_Host()
     {
