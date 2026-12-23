@@ -34,11 +34,11 @@ public class StalkerHitTests
     {
         var raider = _surroundings.AddLitRaider(x: 10);
         _mind.Stagger(TestCharacter.Stalker(), raider);
-        Assert.True(_mind.IsStaggered);
+        Assert.Equal(StalkerActivity.Staggered, _mind.Activity);
 
         _mind.Decide(TestCharacter.Stalker(), [raider], StalkerMind.StaggerSeconds + Tick);
 
-        Assert.False(_mind.IsStaggered);
+        Assert.NotEqual(StalkerActivity.Staggered, _mind.Activity);
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public class StalkerHitTests
         var retreat = _mind.Walk(TestCharacter.Stalker(), StalkerMind.StaggerSeconds + 3, [raider]);
 
         Assert.All(retreat[^60..], stalker => Assert.True(stalker.Centre.Length() > Tiles.ToPixels(10)));
-        Assert.True(_mind.IsRetreating);
+        Assert.Equal(StalkerActivity.Retreating, _mind.Activity);
     }
 
     [Fact]
@@ -222,8 +222,7 @@ public class StalkerHitTests
 
         var retreat = _mind.Walk(TestCharacter.Stalker(), 2, [raider]);
         Assert.NotEqual(Vector2.Zero, retreat[0].Centre);
-        Assert.True(_mind.IsRetreating);
-        Assert.False(_mind.IsStaggered);
+        Assert.Equal(StalkerActivity.Retreating, _mind.Activity);
         Assert.All(retreat[^30..], stalker => Assert.InRange(stalker.Centre.Length() / Tiles.PixelsPerTile, 5, 7));
 
         var after = _mind.Walk(retreat[^1], 4, [raider]);
@@ -251,7 +250,7 @@ public class StalkerHitTests
         var stalker = TestCharacter.Stalker() with { Centre = new Vector2(Tiles.ToPixels(-1), 0) };
 
         var blocked = _mind.Walk(stalker, 4, [raider], BlockedByBodyAt(x: -5, y: 0));
-        Assert.True(_mind.IsRetreating);
+        Assert.Equal(StalkerActivity.Retreating, _mind.Activity);
         Assert.All(blocked, step => Assert.True(step.Centre.X <= stalker.Centre.X));
 
         var free = _mind.Walk(blocked[^1], 2, [raider]);

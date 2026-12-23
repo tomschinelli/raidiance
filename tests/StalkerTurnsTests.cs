@@ -76,7 +76,7 @@ public class StalkerTurnsTests
     private List<Member> PackWhoseFirstWindsUp()
     {
         var pack = Pack(new StrikeTurns());
-        while (!pack[0].Mind.IsWindingUp)
+        while (pack[0].Mind.Activity is not StalkerActivity.WindingUp)
         {
             Step([pack[0]]);
         }
@@ -91,7 +91,7 @@ public class StalkerTurnsTests
         for (var passed = 0f; passed < seconds; passed += Tick)
         {
             Step(pack);
-            attackers.Add([.. pack.Where(member => member.Mind.IsWindingUp || member.Mind.IsLunging)]);
+            attackers.Add([.. pack.Where(member => member.Mind.Activity is StalkerActivity.WindingUp or StalkerActivity.Lunging)]);
         }
 
         return attackers;

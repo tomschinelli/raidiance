@@ -71,14 +71,14 @@ public class StalkerAndDownedTests
     {
         var standing = new TestCharacter { Centre = Along(2) };
         var stalker = TestCharacter.Stalker();
-        while (!_mind.IsWindingUp)
+        while (_mind.Activity is not StalkerActivity.WindingUp)
         {
             stalker = _mind.Walk(stalker, Tick, [standing])[^1];
         }
 
         var between = new TestCharacter { Centre = stalker.Centre.Lerp(standing.Centre, 0.5f), IsDowned = true };
         List<ICharacter> struck = [];
-        while (_mind.IsWindingUp || _mind.IsLunging)
+        while (_mind.Activity is StalkerActivity.WindingUp or StalkerActivity.Lunging)
         {
             stalker = _mind.Walk(stalker, Tick, [between, standing])[^1];
             struck.AddRange(_mind.Struck is { } raider ? [raider] : []);

@@ -174,14 +174,15 @@ public partial class Stalker : Enemy, IHurtable
 
     protected override Intent Decide(IReadOnlyCollection<Raider> raiders, float seconds)
     {
-        var wasWindingUp = Mind.IsWindingUp;
+        var before = Mind.Activity;
         var intent = Mind.Decide(this, raiders, seconds);
-        IsCircling = Mind.IsCircling;
-        if (Mind.IsWindingUp && !wasWindingUp)
+        var now = Mind.Activity;
+        IsCircling = now is StalkerActivity.Circling;
+        if (now is StalkerActivity.WindingUp && before is not StalkerActivity.WindingUp)
         {
             Rpc(MethodName.Growl);
         }
-        else if (wasWindingUp && !Mind.IsWindingUp && !Mind.IsLunging)
+        else if (before is StalkerActivity.WindingUp && now is not (StalkerActivity.WindingUp or StalkerActivity.Lunging))
         {
             Rpc(MethodName.StopGrowling);
         }
@@ -226,15 +227,17 @@ public partial class Stalker : Enemy, IHurtable
         return _noticed.Name;
     }
 
-    private string Describe(StalkerMind mind) => mind switch
+    // The checks that run the game read these words.
+    private string Describe(StalkerMind mind) => mind.Activity switch
     {
-        { IsStaggered: true } => "staggered",
-        { IsRetreating: true } => "retreating",
-        { IsWindingUp: true } => "winding up",
-        { IsLunging: true } => "lunging",
-        { IsApproaching: true, Noticed: { } raider } => $"approaching {NameOf(raider)}",
-        { Noticed: { } raider } => $"{(mind.IsCircling ? "circling" : "chasing")} {NameOf(raider)}",
-        { Sighting: not null } => "Searching",
+        StalkerActivity.Staggered => "staggered",
+        StalkerActivity.Retreating => "retreating",
+        StalkerActivity.WindingUp => "winding up",
+        StalkerActivity.Lunging => "lunging",
+        StalkerActivity.Approaching => $"approaching {NameOf(mind.Noticed!)}",
+        StalkerActivity.Circling => $"circling {NameOf(mind.Noticed!)}",
+        StalkerActivity.Chasing => $"chasing {NameOf(mind.Noticed!)}",
+        StalkerActivity.Searching => "Searching",
         _ => "wandering",
     };
 }
