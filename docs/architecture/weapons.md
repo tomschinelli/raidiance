@@ -6,14 +6,16 @@ The Gun is the only Weapon so far. How it is put together in Godot, and what has
 
 ## Weapon and Gun
 
-![The Raider tells the Weapon that the trigger is held and hears when it fired; the Gun is a kind of Weapon and uses the Trigger, WeaponLight, Shot and LevelOverseer](assets/weapons-classes.svg)
+![The Raider tells the Weapon that the trigger is held and hears when it fired; the Weapon uses the LevelOverseer; the Gun is a kind of Weapon and uses the Trigger, WeaponLight and Shot](assets/weapons-classes.svg)
 
-`Weapon` is only an agreement between a Raider and whatever they attack with. It has two parts:
+`Weapon` is the agreement between a Raider and whatever they attack with. It has two parts:
 
 - **`Hold`: the Raider tells the Weapon whether the trigger is held.** The Host's computer calls it in every physics tick, also while the trigger is not held. The Raider never says "fire". What a held trigger means is up to the Weapon, so one could charge up, or throw when the trigger is let go.
 - **`Fired`: the Weapon tells the Raider that it fired.** This happens on every computer, and the Raider plays the firing animation.
 
-So the code of a Raider does not know that it has a Gun. Everything else is the Gun's own: how fast it fires, what it fires, how loud it is and how much it hurts.
+So the code of a Raider does not know that it has a Gun.
+
+`Weapon` also does what any kind of Weapon may need: it knows who holds it, hurts everyone near a burst, and lets Enemies Sense a noise. The rest is the Gun's own: how fast it fires, what it fires, how loud it is and how much it hurts.
 
 ## Firing a Shot
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 410" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
-<title id="t">The Raider knows only the Weapon; the Gun is one kind of Weapon and uses the Trigger, WeaponLight, Shot and LevelOverseer</title>
+<title id="t">The Raider knows only the Weapon, which uses the LevelOverseer; the Gun is one kind of Weapon and uses the Trigger, WeaponLight and Shot</title>
 <defs>
 <marker id="in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fbf"/></marker>
 <marker id="out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
@@ -25,22 +25,22 @@
 <path d="M445 220V102" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
 <text x="457" y="164" text-anchor="start" fill="#52606d" font-size="14">is a kind of</text>
 <path d="M135 220V180H395V102" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)" stroke-dasharray="6 5"/>
-<rect x="690" y="40" width="270" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
-<text x="825.0" y="66" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Trigger</text>
-<text x="825.0" y="86" text-anchor="middle" fill="#52606d" font-size="13">is it time for the next Shot?</text>
 <rect x="690" y="130" width="270" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
-<text x="825.0" y="156" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">WeaponLight</text>
-<text x="825.0" y="176" text-anchor="middle" fill="#52606d" font-size="13">the flash; each Shot has one too</text>
+<text x="825.0" y="156" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Trigger</text>
+<text x="825.0" y="176" text-anchor="middle" fill="#52606d" font-size="13">is it time for the next Shot?</text>
 <rect x="690" y="220" width="270" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
-<text x="825.0" y="246" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Shot</text>
-<text x="825.0" y="266" text-anchor="middle" fill="#52606d" font-size="13">flies, and stops at what it touches</text>
+<text x="825.0" y="246" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">WeaponLight</text>
+<text x="825.0" y="266" text-anchor="middle" fill="#52606d" font-size="13">the flash; each Shot has one too</text>
 <rect x="690" y="310" width="270" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
-<text x="825.0" y="336" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">LevelOverseer</text>
-<text x="825.0" y="356" text-anchor="middle" fill="#52606d" font-size="13">who is hurt, who Senses the noise</text>
-<path d="M550 250H620M620 70V340" fill="none" stroke="#52606d" stroke-width="2.5"/>
-<path d="M620 70H688" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<text x="825.0" y="336" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Shot</text>
+<text x="825.0" y="356" text-anchor="middle" fill="#52606d" font-size="13">flies, and stops at what it touches</text>
+<rect x="690" y="40" width="270" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="825.0" y="66" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">LevelOverseer</text>
+<text x="825.0" y="86" text-anchor="middle" fill="#52606d" font-size="13">who is hurt, who Senses the noise</text>
+<path d="M550 250H620M620 160V340" fill="none" stroke="#52606d" stroke-width="2.5"/>
+<path d="M550 70H688" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
 <path d="M620 160H688" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
 <path d="M620 250H688" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
 <path d="M620 340H688" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
-<text x="585" y="240" text-anchor="middle" fill="#52606d" font-size="14">uses</text>
+<text x="585" y="240" text-anchor="middle" fill="#52606d" font-size="14">uses</text><text x="619" y="60" text-anchor="middle" fill="#52606d" font-size="14">uses</text>
 </svg>
