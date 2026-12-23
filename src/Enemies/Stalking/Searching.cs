@@ -30,8 +30,6 @@ public sealed class Searching(LevelOverseer levelOverseer, Paths paths, Vector2 
     private Errand? _errand;
     private float _waitSeconds;
 
-    public Vector2 Sighting => sighting;
-
     /// <summary>Whether it is at the Sighting, or as close as it could get.</summary>
     public bool IsLookingAround => _searchedAround is not null;
 

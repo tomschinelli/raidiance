@@ -38,7 +38,7 @@ public class StalkerTurnsTests
     {
         var pack = PackWhoseFirstWindsUp();
 
-        pack[0].Mind.Stagger(_raider);
+        pack[0].Mind.Stagger(pack[0].Body, _raider);
 
         var attackers = Watch(pack, seconds: 10);
         Assert.Contains(attackers, attacking => attacking.Count > 0 && !attacking.Contains(pack[0]));

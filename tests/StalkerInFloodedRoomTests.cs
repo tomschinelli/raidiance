@@ -42,7 +42,7 @@ public class StalkerInFloodedRoomTests
     public void After_a_stagger_too()
     {
         var raider = RaiderAt(6, 3);
-        _mind.Stagger(raider);
+        _mind.Stagger(StalkerAt(-6, 0), raider);
 
         var walked = _mind.Walk(StalkerAt(-6, 0), StalkerMind.StaggerSeconds + 2, [raider]);
 
