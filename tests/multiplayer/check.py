@@ -20,7 +20,7 @@ from pathlib import Path
 import downed
 import lobby
 import router
-from player import PROJECT, SLOW_FRAMES_PER_SECOND, Player, wait_until
+from player import PROJECT, SLOW_FRAMES_PER_SECOND, Player, before_host_left, wait_until
 
 PROBE = "res://tests/multiplayer/probe.tscn"
 TIMEOUT_SECONDS = 45
@@ -122,8 +122,7 @@ def problems_in(players):
 
     for part in PARTS:
         if part != "leaver":
-            # One last report can fall just after the host left, when the Raiders are already gone.
-            seen = set(reports[part][-1]["raiders"] or reports[part][-2]["raiders"])
+            seen = set(before_host_left(reports[part], ids["host"])[-1]["raiders"])
             expect(seen == set(ids.values()) - {ids["leaver"]},
                    f"{part} does not see exactly the Raiders who stayed")
 
