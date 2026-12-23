@@ -49,9 +49,6 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
 
     public bool IsLunging => !IsWindingUp && _lungePixelsLeft > 0;
 
-    /// <summary>Whether it is on its way to where it can wind up.</summary>
-    public bool IsApproaching { get; private set; }
-
     /// <summary>The Raider whom its lunge hit in this very tick.</summary>
     public ICharacter? Struck { get; private set; }
 
@@ -65,7 +62,6 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
         _windUpSecondsLeft = 0;
         _lungePixelsLeft = 0;
         _shouldBeAt = null;
-        IsApproaching = false;
         turns.Release(this);
     }
 
@@ -86,7 +82,6 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
     /// </summary>
     public Vector2? Approach(ICharacter self, ICharacter raider)
     {
-        IsApproaching = false;
         // It keeps circling until the one who attacks them is done.
         if (_secondsToWait > 0 || turns.IsTakenFromBy(raider, this))
         {
@@ -105,7 +100,6 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
         _direction = from.DirectionTo(to);
         if (!IsWithinReach(self, raider))
         {
-            IsApproaching = true;
             return _direction;
         }
 

@@ -35,7 +35,7 @@ public class StalkerInFloodedRoomTests
 
         Assert.True(TilesBetween(walked[90], raider) < RightBesideInTiles);
         Assert.All(walked[90..], stalker => Assert.True(TilesBetween(stalker, raider) < RightBesideInTiles));
-        Assert.False(_mind.IsCircling);
+        Assert.NotEqual(StalkerActivity.Circling, _mind.Activity);
     }
 
     [Fact]

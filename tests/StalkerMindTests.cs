@@ -514,21 +514,21 @@ public class StalkerMindTests
         var raider = _surroundings.AddLitRaider(x: 20);
 
         var stalker = After(seconds: 1, StalkerFacing(degrees: 0), raider);
-        Assert.False(_mind.IsCircling);
+        Assert.NotEqual(StalkerActivity.Circling, _mind.Activity);
 
         After(seconds: 3, stalker, raider);
-        Assert.True(_mind.IsCircling);
+        Assert.Equal(StalkerActivity.Circling, _mind.Activity);
     }
 
     [Fact]
     public void Losing_track_of_its_Raider_it_no_longer_circles()
     {
         var stalker = After(seconds: 1, StalkerFacing(degrees: 0), RaiderAt(tilesAway: 2));
-        Assert.True(_mind.IsCircling);
+        Assert.Equal(StalkerActivity.Circling, _mind.Activity);
 
         After(Tick, stalker);
 
-        Assert.False(_mind.IsCircling);
+        Assert.NotEqual(StalkerActivity.Circling, _mind.Activity);
     }
 
     [Fact]
@@ -543,7 +543,7 @@ public class StalkerMindTests
         {
             raider = raider with { Centre = raider.Centre + step };
             stalker = After(Tick, stalker, raider);
-            circling.Add(_mind.IsCircling);
+            circling.Add(_mind.Activity is StalkerActivity.Circling);
         }
 
         Assert.InRange(circling.Zip(circling.Skip(1)).Count(next => next.First != next.Second), 0, 1);

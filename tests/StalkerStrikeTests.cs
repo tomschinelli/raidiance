@@ -32,7 +32,7 @@ public class StalkerStrikeTests
         var raider = RaiderAt(2);
         var windingUp = UntilItWindsUp(StalkerAt(0), raider);
 
-        var ready = Until(() => _mind.IsLunging, windingUp, out var seconds, raider);
+        var ready = Until(() => _mind.Activity is StalkerActivity.Lunging, windingUp, out var seconds, raider);
         Assert.InRange(seconds, 0.35f, 0.45f);
         Assert.Equal(windingUp.Centre, ready.Centre);
 
@@ -98,12 +98,12 @@ public class StalkerStrikeTests
         {
             after = _mind.Walk(after, Tick, [raider],
                 (from, step) => stalker.Centre + (from + step - stalker.Centre).LimitLength(toWall))[^1];
-            Assert.True(_mind.IsWindingUp || _mind.IsLunging);
+            Assert.True(_mind.Activity is StalkerActivity.WindingUp or StalkerActivity.Lunging);
         }
 
         // The wall may have held up only a part of the last step, which it does not notice before the next one.
         _mind.Walk(after, 2 * Tick, [raider], (from, _) => from);
-        Assert.False(_mind.IsLunging);
+        Assert.NotEqual(StalkerActivity.Lunging, _mind.Activity);
         Assert.Null(_mind.Struck);
     }
 
@@ -158,12 +158,12 @@ public class StalkerStrikeTests
         var walk = Vector2.Right.Rotated(Mathf.DegToRad(turnedInDegrees)) * Tiles.ToPixels(RaiderControls.TilesPerSecond) * Tick;
 
         // At least the shortest wait, halved because of the Darkness.
-        for (var seconds = 0f; !_mind.IsWindingUp; seconds += Tick)
+        for (var seconds = 0f; _mind.Activity is not StalkerActivity.WindingUp; seconds += Tick)
         {
             Assert.True(seconds < 3.5f, "It never wound up");
             raider = raider with { Centre = raider.Centre + walk };
             stalker = Next(stalker, [], raider);
-            Assert.True(!_mind.IsWindingUp || seconds > 0.45f, "It wound up without any wait");
+            Assert.True(_mind.Activity is not StalkerActivity.WindingUp || seconds > 0.45f, "It wound up without any wait");
         }
     }
 
@@ -204,7 +204,7 @@ public class StalkerStrikeTests
         _mind.Stagger(lunging, raider);
         var intent = _mind.Decide(lunging, [raider], Tick);
 
-        Assert.False(_mind.IsLunging);
+        Assert.NotEqual(StalkerActivity.Lunging, _mind.Activity);
         Assert.Equal(Vector2.Zero, intent.Velocity);
     }
 
@@ -212,12 +212,12 @@ public class StalkerStrikeTests
     public void Steady_Light_stops_the_wind_up_without_a_lunge()
     {
         var raider = _surroundings.AddLitRaider(5);
-        var stalker = Until(() => _mind.IsWindingUp, StalkerAt(0), out _, raider);
+        var stalker = Until(() => _mind.Activity is StalkerActivity.WindingUp, StalkerAt(0), out _, raider);
         _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = 6, HurtRadiusInTiles = 6, HurtPerSecondAtCentre = 1 });
 
         _mind.Decide(stalker, [raider], Tick);
 
-        Assert.False(_mind.IsWindingUp || _mind.IsLunging);
+        Assert.False(_mind.Activity is StalkerActivity.WindingUp or StalkerActivity.Lunging);
     }
 
     [Fact]
@@ -231,7 +231,7 @@ public class StalkerStrikeTests
         Assert.Equal([raider], struck);
 
         var retreat = _mind.Walk(stalker, 2, [raider]);
-        Assert.True(_mind.IsRetreating);
+        Assert.Equal(StalkerActivity.Retreating, _mind.Activity);
         Assert.Equal(0, _levelOverseer.HurtTo(retreat[^1]));
     }
 
@@ -245,7 +245,7 @@ public class StalkerStrikeTests
 
         Assert.Contains(watched, step => ReferenceEquals(step.Struck, raider));
         // It is still in there while it retreats afterwards.
-        Assert.All(watched.TakeWhile(step => step.Struck is null).Where(step => !step.IsLunging),
+        Assert.All(watched.TakeWhile(step => step.Struck is null).Where(step => step.Activity is not StalkerActivity.Lunging),
             step => Assert.Equal(0, _levelOverseer.HurtTo(step.Stalker)));
     }
 
@@ -268,7 +268,7 @@ public class StalkerStrikeTests
     {
         var raider = RaiderAt(15);
         _surroundings.Add(new TestLight { Centre = raider.Centre, ReachInTiles = 8 });
-        var stalker = Until(() => _mind.IsLunging, StalkerAt(0), out _, raider);
+        var stalker = Until(() => _mind.Activity is StalkerActivity.Lunging, StalkerAt(0), out _, raider);
         // Still lit, so that it goes on after them.
         raider = isHit ? raider : raider with { Centre = raider.Centre + stalker.Centre.DirectionTo(raider.Centre).Orthogonal() * 80 };
 
@@ -277,8 +277,8 @@ public class StalkerStrikeTests
         var after = Watch(stalker, 2.2f, raider);
 
         Assert.Contains(after, step => !_levelOverseer.IsExposed(step.Stalker.Centre));
-        Assert.All(after.TakeWhile(step => _levelOverseer.IsExposed(step.Stalker.Centre)), step => Assert.True(step.IsRetreating));
-        Assert.Contains(after, step => step.IsCircling);
+        Assert.All(after.TakeWhile(step => _levelOverseer.IsExposed(step.Stalker.Centre)), step => Assert.True(step.Activity is StalkerActivity.Retreating));
+        Assert.Contains(after, step => step.Activity is StalkerActivity.Circling);
     }
 
     [Fact]
@@ -321,7 +321,7 @@ public class StalkerStrikeTests
         var raider = isLit ? _surroundings.AddLitRaider(2) : RaiderAt(2);
         var stalker = StalkerAt(0.2f);
         var seconds = 0f;
-        for (; !_mind.IsWindingUp && seconds < 10; seconds += Tick)
+        for (; _mind.Activity is not StalkerActivity.WindingUp && seconds < 10; seconds += Tick)
         {
             var aim = raider.Centre.AngleToPoint(stalker.Centre) + (isWatching ? 0 : Mathf.Pi);
             stalker = Next(stalker, [], raider with { Aim = aim });
@@ -331,9 +331,9 @@ public class StalkerStrikeTests
     }
 
     private TestCharacter UntilItWindsUp(TestCharacter stalker, ICharacter raider) =>
-        Until(() => _mind.IsWindingUp, stalker, out _, raider);
+        Until(() => _mind.Activity is StalkerActivity.WindingUp, stalker, out _, raider);
 
-    private TestCharacter UntilItLunges(ICharacter raider) => Until(() => _mind.IsLunging, StalkerAt(0), out _, raider);
+    private TestCharacter UntilItLunges(ICharacter raider) => Until(() => _mind.Activity is StalkerActivity.Lunging, StalkerAt(0), out _, raider);
 
     private TestCharacter Until(Func<bool> isSo, TestCharacter stalker, out float seconds, params ICharacter[] raiders)
     {
@@ -349,7 +349,7 @@ public class StalkerStrikeTests
     private List<ICharacter> StruckWithinALunge(TestCharacter stalker, out TestCharacter after, params ICharacter[] raiders)
     {
         List<ICharacter> struck = [];
-        while (_mind.IsWindingUp || _mind.IsLunging)
+        while (_mind.Activity is StalkerActivity.WindingUp or StalkerActivity.Lunging)
         {
             stalker = Next(stalker, struck, raiders);
         }
@@ -371,16 +371,16 @@ public class StalkerStrikeTests
         for (var passed = 0f; passed < seconds; passed += Tick)
         {
             stalker = Next(stalker, [], raiders);
-            steps.Add(new Step(stalker, _mind.IsWindingUp, _mind.IsLunging, _mind.IsRetreating, _mind.IsCircling, _mind.Struck));
+            steps.Add(new Step(stalker, _mind.Activity, _mind.Struck));
         }
 
         return steps;
     }
 
     private sealed record Step(
-        TestCharacter Stalker, bool IsWindingUp, bool IsLunging, bool IsRetreating, bool IsCircling, ICharacter? Struck)
+        TestCharacter Stalker, StalkerActivity Activity, ICharacter? Struck)
     {
-        public bool IsStriking => IsWindingUp || IsLunging;
+        public bool IsStriking => Activity is StalkerActivity.WindingUp or StalkerActivity.Lunging;
     }
 
     private static TestCharacter StalkerAt(float x) => TestCharacter.Stalker() with { Centre = At(x, 0) };
