@@ -238,6 +238,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         {
             _health.Tick((float)delta);
             TickReviving((float)delta);
+            _controls.Tick((float)delta);
             Velocity = _controls.Velocity;
             this.SlideUnlessStill();
             Aim = _controls.Aim;
