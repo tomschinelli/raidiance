@@ -10,9 +10,12 @@ namespace Raidiance;
 /// </summary>
 /// <remarks>
 /// <para><see cref="MainMenu"/>, <see cref="Lobby"/> and <see cref="Game"/> tell it what the player chose. <see cref="PartyConnection"/>
-/// connects the players and tells it when the Host starts the Raid. <see cref="Game"/> is the Raid.</para>
+/// connects the players and tells it when the Host starts or ends the Raid. <see cref="Game"/> is the Raid.</para>
+/// <para>After a Raid, the Lobby shows at once. The old Raid stays behind it, put aside, until <see cref="PartyConnection"/>
+/// says that no more messages about it can come.</para>
 /// <para><see cref="LaunchOptions"/> can skip the menu and the Lobby. Then a problem with the connection stops the
-/// program, because the player did not come from a menu. That ends when the player leaves and sees the menu.</para>
+/// program, because the player did not come from a menu. That ends when the player sees the menu or
+/// the Lobby.</para>
 /// </remarks>
 public partial class Main : Node
 {
@@ -21,12 +24,17 @@ public partial class Main : Node
     [Export] private PackedScene _gameScene = null!;
     [Export] private PartyConnection _connection = null!;
 
+    private const string HostEndedRaid = "The host ended the Raid";
+
     private Node? _screen;
+    private Game? _oldRaid;
     private bool _skipsLobby;
 
     public override void _Ready()
     {
         _connection.RaidStarted += ShowRaid;
+        _connection.RaidEnded += ShowLobbyAfterRaid;
+        _connection.OldRaidDone += RemoveOldRaid;
         _connection.ConnectionLost += GiveUp;
 
         var options = LaunchOptions.Parse(OS.GetCmdlineUserArgs());
@@ -96,6 +104,7 @@ public partial class Main : Node
     {
         // Whoever sees the menu goes through the Lobby from now on, also after a launch option skipped it.
         _skipsLobby = false;
+        RemoveOldRaid();
         var menu = _menuScene.Instantiate<MainMenu>();
         menu.Message = message ?? "";
         menu.Version = _connection.Version;
@@ -105,9 +114,33 @@ public partial class Main : Node
         Show(menu);
     }
 
-    private void ShowLobby()
+    private void ShowLobbyAfterRaid(string message)
+    {
+        // It stays in the tree, where messages under way still find it.
+        _oldRaid = _screen as Game;
+        _oldRaid?.PutAside();
+        _screen = null;
+        // A launch option skipped only the way into the first Raid.
+        _skipsLobby = false;
+        ShowLobby(message);
+    }
+
+    private void RemoveOldRaid()
+    {
+        if (_oldRaid is not null)
+        {
+            RemoveChild(_oldRaid);
+            _oldRaid.QueueFree();
+            _oldRaid = null;
+        }
+    }
+
+    private void ShowLobby() => ShowLobby(message: "");
+
+    private void ShowLobby(string message)
     {
         var lobby = _lobbyScene.Instantiate<Lobby>();
+        lobby.Message = message;
         lobby.Prepare(_connection);
         lobby.LeaveChosen += Leave;
         Show(lobby);
@@ -121,6 +154,7 @@ public partial class Main : Node
         var game = _gameScene.Instantiate<Game>();
         game.Prepare(partySize);
         game.LeaveChosen += Leave;
+        game.BackToLobbyChosen += () => _connection.EndRaid(HostEndedRaid);
         Show(game);
     }
 

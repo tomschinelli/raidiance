@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" path="res://src/Menus/Lobby.cs" id="1"]
 
-[node name="Lobby" type="CanvasLayer" node_paths=PackedStringArray("_names", "_forHost", "_address", "_copy", "_forInternet", "_internetAddress", "_copyInternet", "_routerQuestion", "_routerYes", "_routerNo", "_routerStatus", "_start", "_waiting", "_leave")]
+[node name="Lobby" type="CanvasLayer" node_paths=PackedStringArray("_message", "_names", "_forHost", "_address", "_copy", "_forInternet", "_internetAddress", "_copyInternet", "_routerQuestion", "_routerYes", "_routerNo", "_routerStatus", "_start", "_waiting", "_leave")]
 script = ExtResource("1")
+_message = NodePath("Middle/Rows/Message")
 _names = NodePath("Middle/Rows/List/Names")
 _forHost = NodePath("Middle/Rows/ForHost")
 _address = NodePath("Middle/Rows/ForHost/Address")
@@ -31,6 +32,12 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Middle/Rows"]
 theme_override_font_sizes/font_size = 28
 text = "Lobby"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Middle/Rows"]
+visible = false
+theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
+autowrap_mode = 3
 horizontal_alignment = 1
 
 [node name="ForHost" type="HBoxContainer" parent="Middle/Rows"]

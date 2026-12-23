@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" path="res://src/Menus/RaidMenu.cs" id="1"]
 
-[node name="RaidMenu" type="CanvasLayer" node_paths=PackedStringArray("_resume", "_leave", "_warning", "_endRaid")]
+[node name="RaidMenu" type="CanvasLayer" node_paths=PackedStringArray("_resume", "_backToLobby", "_leave", "_warning", "_endRaid")]
 script = ExtResource("1")
 _resume = NodePath("Middle/Rows/Resume")
+_backToLobby = NodePath("Middle/Rows/BackToLobby")
 _leave = NodePath("Middle/Rows/Leave")
 _warning = NodePath("Middle/Rows/Warning")
 _endRaid = NodePath("Middle/Rows/EndRaid")
@@ -26,6 +27,9 @@ theme_override_constants/separation = 12
 
 [node name="Resume" type="Button" parent="Middle/Rows"]
 text = "Resume"
+
+[node name="BackToLobby" type="Button" parent="Middle/Rows"]
+text = "Back to lobby"
 
 [node name="Leave" type="Button" parent="Middle/Rows"]
 text = "Leave"
