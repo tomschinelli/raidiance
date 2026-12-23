@@ -3,11 +3,11 @@ using Godot;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Shows a small "E" and a word, such as "Switch", adjacent to the object that the player can use. The player also sees
+/// Shows a small "E" and a word, such as "Switch", adjacent to the Usable that the player can use. The player also sees
 /// it in Darkness. While the player revives a Downed Raider, a ring fills around the "E".
 /// </summary>
 /// <remarks>
-/// <see cref="Hands"/> selects the object and the word. <see cref="Raider"/> adds this prompt only for the player at this
+/// <see cref="Hands"/> selects the Usable and the word. <see cref="Raider"/> adds this prompt only for the player at this
 /// computer. <see cref="ReviveRing"/> draws the ring.
 /// </remarks>
 public partial class UsePrompt : CanvasLayer

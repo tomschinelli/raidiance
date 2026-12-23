@@ -6,10 +6,10 @@ using Raidiance.Levels;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Selects the one object that the E key uses. The object must be near the Raider.
+/// Selects the one Usable that the E key uses. The Usable must be near the Raider.
 /// </summary>
 /// <remarks>
-/// The computer of the player selects the object. The Host then does a second check. It permits a larger distance,
+/// The computer of the player selects the Usable. The Host then does a second check. It permits a larger distance,
 /// because the Raider can move before the message arrives. <see cref="Hands"/> asks this class only while the Raider
 /// holds nothing.
 /// </remarks>
