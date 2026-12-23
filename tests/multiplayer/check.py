@@ -54,8 +54,8 @@ LISTENER_AT = (1000, 640)
 REACHES_DARKNESS_WITHIN = 4
 # In pixels, as the figure and its sound glide after where the host has it.
 HEARD_WITHIN = 40
-# In pixels, as a carried Light Source glides along with the figure of its carrier.
-CARRIED_WITHIN = 40
+# In pixels, between where a player sees something move and its way from one of the host's reports to the next.
+OFF_THE_WAY_WITHIN = 5
 # As far as a Stalker wanders from its starting spot, and a bit.
 WANDERS_WITHIN = 4 * 32 + 5
 # Anyone further up has walked around what the host moved into the listener's way just before the Shots.
@@ -259,16 +259,21 @@ def problems_with_health(reports, ids):
 def is_on_the_way(seen, decided):
     """Whether the Stalker was seen somewhere between two spots the host reported, facing as it did there."""
     for before, after in zip(decided, decided[1:]):
-        (from_x, from_y), (to_x, to_y), (x, y) = before["stalker"], after["stalker"], seen["stalker"]
-        length = math.dist(before["stalker"], after["stalker"])
-        along = ((x - from_x) * (to_x - from_x) + (y - from_y) * (to_y - from_y)) / length ** 2 if length else 0
-        along = min(max(along, 0), 1)
-        off_the_way = math.dist((x, y), (from_x + along * (to_x - from_x), from_y + along * (to_y - from_y)))
+        along, off_the_way = place_on_the_way(seen["stalker"], before["stalker"], after["stalker"])
         turned = turn_between(before["stalker_aim"], after["stalker_aim"])
         off_aim = turn_between(before["stalker_aim"] + along * turned, seen["stalker_aim"])
-        if off_the_way <= 5 and abs(off_aim) <= 0.05:
+        if off_the_way <= OFF_THE_WAY_WITHIN and abs(off_aim) <= 0.05:
             return True
     return False
+
+
+def place_on_the_way(spot, start, end):
+    """How far along the straight way the spot is, from 0 to 1, and how many pixels beside it."""
+    (x, y), (from_x, from_y), (to_x, to_y) = spot, start, end
+    length = math.dist(start, end)
+    along = ((x - from_x) * (to_x - from_x) + (y - from_y) * (to_y - from_y)) / length ** 2 if length else 0
+    along = min(max(along, 0), 1)
+    return along, math.dist(spot, (from_x + along * (to_x - from_x), from_y + along * (to_y - from_y)))
 
 
 def turn_between(from_aim, to_aim):
@@ -336,7 +341,7 @@ def problems_with_carrying(reports, ids):
             if len(report["carrying"]) > 1:
                 problems.append(f"{part} saw more than one Raider carry the portable Light Source")
                 break
-        if any(math.dist(report["raiders"][name], report["portable"]) > CARRIED_WITHIN
+        if any(math.dist(report["drawn_at"][name], report["portable"]) > 1
                for report in reports[part] for name in report["carrying"]):
             problems.append(f"{part} saw the portable Light Source away from its carrier")
         if not all(report["portable_shines"] for report in reports[part]):
@@ -348,11 +353,13 @@ def problems_with_carrying(reports, ids):
         seen = reports[part][-1]
         if seen["carrying"] or math.dist(seen["portable"], left_behind) > 1:
             problems.append(f"{part} does not see the portable Light Source lie where its carrier left the game")
-    # They may leave while it is still carried, and then have seen it as it was for the host at some moment.
+    # They may leave while it is still carried, and then have seen it somewhere on its way between two of the host's
+    # reports, which are far apart while its carrier walks.
     if reports[LATECOMER]:
         seen = reports[LATECOMER][-1]
-        if not any(seen["carrying"] == report["carrying"]
-                   and math.dist(seen["portable"], report["portable"]) <= CARRIED_WITHIN for report in reports["host"]):
+        if not any(seen["carrying"] in (before["carrying"], after["carrying"])
+                   and place_on_the_way(seen["portable"], before["portable"], after["portable"])[1] <= OFF_THE_WAY_WITHIN
+                   for before, after in zip(reports["host"], reports["host"][1:])):
             problems.append(f"{LATECOMER} found the portable Light Source elsewhere than the host has it")
     return problems
 
