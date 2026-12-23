@@ -1,6 +1,8 @@
 extends Node
 # Plays one part in check.py: runs the real game, presses keys, and reports what this player sees.
 
+const Raid := preload("res://tests/multiplayer/raid.gd")
+
 const REPORT_EVERY := 0.25
 const ACT_FROM := 0.3
 const FORGE_UNTIL := 2.0
@@ -50,7 +52,6 @@ var party: Array[StringName] = []
 var next_report := 0.0
 # Where each Shot was when it went away, by the Raider who fired it and its name.
 var shots := {}
-var watched_guns := {}
 var switched := false
 var grabbed := false
 var grabbed_again := false
@@ -123,7 +124,7 @@ func play_in_own_screen(main: Node) -> void:
 func _process(delta: float) -> void:
 	running += delta
 	var raiders := game.get_node("Raiders").get_children()
-	watch_shots(raiders)
+	Raid.watch_shots(raiders, shots)
 	watch_hits_shown()
 	watch_growls()
 	if part == "host":
@@ -226,20 +227,6 @@ func shoot_right() -> void:
 		Input.action_press("fire")
 	else:
 		Input.action_release("fire")
-
-
-func watch_shots(raiders: Array[Node]) -> void:
-	for raider in raiders:
-		var gun: Node = raider.get_node("Gun")
-		if not watched_guns.has(gun):
-			watched_guns[gun] = true
-			gun.child_entered_tree.connect(watch_shot.bind(str(raider.name)))
-
-
-func watch_shot(shot: Node, shooter: String) -> void:
-	if shot is Node2D:
-		shot.tree_exiting.connect(func() -> void:
-			shots["%s/%s" % [shooter, shot.name]] = [shot.global_position.x, shot.global_position.y])
 
 
 func watch_hits_shown() -> void:

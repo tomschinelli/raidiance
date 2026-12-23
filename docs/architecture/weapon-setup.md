@@ -30,7 +30,7 @@ The code of a Raider is ready for other Weapons, because it knows only `Weapon`.
 | The Gun is drawn into the Raider's upper body | Every Weapon would look like the Gun, held and fired. |
 | Input is only the trigger and a direction | A grenade that lands at the cursor also needs to know how far away that is. |
 
-The multiplayer and visibility checks also look for a node called `Gun`.
+The multiplayer and visibility checks need only a node called `Weapon`. Those that follow Shots still expect them to be its child nodes.
 
 ## Proposal: a slot, a list, and numbers in scenes
 

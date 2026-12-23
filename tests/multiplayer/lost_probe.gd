@@ -1,10 +1,12 @@
 extends "res://tests/multiplayer/menu_player.gd"
 # Plays one part in lost.py.
 
+const Raid := preload("res://tests/multiplayer/raid.gd")
+
 const PARTY_SIZE := 5
 # How long the host stands still while two others close their game, so that it hears of both in the same moment.
 const HICCUP := 1500
-# How long the player who loses the connection walks and shoots before that. Short, or a wall would stop their
+# How long the player who loses the connection walks and attacks before that. Short, or a wall would stop their
 # Raider before the host starts to watch it.
 const WALK := 0.2
 # After this long without input, the Raider of a lost player must stand still. It includes how late the host notices the
@@ -18,7 +20,7 @@ const OWN_STANDSTILL := 3500
 # What the host sees the Raider of the lost player do, before and after it must stand still. The others never walk.
 var walked_before := 0.0
 var walked_when_lost := 0.0
-var shots_when_lost := 0
+var attacks_when_lost := 0
 
 
 func play() -> void:
@@ -47,7 +49,7 @@ func play_host() -> void:
 	watch_the_lost(places)
 	await notice("cut", "cut gone", func() -> bool: return raiders() == 2)
 	report("lost raider", {"walked_before": walked_before, "walked": walked_when_lost,
-			"shots": shots_when_lost})
+			"attacks": attacks_when_lost})
 	await marked("stayer_noticed_cut")
 	lose_connection("host", "stayer_noticed_host")
 	await until(func() -> bool: return raiders() == 1)
@@ -116,9 +118,7 @@ func watch_the_lost(starting_places: Dictionary) -> void:
 	var places := positions()
 	walked_before = furthest_from(starting_places)
 	for raider: Node2D in current().get_node("Raiders").get_children():
-		raider.get_node("Gun").child_entered_tree.connect(func(child: Node) -> void:
-			if child is Node2D:
-				shots_when_lost += 1)
+		Raid.watch_attacks(raider, func() -> void: attacks_when_lost += 1)
 	while raiders() == 3:
 		walked_when_lost = max(walked_when_lost, furthest_from(places))
 		await get_tree().process_frame

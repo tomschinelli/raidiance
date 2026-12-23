@@ -41,7 +41,7 @@ _legs = NodePath("Figure/Legs")
 _upperBody = NodePath("Figure/UpperBody")
 _camera = NodePath("Camera")
 _lineOfSightScene = ExtResource("3")
-_weapon = NodePath("Gun")
+_weapon = NodePath("Weapon")
 _ears = NodePath("Ears")
 
 [node name="Collision" type="CollisionShape2D" parent="."]
@@ -79,7 +79,7 @@ enabled = false
 
 [node name="Ears" type="AudioListener2D" parent="."]
 
-[node name="Gun" parent="." instance=ExtResource("7")]
+[node name="Weapon" parent="." instance=ExtResource("7")]
 
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
 replication_interval = 0.016

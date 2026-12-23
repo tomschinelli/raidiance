@@ -52,10 +52,10 @@ def problems_in(players):
     expect(menu["open"], "Esc did not open the menu")
     expect(not menu["crosshair_while_open"], "the crosshair showed over the menu")
     expect(menu["moved"] < 0.5, f"the Raider moved {menu['moved']:.1f} px while the menu was open")
-    expect(menu["shots"] == 0, "the Raider shot while the menu was open")
+    expect(menu["attacks"] == 0, "the Raider attacked while the menu was open")
     expect(not menu["open_after_resume"] and menu["crosshair_after_resume"], "Resume did not close the menu")
-    expect(menu["shots_after_resume"] == 0, "clicking Resume fired a Shot")
-    expect(resumed["moved"] > 5 and resumed["shots"] > 0, "the Raider does not move and shoot after Resume")
+    expect(menu["attacks_after_resume"] == 0, "clicking Resume made the Raider attack")
+    expect(resumed["moved"] > 5 and resumed["attacks"] > 0, "the Raider does not move and attack after Resume")
 
     host, guest, stayer = seen["host"], seen["guest"], seen["stayer"]
     expect(guest["left"]["message"] == "", f"leaving showed the guest a message: {guest['left']['message']}")
