@@ -1,5 +1,5 @@
 using Godot;
-using Raidiance.Sight;
+using Raidiance.Shared;
 
 namespace Raidiance.Raiders;
 
@@ -53,7 +53,7 @@ public partial class UsePrompt : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = LineOfSight.LayerAboveTheCover;
+        Layer = ScreenLayers.AboveTheCover;
         _drawing.Draw += DrawPrompt;
         _drawing.AddChild(_ring);
         AddChild(_drawing);

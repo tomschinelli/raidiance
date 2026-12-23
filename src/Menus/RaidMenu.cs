@@ -1,6 +1,6 @@
 using System;
 using Godot;
-using Raidiance.Sight;
+using Raidiance.Shared;
 
 namespace Raidiance.Menus;
 
@@ -35,7 +35,7 @@ public partial class RaidMenu : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = LineOfSight.LayerAboveTheCover + 1;
+        Layer = ScreenLayers.RaidMenu;
         Visible = false;
         _resume.Pressed += () => Visible = false;
         _backToLobby.Visible = Multiplayer.IsServer();

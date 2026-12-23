@@ -1,6 +1,5 @@
 using Godot;
 using Raidiance.Shared;
-using Raidiance.Sight;
 
 namespace Raidiance;
 
@@ -23,7 +22,7 @@ public partial class RaidResultNotice : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = LineOfSight.LayerAboveTheCover;
+        Layer = ScreenLayers.AboveTheCover;
         Visible = false;
         AddChild(_words);
     }

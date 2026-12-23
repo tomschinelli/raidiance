@@ -36,7 +36,7 @@ public partial class LevelOverseerView : CanvasLayer
 
     public override void _Ready()
     {
-        Layer = LineOfSight.LayerAboveTheCover;
+        Layer = ScreenLayers.AboveTheCover;
         FollowViewportEnabled = true;
         Visible = false;
 
