@@ -10,7 +10,7 @@ namespace Raidiance.Raiders;
 /// Raider holds stays in the Level. A player who comes after the Raid has a <see cref="RaidResult"/> gets no Raider.
 /// </summary>
 /// <remarks>
-/// It also finds a free spot near the start and a color for the new <see cref="Raider"/>. Only the Host does this.
+/// It also finds a free spot near the start for the new <see cref="Raider"/>. Only the Host does this.
 /// Godot then makes the same Raider on the other computers.
 /// </remarks>
 public partial class RaiderSpawner : MultiplayerSpawner
@@ -54,7 +54,7 @@ public partial class RaiderSpawner : MultiplayerSpawner
             return;
         }
 
-        Spawn(new Godot.Collections.Array { playerId, FindFreeSpot(), FindFreeColour() });
+        Spawn(new Godot.Collections.Array { playerId, FindFreeSpot() });
     }
 
     // Later in this frame. Someone else may have gone in the same moment, and until Godot has told about everyone, it
@@ -80,16 +80,12 @@ public partial class RaiderSpawner : MultiplayerSpawner
         raider.QueueFree();
     }
 
-    private Node CreateRaider(Godot.Collections.Array playerIdPositionAndColour)
+    private Node CreateRaider(Godot.Collections.Array playerIdAndPosition)
     {
         var raider = _raiderScene.Instantiate<Raider>();
-        raider.Prepare(playerIdPositionAndColour[0].AsInt64(), playerIdPositionAndColour[1].AsVector2(),
-            playerIdPositionAndColour[2].AsInt32());
+        raider.Prepare(playerIdAndPosition[0].AsInt64(), playerIdAndPosition[1].AsVector2());
         return raider;
     }
-
-    private int FindFreeColour() => RaiderColours.LeastWorn(
-        [.. GetNode(SpawnPath).GetChildren().Cast<Raider>().Select(raider => raider.ColourNumber)]);
 
     private Vector2 FindFreeSpot() =>
         SpotsAroundStart().Where(IsFree).DefaultIfEmpty(_start.GlobalPosition).First();

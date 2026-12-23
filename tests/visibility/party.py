@@ -1,10 +1,10 @@
-"""A lone Raider has no Party List. With company, they read the other's name in the other's colour in a top corner, above
+"""A lone Raider has no Party List. With company, they read the other's name in a light colour in a top corner, above
 the Darkness, and that the other is Downed once they are."""
 
 from instances import CLEARLY_VISIBLE, WINDOW, read_log
 
 INSTANCES = [("party", WINDOW, (40, 60), [], "--host")]
-# How far the closest pixel of the words may be from the colour of the Raider, from 0 to 1.
+# How far the closest pixel of the words may be from the light colour of the names, from 0 to 1.
 SAME_COLOUR = 0.03
 
 
@@ -21,7 +21,7 @@ def problems_in(logs):
         if report["rows"] != [words]:
             problems.append(f"the Party List reads {report['rows']} instead of {words!r}")
         elif report["shows"] < CLEARLY_VISIBLE or report["off_colour"] > SAME_COLOUR:
-            problems.append(f"the Party List does not show in the colour of the other Raider: {report}")
+            problems.append(f"the Party List does not show in the light colour: {report}")
         elif not (report["at"][0] < 0.25 and report["at"][1] < 0.15):
             problems.append(f"the Party List is not in the top left corner, but at {report['at']}")
     return problems

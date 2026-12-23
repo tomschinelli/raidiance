@@ -4,13 +4,13 @@ using Raidiance.Shared;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// The figure of a Raider. It has legs and an upper body, which can point in different directions, and it wears the
-/// color of the Raider.
+/// The figure of a Raider. It has legs and an upper body, which can point in different directions. All Raiders look
+/// the same.
 /// </summary>
 /// <remarks>
 /// <para><see cref="Raider"/> tells it where to go and which <see cref="RaiderPose"/> to show. The figure selects the
 /// animations.</para>
-/// <para><see cref="Legs"/> calculates the direction of the legs. <see cref="TintedSprite"/> shows the color.</para>
+/// <para><see cref="Legs"/> calculates the direction of the legs.</para>
 /// </remarks>
 public partial class RaiderFigure : Figure
 {
@@ -25,20 +25,19 @@ public partial class RaiderFigure : Figure
     private static readonly StringName Lying = "downed";
     private static readonly StringName RevivingSomeone = "revive";
 
-    [Export] private TintedSprite _legs = null!;
-    [Export] private TintedSprite _upperBody = null!;
+    [Export] private AnimatedSprite2D _legs = null!;
+    [Export] private AnimatedSprite2D _upperBody = null!;
 
     private RaiderPose _pose;
     private float _shownLegsDirection;
 
     public override void _Ready() => _upperBody.AnimationFinished += PlayPose;
 
-    /// <summary>Before its first frame: where it starts, which way it faces and what it wears.</summary>
-    public void Prepare(Vector2 position, float aim, Color colour)
+    /// <summary>Before its first frame: where it starts and which way it faces.</summary>
+    public void Prepare(Vector2 position, float aim)
     {
         ShowAt(position, aim);
         _shownLegsDirection = aim;
-        _legs.Tint = _upperBody.Tint = colour;
     }
 
     public void ShowPose(RaiderPose pose)

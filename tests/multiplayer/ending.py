@@ -118,11 +118,10 @@ def problems_in(players):
     expect(second["raiders"][:len(PARTS)] == first["raiders"], "the Raiders did not start the second Raid like the first")
 
     everyone = [*PARTS, NEWCOMER[0]]
-    own = {part: seen[part]["party list"]["own"] for part in everyone}
-    expect(len({colour for _, colour in own.values()}) == len(everyone), f"two Raiders wear one colour: {own}")
+    names = PARTS | dict([NEWCOMER])
     for part in everyone:
         rows = seen[part]["party list"]["rows"]
-        others = sorted(own[other] for other in everyone if other != part)
+        others = sorted(names[other] for other in everyone if other != part)
         expect(rows == others, f"{part} reads {rows} on the Party List, not {others}")
 
     both = host["win and wipe"]

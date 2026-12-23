@@ -3,6 +3,8 @@ extends "part.gd"
 
 # Where the host's Raider stands, in the Light.
 const STANDS_AT := Vector2(512, 470)
+# The one light colour of every name.
+const NAME_COLOUR := Color("d8d8e0")
 
 
 func play() -> void:
@@ -31,11 +33,10 @@ func seen_in(pose: String) -> Dictionary:
 	list.hide()
 	var without_list := await screenshot()
 	list.show()
-	var colour: Color = raider_of("other").get_node("Figure/UpperBody/Colour").modulate
 	var closest := 1.0
 	for x in range(area.position.x, area.end.x):
 		for y in range(area.position.y, area.end.y):
-			closest = minf(closest, difference(picture.get_pixel(x, y), colour))
+			closest = minf(closest, difference(picture.get_pixel(x, y), NAME_COLOUR))
 	return {
 		"pose": pose,
 		"rows": rows.map(func(label: Label) -> String: return label.text),
