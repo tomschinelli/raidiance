@@ -12,7 +12,7 @@ Read the folders that your ticket needs:
 - `src/Enemies`: an Enemy's body, and how each kind, such as the Stalker, decides what to do.
 - `src/Weapons`: Weapons, their Shots and the brief Light they make.
 - `src/Connecting`: hosting and joining, the names in the Party, opening the router and the Port Check, launch options.
-- `src/Menus`: the main menu and the Lobby. `src/Main.cs` switches between them and the Raid (`src/Game.cs`).
+- `src/Menus`: the main menu, the Lobby and the Raid's Esc menu. `src/Main.cs` switches between them and the Raid (`src/Game.cs`).
 - `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
 - `tests/`: the rule tests; `tests/multiplayer`, `tests/visibility` and `tests/performance` hold the three checks that run the game.
 
