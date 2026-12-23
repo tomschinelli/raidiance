@@ -17,7 +17,7 @@ public static class JoinRules
     public const string RaidRunning = "A Raid is running, try again when it is over";
 
     /// <summary>What the Host knows about its own game.</summary>
-    public sealed record Host(string Version, bool SkipsLobby, bool RaidRunning);
+    public sealed record Host(string Version, bool SkipsLobby, RaidPhase Raid);
 
     /// <summary>What a player says about themselves when they connect.</summary>
     public sealed record Joiner(string Version, bool SkipsLobby)
@@ -67,6 +67,6 @@ public static class JoinRules
         }
 
         var mayEnterRunningRaid = joiner.SkipsLobby && host.SkipsLobby;
-        return host.RaidRunning && !mayEnterRunningRaid ? RaidRunning : null;
+        return host.Raid != RaidPhase.None && !mayEnterRunningRaid ? RaidRunning : null;
     }
 }

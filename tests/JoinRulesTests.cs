@@ -4,9 +4,9 @@ namespace Raidiance.Tests;
 
 public class JoinRulesTests
 {
-    private static readonly JoinRules.Host InLobby = new("1.0", SkipsLobby: false, RaidRunning: false);
-    private static readonly JoinRules.Host InRaid = new("1.0", SkipsLobby: false, RaidRunning: true);
-    private static readonly JoinRules.Host WithoutLobby = new("1.0", SkipsLobby: true, RaidRunning: true);
+    private static readonly JoinRules.Host InLobby = new("1.0", SkipsLobby: false, RaidPhase.None);
+    private static readonly JoinRules.Host InRaid = new("1.0", SkipsLobby: false, RaidPhase.Running);
+    private static readonly JoinRules.Host WithoutLobby = new("1.0", SkipsLobby: true, RaidPhase.Running);
 
     [Fact]
     public void Someone_with_the_same_version_joins_the_Lobby()
