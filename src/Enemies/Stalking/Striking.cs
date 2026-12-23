@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Raidiance.Levels;
+using Raidiance.Shared;
 using Raidiance.Sight;
 
 namespace Raidiance.Enemies;

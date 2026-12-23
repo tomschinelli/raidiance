@@ -1,5 +1,6 @@
 using Godot;
 using Raidiance.Levels;
+using Raidiance.Shared;
 using Raidiance.Sight;
 
 namespace Raidiance.Weapons;

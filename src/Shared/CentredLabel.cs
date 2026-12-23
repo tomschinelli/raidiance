@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Raidiance;
+namespace Raidiance.Shared;
 
 /// <summary>
 /// Makes words that a player reads over the Level, in the middle from left to right.

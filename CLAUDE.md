@@ -17,6 +17,7 @@ This goes above any skill or document that asks to fix every finding or cover ev
 
 Read the folders that your ticket needs:
 
+- `src/Shared`: small helpers that several folders use. It uses no other folder and holds no rules of the game.
 - `src/Sight`: the rules on who is exposed, who sees whom and how much Light hurts (`LevelOverseer`), and noise. `Picture` has how Line of Sight and Darkness look, with the shaders. F3's view of the rules is `src/LevelOverseerView.cs`.
 - `src/Levels`: the Room: walls, floor, tiles and Light Sources.
 - `src/Raiders`: a Raider's controls, movement, spawning and camera.

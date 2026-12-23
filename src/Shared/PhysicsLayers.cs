@@ -1,6 +1,6 @@
 using System;
 
-namespace Raidiance.Levels;
+namespace Raidiance.Shared;
 
 /// <summary>
 /// The physics layers of the game. They tell what an object is and what it blocks: movement, Light, Line of Sight or

@@ -1,15 +1,14 @@
 using Godot;
-using Raidiance.Levels;
 
-namespace Raidiance.Raiders;
+namespace Raidiance.Shared;
 
 /// <summary>
 /// Makes the movement of characters look smooth. The messages of the Host do not come at regular times. Without this
 /// class, the characters jump.
 /// </summary>
 /// <remarks>
-/// <see cref="Raider"/> and <see cref="Enemies.Enemy"/> use it to move the visible figure to the last position from the
-/// Host.
+/// <see cref="Raiders.Raider"/> and <see cref="Enemies.Enemy"/> use it to move the visible figure to the last
+/// position from the Host.
 /// </remarks>
 public static class Smoothing
 {

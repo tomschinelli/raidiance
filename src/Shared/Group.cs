@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace Raidiance.Levels;
+namespace Raidiance.Shared;
 
 /// <summary>
 /// A list of nodes of one type in the Level, such as all characters. It is a Godot group that also keeps its list of
@@ -11,7 +11,7 @@ namespace Raidiance.Levels;
 /// <remarks>
 /// <para>Godot makes a new list each time you ask for a group. Many such lists cause the garbage collector to stop the
 /// game for some frames. Thus, this class keeps the list until a member comes or goes.</para>
-/// <para>See <see cref="Groups"/> for the groups that the game has.</para>
+/// <para>See <see cref="Levels.Groups"/> for the groups that the game has.</para>
 /// </remarks>
 public sealed class Group<T>(StringName name)
     where T : class
