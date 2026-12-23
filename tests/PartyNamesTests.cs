@@ -13,7 +13,16 @@ public class PartyNamesTests
         _names.Add(900, "Ben");
         _names.Add(30, "Cleo");
 
-        Assert.Equal(["Anna", "Ben", "Cleo"], _names.InJoiningOrder);
+        Assert.Equal(["Anna", "Ben", "Cleo"], Listed());
+    }
+
+    [Fact]
+    public void Each_name_comes_with_the_player_it_belongs_to()
+    {
+        _names.Add(1, "Anna");
+        _names.Add(900, "Anna");
+
+        Assert.Equal([(1L, "Anna"), (900L, "Anna")], _names.InJoiningOrder);
     }
 
     [Fact]
@@ -25,7 +34,7 @@ public class PartyNamesTests
 
         _names.Remove(900);
 
-        Assert.Equal(["Anna", "Cleo"], _names.InJoiningOrder);
+        Assert.Equal(["Anna", "Cleo"], Listed());
     }
 
     [Fact]
@@ -34,7 +43,7 @@ public class PartyNamesTests
         _names.Add(1, "Anna");
         _names.Add(900, "Anna");
 
-        Assert.Equal(["Anna", "Anna"], _names.InJoiningOrder);
+        Assert.Equal(["Anna", "Anna"], Listed());
     }
 
     [Fact]
@@ -44,7 +53,7 @@ public class PartyNamesTests
         _names.Add(900, "Ben");
         _names.Add(1, "Anne");
 
-        Assert.Equal(["Anne", "Ben"], _names.InJoiningOrder);
+        Assert.Equal(["Anne", "Ben"], Listed());
     }
 
     [Theory]
@@ -57,6 +66,8 @@ public class PartyNamesTests
     {
         _names.Add(1, given);
 
-        Assert.Equal([listed], _names.InJoiningOrder);
+        Assert.Equal([listed], Listed());
     }
+
+    private IEnumerable<string> Listed() => _names.InJoiningOrder.Select(player => player.Name);
 }

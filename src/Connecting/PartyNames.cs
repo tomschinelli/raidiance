@@ -4,7 +4,7 @@ using System.Linq;
 namespace Raidiance.Connecting;
 
 /// <summary>
-/// The names of all players in the Party, in the order in which they joined.
+/// The names of all players in the Party, each with its player, in the order in which they joined.
 /// </summary>
 /// <remarks>
 /// Only the Host keeps this list. <see cref="PartyConnection"/> sends the names to the other players. A name comes
@@ -14,11 +14,12 @@ public sealed class PartyNames
 {
     public const int MostCharacters = 20;
 
-    private const string Nameless = "Raider";
+    /// <summary>What a player is called who has no name, or whose name is not here yet.</summary>
+    public const string Nameless = "Raider";
 
     private readonly List<(long PlayerId, string Name)> _players = [];
 
-    public string[] InJoiningOrder => [.. _players.Select(player => player.Name)];
+    public (long PlayerId, string Name)[] InJoiningOrder => [.. _players];
 
     public void Add(long playerId, string name)
     {

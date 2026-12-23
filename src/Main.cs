@@ -149,7 +149,7 @@ public partial class Main : Node
     private void ShowRaid(int partySize)
     {
         var game = _gameScene.Instantiate<Game>();
-        game.Prepare(partySize);
+        game.Prepare(partySize, _connection.NameOf);
         game.LeaveChosen += Leave;
         game.ResultDecided += _connection.StopJoining;
         game.ResultSeen += result => _connection.EndRaid(result.InWords());

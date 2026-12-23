@@ -4,6 +4,7 @@ Stalker notices, when it shows and that it blocks a Raider, and then that Line o
 walls in a window that is stretched and zoomed. A Raider who is struck must see the red edge and the health bar
 without any pixel getting darker. One who is Downed must see washed-out colours and the word "Downed", and still look
 around. While one is revived, both Raiders see a ring that fills. When the Party is wiped out, that shows over the Level.
+With company, a Raider reads the other on the Party List, in their colour, and nothing when alone.
 
 Each part has a script here for the poses and the verdict, such as sweep.py, and one that plays it in the game, such as
 sweep.gd. What the parts share is in instances.py and part.gd, and in floor.py and floor.gd.
@@ -29,6 +30,7 @@ from pathlib import Path
 
 import downed
 import health
+import party
 import players
 import result
 import scaled
@@ -44,6 +46,7 @@ PARTS = {
     "health": health,
     "downed": downed,
     "result": result,
+    "party": party,
     "scaled": scaled,
     "sweep": sweep,
     "volley": volley,

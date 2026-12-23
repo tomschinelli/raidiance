@@ -104,7 +104,25 @@ def problems_in(players):
     fired = [spot for shot, spot in decided["shots"].items() if shot.startswith(f"{ids[HOST]}/")]
     expect(fired, "the host did not fire")
     expect(all(x > CARRIER_AT[0] + 50 for x, _ in fired), f"the Downed carrier stopped a Shot: {fired}")
-    return problems + problems_with_reviving(everything, ids) + problems_with_wiping_out(everything)
+    return (problems + problems_with_reviving(everything, ids) + problems_with_wiping_out(everything)
+            + problems_with_party_list(everything))
+
+
+def problems_with_party_list(reports):
+    """Everyone has the same name here, so only the colours tell the rows apart."""
+    problems = []
+    for part, seen in reports.items():
+        for report in seen:
+            others = sorted(["Raider (Downed)" if raider["downed"] else "Raider", raider["colour"]]
+                            for name, raider in report["raiders"].items() if name != report["me"])
+            if report["party_list"] != others:
+                problems.append(f"{part} reads {report['party_list']} on the Party List, not {others}")
+                break
+
+    lists = [report["party_list"] for report in reports[HOST]]
+    if not any(len(rows) == len(PARTS) - 1 for rows in lists) or lists[-1]:
+        problems.append(f"the host's Party List did not fill and then empty as the others left, but ends as {lists[-1]}")
+    return problems
 
 
 def problems_with_wiping_out(reports):
