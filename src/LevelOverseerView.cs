@@ -4,8 +4,9 @@ using Godot;
 using Raidiance.Enemies;
 using Raidiance.Levels;
 using Raidiance.Raiders;
+using Raidiance.Sight;
 
-namespace Raidiance.Sight;
+namespace Raidiance;
 
 /// <summary>
 /// The debug view for developers. It draws the results of <see cref="LevelOverseer"/> on the screen of the Host, such

@@ -25,7 +25,7 @@ Read the folders that your ticket needs:
 - `src/Connecting`: hosting and joining, the names in the Party, opening the router and the Port Check, launch options.
 - `src/Menus`: the main menu, the Lobby and the Raid's Esc menu. `src/Main.cs` switches between them and the Raid (`src/Game.cs`).
 - **A fight** spans four of these: attacks in `src/Weapons`, how much Light hurts in `src/Sight`, how Enemies take it and Strike in `src/Enemies`, a Raider's Health in `src/Raiders`.
-- **Subfolders** in `src/Sight` and `src/Enemies` only sort the files: their types keep the namespace of the folder above, and `LevelOverseerView` keeps `Raidiance.Sight`.
+- **Subfolders** in `src/Sight` and `src/Enemies` only sort the files: their types keep the namespace of the folder above.
 - `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
 - `tests/`: the rule tests; `tests/multiplayer`, `tests/visibility` and `tests/performance` hold the three checks that run the game.
 
