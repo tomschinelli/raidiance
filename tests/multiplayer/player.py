@@ -69,6 +69,42 @@ def wait_until(condition, what, deadline):
         time.sleep(0.05)
 
 
+def wait_for_report(host, what, deadline):
+    """Until the host of a session from the menu has reported this."""
+    wait_until(lambda: any(report["what"] == what for report in host.reports()) or host.process.poll() is not None,
+               f"{host.part} to report \"{what}\"", deadline)
+    if host.process.poll() is not None:
+        raise RuntimeError(f"{host.part} stopped early; is another game using its port?")
+
+
+def gather_in_lobby(start, parts, players, deadline):
+    """Starts one part after the other, each once the host sees the one before in the Lobby. The host is the first."""
+    for count, part in enumerate(parts, start=1):
+        players[part] = start(part)
+        wait_for_report(players["host"], f"lobby 1 of {count}", deadline)
+
+
+def wait_until_all_stop(players, deadline):
+    for player in players.values():
+        wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
+
+
+def reports_by_what(players):
+    """The last report of each kind, for each part of a session from the menu."""
+    return {part: {report["what"]: report for report in player.reports()} for part, player in players.items()}
+
+
+def problems_on_the_way(players, seen):
+    """Errors, and parts that gave up. After any of these, the reports are not complete enough to check."""
+    problems = []
+    for player in players.values():
+        problems += player.problems_with_errors()
+    for part, reports in seen.items():
+        if "gave up" in reports:
+            problems.append(f"{players[part].part} gave up, on the screen {reports['gave up']['screen']}")
+    return problems
+
+
 def before_host_left(reports, host):
     """The reports without a last one that fell while the host was leaving, when some or all Raiders are already gone."""
     return reports[:-1] if reports and host not in reports[-1]["raiders"] else reports

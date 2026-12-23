@@ -5,7 +5,14 @@ starts the next ones in the same moment, while one player stands still, and whil
 
 import time
 
-from player import start_from_menu, wait_until
+from player import (
+    gather_in_lobby,
+    problems_on_the_way,
+    reports_by_what,
+    start_from_menu,
+    wait_for_report,
+    wait_until_all_stop,
+)
 
 PROBE = "res://tests/multiplayer/back_probe.tscn"
 GIVE_UP_AFTER_SECONDS = 55
@@ -21,30 +28,18 @@ def play(logs, players, is_slow):
     deadline = time.monotonic() + TIMEOUT_SECONDS
 
     def start(part, options=()):
-        players[part] = start_from_menu("back", part, logs, is_slow, PROBE, GIVE_UP_AFTER_SECONDS, options)
-
-    def host_reports(host, what):
-        wait_until(lambda: any(report["what"] == what for report in players[host].reports())
-                   or players[host].process.poll() is not None, f"back_{host} to report \"{what}\"", deadline)
-        if players[host].process.poll() is not None:
-            raise RuntimeError(f"back_{host} stopped early; is another game using its port?")
-
-    def everyone_stops():
-        for player in players.values():
-            wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
+        return start_from_menu("back", part, logs, is_slow, PROBE, GIVE_UP_AFTER_SECONDS, options)
 
     for part, options in LAUNCHED.items():
-        start(part, options)
+        players[part] = start(part, options)
         if part == "launched_host":
-            host_reports(part, "hosting")
-    everyone_stops()
+            wait_for_report(players[part], "hosting", deadline)
+    wait_until_all_stop(players, deadline)
 
-    for count, part in enumerate(PARTS, start=1):
-        start(part)
-        host_reports("host", f"lobby 1 of {count}")
-    host_reports("host", "back")
-    start(NEWCOMER[0])
-    everyone_stops()
+    gather_in_lobby(start, PARTS, players, deadline)
+    wait_for_report(players["host"], "back", deadline)
+    players[NEWCOMER[0]] = start(NEWCOMER[0])
+    wait_until_all_stop(players, deadline)
 
 
 def problems_in(players):
@@ -54,11 +49,8 @@ def problems_in(players):
         if not condition:
             problems.append(problem)
 
-    for player in players.values():
-        problems += player.problems_with_errors()
-    seen = {part: {report["what"]: report for report in player.reports()} for part, player in players.items()}
-    for part, reports in seen.items():
-        expect("gave up" not in reports, f"back_{part} gave up, on the screen {reports.get('gave up', {}).get('screen')}")
+    seen = reports_by_what(players)
+    problems += problems_on_the_way(players, seen)
     if problems:
         return problems
 

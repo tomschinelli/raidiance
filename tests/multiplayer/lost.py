@@ -8,7 +8,13 @@ it finds that nobody answers it either, just as after a cut cable.
 
 import time
 
-from player import start_from_menu, wait_until
+from player import (
+    gather_in_lobby,
+    problems_on_the_way,
+    reports_by_what,
+    start_from_menu,
+    wait_until_all_stop,
+)
 
 PROBE = "res://tests/multiplayer/lost_probe.tscn"
 GIVE_UP_AFTER_SECONDS = 85
@@ -21,15 +27,9 @@ MOST_SECONDS_UNTIL_LOST = 11
 
 def play(logs, players, is_slow):
     deadline = time.monotonic() + TIMEOUT_SECONDS
-    for count, part in enumerate(PARTS, start=1):
-        players[part] = start_from_menu("lost", part, logs, is_slow, PROBE, GIVE_UP_AFTER_SECONDS)
-        host = players["host"]
-        wait_until(lambda: any(report["what"] == f"lobby 1 of {count}" for report in host.reports())
-                   or host.process.poll() is not None, f"lost_{part} to appear in the Lobby", deadline)
-        if host.process.poll() is not None:
-            raise RuntimeError("the host stopped early; is another game using its port?")
-    for player in players.values():
-        wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
+    gather_in_lobby(lambda part: start_from_menu("lost", part, logs, is_slow, PROBE, GIVE_UP_AFTER_SECONDS),
+                    PARTS, players, deadline)
+    wait_until_all_stop(players, deadline)
 
 
 def problems_in(players):
@@ -39,11 +39,8 @@ def problems_in(players):
         if not condition:
             problems.append(problem)
 
-    for player in players.values():
-        problems += player.problems_with_errors()
-    seen = {part: {report["what"]: report for report in player.reports()} for part, player in players.items()}
-    for part, reports in seen.items():
-        expect("gave up" not in reports, f"lost_{part} gave up, on the screen {reports.get('gave up', {}).get('screen')}")
+    seen = reports_by_what(players)
+    problems += problems_on_the_way(players, seen)
     if problems:
         return problems
 

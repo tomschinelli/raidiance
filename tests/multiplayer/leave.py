@@ -3,7 +3,14 @@ menu: a guest tries the menu and leaves, the host leaves, and they all play a se
 
 import time
 
-from player import start_from_menu, wait_until
+from player import (
+    gather_in_lobby,
+    problems_on_the_way,
+    reports_by_what,
+    start_from_menu,
+    wait_until,
+    wait_until_all_stop,
+)
 
 PROBE = "res://tests/multiplayer/leave_probe.tscn"
 GIVE_UP_AFTER_SECONDS = 40
@@ -21,15 +28,8 @@ def play(logs, players, is_slow):
     # Alone, and gone before the others host, because they need the port.
     players["launched"] = launched = start("launched", logs, is_slow, ["--host"])
     wait_until(lambda: launched.process.poll() is not None, "leave_launched to stop", deadline)
-    for count, part in enumerate(PARTS, start=1):
-        players[part] = start(part, logs, is_slow)
-        host = players["host"]
-        wait_until(lambda: any(report["what"] == f"lobby 1 of {count}" for report in host.reports())
-                   or host.process.poll() is not None, f"{part} to appear in the Lobby", deadline)
-        if host.process.poll() is not None:
-            raise RuntimeError("the host stopped early; is another game using its port?")
-    for player in players.values():
-        wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
+    gather_in_lobby(lambda part: start(part, logs, is_slow), PARTS, players, deadline)
+    wait_until_all_stop(players, deadline)
 
 
 def problems_in(players):
@@ -39,11 +39,8 @@ def problems_in(players):
         if not condition:
             problems.append(problem)
 
-    for player in players.values():
-        problems += player.problems_with_errors()
-    seen = {part: {report["what"]: report for report in player.reports()} for part, player in players.items()}
-    for part, reports in seen.items():
-        expect("gave up" not in reports, f"leave_{part} gave up, on the screen {reports.get('gave up', {}).get('screen')}")
+    seen = reports_by_what(players)
+    problems += problems_on_the_way(players, seen)
     if problems:
         return problems
 
