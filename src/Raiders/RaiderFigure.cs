@@ -67,8 +67,10 @@ public partial class RaiderFigure : Figure
         _shownLegsDirection = Smoothing.Angle(_shownLegsDirection, Legs.Direction(velocity, ShownAim), seconds);
         _legs.GlobalRotation = _shownLegsDirection;
         _legs.Play(_isWalking ? Walking : Standing);
+        // Each read makes a new name, which would wait for the garbage collector in every frame.
+        using var shown = _upperBody.Animation;
         // An attack goes on to its end, also when they start or stop to walk.
-        if (_upperBody.Animation != Firing)
+        if (shown != Firing)
         {
             PlayPose();
         }
