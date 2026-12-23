@@ -13,13 +13,13 @@ public static class Look
     /// <summary>For Levels that do not set their own.</summary>
     public static readonly Color DefaultTwilight = new(0.04f, 0.0425f, 0.06f);
 
-    public const float FieldOfViewInDegrees = 90;
+    public const float FieldOfViewInDegrees = 160;
 
     /// <summary>
     /// How far the sides fade, both inwards and outwards from the edge of the field of view. The rules cut
     /// off sharply at that edge, so someone just outside it still shows faintly; that is accepted.
     /// </summary>
-    public const float SideSoftnessInDegrees = 34;
+    public const float SideSoftnessInDegrees = 5;
 
     /// <summary>Around the Raider's own centre, whichever way they face.</summary>
     public const float AlwaysSeenRadiusInTiles = 0.8f;
