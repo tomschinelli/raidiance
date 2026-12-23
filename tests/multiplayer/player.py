@@ -51,3 +51,8 @@ def wait_until(condition, what, deadline):
         if time.monotonic() > deadline:
             raise TimeoutError(f"gave up waiting for {what}")
         time.sleep(0.05)
+
+
+def before_host_left(reports, host):
+    """The reports without a last one that fell while the host was leaving, when some or all Raiders are already gone."""
+    return reports[:-1] if reports and host not in reports[-1]["raiders"] else reports

@@ -6,7 +6,7 @@ Strikes come from the script instead of a Stalker, so that they come at the same
 import math
 import time
 
-from player import Player, wait_until
+from player import Player, before_host_left, wait_until
 
 PROBE = "res://tests/multiplayer/downed_probe.tscn"
 TIMEOUT_SECONDS = 45
@@ -20,6 +20,8 @@ CARRIER_AT = (640, 500)
 BEYOND_CARRIER = CARRIER_AT[1] - 30
 STRIKES_TO_BE_DOWNED = 3
 LOOKING_DOWN = math.pi / 2
+# Godot gives this one to every host.
+HOST_ID = "1"
 
 
 def play(logs, players, is_slow):
@@ -49,8 +51,8 @@ def problems_in(players):
         if not condition:
             problems.append(problem)
 
-    # One last report can fall just after the host left, when the Raiders are already gone.
-    reports = {part: [report for report in player.reports() if report["raiders"]] for part, player in players.items()}
+    reports = {part: [report for report in before_host_left(player.reports(), HOST_ID) if report["raiders"]]
+               for part, player in players.items()}
     if not all(reports.values()):
         return [*problems, f"no reports from {[part for part, seen in reports.items() if not seen]}"]
     ids = {part: seen[0]["me"] for part, seen in reports.items()}
