@@ -95,7 +95,10 @@ public partial class Lobby : CanvasLayer
         ShowRouter();
     }
 
-    /// <summary>Asks about the router only once, also when the Party comes back after a Raid.</summary>
+    /// <summary>
+    /// Asks about the router until the Host says yes. After a no, the question is gone from this Lobby, but the Lobby after
+    /// the next Raid asks again.
+    /// </summary>
     private void ShowRouter()
     {
         _routerStatus.Visible = _connection.Internet.IsRouterAsked;
