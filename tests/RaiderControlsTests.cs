@@ -139,6 +139,46 @@ public class RaiderControlsTests
     }
 
     [Fact]
+    public void A_Raider_whose_player_falls_silent_stops_and_releases_the_trigger()
+    {
+        _controls.Steer(Owner, Vector2.Right, aim: 1.5f, triggerHeld: true);
+
+        _controls.Tick(0.6f);
+
+        Assert.Equal(Vector2.Zero, _controls.Velocity);
+        Assert.False(_controls.TriggerHeld);
+        Assert.Equal(1.5f, _controls.Aim);
+    }
+
+    [Fact]
+    public void Input_that_comes_only_10_times_a_second_keeps_it_going()
+    {
+        for (var frame = 0; frame < 20; frame++)
+        {
+            _controls.Steer(Owner, Vector2.Right, aim: 0, triggerHeld: true);
+            // Two frames without input, as when a message gets lost.
+            _controls.Tick(0.2f);
+
+            Assert.Equal(new Vector2(240, 0), _controls.Velocity);
+            Assert.True(_controls.TriggerHeld);
+        }
+    }
+
+    [Fact]
+    public void It_goes_on_when_its_player_is_heard_again()
+    {
+        _controls.Steer(Owner, Vector2.Right, aim: 0, triggerHeld: true);
+        _controls.Tick(3);
+
+        _controls.Steer(SomeoneElse, Vector2.Right, aim: 0, triggerHeld: true);
+        Assert.Equal(Vector2.Zero, _controls.Velocity);
+
+        _controls.Steer(Owner, Vector2.Left, aim: 0, triggerHeld: true);
+        Assert.Equal(new Vector2(-240, 0), _controls.Velocity);
+        Assert.True(_controls.TriggerHeld);
+    }
+
+    [Fact]
     public void Only_its_own_player_lets_go_of_E()
     {
         Assert.True(_controls.IsOwner(Owner));

@@ -4,8 +4,19 @@ extends "res://tests/multiplayer/menu_player.gd"
 const PARTY_SIZE := 5
 # How long the host stands still while two others close their game, so that it hears of both in the same moment.
 const HICCUP := 1500
+# How long the player who loses the connection walks and shoots before that. Short, or a wall would stop their
+# Raider before the host starts to watch it.
+const WALK := 0.2
+# After this long without input, the Raider of a lost player must stand still. It includes how late the host notices the
+# marker with few frames per second.
+const STOPS_WITHIN := 1.0
 # So that a game that stands still goes on at some time, also when nobody notices.
 const LONGEST_STANDSTILL := 40000
+
+# What the host sees the Raider of the lost player do, before and after it must stand still. The others never walk.
+var walked_before := 0.0
+var walked_when_lost := 0.0
+var shots_when_lost := 0
 
 
 func play() -> void:
@@ -28,8 +39,12 @@ func play_host() -> void:
 	mark("host_hiccups")
 	OS.delay_msec(HICCUP)
 	await until(func() -> bool: return raiders() == 3)
+	var places := positions()
 	mark("quitters_gone")
+	watch_the_lost(places)
 	await notice("cut", "cut gone", func() -> bool: return raiders() == 2)
+	report("lost raider", {"walked_before": walked_before, "walked": walked_when_lost,
+			"shots": shots_when_lost})
 	await marked("stayer_noticed_cut")
 	lose_connection("host", "stayer_noticed_host")
 	await until(func() -> bool: return raiders() == 1)
@@ -44,6 +59,11 @@ func play_host() -> void:
 func play_cut() -> void:
 	await join_first_raid()
 	await marked("quitters_gone")
+	Input.action_press("move_right")
+	Input.action_press("fire")
+	await seconds(WALK)
+	Input.action_release("move_right")
+	Input.action_release("fire")
 	lose_connection("cut", "stayer_noticed_cut")
 	await until_in_menu()
 	report("lost", {"message": message()})
@@ -80,6 +100,32 @@ func lose_connection(who: String, until_marked: String) -> void:
 	var since := Time.get_ticks_msec()
 	while not is_marked(until_marked) and Time.get_ticks_msec() - since < LONGEST_STANDSTILL:
 		OS.delay_msec(50)
+
+
+func watch_the_lost(starting_places: Dictionary) -> void:
+	await marked("lost_cut")
+	await seconds(STOPS_WITHIN)
+	var places := positions()
+	walked_before = furthest_from(starting_places)
+	for raider: Node2D in current().get_node("Raiders").get_children():
+		raider.get_node("Gun").child_entered_tree.connect(func(child: Node) -> void:
+			if child is Node2D:
+				shots_when_lost += 1)
+	while raiders() == 3:
+		walked_when_lost = max(walked_when_lost, furthest_from(places))
+		await get_tree().process_frame
+
+
+func positions() -> Dictionary:
+	var places := {}
+	for raider: Node2D in current().get_node("Raiders").get_children():
+		places[raider.name] = raider.position
+	return places
+
+
+func furthest_from(places: Dictionary) -> float:
+	var now := positions()
+	return now.keys().map(func(who: StringName) -> float: return now[who].distance_to(places[who])).max()
 
 
 # Reports how many seconds after losing them this player notices.
