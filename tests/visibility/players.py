@@ -23,7 +23,7 @@ POINTS = {
 POSES = [
     pose("face to face in Light", (440, 420, RIGHT), (600, 420, LEFT), True, True),
     pose("guest has their back to the host", (440, 420, RIGHT), (600, 420, RIGHT), True, False),
-    pose("30 and 82 degrees away from the aim", (440, 420, 30), (600, 420, 98), True, False),
+    pose("30 and 90 degrees away from the aim", (440, 420, 30), (600, 420, 90), True, False),
     pose("both lit, with a pillar between them", (300, 440, 45), (420, 560, 225), False, False),
     pose("same lit host, seen past the pillar", (300, 440, LEFT), (560, 440, LEFT), False, True),
     pose("same lit guest, seen past the pillar", (600, 560, LEFT), (420, 560, LEFT), True, False),
@@ -47,7 +47,9 @@ def problems_with_rules(wanted, rules):
     for part, (exposure, sight, *_) in rules.items():
         if (exposure == "exposed") != (part not in wanted["unlit"]):
             problems.append(f"the rules say {part} is {exposure}: {wanted['name']}")
-        if (sight != "sees no one") != wanted["expected"][part]:
+        # Raiders have a number as their name. A target dummy in view does not count.
+        sees_other = any(name.isdigit() for name in sight.removeprefix("sees ").split(", "))
+        if sees_other != wanted["expected"][part]:
             problems.append(f"the rules say {part} {sight}: {wanted['name']}")
     return problems or ([] if rules else ["the host has no rules"])
 
