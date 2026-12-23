@@ -13,7 +13,7 @@ The group of Raiders playing a Raid together. A single Raider playing alone is s
 _Avoid_: Group, team, squad
 
 **Party List**:
-What each player reads in a top corner during a Raid: the name of each other Raider of the Party, in that Raider's colour, and who of them is Downed. It tells no Health and nothing of where they are, and there is none for a Raider who is alone.
+What each player reads in a top corner during a Raid: the name of each other Raider of the Party, and who of them is Downed. It tells no Health and nothing of where they are, and there is none for a Raider who is alone.
 _Avoid_: Roster, team list, scoreboard
 
 **Downed**:
@@ -119,11 +119,11 @@ Anything that emits Light: a Weapon or something placed in the Level, whatever i
 _Avoid_: Lamp, emitter
 
 **Weapon**:
-Something a Raider attacks with by making Light, such as a gun that fires Shots or a light grenade; only Raiders have them. Each kind behaves in its own way, including what limits its use and how loud it is, and so how far away it can be Sensed.
+Something a Raider attacks with by making Light, such as a staff that fires Shots or a light grenade; only Raiders have them. Each kind behaves in its own way, including what limits its use and how loud it is, and so how far away it can be Sensed.
 _Avoid_: Light gun, blaster
 
 **Shot**:
-A burst of Light fired from a gun that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired, but has a Hurt Radius only where it stops. A standing Raider in its path blocks it but is not hurt. Whoever it hits directly takes its full damage, and others near where it stops only as much as how near they are.
+A burst of Light fired from a staff that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired, but has a Hurt Radius only where it stops. A standing Raider in its path blocks it but is not hurt. Whoever it hits directly takes its full damage, and others near where it stops only as much as how near they are.
 _Avoid_: Bullet, projectile, beam
 
 **Exposure**:
