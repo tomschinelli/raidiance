@@ -17,13 +17,15 @@ This goes above any skill or document that asks to fix every finding or cover ev
 
 Read the folders that your ticket needs:
 
-- `src/Sight`: the rules on who is exposed and who sees whom (`LevelOverseer`, F3's view of them), Line of Sight and the shaders.
+- `src/Sight`: the rules on who is exposed, who sees whom and how much Light hurts (`LevelOverseer`), and noise. `Picture` has how Line of Sight and Darkness look, with the shaders. F3's view of the rules is `src/LevelOverseerView.cs`.
 - `src/Levels`: the Room: walls, floor, tiles and Light Sources.
 - `src/Raiders`: a Raider's controls, movement, spawning and camera.
-- `src/Enemies`: an Enemy's body, and how each kind, such as the Stalker, decides what to do.
+- `src/Enemies`: what all Enemies share, such as the body and Health. `Stalking` has the Stalker and how it decides what to do, and `Pathfinding` has how an Enemy finds its way.
 - `src/Weapons`: Weapons, their Shots and the brief Light they make.
 - `src/Connecting`: hosting and joining, the names in the Party, opening the router and the Port Check, launch options.
 - `src/Menus`: the main menu, the Lobby and the Raid's Esc menu. `src/Main.cs` switches between them and the Raid (`src/Game.cs`).
+- **A fight** spans four of these: attacks in `src/Weapons`, how much Light hurts in `src/Sight`, how Enemies take it and Strike in `src/Enemies`, a Raider's Health in `src/Raiders`.
+- **Subfolders** in `src/Sight` and `src/Enemies` only sort the files: their types keep the namespace of the folder above, and `LevelOverseerView` keeps `Raidiance.Sight`.
 - `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
 - `tests/`: the rule tests; `tests/multiplayer`, `tests/visibility` and `tests/performance` hold the three checks that run the game.
 
@@ -80,7 +82,7 @@ The code is the source of truth. Markdown holds only what the code cannot say: a
 
 - **`<summary>`**: what the type is for, in terms of the game, in one to three sentences.
 - **`<remarks>`**, where useful: which types it works with, as `<see cref="..."/>` links so that one can navigate from class to class, and any non-obvious *why*. Leave out how the code works step by step.
-- **Language**: ASD-STE100 Simplified Technical English. Short sentences of at most 25 words, one idea each, active voice, simple present, simple words, no contractions, and always the same word for the same thing. Terms from `GLOSSARY.md` count as technical names: use them as they are written there. `src/Enemies/StalkerMind.cs` is an example.
+- **Language**: ASD-STE100 Simplified Technical English. Short sentences of at most 25 words, one idea each, active voice, simple present, simple words, no contractions, and always the same word for the same thing. Terms from `GLOSSARY.md` count as technical names: use them as they are written there. `src/Enemies/Stalking/StalkerMind.cs` is an example.
 
 When reviewing, also read `CODING_STANDARDS.md`.
 

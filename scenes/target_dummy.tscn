@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/Levels/TargetDummy.cs" id="1"]
-[ext_resource type="Material" path="res://src/Sight/character.tres" id="2"]
+[ext_resource type="Material" path="res://src/Sight/Picture/character.tres" id="2"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 14.0
