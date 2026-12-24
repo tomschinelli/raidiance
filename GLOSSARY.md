@@ -135,8 +135,12 @@ The Light Source that every Raider carries on them, besides a Weapon. It shines 
 _Avoid_: Torch, flashlight, lamp
 
 **Focus**:
-Narrowing one's Lantern to a long beam, for as long as one holds it. Enemies in the beam are Weakened much faster and slowed a lot, but not Staggered. The Raider walks slower meanwhile and cannot attack.
+Narrowing one's Lantern to a shorter, stronger beam, for as long as one holds it. Enemies in the beam are Weakened much faster and put into Slow Motion, but not Staggered. The beam shakes and is hard to control. The Raider walks slower meanwhile and cannot attack.
 _Avoid_: Aim, zoom, concentrate
+
+**Slow Motion**:
+The state of an Enemy in the beam of a Focused Lantern, and for about a second after it: everything it does is much slower, also its growl and its lunge. It trembles meanwhile. Several beams do not make it slower than one. A Boss is slowed much less.
+_Avoid_: Freeze, hold, stun
 
 **Weapon**:
 Something a Raider attacks with by making Light, such as a staff that fires Shots or a light grenade; only Raiders have them. Each kind behaves in its own way, including what limits its use and how loud it is, and so how far away it can be Sensed.
@@ -159,7 +163,7 @@ The subtle red circle on the outline of a hurt Enemy or Boss that shows its Heal
 _Avoid_: Health bar, health ring
 
 **Stagger**:
-What an attack by a Raider that hurts an Enemy does to it, whatever the Weapon: it stops in its tracks for a moment, and that Raider becomes the one it goes for, even if it has to Search where they attacked from first. Steady damage from a Light Source does not stagger.
+What an attack by a Raider that hurts an Enemy does to it, whatever the Weapon: it twitches for an instant, which breaks off a Strike, and that Raider becomes the one it goes for, even if it has to Search where they attacked from first. It is too short to hold an Enemy in place. Light that is not an attack does not Stagger.
 _Avoid_: Stun, flinch
 
 **Retreat**:
