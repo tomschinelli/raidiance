@@ -769,6 +769,9 @@ func play_by_itself() -> void:
 		if clock > bot_until:
 			if bot_until > 0:
 				print("TIMEOUT ", RULES[rule][0], " ", CASTS[cast], " after %.0f s, " % fight.seconds, fight)
+				for grid in grids:
+					print("   Raider ", raider.position / TILE, " aims ", raider.Aim, ", Enemy ", grid.enemy.position / TILE, " ", grid.enemy.State,
+						", reveal ", grid.reveal, ", focuses ", bot_focuses, ", clear ", game.PrototypeIsClear(raider.position, grid.enemy.position))
 			next_plan()
 		elif waiting < 0.1:
 			next_plan()
