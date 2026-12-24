@@ -117,6 +117,8 @@ public partial class Stalker : Enemy, IHurtable
         Mind.PrototypeNotice((ICharacter)by);
     }
 
+    public void PrototypeStrikeSoon() => Mind.PrototypeStrikeSoon();
+
     public void PrototypePush(Vector2 pixels) => _push = pixels * PushFade;
 
     public void PrototypeDie()
@@ -205,6 +207,13 @@ public partial class Stalker : Enemy, IHurtable
         // PROTOTYPE
         var time = Mind.PrototypeIsStopped ? 1 : PrototypeTime;
         _growlSound.PitchScale = _circlingSound.PitchScale = Mathf.Lerp(0.45f, 1, PrototypeTime);
+        if (time < 0.01f)
+        {
+            // Frozen: it goes on from here once it is let go. Its mind cannot run for zero seconds.
+            IsCircling = false;
+            return new Intent(Vector2.Zero, Aim);
+        }
+
         var before = Mind.Activity;
         var intent = Mind.Decide(this, raiders, seconds * time);
         var now = Mind.Activity;
