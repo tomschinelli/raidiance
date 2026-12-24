@@ -18,4 +18,7 @@
     <Compile Include="tests/performance/*.cs" />
     <Compile Include="tests/multiplayer/*.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="docs\architecture\fight-system.md" />
+  </ItemGroup>
 </Project>
