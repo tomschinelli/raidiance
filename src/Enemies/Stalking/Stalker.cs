@@ -27,9 +27,6 @@ public partial class Stalker : Enemy, IHurtable
 
     public const float MaxHealth = 30;
 
-    // PROTOTYPE
-    [Export] public int PrototypeHits { get; private set; }
-
     // Brief, so that it reads as a hit and not as another colour.
     private const float ShowHitSeconds = 0.12f;
     private const float DyingSeconds = 0.4f;
@@ -90,12 +87,43 @@ public partial class Stalker : Enemy, IHurtable
         SoundLikeCircling((float)delta);
     }
 
-    // PROTOTYPE: the focused Lantern renews this in every frame, so the Stalker stands still for as long as it shines.
-    public void PrototypeStagger(Node by)
+    // PROTOTYPE: prototype/staggering.gd keeps the grid and decides what a hit does.
+    public Callable PrototypeOnHit { get; set; }
+
+    // How fast it moves about: 1 is as usual, less in a focused beam. Its growl and lunge ignore it.
+    public float PrototypeSpeed { get; set; } = 1;
+
+    // In pixels per second, and gone within a moment.
+    private Vector2 _push;
+
+    public void PrototypeStagger(Node by, float seconds, int after)
     {
-        _growlSound.Stop();
-        Mind.Stagger(this, (ICharacter)by);
+        ShowHit();
+        Mind.PrototypeStagger(this, (ICharacter)by, seconds, after);
     }
+
+    public void PrototypeFlinch(Node by, float seconds)
+    {
+        ShowHit();
+        Mind.PrototypeFlinch((ICharacter)by, seconds);
+    }
+
+    public void PrototypeShrugOff(Node by)
+    {
+        _hitSound.Play();
+        Mind.PrototypeNotice((ICharacter)by);
+    }
+
+    public void PrototypePush(Vector2 pixels) => _push = pixels * PushFade;
+
+    public void PrototypeDie()
+    {
+        Mind.Leave();
+        Die();
+    }
+
+    // The push fades by this share of itself per second, so all of it adds up to the pixels that were asked for.
+    private const float PushFade = 12;
 
     public override void Sense(NoiseMade noise) => _mind?.Sense(noise);
 
@@ -114,22 +142,7 @@ public partial class Stalker : Enemy, IHurtable
             return;
         }
 
-        PrototypeHits++;
-
-        if (attacker is not null)
-        {
-            Mind.Stagger(this, attacker);
-        }
-
-        if (IsDead)
-        {
-            Mind.Leave();
-            Rpc(MethodName.Die);
-        }
-        else if (attacker is not null)
-        {
-            Rpc(MethodName.ShowHit);
-        }
+        PrototypeOnHit.Call();
     }
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -205,7 +218,11 @@ public partial class Stalker : Enemy, IHurtable
         }
 
         _state = Describe(Mind);
-        return intent;
+        // PROTOTYPE
+        var speed = now is StalkerActivity.Lunging ? 1 : PrototypeSpeed;
+        var push = _push;
+        _push = _push.MoveToward(Vector2.Zero, _push.Length() * Mathf.Min(1, PushFade * seconds));
+        return intent with { Velocity = intent.Velocity * speed + push };
     }
 
     // Made when first needed, which only the host does, and where it started.

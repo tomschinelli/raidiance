@@ -84,6 +84,43 @@ public sealed class StalkerMind(
         Become(StalkerActivity.Staggered);
     }
 
+    // PROTOTYPE. What it does after the Stagger: 0 Retreats, 1 stays in the fight, 2 Strikes back at once.
+    public void PrototypeStagger(ICharacter self, ICharacter attacker, float forSeconds, int after)
+    {
+        Stagger(self, attacker);
+        _staggeredFor = forSeconds;
+        _strikesBack = after == 2;
+        if (after != 0)
+        {
+            _retreating.Cancel();
+        }
+    }
+
+    // PROTOTYPE. It stops for an instant, which breaks off a Strike, but nothing else that it does.
+    public void PrototypeFlinch(ICharacter attacker, float forSeconds)
+    {
+        PrototypeNotice(attacker);
+        if (Activity is StalkerActivity.WindingUp or StalkerActivity.Lunging)
+        {
+            _striking.Interrupt();
+            Become(StalkerActivity.Circling);
+        }
+
+        _flinchesFor = forSeconds;
+    }
+
+    // PROTOTYPE. A hit that does not stop it still tells it who made it.
+    public void PrototypeNotice(ICharacter attacker)
+    {
+        if (Noticed != attacker)
+        {
+            _memory.RememberAttacker(attacker);
+        }
+    }
+
+    private bool _strikesBack;
+    private float _flinchesFor;
+
     /// <summary>It is dead or gone, and must not hold anyone up.</summary>
     public void Leave() => _striking.Interrupt();
 
@@ -99,6 +136,12 @@ public sealed class StalkerMind(
         }
 
         _memory.Update(self, raiders, isStaggered: Activity is StalkerActivity.Staggered);
+        if (_flinchesFor > 0 && Activity is not StalkerActivity.Staggered)
+        {
+            _flinchesFor -= seconds;
+            return FacingTheSighting(self, Vector2.Zero, seconds);
+        }
+
         // The first of these that has something to do goes before the others.
         return Reel(self, seconds)
             ?? Lunge(self, raiders, seconds)
@@ -157,6 +200,11 @@ public sealed class StalkerMind(
         if (_staggeredFor <= 0)
         {
             Become(StalkerActivity.Retreating);
+            if (_strikesBack)
+            {
+                _strikesBack = false;
+                _striking.StrikeSoon();
+            }
         }
 
         return FacingTheSighting(self, Vector2.Zero, seconds);
@@ -185,7 +233,8 @@ public sealed class StalkerMind(
     {
         if (!_retreating.IsFromHurt && levelOverseer.HurtTo(self) > 0)
         {
-            _retreating.StartFromLight();
+            // PROTOTYPE: normal Light no longer hurts, so it only gets out of the bright core.
+            _retreating.PullBack();
         }
 
         if (_retreating.IsOver || _retreating.Heading(self, seconds) is not { } heading)
