@@ -47,9 +47,6 @@ public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
     /// <summary>Starts to get out of the Light after a Strike, to come back as soon as it is out.</summary>
     public void PullBack() => Start(SecondsAfterStrike, isFromHurt: false, _ => true);
 
-    // PROTOTYPE
-    public void Cancel() => _secondsLeft = 0;
-
     private void Start(float seconds, bool isFromHurt, params Predicate<Vector2>[] goodSpots)
     {
         _secondsLeft = seconds;

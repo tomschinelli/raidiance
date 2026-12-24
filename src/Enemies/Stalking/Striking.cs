@@ -65,9 +65,6 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
         turns.Release(this);
     }
 
-    // PROTOTYPE
-    public void StrikeSoon() => _secondsToWait = 0;
-
     /// <summary>Whether it could lunge at them from where it is, if nothing is in the way.</summary>
     public static bool IsWithinReach(ICharacter self, ICharacter raider) =>
         self.Centre.DistanceTo(raider.Centre) <= Tiles.ToPixels(ReachInTiles);
