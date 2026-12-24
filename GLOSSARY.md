@@ -123,7 +123,7 @@ The area behind a wall or object where it blocks Light that would otherwise reac
 _Avoid_: Cover, shade, Darkness
 
 **Line of Sight**:
-What one Raider, Enemy or Boss can see from where they stand; walls and objects block it, so a lit area out of Line of Sight stays hidden even though its glow may be noticed. For Raiders and Enemies it reaches only in front of them, so what is behind them stays hidden too. Each has their own Line of Sight, and Raiders do not share theirs with the Party.
+What one Raider, Enemy or Boss can see from where they stand; walls and objects block it, so a lit area out of Line of Sight stays hidden even though its glow may be noticed. A Raider sees all round, but an Enemy only what is in front of it. Each has their own Line of Sight, and Raiders do not share theirs with the Party.
 _Avoid_: Vision, view, fog of war; field of view (that is only how wide Line of Sight reaches)
 
 **Light Source**:
