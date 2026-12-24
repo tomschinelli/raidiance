@@ -58,6 +58,7 @@ const KNOBS := [
 	["finished", "On the side of a finished Section", [0, 1], ["nothing to hit", "hit the next open one"]],
 	["source", "Patterns are", [0, 1], ["drawn by hand", "Weapon shapes"]],
 	["tells", "Outline turns gold if Effective", [0, 1], ["no", "yes"]],
+	["lit", "Enemy speed in normal Light", [100, 70, 50, 30, 20], "%"],
 	["revealed", "Everything is revealed at once", [0, 1], ["no", "yes"]],
 ]
 const TREMBLES_BY := 1.5
@@ -91,7 +92,7 @@ const JITTER := [0.0, 0.7, 1.5, 2.5]
 const SWING_SECONDS := 0.2
 
 var values := {"slow": 10, "boss": 50, "linger": 1.0, "reach": 9.0, "width": 80.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1,
-	"modes": 4, "effective": 0, "again": 0.0, "slower": 1.0, "close": 6, "border": 8, "finished": 0, "source": 0, "tells": 0, "revealed": 0}
+	"modes": 4, "effective": 0, "again": 0.0, "slower": 1.0, "close": 6, "border": 8, "finished": 0, "source": 0, "tells": 0, "lit": 50, "revealed": 0}
 # For each Weapon.
 var stagger_of := [0.25, 0.15, 0.4]
 var push_of := [0.3, 0.3, 1.5]
@@ -645,6 +646,9 @@ func grip(grid: Dictionary, delta: float) -> void:
 	var is_slow: bool = grid.held or grid.slow_left > 0
 	var fades: float = 1.0 if grid.held else grid.slow_left / maxf(0.01, values.linger)
 	grid.enemy.PrototypeTime = (values.boss if grid.kind == "Boss" else values.slow) / 100.0 if is_slow else 1.0
+	# Normal Light slows it too, but only while it stands in it. The slower of the two counts.
+	if game.PrototypeIsInLight(grid.enemy.global_position):
+		grid.enemy.PrototypeTime = minf(grid.enemy.PrototypeTime, values.lit / 100.0)
 	grid.white = move_toward(grid.white, 1.0, delta * 5) if grid.held else minf(grid.white, fades)
 	# It also calms down once the light has done its work, but stays slow.
 	grid.tremble = (TREMBLES_WHEN_REVEALED if grid.revealed else TREMBLES_BY) * fades if is_slow else 0.0
@@ -1129,7 +1133,7 @@ func play_by_itself() -> void:
 	var reach: float = WEAPONS[weapon].reach
 	raider.PrototypeAim = raider.position.angle_to_point(enemy.position)
 	# In the grip of the beam it is no danger, but once it is free an attack has to stop it.
-	var comes: bool = enemy.PrototypeTime > 0.3 and (enemy.State == "lunging" or enemy.State == "winding up" and away < 3)
+	var comes: bool = (target.slow_left <= 0 or target.kind == "Boss") and (enemy.State == "lunging" or enemy.State == "winding up" and away < 3)
 	bot_focuses = clear and target.reveal < 0.99 and not comes and away > 2.2 and away < values.reach
 	var ready: bool = target.reveal > 0.95
 	press("fire", not bot_focuses and clear and (away < minf(reach + 0.3, 7) and (ready or away < 2.3) or enemy.State == "lunging"))
