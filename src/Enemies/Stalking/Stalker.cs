@@ -87,7 +87,7 @@ public partial class Stalker : Enemy, IHurtable
         SoundLikeCircling((float)delta);
     }
 
-    // PROTOTYPE: prototype/staggering.gd keeps the grid and decides what a hit does.
+    // PROTOTYPE: prototype/weapon_modes.gd keeps the grid and decides what a hit does.
     public Callable PrototypeOnHit { get; set; }
 
     // How fast it moves about: 1 is as usual, less in a focused beam. Its growl and lunge ignore it.
@@ -105,11 +105,11 @@ public partial class Stalker : Enemy, IHurtable
         Mind.PrototypeFlinch((ICharacter)by, seconds);
     }
 
-    public void PrototypeShrugOff(Node by)
-    {
-        _hitSound.Play();
-        Mind.PrototypeNotice((ICharacter)by);
-    }
+    // It takes the hit, but goes on with what it does, also with a Strike.
+    public void PrototypeShrugOff(Node by) => Mind.PrototypeNotice((ICharacter)by);
+
+    // So many pixels in all, most of them at once.
+    public void PrototypePush(Vector2 pixels) => _push = pixels * PushFade;
 
     public void PrototypeDie()
     {
@@ -131,7 +131,7 @@ public partial class Stalker : Enemy, IHurtable
     /// </summary>
     public void Hurt(float amount, ICharacter? attacker)
     {
-        // PROTOTYPE: only its grid counts, which prototype/enemy_grid.gd keeps. Steady Light does nothing to it.
+        // PROTOTYPE: only its grid counts, which prototype/weapon_modes.gd keeps. Steady Light does nothing to it.
         if (attacker is null || Game.Of(this).IsDecided)
         {
             return;

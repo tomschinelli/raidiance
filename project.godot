@@ -17,7 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-Prototype="*res://prototype/staggering.gd"
+Prototype="*res://prototype/weapon_modes.gd"
 
 [display]
 
