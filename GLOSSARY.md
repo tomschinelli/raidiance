@@ -111,7 +111,7 @@ The Light that a Weapon attacks with, and the only thing that damages an Enemy: 
 _Avoid_: Magic, damage light
 
 **Darkness**:
-The default state of every part of a Level that no Light reaches; anyone in Darkness cannot be seen, even where Twilight lets the walls and floor be made out.
+The default state of every part of a Level that no Light reaches; Raiders see no one in Darkness, even where Twilight lets the walls and floor be made out. Enemies have Dark Sight.
 _Avoid_: Shadow (that is Light blocked by an object), blackness
 
 **Twilight**:
@@ -147,7 +147,7 @@ A burst of Light fired from a staff that travels through the Level and stops at 
 _Avoid_: Bullet, projectile, beam
 
 **Exposure**:
-Anyone standing in Light, whatever its source; only someone exposed, and within another's Line of Sight, can be seen. Being exposed does not by itself mean taking damage.
+Anyone standing in Light, whatever its source; whoever is exposed can be seen from any distance by anyone who has them in their Line of Sight. Raiders see only the exposed, while Enemies also have Dark Sight. Being exposed does not by itself mean taking damage.
 _Avoid_: Visibility, aggro, detection
 
 **Health**:
@@ -171,8 +171,12 @@ The area around a Light Source where its Light damages Enemies and the Boss, gro
 _Avoid_: Damage zone, kill zone, burn radius
 
 **Notice**:
-What an Enemy does when it becomes aware of a Raider by its own Line of Sight or by Sensing them. From then on it goes after them, until it loses track of them.
+What an Enemy does when it becomes aware of a Raider by seeing them or by Sensing them close by. It happens at once, except by Dark Sight, which takes longer the further away the Raider is. From then on it goes after them, until it neither sees nor Senses them.
 _Avoid_: Aggro, spot, detect
+
+**Dark Sight**:
+How an Enemy sees Raiders in Darkness, or in Shadow that no other Light reaches: only within its Line of Sight and up to about 10 tiles away. Twilight does not help it. A Stalker that starts to notice a Raider this way gives a quiet sniff, which everyone nearby can hear. If it loses sight of them before it has noticed them, it forgets them within a couple of seconds. Raiders have none.
+_Avoid_: Night vision, dark vision
 
 **Wander**:
 What an Enemy that knows of no Raider does: it goes slowly from place to place around the spot where the Level put it, its starting spot, and keeps out of Light.
@@ -187,15 +191,15 @@ What a Stalker does once it is close to the Raider it noticed: it goes round the
 _Avoid_: Orbit, stalk, strafe
 
 **Sighting**:
-A short-lived memory of the spot where someone was last seen while exposed, or last Sensed; it shows only that spot, not where they went next. An Enemy keeps it until it has Searched there, sees or Senses someone again, or Senses a new noise.
+A short-lived memory of the spot where someone was last seen or Sensed; it shows only that spot, not where they went next. An Enemy keeps it until it has Searched there, sees or Senses someone again, or Senses a new noise.
 _Avoid_: Last known position, ping, marker
 
 **Search**:
-An Enemy heading to a Sighting after losing track of a Raider, then hunting the area in Darkness for a while to Sense them. Only the Enemy that made the Sighting searches unless others are alerted.
+An Enemy heading to a Sighting after losing track of a Raider or Sensing a noise, then hunting the area in Darkness for a while to find someone. It hurries there after a Raider it had noticed, and notices them again at once if they are still in its view there. To a noise it goes slowly. Only the Enemy that made the Sighting searches unless others are alerted.
 _Avoid_: Investigate, patrol
 
 **Sense**:
-An Enemy's or Boss's awareness of a Raider who is close by or making noise, without seeing them; it works in Darkness, where Line of Sight does not.
+An Enemy's or Boss's awareness of a Raider who is close by or making noise, without seeing them; it works all around, also behind them, and in Light and Darkness alike.
 _Avoid_: Hearing, smell, detection, aggro
 
 **Light Puzzle**:
