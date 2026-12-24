@@ -14,7 +14,8 @@ namespace Raidiance.Connecting;
 /// </remarks>
 public static class DirectConnection
 {
-    public const int UdpPort = 7100; // PROTOTYPE, was 7000
+    // PROTOTYPE, was 7000. The variable lets several bot fights run at the same time.
+    public static readonly int UdpPort = int.TryParse(System.Environment.GetEnvironmentVariable("PROTOTYPE_PORT"), out var port) ? port : 7200;
 
     // The most ENet can handle. The Party itself has no cap.
     private const int MostClients = 4095;
