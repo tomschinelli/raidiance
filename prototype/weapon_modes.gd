@@ -31,7 +31,6 @@ const BOLT_SPEED := 16.0
 # How much of a push is left on Enemies with 1, 2 and 3 Sections per side.
 const PUSHED_BY := [1.0, 0.6, 0.25]
 const BURST_SECONDS := 0.3
-const CLOSE_CELL_SECONDS := 0.15
 const BY_HAND := [
 	"...#... ..#.#.. .#...#. #..#..# .#...#. ..#.#.. ...#...",
 	"#.....# .#...#. ..#.#.. ...#... ...#... ...#... ...#...",
@@ -53,7 +52,9 @@ const KNOBS := [
 	["push", "WEAPON pushes by", [0.0, 0.3, 0.6, 1.0, 1.5, 2.5], " tiles"],
 	["again", "No new Stagger for", [0.0, 0.5, 1.0, 2.0], " s after one"],
 	["slower", "Wait after a not Effective one", [1.0, 1.5, 2.0], " times as long"],
-	["close", "Unfinished Patterns close after", [0, 10, 6, 4, 2], ["never", "10 s", "6 s", "4 s", "2 s"]],
+	["close", "Unfinished Patterns close after", [0, 25, 15, 10, 6], ["never", "25 s", "15 s", "10 s", "6 s"]],
+	["alone", "Left alone, it regenerates after", [8, 15, 25, 40, 0], ["8 s", "15 s", "25 s", "40 s", "never"]],
+	["pace", "Regenerates", [0, 1, 2], ["as fast as before", "slower", "much slower"]],
 	["border", "Outline stays past the border for", [0, 8, 15, 25], " degrees"],
 	["finished", "On the side of a finished Section", [0, 1], ["nothing to hit", "hit the next open one"]],
 	["source", "Patterns are", [0, 1], ["drawn by hand", "Weapon shapes"]],
@@ -80,7 +81,8 @@ const FRIEND := Color(0.35, 0.75, 1.0)
 
 const REVEAL_SECONDS := 14.0
 const FOCUSED_REVEAL_SECONDS := 2.5
-const LEFT_ALONE_SECONDS := 8.0
+# For each value of "Regenerates": seconds per cell of an unfinished Pattern, seconds per filled cell once it is left alone, and seconds for the whole Ward.
+const REGENERATES := [[0.15, 0.4, 14.0], [0.4, 0.9, 30.0], [0.8, 1.5, 60.0]]
 
 # Warm like fire, and the beam a little lighter.
 const LAMP_COLOUR := Color(1.0, 0.68, 0.38)
@@ -92,7 +94,7 @@ const JITTER := [0.0, 0.7, 1.5, 2.5]
 const SWING_SECONDS := 0.2
 
 var values := {"slow": 10, "boss": 50, "linger": 1.0, "reach": 9.0, "width": 80.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1,
-	"modes": 4, "effective": 0, "again": 0.0, "slower": 1.0, "close": 6, "border": 8, "finished": 0, "source": 0, "tells": 0, "lit": 50, "revealed": 0}
+	"modes": 4, "effective": 0, "again": 0.0, "slower": 1.0, "close": 15, "alone": 25, "pace": 2, "border": 8, "finished": 0, "source": 0, "tells": 0, "lit": 50, "revealed": 0}
 # For each Weapon.
 var stagger_of := [0.25, 0.15, 0.4]
 var push_of := [0.3, 0.3, 1.5]
@@ -263,6 +265,7 @@ func set_up() -> void:
 	overlay.draw.connect(draw_overlay)
 	text = make_label(layer, 12)
 	text.position = Vector2(10, 40)
+	text.add_theme_constant_override("line_spacing", 0)
 	bar = Control.new()
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(bar)
@@ -599,18 +602,19 @@ func live(grid: Dictionary, delta: float) -> void:
 	grid.burst = maxf(0, grid.burst - delta)
 	grid.stopped = maxf(0, grid.stopped - delta)
 	grid.immune = maxf(0, grid.immune - delta)
-	grid.alone = 0.0 if grid.held else grid.alone + delta
+	# While it is seen, Light still Weakens it, so it is not left alone.
+	grid.alone = 0.0 if grid.held or seen else grid.alone + delta
 	if values.revealed == 1:
 		grid.reveal = 1.0
 	elif grid.held:
 		grid.reveal = minf(1, grid.reveal + beams * delta / FOCUSED_REVEAL_SECONDS)
 	elif seen:
 		grid.reveal = minf(1, grid.reveal + delta / REVEAL_SECONDS)
-	elif grid.alone > LEFT_ALONE_SECONDS:
+	elif values.alone > 0 and grid.alone > values.alone:
 		if grid.done.is_empty():
-			grid.reveal = maxf(0, grid.reveal - delta / REVEAL_SECONDS)
+			grid.reveal = maxf(0, grid.reveal - delta / REGENERATES[values.pace][2])
 		else:
-			grid.alone -= 0.4
+			grid.alone -= REGENERATES[values.pace][1]
 			grid.done.erase(grid.done.keys().back())
 			for pattern in grid.patterns:
 				pattern.complete = pattern.cells.all(func(cell): return grid.done.has(cell))
@@ -634,7 +638,7 @@ func close_unfinished(grid: Dictionary, delta: float) -> void:
 			var is_held: bool = grid.patterns.any(func(other): return other != pattern and cell in other.cells and (other.complete or other.idle < values.close))
 			if grid.done.has(cell) and not is_held:
 				grid.done.erase(cell)
-				pattern.idle -= CLOSE_CELL_SECONDS
+				pattern.idle -= REGENERATES[values.pace][0]
 				break
 
 
