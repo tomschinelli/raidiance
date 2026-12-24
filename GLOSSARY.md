@@ -77,15 +77,15 @@ The single enemy that guards a Level and must be defeated to complete it. Like E
 _Avoid_: Final enemy, guardian
 
 **Enemy**:
-Any hostile creature in a Level other than the Boss. Enemies are light-averse: they shun Light and never make it, but can still cross it at the cost of being hurt.
+Any hostile creature in a Level other than the Boss. Enemies are light-averse: they never make Light, normal Light Weakens them, and only Ban Light damages them. How much they shun Light, and how much it makes them Slowed, differs from kind to kind.
 _Avoid_: Mob, monster, minion, creep
 
 **Stalker**:
-A kind of Enemy that circles a Raider at the edge of the Light and lunges in to Strike when it finds an opening. It crosses Light only to Search or when there is no other way, ignores the brief Light of Shots, and enters a Hurt Radius only to finish a lunge.
+A kind of Enemy that circles a Raider at the edge of the Light and lunges in to Strike when it finds an opening. It crosses Light only to Strike, to Search or when there is no other way, ignores the brief Light of Weapons, and enters a Light Core only to finish a lunge.
 _Avoid_: Lurker, hunter
 
 **Strike**:
-A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light. A Stalker too far away to lunge first approaches without a sound, through Light if need be. Then it growls and winds up for a moment, and lunges in a direction that no longer changes, so a Raider who hears it can step aside; a Critical Strike by a Raider stops it. Stalkers take turns: only one at a time winds up or lunges at a given Raider, the others keep circling.
+A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light, where it is just as fast. It comes sooner at a Raider in Darkness. A Stalker too far away to lunge first approaches without a sound, through Light if need be. Then it growls and winds up for a moment, and lunges in a direction that no longer changes, so a Raider who hears it can step aside. A Critical Strike by a Raider breaks it off at any time, a Light Core or a Focused Lantern only until the lunge begins. Stalkers take turns: only one at a time winds up or lunges at a given Raider, the others keep circling.
 _Avoid_: Melee, hit, bite, claw
 
 **Pattern**:
@@ -123,7 +123,7 @@ _Avoid_: Scan, reveal (as a name for this), break the Ward
 ## Light
 
 **Light**:
-Illumination cast by a Light Source; it reveals anyone it reaches, Raiders included, but damages only Enemies and the Boss within its Hurt Radius; Raiders are never hurt by it. It belongs to no side and works the same whoever made it.
+Illumination cast by a Light Source; it reveals anyone it reaches, Raiders included. Normal Light damages no one, but Weakens Enemies and the Boss and makes them Slowed. Only Ban Light damages them, and no Light ever hurts a Raider. It belongs to no side and works the same whoever made it.
 _Avoid_: Glow, brightness, friendly light, enemy light
 
 **Ban Light**:
@@ -135,11 +135,11 @@ The default state of every part of a Level that no Light reaches; Raiders see no
 _Avoid_: Shadow (that is Light blocked by an object), blackness
 
 **Twilight**:
-A faint dimness across a whole Level, set per Level, that lets Raiders make out walls and floor. It is not Light: it reveals no one and hurts no one.
+A faint dimness across a whole Level, set per Level, that lets Raiders make out walls and floor. It is not Light: it reveals no one and Weakens no one.
 _Avoid_: Ambient light, glow, brightness
 
 **Shadow**:
-The area behind a wall or object where it blocks Light that would otherwise reach; anyone in Shadow can be neither seen by that Light nor, if light-averse, hurt by it.
+The area behind a wall or object where it blocks Light that would otherwise reach; anyone in Shadow is neither exposed by that Light nor, if light-averse, Weakened or Slowed by it.
 _Avoid_: Cover, shade, Darkness
 
 **Line of Sight**:
@@ -155,19 +155,19 @@ The Light Source that every Raider carries on them, besides a Weapon. It shines 
 _Avoid_: Torch, flashlight, lamp
 
 **Focus**:
-Narrowing one's Lantern to a shorter, stronger beam, for as long as one holds it. Enemies in the beam are Weakened much faster and put into Slow Motion, but not Staggered. The beam shakes and is hard to control. The Raider walks slower meanwhile and cannot attack.
+Narrowing one's Lantern to a shorter, stronger beam, for as long as one holds it. Enemies in the beam are Weakened much faster and Slowed a lot, but not Staggered. A Stalker feels in danger there: it starts no Strike and only tries to get out, and if it was after no Raider, it notices the one who Focuses at once. The beam shakes and is hard to control. The Raider walks slower meanwhile and cannot attack.
 _Avoid_: Aim, zoom, concentrate
 
-**Slow Motion**:
-The state of an Enemy in the beam of a Focused Lantern, and for about a second after it: everything it does is much slower, also its growl and its lunge. It trembles meanwhile. Several beams do not make it slower than one. A Boss is slowed much less.
-_Avoid_: Freeze, hold, stun
+**Slowed**:
+The state of an Enemy that Light makes move slower: about half as fast in normal Light, so that Raiders can catch it there, and hardly at all in the beam of a Focused Lantern and for about a second after it, when it starts no Strike either. A growl or a lunge is never Slowed. An Enemy in the beam trembles. Several beams do not make it slower than one. A Boss is Slowed much less.
+_Avoid_: Slow motion, freeze, hold, stun
 
 **Weapon**:
 Something a Raider attacks with by making Light, such as a staff that fires Shots or a light grenade; only Raiders have them. Each kind behaves in its own way, including what limits its use and how loud it is, and so how far away it can be Sensed.
 _Avoid_: Light gun, blaster
 
 **Shot**:
-A burst of Light fired from a staff that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired, but has a Hurt Radius only where it stops. A standing Raider in its path blocks it but is not hurt. Whoever it hits directly takes its full damage, and others near where it stops only as much as how near they are.
+A burst of Light fired from a staff that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired. A standing Raider in its path blocks it but is not hurt.
 _Avoid_: Bullet, projectile, beam
 
 **Exposure**:
@@ -179,19 +179,19 @@ How much more hurt a Raider can take. Enemies and the Boss have none: they die w
 _Avoid_: Hit points, life
 
 **Stagger**:
-What a Critical Strike by a Raider does to an Enemy: it breaks off a Strike and shows the force of the Weapon, so a Hammer throws the Enemy away while a Sword only makes it jerk back. That Raider becomes the one it goes for, even if it has to Search where they attacked from first. It is too short to hold an Enemy in place. Light that is not an attack does not Stagger.
+What a Critical Strike by a Raider does to an Enemy: it breaks off a Strike and shows the force of the Weapon, so a Hammer throws the Enemy away while a Sword only makes it jerk back. That Raider becomes the one it goes for, even if it has to Search where they attacked from first. It is too short to hold an Enemy in place. Any other attack draws an Enemy to where it came from only if it is after no Raider yet. Light that is not an attack does not Stagger.
 _Avoid_: Stun, flinch
 
 **Retreat**:
-What an Enemy does once Light has hurt it, after the Stagger if it was an attack by a Raider: it falls back into Darkness for a couple of seconds, then goes on with what it was after. How hurt it is changes nothing. After a Strike it does the same, but only until it is out of the Light. A Stalker without any Darkness or Shadow to go to does not Retreat or Circle, but goes straight for the Raider.
+What a Stalker does when it is caught in a Light Core or in the beam of a Focused Lantern, and after each Strike: it gets out of the Light by the shortest way, then goes on with what it was after. An attack does not make it Retreat, and neither does how much of its grid is revealed or filled. A Stalker without any Darkness or Shadow to go to only leaves the Light Core or the beam. It does not Circle then, but goes straight for the Raider.
 _Avoid_: Flee, run away
 
-**Hurt Radius**:
-The area around a Light Source where its Light damages Enemies and the Boss, growing stronger the closer one gets to the source. It is smaller than the area the Light reveals, so one can be exposed without being hurt.
-_Avoid_: Damage zone, kill zone, burn radius
+**Light Core**:
+The bright area right around a lasting Light Source, smaller than the area that its Light reveals. A Stalker never walks into it, but can lunge through it. Caught in it, it breaks off its growl and Retreats, so turning one's Lantern on a Stalker close by stops its Strike. It damages no one. The beam of a Focused Lantern and the brief Light of a Weapon have none.
+_Avoid_: Core (on its own), Hurt Radius, bright core, damage zone
 
 **Notice**:
-What an Enemy does when it becomes aware of a Raider by seeing them or by Sensing them close by. It happens at once, except by Dark Sight, which takes longer the further away the Raider is. From then on it goes after them, until it neither sees nor Senses them.
+What an Enemy does when it becomes aware of a Raider by seeing them, by Sensing them close by, or by being in the beam of their Focused Lantern. Other Light on it tells it nothing. It happens at once, except by Dark Sight, which takes longer the further away the Raider is. From then on it goes after them, until it neither sees nor Senses them.
 _Avoid_: Aggro, spot, detect
 
 **Dark Sight**:
