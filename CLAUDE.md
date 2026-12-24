@@ -4,11 +4,13 @@ A Godot game written in C#.
 
 ## How careful to be
 
-This is a hobby project, played with friends. Build for normal play and accept small flaws.
+This is a hobby project that Tom and a friend make together, played with friends. Build for normal play and accept small flaws.
+
+**The makers** are the two of them. Where a rule needs a maker, either one can decide or ask, and that is enough.
 
 - **Fix and test** what players will notice in a normal Raid: crashes, a stuck game, a Raid that cannot go on, broken core rules, players who see different things.
 - **Leave** what is rare, cosmetic or easy to play around, such as a name of very wide letters that runs over its box. Add no code, test or acceptance criterion for it.
-- **Report** a flaw you leave in one line under "Known flaws" in the PR or your report. Tom decides whether it gets fixed. Open no issue for it.
+- **Report** a flaw you leave in one line under "Known flaws" in the PR or your report. A maker decides whether it gets fixed. Open no issue for it.
 - When unsure, take the simple version and report the flaw.
 
 This goes above any skill or document that asks to fix every finding or cover every case.
@@ -44,10 +46,10 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 - **Looking at pictures**, such as drawing art or checking screenshots: hand the draw, screenshot and look loop to a subagent that returns the file paths and its verdict, so the pictures stay out of the implementing session.
 - **Reading a check**: read the text at the top of its `check.py` first, then only the part that you change. Read in full, they fill much of a session.
 - **Agreed test seams**: the four checks above. Rules go in the tests, networking in the multiplayer check, anything drawn in the visibility check, tick times and garbage collection in the performance check. Ask only when a ticket needs a fifth.
-- **Art**: `python art/export.py` exports every `.aseprite` template to what the game uses and imports it into Godot. It needs Aseprite, which it finds in Steam. `art/templates.json` lists what each template must keep. A template whose fingerprint no longer matches is Tom's: ask before changing it. After creating or changing an untouched one, store its new fingerprint with `--record <template>`.
+- **Art**: `python art/export.py` exports every `.aseprite` template to what the game uses and imports it into Godot. It needs Aseprite, which it finds in Steam. `art/templates.json` lists what each template must keep. A template whose fingerprint no longer matches was changed by a maker: ask before changing it. After creating or changing an untouched one, store its new fingerprint with `--record <template>`.
 - **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
 - **Windows build for friends**: `python tools/export.py`. It writes `builds/raidiance`, a folder to zip and send, which stays out of git. The menu shows its version, and only players with the same version can join each other: a game started from the code has the version `dev`, so play with friends from the build too. Its `raidiance.exe` takes the same launch options, also after `--`.
-- **Release**: `gh workflow run release.yml`, or **Run workflow** on GitHub, only on `main` and only when Tom asks for it. It finds the next version from the commits since the last tag, builds the game for Windows, and publishes the zip as a GitHub release with a tag such as `v1.0.3`. A `perf` or a revert counts as a patch too. If no commit calls for a new version, it fails and releases nothing.
+- **Release**: `gh workflow run release.yml`, or **Run workflow** on GitHub, only on `main` and only when a maker asks for it. It finds the next version from the commits since the last tag, builds the game for Windows, and publishes the zip as a GitHub release with a tag such as `v1.0.3`. A `perf` or a revert counts as a patch too. If no commit calls for a new version, it fails and releases nothing.
 - **Play from the menu**: `godot --path .`
 - **Host** a Raid at once, which is also the quickest way to play alone: `godot --path . -- --host`
 - **Join** such a Raid: `godot --path . -- --join 127.0.0.1`
@@ -98,7 +100,7 @@ Issues live in GitHub Issues (`tomschinelli/raidiance`) via the `gh` CLI; every 
 
 **Before implementing a ticket, check that it fits one session**, with the signs under **Ticket size** in `docs/agents/issue-tracker.md`. If it does not, stop and propose sub-issues instead of starting. A ticket that has sub-issues is a group: implement its sub-issues, not the group.
 
-**To implement a whole group, run `/implement-spec #<group>`.** The group is the spec and its sub-issues are the tickets. It opens one PR whose body closes the group and every sub-issue. Start the next implementer only when the checks of the last push have finished, and give it any failure. Before the code review, settle every problem, limit and open choice that an implementer reported and that matters under **How careful to be**, and list the rest as known flaws. To settle one: the same implementer fixes it, Tom decides it, or the reviewers are told that it is accepted.
+**To implement a whole group, run `/implement-spec #<group>`.** The group is the spec and its sub-issues are the tickets. It opens one PR whose body closes the group and every sub-issue. Start the next implementer only when the checks of the last push have finished, and give it any failure. Before the code review, settle every problem, limit and open choice that an implementer reported and that matters under **How careful to be**, and list the rest as known flaws. To settle one: the same implementer fixes it, a maker decides it, or the reviewers are told that it is accepted.
 
 **Judge whether Sonnet fits whenever a ticket gets `ready-for-agent`**, and label it `model:sonnet` if so. Implementers of labelled tickets run on Sonnet, all others on Opus. The signs and the fallback are under **Model for a ticket** in `docs/agents/issue-tracker.md`.
 

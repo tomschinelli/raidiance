@@ -1,6 +1,6 @@
 # Ticket size in a retro
 
-Do this check in every `/retro` of a session that implemented a ticket or a group, in addition to the skill's own categories. Tom uses it to learn to write smaller tickets.
+Do this check in every `/retro` of a session that implemented a ticket or a group, in addition to the skill's own categories. The makers use it to learn to write smaller tickets.
 
 ## Measure
 
@@ -35,4 +35,4 @@ For each ticket that was too large:
 - **Sign to see before the start**: the words in the ticket that showed the problem.
 - **Next tickets**: open tickets in the same group or epic that have the same sign.
 
-If the signs under **Ticket size** in `issue-tracker.md` did not catch the ticket, suggest one changed or new sign. Tom decides on it.
+If the signs under **Ticket size** in `issue-tracker.md` did not catch the ticket, suggest one changed or new sign. A maker decides on it.

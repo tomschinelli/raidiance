@@ -47,7 +47,7 @@ Split it into sub-issues of the ticket (`gh issue create --parent <n>`), each a 
 
 ## Model for a ticket
 
-Opus implements every ticket, except those labelled `model:sonnet`. Tom's usage limits are tight, so clear work goes to Sonnet.
+Opus implements every ticket, except those labelled `model:sonnet`. The makers' usage limits are tight, so clear work goes to Sonnet.
 
 **Whenever a ticket gets `ready-for-agent`**, judge from its text whether Sonnet fits, as part of writing or triaging it and without a separate agent. Add `model:sonnet` if it does, and no model label if it does not or if you are unsure: a failed attempt that Opus has to redo costs more than it saves. Groups get no model label. When proposing tickets to the user, show the model of each with a short reason.
 
@@ -58,7 +58,7 @@ Opus implements every ticket, except those labelled `model:sonnet`. Tom's usage 
 
 - `/implement-spec` starts the implementer of a `model:sonnet` ticket with `model: "sonnet"`, and the others with `model: "opus"`. Merging and reviewing stay on the session's model.
 - **Review findings:** `/implement-spec` starts the subagent that fixes them with `model: "sonnet"` when every finding says clearly what to change. If any needs a design decision or touches the cases under **Keep Opus**, use `model: "opus"` for all of them, because a second agent would read the same code again. The fallback below applies here too.
-- `/implement` runs on the session's model. If that is not the ticket's model, say so in one line, so that Tom can switch with `/model`, and carry on.
+- `/implement` runs on the session's model. If that is not the ticket's model, say so in one line, so that the user can switch with `/model`, and carry on.
 - **Fallback:** if a check still fails after two attempts by Sonnet to fix it, the Sonnet implementer commits what it has and reports the failure and what it tried. An Opus implementer continues on the same branch. Remove `model:sonnet` from the ticket, so that the label keeps showing what Sonnet can do.
 
 ## Conventions

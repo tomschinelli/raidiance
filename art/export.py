@@ -1,4 +1,4 @@
-"""Exports every template in this folder to what the game uses, and reports which ones Tom has changed.
+"""Exports every template in this folder to what the game uses, and reports which ones a maker has changed.
 
     python art/export.py                                    export everything
     python art/export.py --record raider/raider.aseprite    for agents only: first store this template as untouched
@@ -187,8 +187,8 @@ def main():
         LIST.write_text(json.dumps(templates, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     for name, rules in templates.items():
-        owner = "untouched" if fingerprint(name) == rules.get("fingerprint") else "Tom's"
-        print(f"{owner:9}  {name}")
+        state = "untouched" if fingerprint(name) == rules.get("fingerprint") else "changed"
+        print(f"{state:9}  {name}")
     for name in sorted(on_disk - templates.keys()):
         print(f"skipped    {name}, which is not listed in {LIST.name}")
 
