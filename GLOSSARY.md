@@ -89,11 +89,11 @@ A close-range attack on a Raider by an Enemy or the Boss, and the only way they 
 _Avoid_: Melee, hit, bite, claw
 
 **Pattern**:
-A shape on the grid of an Enemy that Raiders must fill with Ban Light to kill it. An attack fills those of its revealed cells that the shape of the Weapon covers, so it can take several attacks to fill one. Patterns can overlap. The stronger an Enemy is, the more Patterns it has, and Enemies of the same kind and strength always have the same ones, so that players learn them. Each Pattern contains a shape of every Weapon, so everyone can land a Critical Strike on it.
+A shape on the grid of an Enemy that Raiders must fill with Ban Light. The Enemy dies as soon as all its Patterns are filled. Once the whole grid is revealed, an attack fills those cells of a Pattern that the shape of the Weapon covers, so it can take several attacks to fill one. Patterns can overlap. The stronger an Enemy is, the more Patterns it has, and Enemies of the same kind and strength always have the same ones, so that players learn them. Each Pattern contains a shape of every Weapon, so everyone can land a Critical Strike on it.
 _Avoid_: Life form, weak spot, symbol
 
 **Section**:
-One of the equal square parts that the grid of an Enemy is made of. A small Enemy has one, and a Boss at most three by three. An attack reaches only the Section on the side of the Enemy where the Raider stands, and an outline shows which one that is. Nobody can stand in the middle, so no Weapon reaches the middle Section of a Boss.
+One of the equal square parts that the grid of an Enemy is made of. A small Enemy has one, and a Boss at most three by three. An attack reaches only the Section on the side of the Enemy where the Raider stands, and an outline shows which one that is. Nobody can stand in the middle, so no Weapon reaches the middle Section of a Boss. Once all Patterns in a Section are filled, it stays filled for good.
 _Avoid_: Tile (that is a piece of the floor), block, quadrant
 
 **Mode**:
@@ -101,12 +101,20 @@ One of the few shapes that a Weapon can attack with, up to four, which its Raide
 _Avoid_: Stance, setting, fire mode
 
 **Critical Strike**:
-An attack by a Raider whose full shape lies on revealed cells of Patterns, and that fills at least one new cell. Only then does the shape show in the outline. It Staggers the Enemy, with a cue that players see and hear, and also fills the open cells around the shape. Any other attack still fills what it covers, but the Enemy's Strike goes on. Despite its name it is no Strike, which only Enemies and the Boss have.
+An attack by a Raider whose full shape lies on Patterns, once the whole grid is revealed, and that fills at least one new cell. Only then does the shape show in the outline. It Staggers the Enemy, with a cue that players see and hear, and also fills the open cells around the shape. Any other attack still fills what it covers, but the Enemy only seems to feel it, and its Strike goes on. Despite its name it is no Strike, which only Enemies and the Boss have.
 _Avoid_: Effective, perfect hit, match
 
+**Bounce Off**:
+What every attack by a Raider does while an Enemy still has any of its Ward: it fills nothing, the Weapon springs back, and the Raider has to wait a moment before the next attack. It tells the player that the Enemy needs more Light first. An attack that only finds nothing to fill does not Bounce Off.
+_Avoid_: Block, parry, Stagger (that happens to an Enemy)
+
 **Ward**:
-The part of an Enemy's Patterns that is not revealed yet. While it hides a Pattern, that Pattern cannot be damaged. Raiders Weaken the Enemy to reveal it, and it comes back once the Enemy has been left alone for a while.
+The part of an Enemy's grid that is not revealed yet. While any of it is left, the Enemy cannot be damaged and attacks Bounce Off. Raiders Weaken the Enemy to reveal it, and it comes back when the Enemy Regenerates.
 _Avoid_: Barrier, shield, force field
+
+**Regenerate**:
+What an Enemy does once it has been left alone for a while: it is after no Raider, no Light is on it and nobody attacks it. First its filled cells open again one by one, then its Ward comes back. Sections whose Patterns are all filled stay filled and revealed. An interruption stops it, but what has come back stays. Nothing Regenerates during a fight.
+_Avoid_: Heal, recover, reset
 
 **Weaken**:
 What normal Light does to an Enemy: it reveals the Enemy's Patterns slowly, one element of the grid after the other. A Lantern that a Raider Focuses does it much faster. It does not damage the Enemy.
@@ -119,7 +127,7 @@ Illumination cast by a Light Source; it reveals anyone it reaches, Raiders inclu
 _Avoid_: Glow, brightness, friendly light, enemy light
 
 **Ban Light**:
-The Light that a Weapon attacks with, and the only thing that damages an Enemy: it fills the Enemy's revealed Patterns. All other Light is normal Light.
+The Light that a Weapon attacks with, and the only thing that damages an Enemy: it fills the Enemy's Patterns once its Ward is gone. All other Light is normal Light.
 _Avoid_: Magic, damage light
 
 **Darkness**:
@@ -167,15 +175,11 @@ Anyone standing in Light, whatever its source; whoever is exposed can be seen fr
 _Avoid_: Visibility, aggro, detection
 
 **Health**:
-How much more hurt a Raider, an Enemy or the Boss can take. An Enemy's never comes back, and once it runs out the Enemy is dead for good. A Raider's health runs out after three Strikes; they are then Downed, and it comes back only when another Raider Revives them. Before that it comes back by itself once they have gone about 8 seconds unhurt, about a tenth of full Health per second. Each player sees only their own, as a small bar and a red edge of the screen.
+How much more hurt a Raider can take. Enemies and the Boss have none: they die when their Patterns are filled. It runs out after three Strikes; the Raider is then Downed, and it comes back only when another Raider Revives them. Before that it comes back by itself once they have gone about 8 seconds unhurt, about a tenth of full Health per second. Each player sees only their own, as a small bar and a red edge of the screen.
 _Avoid_: Hit points, life
 
-**Health Circle**:
-The subtle red circle on the outline of a hurt Enemy or Boss that shows its Health, shrinking to an arc as that drops. There is none at full Health. It is not Light, and shows only where they can be seen.
-_Avoid_: Health bar, health ring
-
 **Stagger**:
-What a Critical Strike by a Raider does to an Enemy: it breaks off a Strike and, depending on the Weapon, can also push the Enemy away, and that Raider becomes the one it goes for, even if it has to Search where they attacked from first. It is too short to hold an Enemy in place. Light that is not an attack does not Stagger.
+What a Critical Strike by a Raider does to an Enemy: it breaks off a Strike and shows the force of the Weapon, so a Hammer throws the Enemy away while a Sword only makes it jerk back. That Raider becomes the one it goes for, even if it has to Search where they attacked from first. It is too short to hold an Enemy in place. Light that is not an attack does not Stagger.
 _Avoid_: Stun, flinch
 
 **Retreat**:
