@@ -171,6 +171,10 @@ public partial class Game : Node
     }
 
     /// <summary>For the host only: the Party wins, unless the Raid already has a result.</summary>
+    // PROTOTYPE: GDScript cannot ask the rules itself.
+    public bool PrototypeSees(Node viewer, Node other) =>
+        LevelOverseer?.Sees((ICharacter)viewer, (ICharacter)other) ?? false;
+
     public void DefeatBoss() => _ending?.DefeatBoss();
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
