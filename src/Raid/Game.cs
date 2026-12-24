@@ -175,6 +175,8 @@ public partial class Game : Node
     public bool PrototypeSees(Node viewer, Node other) =>
         LevelOverseer?.Sees((ICharacter)viewer, (ICharacter)other) ?? false;
 
+    public bool PrototypeIsInLight(Vector2 spot) => LevelOverseer?.IsInLastingLight(spot) ?? false;
+
     public bool PrototypeIsClear(Vector2 from, Vector2 to) => LevelOverseer?.IsClear(from, to) ?? false;
 
     public void DefeatBoss() => _ending?.DefeatBoss();
