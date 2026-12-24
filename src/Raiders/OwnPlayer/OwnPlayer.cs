@@ -60,7 +60,10 @@ public partial class OwnPlayer : Node2D
     }
 
     /// <summary>The direction from the Raider to the mouse, in radians.</summary>
-    public float AimAtMouse() => _raider.GlobalPosition.AngleToPoint(GetGlobalMousePosition());
+    // PROTOTYPE: the autopilot aims without the mouse.
+    public float AimAtMouse() => !float.IsNaN(_raider.PrototypeAim)
+        ? _raider.PrototypeAim
+        : _raider.GlobalPosition.AngleToPoint(GetGlobalMousePosition());
 
     /// <summary>For the Raider to call in each physics tick, before the Host moves it.</summary>
     public void SendInput()

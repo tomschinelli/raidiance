@@ -47,6 +47,12 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// <summary>The direction it faces according to the host, in radians.</summary>
     [Export] public float Aim { get; private set; }
 
+    // PROTOTYPE, all four for prototype/staggering.gd. NaN is to aim at the mouse.
+    public int PrototypeStrikes { get; set; }
+    public float PrototypeSpeed { get; set; } = 1;
+    public bool PrototypeFiresShots { get; set; }
+    public float PrototypeAim { get; set; } = float.NaN;
+
     public Vector2 Centre => GlobalPosition;
 
     /// <summary>
@@ -138,7 +144,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         }
 
         _reviving.Cancel();
-        // PROTOTYPE: a Strike shows but takes no Health.
+        // PROTOTYPE: a Strike shows and counts, but takes no Health.
+        PrototypeStrikes++;
         IsDowned = _health.IsDowned;
         if (IsDowned)
         {
@@ -183,10 +190,10 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
             _health.Tick((float)delta);
             TickReviving((float)delta);
             _controls.Tick((float)delta);
-            Velocity = _controls.Velocity;
+            Velocity = _controls.Velocity * PrototypeSpeed;
             this.SlideUnlessStill();
             Aim = _controls.Aim;
-            _weapon.Hold(_controls.TriggerHeld && !Hands.AreFull, (float)delta);
+            _weapon.Hold(_controls.TriggerHeld && !Hands.AreFull && PrototypeFiresShots, (float)delta);
         }
     }
 
