@@ -109,6 +109,9 @@ public sealed class StalkerMind(
         _flinchesFor = forSeconds;
     }
 
+    // PROTOTYPE
+    public void PrototypeStrikeSoon() => _striking.StrikeSoon();
+
     // PROTOTYPE. A hit that does not stop it still tells it who made it.
     public void PrototypeNotice(ICharacter attacker)
     {
