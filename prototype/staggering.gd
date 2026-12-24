@@ -1,6 +1,7 @@
 extends Node
 # PROTOTYPE, throwaway. Never merge this.
 # Question: how does Staggering an Enemy feel good without being overpowered? (issue #163)
+# Verdict by Tom: slow motion at 10%, cue "Settle" with its sound, beam 9 tiles and 80 degrees that shakes clearly, lamp 18 tiles and 110 degrees.
 #   prototype\play.cmd   builds it and starts it
 # Tom chose slow motion for the beam. Commit 0a6a9a8 has the four other effects that he tried.
 # Keys 1 to 4 change how one sees and hears that all of an Enemy's grid is revealed.
@@ -77,8 +78,8 @@ const SWING_SECONDS := 0.2
 const SWING_ARC := deg_to_rad(130)
 const SWING_REACH := 2.0 * TILE
 
-var values := {"loud": 2, "slow": 10, "reach": 7.0, "width": 45.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1}
-var look := 0
+var values := {"loud": 2, "slow": 10, "reach": 9.0, "width": 80.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1}
+var look := 2
 var chosen := 0
 var cast := 1
 var sword := true
@@ -98,6 +99,7 @@ var look_for: Label
 var cue_sound: AudioStreamPlayer2D
 var cues := 0
 var full_reveals := 0
+var held_at_once := [0, 0, 0, 0]
 var wide: Node2D
 var focused: Node2D
 var glow: Node2D
@@ -551,7 +553,7 @@ func die(grid: Dictionary) -> void:
 		results = ["%s: %.0f s, %d sword hits, %d Strikes taken" % [
 			"+".join(CASTS[cast]), fight.seconds, fight.hits, strikes]]
 		if autoplay:
-			print("RESULT ", results[0], ", cues so far ", cues, " for ", full_reveals, " full reveals")
+			print("RESULT ", results[0], ", cues so far ", cues, " for ", full_reveals, " full reveals, ticks with 0 to 3 of three Enemies in the beam ", held_at_once)
 		fight.begun = false
 		waiting = 2.5
 
@@ -851,15 +853,22 @@ func take_pictures() -> void:
 	if clock > 20:
 		get_tree().quit()
 	for grid in grids:
+		if grid.held and grid.shown > 0.8 and grid.reveal > 0.35 and grid.reveal < 0.7 and not taken.has("beam"):
+			taken.beam = true
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/beam.png" % OS.get_environment("PROTOTYPE_PICTURES"))
 		if grid.cue > 0 and grid.cue < CUE_SECONDS * 0.6 and grid.shown > 0.8 and not taken.has(look):
 			taken[look] = true
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png("%s/cue_%d.png" % [OS.get_environment("PROTOTYPE_PICTURES"), look + 1])
+			get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OS.get_environment("PROTOTYPE_PICTURES"), LOOKS[look][0].to_lower()])
 			get_tree().quit()
 
 
 # Counts full reveals cell by cell, apart from the rule that plays the cue. One that dips only a little is no new one.
 func count_reveals() -> void:
+	if focused.IsOn and grids.filter(func(grid): return grid.alive).size() == 3:
+		var at_once: int = grids.filter(func(grid): return grid.held).size()
+		held_at_once[at_once] += 1
 	for grid in grids:
 		if grid.alive:
 			var settled: int = grid.settles.keys().filter(func(cell): return is_settled(grid, cell)).size()
