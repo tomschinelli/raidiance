@@ -31,6 +31,7 @@ const KNOBS := [
 	["linger", "It stays slow after the beam for", [0.0, 0.5, 1.0, 2.0], ["0 s", "0.5 s", "1 s", "2 s"]],
 	["reach", "Beam's length", [3.0, 4.0, 5.0, 6.0, 7.0, 9.0, 13.0], ["3 tiles", "4 tiles", "5 tiles", "6 tiles", "7 tiles", "9 tiles", "13 tiles"]],
 	["width", "Beam's width", [16.0, 24.0, 32.0, 45.0, 60.0, 80.0], ["16 degrees", "24 degrees", "32 degrees", "45 degrees", "60 degrees", "80 degrees"]],
+	["shake", "The beam shakes", [0, 1, 2, 3], ["not", "a little", "clearly", "strongly"]],
 	["lamp_reach", "Lamp's length", [9.0, 12.0, 15.0, 18.0, 24.0], ["9 tiles", "12 tiles", "15 tiles", "18 tiles", "24 tiles"]],
 	["lamp_width", "Lamp's width", [70.0, 90.0, 110.0, 140.0], ["70 degrees", "90 degrees", "110 degrees", "140 degrees"]],
 	["pace", "Enemies' speed outside it", [1.0, 0.85, 0.7, 0.5], ["100%", "85%", "70%", "50%"]],
@@ -64,12 +65,21 @@ const FOCUSED_REVEAL_SECONDS := 2.5
 const LEFT_ALONE_SECONDS := 8.0
 const FLINCH_SECONDS := 0.15
 
+# Warm like fire, and the beam a little lighter.
+const LAMP_COLOUR := Color(1.0, 0.68, 0.38)
+const BEAM_COLOUR := Color(1.0, 0.75, 0.47)
+# In degrees to either side, for each value of "The beam shakes".
+const SWAY := [0.0, 2.0, 5.0, 9.0]
+const JITTER := [0.0, 0.7, 1.5, 2.5]
+# How far an Enemy in the beam vibrates, in art pixels.
+const VIBRATES_BY := 1.5
+
 const SWING_EVERY := 0.5
 const SWING_SECONDS := 0.2
 const SWING_ARC := deg_to_rad(130)
 const SWING_REACH := 2.0 * TILE
 
-var values := {"slow": 0.1, "all": 1, "linger": 0.0, "reach": 4.0, "width": 45.0, "lamp_reach": 18.0, "lamp_width": 110.0, "pace": 1.0, "cells": 4, "strong": 0, "core": 1}
+var values := {"slow": 0.1, "all": 1, "linger": 0.0, "reach": 7.0, "shake": 2, "width": 45.0, "lamp_reach": 18.0, "lamp_width": 110.0, "pace": 1.0, "cells": 4, "strong": 0, "core": 1}
 var rule := 0
 var changed := false
 var chosen := 0
@@ -148,6 +158,7 @@ func _physics_process(delta: float) -> void:
 	raider.PrototypeFiresShots = not sword and not focus
 	for light in [wide, focused]:
 		light.rotation = raider.Aim
+	focused.rotation += beam_shake()
 	move_friend(delta)
 	swing(delta, focus)
 	for grid in grids:
@@ -162,6 +173,8 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(raider) or not is_instance_valid(over):
 		return
+	for grid in grids:
+		vibrate(grid)
 	overlay.scale = game.get_viewport().get_canvas_transform().get_scale()
 	over.queue_redraw()
 	overlay.queue_redraw()
@@ -169,6 +182,35 @@ func _process(_delta: float) -> void:
 	text.text = describe()
 	if OS.has_environment("PROTOTYPE_PICTURES"):
 		take_pictures()
+
+
+# How far the beam is off from where the Raider aims: a slow, irregular sway and a fast jitter.
+func beam_shake() -> float:
+	var sway := 0.6 * sin(clock * 3.1) + 0.4 * sin(clock * 7.3 + 1.3)
+	return deg_to_rad(sway * SWAY[values.shake] + randf_range(-1, 1) * JITTER[values.shake])
+
+
+# An Enemy in a beam trembles, as if the Light had it in its grip. Only what one sees of it, not its body.
+func vibrate(grid: Dictionary) -> void:
+	if not is_instance_valid(grid.enemy):
+		return
+	var by := Vector2.ZERO
+	if grid.alive and grid.held:
+		var beat := int(clock * 30)
+		if grid.get("beat", -1) == beat:
+			return
+		grid.beat = beat
+		by = Vector2.from_angle(randf() * TAU) * VIBRATES_BY
+	for part in ["Figure/Body", "Figure/Head"]:
+		grid.enemy.get_node(part).position = by
+
+
+# A white, see-through copy of its body that pulses.
+func draw_grip(grid: Dictionary) -> void:
+	var body: Polygon2D = grid.enemy.get_node("Figure/Body")
+	over.draw_set_transform_matrix(body.global_transform)
+	over.draw_colored_polygon(body.polygon, Color(1, 1, 1, (0.33 + 0.27 * sin(clock * 14)) * grid.shown))
+	over.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func switch(light: Node2D, on: bool) -> void:
@@ -211,6 +253,10 @@ func set_up() -> void:
 	glow.energy *= 0.5
 	friend_beam = make_light(room, values.width, values.reach)
 	# Bright, so that one sees how far they reach.
+	for light in [wide, glow]:
+		light.color = LAMP_COLOUR
+	for light in [focused, friend_beam]:
+		light.color = BEAM_COLOUR
 	focused.energy *= 2
 	friend_beam.energy *= 2
 	swoosh = AudioStreamPlayer.new()
@@ -310,6 +356,9 @@ func add_enemy(kind: String, at: Vector2) -> void:
 	enemy.rotation = at.angle_to_point(raider.position)
 	game.get_node("TestRoom/Stalkers").add_child(enemy)
 	enemy.get_node("Figure").scale = Vector2.ONE * KINDS[kind][2]
+	# Darker than the Stalker, because strong Light bleaches the placeholder and hides the white pulse.
+	for part in ["Figure/Body", "Figure/Head"]:
+		enemy.get_node(part).color = enemy.get_node(part).color.darkened(0.55)
 	var grid := {"enemy": enemy, "kind": kind, "blocks": KINDS[kind][0], "alive": true, "shown": 0.0, "held": false,
 		"reveal": 0.0, "alone": 0.0, "done": {}, "flash": {}, "patterns": [], "starts": {}, "settles": {},
 		"staggered": 0.0, "of": 1.0, "immune": 0.0, "again": 1.0, "since": 99.0, "word": "", "word_left": 0.0}
@@ -569,6 +618,9 @@ func move_friend(delta: float) -> void:
 # ---- drawing
 
 func draw_over() -> void:
+	for grid in grids:
+		if grid.alive and grid.held and grid.shown > 0:
+			draw_grip(grid)
 	if swing_left > 0:
 		draw_swing()
 	if friend_does > 0:
