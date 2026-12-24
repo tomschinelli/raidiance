@@ -85,12 +85,24 @@ A kind of Enemy that circles a Raider at the edge of the Light and lunges in to 
 _Avoid_: Lurker, hunter
 
 **Strike**:
-A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light. A Stalker too far away to lunge first approaches without a sound, through Light if need be. Then it growls and winds up for a moment, and lunges in a direction that no longer changes, so a Raider who hears it can step aside; an attack by a Raider that hurts it stops it. Stalkers take turns: only one at a time winds up or lunges at a given Raider, the others keep circling.
+A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light. A Stalker too far away to lunge first approaches without a sound, through Light if need be. Then it growls and winds up for a moment, and lunges in a direction that no longer changes, so a Raider who hears it can step aside; an Effective attack by a Raider stops it. Stalkers take turns: only one at a time winds up or lunges at a given Raider, the others keep circling.
 _Avoid_: Melee, hit, bite, claw
 
 **Pattern**:
-A shape on the grid of an Enemy that Raiders must fill with Ban Light to kill it. One attack fills one whole Pattern that it matches, or nothing. Patterns can overlap. The stronger an Enemy is, the more Patterns it has.
+A shape on the grid of an Enemy that Raiders must fill with Ban Light to kill it. An attack fills those of its revealed cells that the shape of the Weapon covers, so it can take several attacks to fill one. Patterns can overlap. The stronger an Enemy is, the more Patterns it has, and Enemies of the same kind and strength always have the same ones, so that players learn them.
 _Avoid_: Life form, weak spot, symbol
+
+**Section**:
+One of the equal square parts that the grid of an Enemy is made of. A small Enemy has one, and a Boss at most three by three. An attack reaches only the Section on the side of the Enemy where the Raider stands, and an outline shows which one that is. Nobody can stand in the middle, so no Weapon reaches the middle Section of a Boss.
+_Avoid_: Tile (that is a piece of the floor), block, quadrant
+
+**Mode**:
+One of the few shapes that a Weapon can attack with, up to four, which its Raider changes with right click. The Modes of one Weapon together cover a whole Section, so any Weapon can fill any Pattern it can reach, but the fitting one is much faster.
+_Avoid_: Stance, setting, fire mode
+
+**Effective**:
+What an attack is when it fills at least half of its shape or completes a Pattern. Only then does it Stagger the Enemy, with a cue that players see and hear. Any other attack still fills what it covers, but the Enemy's Strike goes on.
+_Avoid_: Critical, perfect hit, match
 
 **Ward**:
 The part of an Enemy's Patterns that is not revealed yet. While it hides a Pattern, that Pattern cannot be damaged. Raiders Weaken the Enemy to reveal it, and it comes back once the Enemy has been left alone for a while.
@@ -163,7 +175,7 @@ The subtle red circle on the outline of a hurt Enemy or Boss that shows its Heal
 _Avoid_: Health bar, health ring
 
 **Stagger**:
-What an attack by a Raider that hurts an Enemy does to it, whatever the Weapon: it twitches for an instant, which breaks off a Strike, and that Raider becomes the one it goes for, even if it has to Search where they attacked from first. It is too short to hold an Enemy in place. Light that is not an attack does not Stagger.
+What an Effective attack by a Raider does to an Enemy: it breaks off a Strike and, depending on the Weapon, can also push the Enemy away, and that Raider becomes the one it goes for, even if it has to Search where they attacked from first. It is too short to hold an Enemy in place. Light that is not an attack does not Stagger.
 _Avoid_: Stun, flinch
 
 **Retreat**:
