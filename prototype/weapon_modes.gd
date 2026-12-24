@@ -40,6 +40,14 @@ const BY_HAND := [
 	"....##. ...##.. ..##... .#####. ...##.. ..##... .##....",
 ]
 
+# For each number of Modes: the Mode of the Sword, the Staff and the Hammer that make up each of the six Patterns.
+# They leave as many cells empty as possible, so that a wrong Mode does not fit. With 2 Modes hardly any are left.
+const OF_EACH := {
+	2: [[1, 0, 0], [0, 0, 1], [1, 0, 1], [0, 0, 0], [1, 0, 0], [0, 0, 1]],
+	3: [[0, 0, 1], [1, 1, 1], [2, 0, 1], [0, 0, 2], [1, 0, 0], [0, 1, 1]],
+	4: [[0, 0, 2], [2, 1, 1], [1, 0, 0], [0, 2, 0], [2, 0, 3], [0, 3, 2]],
+}
+
 const CUE_SECONDS := 0.55
 # So much of the Ward must be back before the cue can come again.
 const WARD_IS_BACK := 0.6
@@ -47,7 +55,7 @@ const WARD_IS_BACK := 0.6
 # Each value one can change: its name, what it can be, and its unit. WEAPON is the one in hand.
 const KNOBS := [
 	["modes", "Modes per Weapon", [2, 3, 4], ""],
-	["effective", "Effective is", [0, 1, 2], ["half of the shape", "a third of the shape", "the best of its Modes"]],
+	["effective", "Effective is", [0, 1, 2, 3], ["half of the shape", "a third of the shape", "the best of its Modes", "the full shape"]],
 	["stagger", "WEAPON Staggers for", [0.0, 0.15, 0.25, 0.4, 0.6], " s"],
 	["push", "WEAPON pushes by", [0.0, 0.3, 0.6, 1.0, 1.5, 2.5], " tiles"],
 	["again", "No new Stagger for", [0.0, 0.5, 1.0, 2.0], " s after one"],
@@ -57,7 +65,8 @@ const KNOBS := [
 	["pace", "Regenerates", [0, 1, 2], ["as fast as before", "slower", "much slower"]],
 	["border", "Outline stays past the border for", [0, 8, 15, 25], " degrees"],
 	["finished", "On the side of a finished Section", [0, 1], ["nothing to hit", "hit the next open one"]],
-	["source", "Patterns are", [0, 1], ["drawn by hand", "Weapon shapes"]],
+	["source", "Patterns are", [0, 1, 2], ["drawn by hand", "Weapon shapes", "a shape of each Weapon"]],
+	["shows", "Show my shape", [0, 1], ["always", "only if Effective"]],
 	["tells", "Outline turns gold if Effective", [0, 1], ["no", "yes"]],
 	["lit", "Enemy speed in normal Light", [100, 70, 50, 30, 20], "%"],
 	["revealed", "Everything is revealed at once", [0, 1], ["no", "yes"]],
@@ -94,7 +103,7 @@ const JITTER := [0.0, 0.7, 1.5, 2.5]
 const SWING_SECONDS := 0.2
 
 var values := {"slow": 10, "boss": 50, "linger": 1.0, "reach": 9.0, "width": 80.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1,
-	"modes": 4, "effective": 0, "again": 0.0, "slower": 1.0, "close": 15, "alone": 25, "pace": 2, "border": 8, "finished": 0, "source": 0, "tells": 0, "lit": 50, "revealed": 0}
+	"modes": 4, "effective": 0, "again": 0.0, "slower": 1.0, "close": 15, "alone": 25, "pace": 2, "border": 8, "finished": 0, "source": 0, "shows": 1, "tells": 0, "lit": 50, "revealed": 0}
 # For each Weapon.
 var stagger_of := [0.25, 0.15, 0.4]
 var push_of := [0.3, 0.3, 1.5]
@@ -483,11 +492,14 @@ func make_modes(which: int, count: int) -> Array:
 		cells_where(func(x, y): return x >= 3 and y >= 3), cells_where(func(x, y): return x <= 3 and y >= 3)]
 
 
-# Six Patterns, either each the shape of one Weapon's Mode, or drawn by hand.
+# Six Patterns: drawn by hand, each the shape of one Weapon's Mode, or each made of one Mode of every Weapon.
 func pattern_shape(which: int) -> Array:
 	if values.source == 1:
 		var from: Array = [[0, 0], [1, 1], [0, 3], [2, 1], [0, 2], [2, 3]][which]
-		return make_modes(from[0], 4)[from[1]]
+		return modes_of(from[0])[mini(from[1], values.modes - 1)]
+	if values.source == 2:
+		var parts: Array = OF_EACH[values.modes][which]
+		return cells_where(func(x, y): return range(3).any(func(tool): return Vector2i(x, y) in modes_of(tool)[parts[tool]]))
 	var rows: PackedStringArray = BY_HAND[which].split(" ")
 	return cells_where(func(x, y): return rows[y][x] == "#")
 
@@ -546,6 +558,8 @@ func is_effective(grid: Dictionary, block: int, which: int, mode: int, result: D
 	var filled: int = result.fills.size()
 	if filled == 0:
 		return false
+	if values.effective == 3:
+		return is_all_on_patterns(grid, block, result.covers)
 	if result.completes:
 		return true
 	match values.effective:
@@ -557,11 +571,20 @@ func is_effective(grid: Dictionary, block: int, which: int, mode: int, result: D
 	return true
 
 
+# Whether every cell is one of a Pattern and revealed. Filled ones count too, because Patterns overlap.
+func is_all_on_patterns(grid: Dictionary, block: int, covers: Dictionary) -> bool:
+	return covers.keys().all(func(cell):
+		return (grid.done.has(cell) or is_settled(grid, cell)) and grid.patterns.any(func(pattern): return pattern.block == block and cell in pattern.cells))
+
+
 func best_mode(grid: Dictionary, block: int, which: int) -> int:
 	var best := 0
 	var most := -1
 	for mode in modes_of(which).size():
-		var filled: int = judge(grid, block, which, mode).fills.size()
+		var result := judge(grid, block, which, mode)
+		var filled: int = result.fills.size()
+		if values.effective == 3 and is_effective(grid, block, which, mode, result):
+			filled += 100
 		if filled > most:
 			most = filled
 			best = mode
@@ -1021,13 +1044,14 @@ func cue_light(grid: Dictionary, _spot: Vector2i) -> float:
 func draw_outline(grid: Dictionary, corner: Vector2, cell: float, alpha: float) -> void:
 	var result := judge(grid, grid.block, weapon, mode_now())
 	var gap := 1.0 if cell >= 4 else 0.0
-	for spot in result.covers:
+	var effective := is_effective(grid, grid.block, weapon, mode_now(), result)
+	for spot in result.covers if effective or values.shows == 0 else {}:
 		var fits: bool = spot in result.fills
 		# Filled cells must go on looking filled.
 		if not grid.flash.has(spot):
 			overlay.draw_rect(Rect2(corner + Vector2(spot) * cell, Vector2.ONE * (cell - gap)),
 				Color(VIOLET.lightened(0.25) if fits else VIOLET, (0.85 if fits else 0.2 if grid.done.has(spot) else 0.55) * alpha))
-	var tells: bool = values.tells == 1 and is_effective(grid, grid.block, weapon, mode_now(), result)
+	var tells: bool = values.tells == 1 and effective
 	overlay.draw_rect(Rect2(corner + Vector2(corner_of(grid, grid.block)) * cell - Vector2.ONE, Vector2.ONE * (BLOCK * cell + 2 - gap)),
 		Color(Color(1, 0.9, 0.35) if tells else VIOLET.lightened(0.45), alpha), false, 3.0 if tells else 2.0)
 
@@ -1081,7 +1105,13 @@ func set_knob(key: String, value: Variant) -> void:
 		_:
 			var is_new: bool = values[key] != value
 			values[key] = value
-			if key == "source" and is_new:
+			if not is_new:
+				return
+			# No Weapon's full shape fits on a Pattern that is drawn by hand.
+			var must_switch: bool = key == "effective" and value == 3 and values.source == 0
+			if must_switch:
+				values.source = 2
+			if must_switch or key == "source" or key == "modes" and values.source > 0:
 				renew()
 
 
