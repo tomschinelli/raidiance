@@ -1,7 +1,7 @@
 extends Node
 # PROTOTYPE, throwaway. Never merge this.
 # Question: how does Staggering an Enemy feel good without being overpowered? (issue #163)
-#   dotnet build   and then   godot --path . -- --host
+#   prototype\play.cmd   builds it and starts it
 # Keys 1 to 5 load five whole rules. The arrow keys change single values of the rule. The keys are on the screen.
 # Rough stand-ins, because other tickets decide them: the sword (#166), what an attack fills (#165), regeneration (#157).
 
@@ -26,7 +26,12 @@ const KNOBS := [
 	["after", "Afterwards it", [0, 1, 2], ["Retreats", "stays in the fight", "Strikes back at once"]],
 	["push", "A Stagger pushes it", [0.0, 0.5, 1.0, 2.0], ["not", "half a tile", "1 tile", "2 tiles"]],
 	["strong", "Stronger Enemies", [0, 1, 2], ["the same", "shorter: Elite two thirds, Boss a third", "Boss only flinches"]],
-	["slow", "The beam slows to", [1.0, 0.6, 0.45, 0.3, 0.2, 0.1], ["100% (not at all)", "60%", "45%", "30%", "20%", "10%"]],
+	["slow", "The beam slows to", [1.0, 0.5, 0.3, 0.2, 0.15, 0.1, 0.05], ["100% (not at all)", "50%", "30%", "20%", "15%", "10%", "5%"]],
+	["all", "The beam slows", [1, 0], ["everything, also its growl and lunge", "only how it moves about"]],
+	["linger", "It stays slow after the beam for", [0.0, 0.5, 1.0, 2.0], ["0 s", "0.5 s", "1 s", "2 s"]],
+	["reach", "Beam's length", [4.0, 5.0, 6.0, 7.0, 9.0, 13.0], ["4 tiles", "5 tiles", "6 tiles", "7 tiles", "9 tiles", "13 tiles"]],
+	["width", "Beam's width", [16.0, 24.0, 32.0, 45.0], ["16 degrees", "24 degrees", "32 degrees", "45 degrees"]],
+	["pace", "Enemies' speed outside it", [1.0, 0.85, 0.7, 0.5], ["100%", "85%", "70%", "50%"]],
 	["cells", "A sword hit fills", [4, 6, 9, 99], ["4 cells", "6 cells", "9 cells", "a whole Pattern"]],
 	["core", "Lantern's bright core", [0, 1], ["off", "on (3 tiles)"]],
 ]
@@ -62,7 +67,7 @@ const SWING_SECONDS := 0.2
 const SWING_ARC := deg_to_rad(130)
 const SWING_REACH := 2.0 * TILE
 
-var values := {"slow": 0.3, "cells": 4, "strong": 0, "core": 1}
+var values := {"slow": 0.1, "all": 1, "linger": 0.0, "reach": 6.0, "width": 24.0, "pace": 1.0, "cells": 4, "strong": 0, "core": 1}
 var rule := 0
 var changed := false
 var chosen := 0
@@ -82,6 +87,8 @@ var text: Label
 var wide: Node2D
 var focused: Node2D
 var glow: Node2D
+var swoosh: AudioStreamPlayer
+var hum: AudioStreamPlayer
 var clock := 0.0
 var born := 0
 var waiting := -1.0
@@ -133,6 +140,8 @@ func _physics_process(delta: float) -> void:
 	switch(wide, lantern and not focus)
 	switch(focused, focus)
 	switch(glow, lantern)
+	if hum.playing != focus:
+		hum.playing = focus
 	raider.PrototypeSpeed = 0.5 if focus else 1.0
 	raider.PrototypeFiresShots = not sword and not focus
 	for light in [wide, focused]:
@@ -193,11 +202,22 @@ func set_up() -> void:
 	text.add_theme_color_override("font_outline_color", Color.BLACK)
 	layer.add_child(text)
 
-	wide = make_light(raider, 55, 9)
-	focused = make_light(raider, 16, 13)
+	wide = make_light(raider, 70, 9)
+	focused = make_light(raider, values.width, values.reach)
 	glow = make_light(raider, 360, 1)
 	glow.energy *= 0.5
-	friend_beam = make_light(room, 16, 13)
+	friend_beam = make_light(room, values.width, values.reach)
+	# Bright, so that one sees how far they reach.
+	focused.energy *= 2
+	friend_beam.energy *= 2
+	swoosh = AudioStreamPlayer.new()
+	swoosh.stream = make_sound(0.2, false)
+	swoosh.volume_db = -8
+	hum = AudioStreamPlayer.new()
+	hum.stream = make_sound(1.0, true)
+	hum.volume_db = -14
+	for sound in [swoosh, hum]:
+		game.add_child(sound)
 	apply_room()
 	renew()
 
@@ -205,6 +225,7 @@ func set_up() -> void:
 func make_light(parent: Node, width: float, reach: float) -> Node2D:
 	var light: Node2D = load("res://scenes/wall_light_source.tscn").instantiate()
 	light.get_node("Sprite").visible = false
+	light.PrototypeFadesToTheSides = width < 360
 	light.WidthInDegrees = width
 	light.ReachInTiles = reach
 	light.set("HurtRadiusInTiles", 0.0)
@@ -219,6 +240,37 @@ func apply_room() -> void:
 	# Enemies shun it as they shun a Hurt Radius today, but it does not hurt them.
 	wide.set("HurtRadiusInTiles", 3.0 if values.core else 0.0)
 	wide.set("HurtPerSecondAtCentre", 1.0 if values.core else 0.0)
+	for beam in [focused, friend_beam]:
+		if beam.ReachInTiles != values.reach or beam.WidthInDegrees != values.width:
+			beam.ReachInTiles = values.reach
+			beam.WidthInDegrees = values.width
+
+
+# Rough stand-ins: a short swoosh for the sword, and a steady "brrr" for the beam.
+func make_sound(seconds: float, is_hum: bool) -> AudioStreamWAV:
+	var rate := 22050
+	var data := PackedByteArray()
+	data.resize(int(seconds * rate) * 2)
+	var smooth := 0.0
+	for at in int(seconds * rate):
+		var time := at / float(rate)
+		var share := time / seconds
+		var value := 0.0
+		if is_hum:
+			# Whole numbers of waves per second, so that it loops without a click.
+			value = sin(TAU * 70 * time) * (0.55 + 0.45 * signf(sin(TAU * 24 * time))) * 0.7 + sin(TAU * 140 * time) * 0.2
+		else:
+			smooth = lerpf(smooth, randf_range(-1, 1), lerpf(0.5, 0.12, share))
+			value = smooth * sin(PI * share) * 1.6
+		data.encode_s16(at * 2, int(clampf(value, -1, 1) * 32000))
+	var sound := AudioStreamWAV.new()
+	sound.format = AudioStreamWAV.FORMAT_16_BITS
+	sound.mix_rate = rate
+	sound.data = data
+	if is_hum:
+		sound.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		sound.loop_end = data.size() / 2
+	return sound
 
 
 # ---- Enemies
@@ -308,8 +360,10 @@ func has_open_cell(grid: Dictionary) -> bool:
 
 func is_on(light: Node2D, enemy: Node2D) -> bool:
 	var to_enemy: Vector2 = enemy.global_position - light.global_position
-	return light.IsOn and to_enemy.length() <= light.ReachInTiles * TILE \
-		and absf(angle_difference(light.global_rotation, to_enemy.angle())) <= deg_to_rad(light.WidthInDegrees / 2) \
+	# It is enough that the beam touches its body, not only its middle.
+	var body: float = asin(minf(1, 14 / maxf(14, to_enemy.length())))
+	return light.IsOn and to_enemy.length() <= light.ReachInTiles * TILE + 14 \
+		and absf(angle_difference(light.global_rotation, to_enemy.angle())) <= deg_to_rad(light.WidthInDegrees / 2) + body \
 		and game.PrototypeIsClear(light.global_position, enemy.global_position)
 
 
@@ -320,7 +374,10 @@ func live(grid: Dictionary, delta: float) -> void:
 	var seen: bool = game.PrototypeSees(raider, enemy)
 	var beams := [focused, friend_beam].filter(func(light): return is_on(light, enemy)).size()
 	grid.held = beams > 0
-	enemy.PrototypeSpeed = values.slow if grid.held else 1.0
+	grid.slow_left = values.linger if grid.held else maxf(0, grid.get("slow_left", 0.0) - delta)
+	var slowed: float = values.slow if grid.held or grid.slow_left > 0 else 1.0
+	enemy.PrototypeTime = slowed if values.all else 1.0
+	enemy.PrototypeSpeed = values.pace * (1.0 if values.all else slowed)
 	grid.shown = move_toward(grid.shown, 1.0 if seen else 0.0, delta * 5)
 	grid.staggered = maxf(0, grid.staggered - delta)
 	if grid.staggered <= 0:
@@ -424,7 +481,7 @@ func die(grid: Dictionary) -> void:
 		results.push_front("%s%s, %s:\n   %.0f s, %d hits, %d Staggers (%.0f%% of the time), %d Strikes%s" % [
 			RULES[rule][0], "*" if changed else "", "+".join(CASTS[cast]), fight.seconds, fight.hits, fight.staggers,
 			100 * fight.stopped / maxf(0.1, fight.seconds), strikes, " (Downed)" if strikes >= 3 else ""])
-		results.resize(mini(results.size(), 3))
+		results.resize(1)
 		if autoplay:
 			print("RESULT ", results[0].replace("\n  ", ""))
 		fight.begun = false
@@ -453,6 +510,8 @@ func swing(delta: float, focus: bool) -> void:
 		swing_side = -swing_side
 		swing_hit = []
 		raider.get_node("Figure").ShowFiring()
+		swoosh.pitch_scale = randf_range(0.9, 1.15)
+		swoosh.play()
 	if swing_left <= 0:
 		return
 	for grid in grids:
@@ -479,7 +538,7 @@ func move_friend(delta: float) -> void:
 	var target := {}
 	for grid in grids:
 		var away: float = friend_at.distance_to(grid.enemy.position) if grid.alive else INF
-		if away < 12 * TILE and game.PrototypeIsClear(friend_at, grid.enemy.position) \
+		if away < (values.reach + 3 if friend_does == 1 else 12) * TILE and game.PrototypeIsClear(friend_at, grid.enemy.position) \
 				and (target.is_empty() or away < friend_at.distance_to(target.enemy.position)):
 			target = grid
 	if friend_at.distance_to(raider.position) > 12 * TILE:
@@ -662,10 +721,10 @@ func play_by_itself() -> void:
 	var clear: bool = game.PrototypeIsClear(raider.position, enemy.position)
 	raider.PrototypeAim = raider.position.angle_to_point(enemy.position)
 	var comes: bool = enemy.State == "lunging" or enemy.State == "winding up" and away < 3
-	bot_focuses = clear and target.reveal < 0.95 and not comes and away > 2.2
+	bot_focuses = clear and target.reveal < 0.95 and not comes and away > 2.2 and away < values.reach
 	press("fire", not bot_focuses and (away < 2.3 or enemy.State == "lunging"))
 	var walk := Vector2.ZERO
-	if away > (6.0 if target.reveal < 0.95 else 1.4):
+	if away > (values.reach - 1.5 if target.reveal < 0.95 else 1.4):
 		walk = raider.position.direction_to(enemy.position)
 	press("move_right", walk.x > 0.3)
 	press("move_left", walk.x < -0.3)
@@ -705,8 +764,12 @@ var taken := {}
 
 func take_pictures() -> void:
 	var now := ""
+	if clock > 25:
+		get_tree().quit()
 	if swing_left > 0 and swing_left < 0.1:
 		now = "swing"
+	elif wide.IsOn and clock < 1:
+		now = "lamp"
 	elif focused.IsOn and grids.any(func(grid): return grid.held and grid.reveal > 0.3 and grid.reveal < 0.7):
 		now = "beam"
 	elif grids.any(func(grid): return grid.staggered > 0.2 and grid.staggered < grid.of - 0.15):

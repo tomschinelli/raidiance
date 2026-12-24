@@ -14,7 +14,7 @@ namespace Raidiance.Connecting;
 /// </remarks>
 public static class DirectConnection
 {
-    public const int UdpPort = 7000;
+    public const int UdpPort = 7100; // PROTOTYPE, was 7000
 
     // The most ENet can handle. The Party itself has no cap.
     private const int MostClients = 4095;
