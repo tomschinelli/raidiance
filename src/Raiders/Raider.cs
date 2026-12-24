@@ -138,7 +138,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         }
 
         _reviving.Cancel();
-        _health.Strike();
+        // PROTOTYPE: a Strike shows but takes no Health.
         IsDowned = _health.IsDowned;
         if (IsDowned)
         {

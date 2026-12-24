@@ -27,6 +27,9 @@ public partial class Stalker : Enemy, IHurtable
 
     public const float MaxHealth = 30;
 
+    // PROTOTYPE
+    [Export] public int PrototypeHits { get; private set; }
+
     // Brief, so that it reads as a hit and not as another colour.
     private const float ShowHitSeconds = 0.12f;
     private const float DyingSeconds = 0.4f;
@@ -87,6 +90,13 @@ public partial class Stalker : Enemy, IHurtable
         SoundLikeCircling((float)delta);
     }
 
+    // PROTOTYPE: the focused Lantern renews this in every frame, so the Stalker stands still for as long as it shines.
+    public void PrototypeStagger(Node by)
+    {
+        _growlSound.Stop();
+        Mind.Stagger(this, (ICharacter)by);
+    }
+
     public override void Sense(NoiseMade noise) => _mind?.Sense(noise);
 
     /// <summary>The same as by steady Light. The checks use it, because Godot cannot pass them an <see cref="ICharacter"/>.</summary>
@@ -98,11 +108,13 @@ public partial class Stalker : Enemy, IHurtable
     /// </summary>
     public void Hurt(float amount, ICharacter? attacker)
     {
-        // Nobody can be hurt once the Raid has a result.
-        if (Game.Of(this).IsDecided || !_health.Hurt(amount))
+        // PROTOTYPE: only its grid counts, which prototype/enemy_grid.gd keeps. Steady Light does nothing to it.
+        if (attacker is null || Game.Of(this).IsDecided)
         {
             return;
         }
+
+        PrototypeHits++;
 
         if (attacker is not null)
         {
