@@ -1,7 +1,7 @@
 extends Node
 # PROTOTYPE, throwaway. Never merge this.
 # Question: how does Staggering an Enemy feel good without being overpowered? (issue #163)
-# Verdict by Tom: slow motion at 10%, cue "Settle" with its sound, beam 9 tiles and 80 degrees that shakes clearly, lamp 18 tiles and 110 degrees.
+# Verdict by Tom: slow motion at 10% (only a Boss resists: 50%) that lasts 1 s after the beam, a sword hit only makes it flinch, cue "Settle" with its sound, beam 9 tiles and 80 degrees that shakes clearly, lamp 18 tiles and 110 degrees.
 #   prototype\play.cmd   builds it and starts it
 # Tom chose slow motion for the beam. Commit 0a6a9a8 has the four other effects that he tried.
 # Keys 1 to 4 change how one sees and hears that all of an Enemy's grid is revealed.
@@ -36,6 +36,8 @@ const LOUDNESS := [-80.0, -15.0, -9.0, -3.0]
 const KNOBS := [
 	["loud", "Cue loudness", [0, 1, 2, 3], ["off", "quiet", "medium", "loud"]],
 	["slow", "Enemy speed in the beam", [5, 10, 20, 30, 45, 60, 80], "%"],
+	["boss", "Boss speed in the beam", [10, 30, 50, 70, 100], "%"],
+	["linger", "Slow after the beam", [0.0, 0.5, 1.0, 2.0], " s"],
 	["reach", "Beam length", [3.0, 4.0, 5.0, 6.0, 7.0, 9.0, 13.0], " tiles"],
 	["width", "Beam width", [16.0, 24.0, 32.0, 45.0, 60.0, 80.0], " degrees"],
 	["shake", "Beam shakes", [0, 1, 2, 3], ["not", "a little", "clearly", "strongly"]],
@@ -78,7 +80,7 @@ const SWING_SECONDS := 0.2
 const SWING_ARC := deg_to_rad(130)
 const SWING_REACH := 2.0 * TILE
 
-var values := {"loud": 2, "slow": 10, "reach": 9.0, "width": 80.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1}
+var values := {"loud": 2, "slow": 10, "boss": 50, "linger": 1.0, "reach": 9.0, "width": 80.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1}
 var look := 2
 var chosen := 0
 var cast := 1
@@ -378,7 +380,7 @@ func add_enemy(kind: String, at: Vector2) -> void:
 		enemy.get_node(part).color = enemy.get_node(part).color.darkened(0.3)
 	var grid := {"enemy": enemy, "kind": kind, "blocks": KINDS[kind][0], "alive": true, "shown": 0.0, "held": false,
 		"reveal": 0.0, "alone": 0.0, "done": {}, "flash": {}, "patterns": [], "starts": {}, "settles": {},
-		"tremble": 0.0, "white": 0.0, "revealed": false, "was_full": false, "cue": 0.0, "word": "", "word_left": 0.0}
+		"tremble": 0.0, "white": 0.0, "slow_left": 0.0, "revealed": false, "was_full": false, "cue": 0.0, "word": "", "word_left": 0.0}
 	grid.size = grid.blocks * BLOCK
 	for block in KINDS[kind][1].size():
 		var used := []
@@ -475,11 +477,14 @@ func live(grid: Dictionary, delta: float) -> void:
 # ---- what the beam does, and the cue once it is done: this is what the prototype is about
 
 func grip(grid: Dictionary, delta: float) -> void:
-	grid.white = move_toward(grid.white, 1.0 if grid.held else 0.0, delta * 5)
-	grid.enemy.PrototypeTime = values.slow / 100.0 if grid.held else 1.0
-	# It calms down once the light has done its work, but stays slow.
-	var wanted := TREMBLES_WHEN_REVEALED if grid.revealed else TREMBLES_BY
-	grid.tremble = 0.0 if not grid.held else wanted if grid.tremble <= 0 else move_toward(grid.tremble, wanted, delta * 2)
+	# The slow motion lasts a little longer than the beam, while the trembling and the pulse fade out.
+	grid.slow_left = values.linger if grid.held else maxf(0, grid.slow_left - delta)
+	var is_slow: bool = grid.held or grid.slow_left > 0
+	var fades: float = 1.0 if grid.held else grid.slow_left / maxf(0.01, values.linger)
+	grid.enemy.PrototypeTime = (values.boss if grid.kind == "Boss" else values.slow) / 100.0 if is_slow else 1.0
+	grid.white = move_toward(grid.white, 1.0, delta * 5) if grid.held else minf(grid.white, fades)
+	# It also calms down once the light has done its work, but stays slow.
+	grid.tremble = (TREMBLES_WHEN_REVEALED if grid.revealed else TREMBLES_BY) * fades if is_slow else 0.0
 	grid.cue = maxf(0, grid.cue - delta)
 
 
@@ -806,7 +811,7 @@ func play_by_itself() -> void:
 	var clear: bool = game.PrototypeIsClear(raider.position, enemy.position)
 	raider.PrototypeAim = raider.position.angle_to_point(enemy.position)
 	# In the grip of the beam it is no danger, but once it is free the sword has to stop it.
-	var comes: bool = not target.held and (enemy.State == "lunging" or enemy.State == "winding up" and away < 3)
+	var comes: bool = enemy.PrototypeTime > 0.3 and (enemy.State == "lunging" or enemy.State == "winding up" and away < 3)
 	bot_focuses = clear and target.reveal < 0.99 and not comes and away > 2.2 and away < values.reach
 	press("fire", not bot_focuses and (away < 2.3 or enemy.State == "lunging"))
 	var walk := Vector2.ZERO
@@ -830,7 +835,7 @@ func press(action: String, on: bool) -> void:
 
 func next_plan() -> void:
 	# One cue, whose number the environment variable gives, against some casts, three times each.
-	var casts := [1, 2, 4]
+	var casts := [1, 2, 4, 6]
 	var rounds := 3
 	if bot_plan >= casts.size() * rounds:
 		get_tree().quit()
