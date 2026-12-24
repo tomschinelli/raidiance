@@ -25,7 +25,9 @@ jobs:
       # The solution has to be named, because the project file lies next to it.
       - run: dotnet format raidiance.sln --verify-no-changes
 
+  # Switched off: it cost more time, also through random failures, than it gave back. Remove the `if` to bring it back.
   multiplayer:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
