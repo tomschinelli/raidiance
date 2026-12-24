@@ -48,6 +48,12 @@ const OF_EACH := {
 	4: [[0, 0, 2], [2, 1, 1], [1, 0, 0], [0, 2, 0], [2, 0, 3], [0, 3, 2]],
 }
 
+# The spread shows a moment after the hit, so that one sees it run outwards.
+const SPREAD_SECONDS := 0.45
+const SPREAD_WAITS := 0.1
+const SPREAD_REACH := 4.0
+const SPREAD_COLOUR := Color(0.95, 0.35, 0.85)
+
 const CUE_SECONDS := 0.55
 # So much of the Ward must be back before the cue can come again.
 const WARD_IS_BACK := 0.6
@@ -56,6 +62,7 @@ const WARD_IS_BACK := 0.6
 const KNOBS := [
 	["modes", "Modes per Weapon", [2, 3, 4], ""],
 	["effective", "Effective is", [0, 1, 2, 3], ["half of the shape", "a third of the shape", "the best of its Modes", "the full shape"]],
+	["spread", "Effective hits spread to", [0, 1, 2, 3], ["nothing", "the cells around", "the Sections next to it", "Enemies nearby"]],
 	["stagger", "WEAPON Staggers for", [0.0, 0.15, 0.25, 0.4, 0.6], " s"],
 	["push", "WEAPON pushes by", [0.0, 0.3, 0.6, 1.0, 1.5, 2.5], " tiles"],
 	["again", "No new Stagger for", [0.0, 0.5, 1.0, 2.0], " s after one"],
@@ -103,7 +110,7 @@ const JITTER := [0.0, 0.7, 1.5, 2.5]
 const SWING_SECONDS := 0.2
 
 var values := {"slow": 10, "boss": 50, "linger": 1.0, "reach": 9.0, "width": 80.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1,
-	"modes": 4, "effective": 0, "again": 0.0, "slower": 1.0, "close": 15, "alone": 25, "pace": 2, "border": 8, "finished": 0, "source": 0, "shows": 1, "tells": 0, "lit": 50, "revealed": 0}
+	"modes": 4, "effective": 0, "spread": 1, "again": 0.0, "slower": 1.0, "close": 15, "alone": 25, "pace": 2, "border": 8, "finished": 0, "source": 0, "shows": 1, "tells": 0, "lit": 50, "revealed": 0}
 # For each Weapon.
 var stagger_of := [0.25, 0.15, 0.4]
 var push_of := [0.3, 0.3, 1.5]
@@ -111,6 +118,8 @@ var mode_in := [0, 0, 0]
 var weapon := 0
 var mode_cache := {}
 var bolts: Array[Dictionary] = []
+# From one Enemy to another, for as long as they show.
+var links: Array[Dictionary] = []
 var shake := 0.0
 var bar: Control
 var big_sound: AudioStreamPlayer2D
@@ -191,6 +200,10 @@ func _physics_process(delta: float) -> void:
 	move_bolts(delta)
 	for grid in grids:
 		live(grid, delta)
+	for link in links.duplicate():
+		link.left -= delta
+		if link.left <= 0:
+			links.erase(link)
 	if waiting > 0:
 		waiting -= delta
 		if waiting <= 0:
@@ -403,6 +416,7 @@ func renew() -> void:
 		return
 	apply_room()
 	bolts.clear()
+	links.clear()
 	for grid in grids:
 		if is_instance_valid(grid.enemy):
 			if grid.alive:
@@ -432,7 +446,7 @@ func add_enemy(kind: String, at: Vector2) -> void:
 	var grid := {"enemy": enemy, "kind": kind, "blocks": KINDS[kind][0], "alive": true, "shown": 0.0, "held": false,
 		"reveal": 0.0, "alone": 0.0, "done": {}, "flash": {}, "patterns": [], "starts": {}, "settles": {},
 		"tremble": 0.0, "white": 0.0, "slow_left": 0.0, "revealed": false, "cue": 0.0, "word": "", "word_left": 0.0,
-		"block": 0, "friend_block": 0, "burst": 0.0, "stopped": 0.0, "immune": 0.0}
+		"block": 0, "friend_block": 0, "spread": {}, "burst": 0.0, "stopped": 0.0, "immune": 0.0}
 	grid.size = grid.blocks * BLOCK
 	# The same for every Enemy of this kind, so that one can learn them.
 	for block in KINDS[kind][1].size():
@@ -537,21 +551,21 @@ func judge(grid: Dictionary, block: int, which: int, mode: int) -> Dictionary:
 	var covers := {}
 	for cell in modes_of(which)[mode]:
 		covers[cell + corner] = true
-	var fills := {}
-	var completes := false
-	for pattern in grid.patterns:
-		if pattern.block != block or pattern.complete:
-			continue
-		var left := false
-		for cell in pattern.cells:
-			if grid.done.has(cell):
-				continue
-			if covers.has(cell) and is_settled(grid, cell):
-				fills[cell] = true
-			else:
-				left = true
-		completes = completes or not left
+	var fills := open_cells(grid, block, covers)
+	var completes: bool = grid.patterns.any(func(pattern):
+		return pattern.block == block and not pattern.complete and pattern.cells.all(func(cell): return grid.done.has(cell) or fills.has(cell)))
 	return {"covers": covers, "fills": fills.keys(), "completes": completes}
+
+
+# Those of the cells that an attack can fill: revealed and still open ones of a Pattern.
+func open_cells(grid: Dictionary, block: int, covers: Dictionary) -> Dictionary:
+	var open := {}
+	for pattern in grid.patterns:
+		if pattern.block == block and not pattern.complete:
+			for cell in pattern.cells:
+				if covers.has(cell) and not grid.done.has(cell) and is_settled(grid, cell):
+					open[cell] = true
+	return open
 
 
 func is_effective(grid: Dictionary, block: int, which: int, mode: int, result: Dictionary) -> bool:
@@ -647,6 +661,10 @@ func live(grid: Dictionary, delta: float) -> void:
 		grid.flash[cell] -= delta
 		if grid.flash[cell] <= 0:
 			grid.flash.erase(cell)
+	for cell in grid.spread.keys():
+		grid.spread[cell] -= delta
+		if grid.spread[cell] <= 0:
+			grid.spread.erase(cell)
 
 
 # On strong Enemies, a Pattern that nobody goes on with closes again, one cell after the other.
@@ -709,20 +727,10 @@ func hit(grid: Dictionary, which: int, mode: int, from: Vector2, mine: bool) -> 
 	if mine:
 		fight.effective += 1 if effective else 0
 	grid.alone = 0.0
-	for cell in result.fills:
-		grid.done[cell] = true
-		grid.flash[cell] = 0.3
-	for pattern in grid.patterns:
-		if pattern.complete or pattern.block != block:
-			continue
-		if result.fills.any(func(cell): return cell in pattern.cells):
-			pattern.idle = 0.0
-		if pattern.cells.all(func(cell): return grid.done.has(cell)):
-			pattern.complete = true
-			for cell in pattern.cells:
-				grid.flash[cell] = 0.5
+	fill(grid, block, result.fills, false)
 	if effective:
 		impact(grid, which, from)
+		spread(grid, block, result.covers, which, mode, mine)
 	else:
 		grid.enemy.PrototypeShrugOff(raider)
 		play_at(dull_sound, grid.enemy.position)
@@ -730,8 +738,64 @@ func hit(grid: Dictionary, which: int, mode: int, from: Vector2, mine: bool) -> 
 			swing_wait += WEAPONS[which].every * (values.slower - 1.0)
 			if result.fills.is_empty():
 				say(grid, "nothing to fill" if not is_unfinished(grid, block) else "hidden by the Ward" if grid.reveal < grid.full_at else "does not fit")
-	if grid.patterns.all(func(pattern): return pattern.complete):
+	die_if_filled(grid)
+
+
+func fill(grid: Dictionary, block: int, cells: Array, is_spread: bool) -> void:
+	for cell in cells:
+		grid.done[cell] = true
+		if is_spread:
+			grid.spread[cell] = SPREAD_SECONDS
+		else:
+			grid.flash[cell] = 0.3
+	for pattern in grid.patterns:
+		if pattern.complete or pattern.block != block:
+			continue
+		if cells.any(func(cell): return cell in pattern.cells):
+			pattern.idle = 0.0
+		if pattern.cells.all(func(cell): return grid.done.has(cell)):
+			pattern.complete = true
+			for cell in pattern.cells:
+				grid.flash[cell] = 0.5
+
+
+func die_if_filled(grid: Dictionary) -> void:
+	if grid.alive and grid.patterns.all(func(pattern): return pattern.complete):
 		die(grid)
+
+
+# An Effective hit also fills cells near by. That is no hit of its own: it has no impact and never spreads on.
+func spread(grid: Dictionary, block: int, covers: Dictionary, which: int, mode: int, mine: bool) -> void:
+	match values.spread:
+		1:
+			var around := {}
+			for cell in covers:
+				for x in [-1, 0, 1]:
+					for y in [-1, 0, 1]:
+						around[cell + Vector2i(x, y)] = true
+			fill(grid, block, open_cells(grid, block, around).keys(), true)
+		2:
+			var at := Vector2i(block % grid.blocks, block / grid.blocks)
+			for side in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				var next: Vector2i = at + side
+				# Nothing but a Light Puzzle reaches the middle Section of a Boss.
+				var is_middle: bool = grid.blocks == 3 and next == Vector2i.ONE
+				if next.x >= 0 and next.y >= 0 and next.x < grid.blocks and next.y < grid.blocks and not is_middle:
+					var beside: int = next.y * grid.blocks + next.x
+					fill(grid, beside, judge(grid, beside, which, mode).fills, true)
+		3:
+			for other in grids:
+				if other == grid or not other.alive or other.enemy.position.distance_to(grid.enemy.position) > SPREAD_REACH * TILE \
+						or not game.PrototypeIsClear(grid.enemy.position, other.enemy.position):
+					continue
+				var facing: int = other.block if mine else other.friend_block
+				var fills: Array = judge(other, facing, which, mode).fills
+				if fills.is_empty():
+					continue
+				other.alone = 0.0
+				fill(other, facing, fills, true)
+				links.append({"from": grid.enemy.position, "to": other.enemy.position, "left": SPREAD_SECONDS})
+				die_if_filled(other)
 
 
 # Staggers it, which breaks off a Strike, and pushes it away. The stronger it is, the less far.
@@ -917,6 +981,9 @@ func draw_over() -> void:
 			var size: float = KINDS[grid.kind][2]
 			over.draw_circle(at, 15 * size, Color(1, 0.95, 1, 0.8 * (1 - out)))
 			over.draw_arc(at, (14 + 34 * out) * size, 0, TAU, 32, Color(1, 0.95, 1, 1 - out * out), 6)
+	for link in links:
+		if link.left < SPREAD_SECONDS - SPREAD_WAITS:
+			over.draw_line(link.from, link.to, Color(SPREAD_COLOUR, link.left / SPREAD_SECONDS), 4)
 	if swing_left > 0:
 		draw_swing()
 	if friend_does > 0:
@@ -1017,6 +1084,9 @@ func draw_grid(grid: Dictionary, middle: Vector2, cell: float) -> void:
 			colour = HIDDEN
 		if grid.flash.has(spot):
 			colour = FILLED.lerp(Color.WHITE, clampf(grid.flash[spot] * 2, 0, 1))
+		if grid.spread.has(spot):
+			var waits: bool = grid.spread[spot] > SPREAD_SECONDS - SPREAD_WAITS
+			colour = REVEALED if waits else colour.lerp(SPREAD_COLOUR, clampf(grid.spread[spot] * 5, 0, 1))
 		if colour.a > 0:
 			var box := Rect2(corner + Vector2(spot) * cell, Vector2.ONE * (cell - gap))
 			overlay.draw_rect(box, Color(colour, alpha))
@@ -1048,7 +1118,7 @@ func draw_outline(grid: Dictionary, corner: Vector2, cell: float, alpha: float) 
 	for spot in result.covers if effective or values.shows == 0 else {}:
 		var fits: bool = spot in result.fills
 		# Filled cells must go on looking filled.
-		if not grid.flash.has(spot):
+		if not grid.flash.has(spot) and not grid.spread.has(spot):
 			overlay.draw_rect(Rect2(corner + Vector2(spot) * cell, Vector2.ONE * (cell - gap)),
 				Color(VIOLET.lightened(0.25) if fits else VIOLET, (0.85 if fits else 0.2 if grid.done.has(spot) else 0.55) * alpha))
 	var tells: bool = values.tells == 1 and effective
@@ -1217,7 +1287,7 @@ func next_plan() -> void:
 	for which in OS.get_environment("PROTOTYPE_AUTOPLAY").split(","):
 		for tool in ([OS.get_environment("PROTOTYPE_WEAPON").to_int()] if OS.has_environment("PROTOTYPE_WEAPON") else range(WEAPONS.size())):
 			for chooses in [false, true]:
-				for friend in [0, 2 + (tool + 1) % WEAPONS.size()]:
+				for friend in [0] if OS.has_environment("PROTOTYPE_ALONE") else [0, 2 + (tool + 1) % WEAPONS.size()]:
 					plans.append([which.to_int(), tool, chooses, friend])
 	var rounds := 4
 	if bot_plan == 0:
@@ -1262,6 +1332,8 @@ func take_pictures() -> void:
 		keep_picture("outline-%s" % target.kind)
 		if target.done.size() > 12 and target.burst <= 0:
 			keep_picture("half-done-%s" % target.kind)
+	if target.spread.values().any(func(left): return left < SPREAD_SECONDS - SPREAD_WAITS - 0.03 and left > 0.2) or not links.is_empty() and links[0].left < 0.3:
+		keep_picture("spread-%s" % target.kind)
 	if target.burst > 0 and target.burst < BURST_SECONDS * 0.7:
 		keep_picture("effective-%s" % target.kind)
 
