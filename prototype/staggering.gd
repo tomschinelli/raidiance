@@ -199,7 +199,7 @@ func set_up() -> void:
 	overlay.draw.connect(draw_overlay)
 	text = Label.new()
 	text.position = Vector2(10, 8)
-	text.add_theme_font_size_override("font_size", 13)
+	text.add_theme_font_size_override("font_size", 11)
 	text.add_theme_constant_override("outline_size", 5)
 	text.add_theme_color_override("font_outline_color", Color.BLACK)
 	layer.add_child(text)
