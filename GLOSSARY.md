@@ -1,6 +1,6 @@
 # Raidiance
 
-A top-down co-op shooter where a Party of Raiders fights through pitch-dark Levels using light, solves Light Puzzles to break a Boss's Ward, then defeats the Boss. The name blends *raid* and *radiance*.
+A top-down co-op shooter where a Party of Raiders fights through pitch-dark Levels using light, solves Light Puzzles, then defeats the Boss. The name blends *raid* and *radiance*.
 
 ## Players
 
@@ -73,7 +73,7 @@ How a Raid ended: "Boss defeated" or "Party wiped out". The first one stands, bu
 _Avoid_: Outcome, score, game over
 
 **Boss**:
-The single enemy that guards a Level and must be defeated to complete it. Like Enemies it is light-averse, and only its Ward lets it withstand Light. Each Boss behaves in its own way.
+The single enemy that guards a Level and must be defeated to complete it. Like Enemies it is light-averse. Each Boss behaves in its own way.
 _Avoid_: Final enemy, guardian
 
 **Enemy**:
@@ -88,15 +88,27 @@ _Avoid_: Lurker, hunter
 A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light. A Stalker too far away to lunge first approaches without a sound, through Light if need be. Then it growls and winds up for a moment, and lunges in a direction that no longer changes, so a Raider who hears it can step aside; an attack by a Raider that hurts it stops it. Stalkers take turns: only one at a time winds up or lunges at a given Raider, the others keep circling.
 _Avoid_: Melee, hit, bite, claw
 
+**Pattern**:
+A shape on the grid of an Enemy that Raiders must fill with Ban Light to kill it. The stronger an Enemy is, the more Patterns it has.
+_Avoid_: Life form, weak spot, symbol
+
 **Ward**:
-The protective barrier around a Boss that shields it from Light, and so from all damage, until it is broken by solving the Level's Light Puzzles. It may also hold the Boss in; each Level sets how its Ward works.
+The part of an Enemy's Patterns that is not revealed yet. While it hides a Pattern, that Pattern cannot be damaged. Raiders Weaken the Enemy to reveal it, and it comes back once the Enemy has been left alone for a while.
 _Avoid_: Barrier, shield, force field
+
+**Weaken**:
+What normal Light does to an Enemy: it reveals the Enemy's Patterns slowly, one element of the grid after the other. It does not damage the Enemy.
+_Avoid_: Scan, reveal (as a name for this), break the Ward
 
 ## Light
 
 **Light**:
 Illumination cast by a Light Source; it reveals anyone it reaches, Raiders included, but damages only Enemies and the Boss within its Hurt Radius; Raiders are never hurt by it. It belongs to no side and works the same whoever made it.
 _Avoid_: Glow, brightness, friendly light, enemy light
+
+**Ban Light**:
+The Light that a Weapon attacks with, and the only thing that damages an Enemy: it fills the Enemy's revealed Patterns. All other Light is normal Light.
+_Avoid_: Magic, damage light
 
 **Darkness**:
 The default state of every part of a Level that no Light reaches; anyone in Darkness cannot be seen, even where Twilight lets the walls and floor be made out.
@@ -179,7 +191,7 @@ An Enemy's or Boss's awareness of a Raider who is close by or making noise, with
 _Avoid_: Hearing, smell, detection, aggro
 
 **Light Puzzle**:
-A puzzle in a Level that the Party solves by manipulating Light and Shadow; solving Light Puzzles is how the Ward is broken.
+A puzzle in a Level that the Party solves by manipulating Light and Shadow.
 _Avoid_: Riddle, light riddle
 
 **Seal**:
