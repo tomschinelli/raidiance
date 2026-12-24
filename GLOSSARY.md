@@ -43,7 +43,7 @@ What E does to a Usable, named on its prompt: Switch, Carry, Put down and Revive
 _Avoid_: Action, interaction, verb
 
 **Full Hands**:
-The state of a Raider who holds something with both hands, such as a portable Light Source. They cannot attack, or use or pick up anything else, until they let go. What they let go of stays on the spot, whatever made them do so, also when their player leaves the game.
+The state of a Raider who holds something with both hands, such as a portable Light Source. They cannot attack, Focus their Lantern, or use or pick up anything else, until they let go. What they let go of stays on the spot, whatever made them do so, also when their player leaves the game.
 _Avoid_: Encumbered, busy, occupied
 
 **Use Range**:
@@ -89,7 +89,7 @@ A close-range attack on a Raider by an Enemy or the Boss, and the only way they 
 _Avoid_: Melee, hit, bite, claw
 
 **Pattern**:
-A shape on the grid of an Enemy that Raiders must fill with Ban Light to kill it. The stronger an Enemy is, the more Patterns it has.
+A shape on the grid of an Enemy that Raiders must fill with Ban Light to kill it. One attack fills one whole Pattern that it matches, or nothing. Patterns can overlap. The stronger an Enemy is, the more Patterns it has.
 _Avoid_: Life form, weak spot, symbol
 
 **Ward**:
@@ -97,7 +97,7 @@ The part of an Enemy's Patterns that is not revealed yet. While it hides a Patte
 _Avoid_: Barrier, shield, force field
 
 **Weaken**:
-What normal Light does to an Enemy: it reveals the Enemy's Patterns slowly, one element of the grid after the other. It does not damage the Enemy.
+What normal Light does to an Enemy: it reveals the Enemy's Patterns slowly, one element of the grid after the other. A Lantern that a Raider Focuses does it much faster. It does not damage the Enemy.
 _Avoid_: Scan, reveal (as a name for this), break the Ward
 
 ## Light
@@ -127,8 +127,16 @@ What one Raider, Enemy or Boss can see from where they stand; walls and objects 
 _Avoid_: Vision, view, fog of war; field of view (that is only how wide Line of Sight reaches)
 
 **Light Source**:
-Anything that emits Light: a Weapon or something placed in the Level, whatever it looks like. Each kind behaves in its own way: a placed one is fixed or portable, and switchable or always on. A Raider carrying a portable one has their hands full and cannot attack. Enemies are never Light Sources.
+Anything that emits Light: a Weapon, a Lantern or something placed in the Level, whatever it looks like. Each kind behaves in its own way: a placed one is fixed or portable, and switchable or always on. A Raider carrying a portable one has their hands full and cannot attack. Enemies are never Light Sources.
 _Avoid_: Lamp, emitter
+
+**Lantern**:
+The Light Source that every Raider carries on them, besides a Weapon. It shines in a cone in front of them, and they can switch it off to hide, or Focus it. While it is on, it always exposes its own Raider. It leaves the hands free.
+_Avoid_: Torch, flashlight, lamp
+
+**Focus**:
+Narrowing one's Lantern to a long beam, for as long as one holds it. Enemies in the beam are Weakened much faster and slowed a lot, but not Staggered. The Raider walks slower meanwhile and cannot attack.
+_Avoid_: Aim, zoom, concentrate
 
 **Weapon**:
 Something a Raider attacks with by making Light, such as a staff that fires Shots or a light grenade; only Raiders have them. Each kind behaves in its own way, including what limits its use and how loud it is, and so how far away it can be Sensed.
