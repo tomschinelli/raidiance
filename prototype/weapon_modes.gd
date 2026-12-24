@@ -1,6 +1,7 @@
 extends Node
 # PROTOTYPE, throwaway. Never merge this.
 # Question: do the rules on Sections, Modes and Effective attacks feel right in a real fight? (issue #156)
+# Verdict by Tom: only an attack whose full shape fits is a Critical Strike (called Effective here), it spreads to the cells around, and the shape shows only then.
 #   prototype\play.cmd   builds it and starts it
 # Right click changes the Mode, Tab the Weapon, C the Enemies, and the arrow keys change single values. All keys are on the screen.
 # The Lantern and its beam are as Tom chose them in prototype/staggering (#163).
@@ -110,7 +111,7 @@ const JITTER := [0.0, 0.7, 1.5, 2.5]
 const SWING_SECONDS := 0.2
 
 var values := {"slow": 10, "boss": 50, "linger": 1.0, "reach": 9.0, "width": 80.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1,
-	"modes": 4, "effective": 0, "spread": 1, "again": 0.0, "slower": 1.0, "close": 15, "alone": 25, "pace": 2, "border": 8, "finished": 0, "source": 0, "shows": 1, "tells": 0, "lit": 50, "revealed": 0}
+	"modes": 4, "effective": 3, "spread": 1, "again": 0.0, "slower": 1.0, "close": 15, "alone": 25, "pace": 2, "border": 8, "finished": 0, "source": 2, "shows": 1, "tells": 0, "lit": 50, "revealed": 0}
 # For each Weapon.
 var stagger_of := [0.25, 0.15, 0.4]
 var push_of := [0.3, 0.3, 1.5]
