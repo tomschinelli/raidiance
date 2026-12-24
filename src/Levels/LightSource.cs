@@ -23,6 +23,9 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
     private const int ConeTextureSize = 256;
     private static readonly Color ConeOutline = new(1, 0.85f, 0.6f, 0.6f);
 
+    // PROTOTYPE: fades from the middle of the cone to its sides, instead of only at the edge.
+    [Export] public bool PrototypeFadesToTheSides { get; set; }
+
     [Export] private GradientTexture2D _falloff = null!;
     [Export] private AnimatedSprite2D? _look;
 
@@ -207,6 +210,11 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
                 var offset = (new Vector2(x, y) + Vector2.One / 2) / ConeTextureSize * 2 - Vector2.One;
                 var colour = _falloff.Gradient.Sample(offset.Length());
                 colour.A *= Mathf.Clamp((half + soft / 2 - Mathf.Abs(offset.Angle())) / soft, 0, 1);
+                if (PrototypeFadesToTheSides)
+                {
+                    colour.A *= Mathf.SmoothStep(0, 0.9f, 1 - Mathf.Abs(offset.Angle()) / half);
+                }
+
                 image.SetPixel(x, y, colour);
             }
         }

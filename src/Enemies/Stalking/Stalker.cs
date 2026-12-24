@@ -93,6 +93,9 @@ public partial class Stalker : Enemy, IHurtable
     // How fast it moves about: 1 is as usual, less in a focused beam. Its growl and lunge ignore it.
     public float PrototypeSpeed { get; set; } = 1;
 
+    // Slow motion: 1 is as usual. It slows all that it does, also its growl and lunge, but does not make a Stagger longer.
+    public float PrototypeTime { get; set; } = 1;
+
     // In pixels per second, and gone within a moment.
     private Vector2 _push;
 
@@ -199,8 +202,11 @@ public partial class Stalker : Enemy, IHurtable
 
     protected override Intent Decide(IReadOnlyCollection<Raider> raiders, float seconds)
     {
+        // PROTOTYPE
+        var time = Mind.PrototypeIsStopped ? 1 : PrototypeTime;
+        _growlSound.PitchScale = _circlingSound.PitchScale = Mathf.Lerp(0.45f, 1, PrototypeTime);
         var before = Mind.Activity;
-        var intent = Mind.Decide(this, raiders, seconds);
+        var intent = Mind.Decide(this, raiders, seconds * time);
         var now = Mind.Activity;
         IsCircling = now is StalkerActivity.Circling;
         if (now is StalkerActivity.WindingUp && before is not StalkerActivity.WindingUp)
@@ -222,7 +228,7 @@ public partial class Stalker : Enemy, IHurtable
         var speed = now is StalkerActivity.Lunging ? 1 : PrototypeSpeed;
         var push = _push;
         _push = _push.MoveToward(Vector2.Zero, _push.Length() * Mathf.Min(1, PushFade * seconds));
-        return intent with { Velocity = intent.Velocity * speed + push };
+        return intent with { Velocity = intent.Velocity * speed * time + push };
     }
 
     // Made when first needed, which only the host does, and where it started.

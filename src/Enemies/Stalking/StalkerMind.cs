@@ -118,6 +118,9 @@ public sealed class StalkerMind(
         }
     }
 
+    // PROTOTYPE
+    public bool PrototypeIsStopped => Activity is StalkerActivity.Staggered || _flinchesFor > 0;
+
     private bool _strikesBack;
     private float _flinchesFor;
 
