@@ -29,8 +29,10 @@ const KNOBS := [
 	["slow", "The beam slows to", [1.0, 0.5, 0.3, 0.2, 0.15, 0.1, 0.05], ["100% (not at all)", "50%", "30%", "20%", "15%", "10%", "5%"]],
 	["all", "The beam slows", [1, 0], ["everything, also its growl and lunge", "only how it moves about"]],
 	["linger", "It stays slow after the beam for", [0.0, 0.5, 1.0, 2.0], ["0 s", "0.5 s", "1 s", "2 s"]],
-	["reach", "Beam's length", [4.0, 5.0, 6.0, 7.0, 9.0, 13.0], ["4 tiles", "5 tiles", "6 tiles", "7 tiles", "9 tiles", "13 tiles"]],
-	["width", "Beam's width", [16.0, 24.0, 32.0, 45.0], ["16 degrees", "24 degrees", "32 degrees", "45 degrees"]],
+	["reach", "Beam's length", [3.0, 4.0, 5.0, 6.0, 7.0, 9.0, 13.0], ["3 tiles", "4 tiles", "5 tiles", "6 tiles", "7 tiles", "9 tiles", "13 tiles"]],
+	["width", "Beam's width", [16.0, 24.0, 32.0, 45.0, 60.0, 80.0], ["16 degrees", "24 degrees", "32 degrees", "45 degrees", "60 degrees", "80 degrees"]],
+	["lamp_reach", "Lamp's length", [9.0, 12.0, 15.0, 18.0, 24.0], ["9 tiles", "12 tiles", "15 tiles", "18 tiles", "24 tiles"]],
+	["lamp_width", "Lamp's width", [70.0, 90.0, 110.0, 140.0], ["70 degrees", "90 degrees", "110 degrees", "140 degrees"]],
 	["pace", "Enemies' speed outside it", [1.0, 0.85, 0.7, 0.5], ["100%", "85%", "70%", "50%"]],
 	["cells", "A sword hit fills", [4, 6, 9, 99], ["4 cells", "6 cells", "9 cells", "a whole Pattern"]],
 	["core", "Lantern's bright core", [0, 1], ["off", "on (3 tiles)"]],
@@ -67,7 +69,7 @@ const SWING_SECONDS := 0.2
 const SWING_ARC := deg_to_rad(130)
 const SWING_REACH := 2.0 * TILE
 
-var values := {"slow": 0.1, "all": 1, "linger": 0.0, "reach": 6.0, "width": 24.0, "pace": 1.0, "cells": 4, "strong": 0, "core": 1}
+var values := {"slow": 0.1, "all": 1, "linger": 0.0, "reach": 4.0, "width": 45.0, "lamp_reach": 18.0, "lamp_width": 110.0, "pace": 1.0, "cells": 4, "strong": 0, "core": 1}
 var rule := 0
 var changed := false
 var chosen := 0
@@ -202,7 +204,8 @@ func set_up() -> void:
 	text.add_theme_color_override("font_outline_color", Color.BLACK)
 	layer.add_child(text)
 
-	wide = make_light(raider, 70, 9)
+	wide = make_light(raider, values.lamp_width, values.lamp_reach)
+	wide.energy *= 1.5
 	focused = make_light(raider, values.width, values.reach)
 	glow = make_light(raider, 360, 1)
 	glow.energy *= 0.5
@@ -240,10 +243,15 @@ func apply_room() -> void:
 	# Enemies shun it as they shun a Hurt Radius today, but it does not hurt them.
 	wide.set("HurtRadiusInTiles", 3.0 if values.core else 0.0)
 	wide.set("HurtPerSecondAtCentre", 1.0 if values.core else 0.0)
+	fit(wide, values.lamp_reach, values.lamp_width)
 	for beam in [focused, friend_beam]:
-		if beam.ReachInTiles != values.reach or beam.WidthInDegrees != values.width:
-			beam.ReachInTiles = values.reach
-			beam.WidthInDegrees = values.width
+		fit(beam, values.reach, values.width)
+
+
+func fit(light: Node2D, reach: float, width: float) -> void:
+	if light.ReachInTiles != reach or light.WidthInDegrees != width:
+		light.ReachInTiles = reach
+		light.WidthInDegrees = width
 
 
 # Rough stand-ins: a short swoosh for the sword, and a steady "brrr" for the beam.
