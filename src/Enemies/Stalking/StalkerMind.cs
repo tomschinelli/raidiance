@@ -111,6 +111,9 @@ public sealed class StalkerMind(
 
     private float _flinchesFor;
 
+    // PROTOTYPE. In a focused beam it starts no Strike and only tries to get out.
+    public bool PrototypeIsHeld { get; set; }
+
     /// <summary>It is dead or gone, and must not hold anyone up.</summary>
     public void Leave() => _striking.Interrupt();
 
@@ -130,6 +133,13 @@ public sealed class StalkerMind(
         {
             _flinchesFor -= seconds;
             return FacingTheSighting(self, Vector2.Zero, seconds);
+        }
+
+        // PROTOTYPE. Here too, because without any dark spot it does not retreat.
+        if (PrototypeIsHeld && Activity is StalkerActivity.WindingUp)
+        {
+            _striking.Interrupt();
+            Become(StalkerActivity.Circling);
         }
 
         // The first of these that has something to do goes before the others.
@@ -216,7 +226,7 @@ public sealed class StalkerMind(
     /// <summary>Nothing unless it retreats, as steady Light makes it do too.</summary>
     private Intent? Retreat(ICharacter self, float seconds)
     {
-        if (!_retreating.IsFromHurt && levelOverseer.HurtTo(self) > 0)
+        if (!_retreating.IsFromHurt && (PrototypeIsHeld || levelOverseer.HurtTo(self) > 0))
         {
             // PROTOTYPE: normal Light no longer hurts, so it only gets out of the bright core.
             _retreating.PullBack();
@@ -251,7 +261,7 @@ public sealed class StalkerMind(
     /// <summary>Nothing unless it is time to Strike the Raider it noticed and it can get to them.</summary>
     private Intent? Approach(ICharacter self, float seconds)
     {
-        if (!strikes || Noticed is not { } raider || _striking.Approach(self, raider) is not { } heading)
+        if (!strikes || PrototypeIsHeld || Noticed is not { } raider || _striking.Approach(self, raider) is not { } heading)
         {
             return null;
         }

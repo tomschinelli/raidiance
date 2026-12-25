@@ -53,6 +53,13 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     public bool PrototypeFiresShots { get; set; }
     public float PrototypeAim { get; set; } = float.NaN;
 
+    // PROTOTYPE: jerks it so many pixels in all, most of them at once.
+    public void PrototypeJerk(Vector2 pixels) => _jerk = pixels * 14;
+
+    public void PrototypeMakeNoise(float tiles) => _weapon.PrototypeMakeNoise(tiles);
+
+    private Vector2 _jerk;
+
     public Vector2 Centre => GlobalPosition;
 
     /// <summary>
@@ -190,7 +197,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
             _health.Tick((float)delta);
             TickReviving((float)delta);
             _controls.Tick((float)delta);
-            Velocity = _controls.Velocity * PrototypeSpeed;
+            Velocity = _controls.Velocity * PrototypeSpeed + _jerk;
+            _jerk *= Mathf.Max(0, 1 - 14 * (float)delta);
             this.SlideUnlessStill();
             Aim = _controls.Aim;
             _weapon.Hold(_controls.TriggerHeld && !Hands.AreFull && PrototypeFiresShots, (float)delta);

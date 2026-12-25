@@ -96,6 +96,8 @@ public partial class Stalker : Enemy, IHurtable
     // Slow motion: 1 is as usual. It slows all that it does, also its growl and lunge, but does not make a Stagger longer.
     public float PrototypeTime { get; set; } = 1;
 
+    public bool PrototypeIsHeld { get => Mind.PrototypeIsHeld; set => Mind.PrototypeIsHeld = value; }
+
     // In pixels per second, and gone within a moment.
     private Vector2 _push;
 

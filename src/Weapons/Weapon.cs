@@ -45,6 +45,9 @@ public abstract partial class Weapon : Node2D
         }
     }
 
+    // PROTOTYPE
+    public void PrototypeMakeNoise(float tiles) => MakeNoise(new NoiseMade(Holder.Centre, tiles));
+
     /// <summary>For the host only: tells everyone who can Sense the noise.</summary>
     protected void MakeNoise(NoiseMade noise)
     {
