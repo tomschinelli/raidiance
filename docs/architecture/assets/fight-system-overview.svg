@@ -1,0 +1,324 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 404" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">Light reveals the grid of a Stalker cell by cell while attacks Bounce Off; then attacks fill the Pattern, and the Stalker dies with the last cell</title>
+<defs>
+<marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c4a8f5"/></marker>
+<marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4c1d95"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a64dff"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f2b632"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<path d="M20 50V42H588V50" fill="none" stroke="#52606d" stroke-width="1.5"/>
+<path d="M608 50V42H980V50" fill="none" stroke="#a64dff" stroke-width="1.5"/>
+<text x="304" y="31" text-anchor="middle" fill="#1f2933" font-size="18" font-weight="600">First Light</text>
+<text x="794" y="31" text-anchor="middle" fill="#7c3aed" font-size="18" font-weight="600">then attack</text>
+<clipPath id="c1"><rect width="176" height="284" rx="12"/></clipPath><g transform="translate(20 62)" clip-path="url(#c1)"><rect width="176" height="284" fill="#141a2e"/>
+<rect x="21" y="41" width="134.5" height="134.5" fill="#0b0f1c" rx="4" stroke="#6b7a94" stroke-width="1" />
+<rect x="26" y="46" width="16.5" height="16.5" fill="#46536e" />
+<rect x="44" y="46" width="16.5" height="16.5" fill="#46536e" />
+<rect x="62" y="46" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="46" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="46" width="16.5" height="16.5" fill="#46536e" />
+<rect x="116" y="46" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="46" width="16.5" height="16.5" fill="#46536e" />
+<rect x="26" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="44" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="62" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="116" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="26" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="44" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="62" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="116" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="26" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="44" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="62" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="116" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="26" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="44" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="62" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="116" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="26" y="136" width="16.5" height="16.5" fill="#46536e" />
+<rect x="44" y="136" width="16.5" height="16.5" fill="#46536e" />
+<rect x="62" y="136" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="136" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="136" width="16.5" height="16.5" fill="#46536e" />
+<rect x="116" y="136" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="136" width="16.5" height="16.5" fill="#46536e" />
+<rect x="26" y="154" width="16.5" height="16.5" fill="#46536e" />
+<rect x="44" y="154" width="16.5" height="16.5" fill="#46536e" />
+<rect x="62" y="154" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="154" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="154" width="16.5" height="16.5" fill="#46536e" />
+<rect x="116" y="154" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="154" width="16.5" height="16.5" fill="#46536e" />
+<text x="88" y="28" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="600">1. Hidden</text>
+<circle cx="28" cy="232" r="11" fill="#5aa9ff"/><path d="M28 232l17.0 0.0" stroke="#ffffff" stroke-width="3"/>
+<g transform="translate(134 232) rotate(180) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+</g>
+<text x="108" y="368" text-anchor="middle" fill="#52606d" font-size="14">The Ward covers</text>
+<text x="108" y="387" text-anchor="middle" fill="#52606d" font-size="14">the whole grid</text>
+<path d="M198 204H214" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<clipPath id="c2"><rect width="176" height="284" rx="12"/></clipPath><g transform="translate(216 62)" clip-path="url(#c2)"><rect width="176" height="284" fill="#141a2e"/>
+<circle cx="28" cy="232" r="25" fill="#f6d365" fill-opacity=".3"/>
+<path d="M28 232L151.0 161.0A142 142 0 0 1 151.0 303.0z" fill="#ffefb5" fill-opacity="0.95" />
+<rect x="21" y="41" width="134.5" height="134.5" fill="#0b0f1c" rx="4" stroke="#6b7a94" stroke-width="1" />
+<rect x="26" y="46" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="46" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="46" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="46" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="98" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="46" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="64" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="64" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="116" y="64" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="64" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="82" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="62" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="116" y="82" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="82" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="44" y="100" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="100" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="116" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="100" width="16.5" height="16.5" fill="#46536e" />
+<rect x="26" y="118" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="62" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="80" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="118" width="16.5" height="16.5" fill="#46536e" />
+<rect x="116" y="118" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="134" y="118" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="136" width="16.5" height="16.5" fill="#46536e" />
+<rect x="44" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="80" y="136" width="16.5" height="16.5" fill="#46536e" />
+<rect x="98" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="116" y="136" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="26" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="80" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="98" y="154" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="154" width="16.5" height="16.5" fill="#46536e" />
+<rect x="134" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<text x="88" y="28" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="600">2. Being revealed</text>
+<circle cx="28" cy="232" r="11" fill="#5aa9ff"/><path d="M28 232l17.0 0.0" stroke="#ffffff" stroke-width="3"/>
+<g transform="translate(134 232) rotate(180) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+</g>
+<text x="304" y="368" text-anchor="middle" fill="#52606d" font-size="14">Light Weakens it,</text>
+<text x="304" y="387" text-anchor="middle" fill="#52606d" font-size="14">attacks still Bounce Off</text>
+<path d="M394 204H410" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<clipPath id="c3"><rect width="176" height="284" rx="12"/></clipPath><g transform="translate(412 62)" clip-path="url(#c3)"><rect width="176" height="284" fill="#141a2e"/>
+<circle cx="28" cy="232" r="25" fill="#f6d365" fill-opacity=".3"/>
+<path d="M28 232L151.0 161.0A142 142 0 0 1 151.0 303.0z" fill="#ffefb5" fill-opacity="0.95" />
+<rect x="21" y="41" width="134.5" height="134.5" fill="#0b0f1c" rx="4" stroke="#6b7a94" stroke-width="1" />
+<rect x="19" y="39" width="138.5" height="138.5" fill="none" rx="5" stroke="#ffffff" stroke-width="3"/>
+<rect x="14" y="34" width="148.5" height="148.5" fill="none" rx="8" stroke="#ffffff" stroke-width="2" stroke-opacity=".4"/>
+<rect x="26" y="46" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="46" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="46" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="80" y="46" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="98" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="64" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="64" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="64" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="80" y="64" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="98" y="64" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="64" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="64" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="82" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="82" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="82" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="80" y="82" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="98" y="82" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="116" y="82" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="82" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="100" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="100" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="100" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="80" y="100" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="98" y="100" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="116" y="100" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="100" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="118" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="118" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="118" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="80" y="118" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="98" y="118" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="116" y="118" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="134" y="118" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="80" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="98" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="116" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="134" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="26" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="80" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="98" y="154" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="134" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<text x="88" y="28" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="600">3. All revealed</text>
+<circle cx="28" cy="232" r="11" fill="#5aa9ff"/><path d="M28 232l17.0 0.0" stroke="#ffffff" stroke-width="3"/>
+<g transform="translate(134 232) rotate(180) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+</g>
+<text x="500" y="368" text-anchor="middle" fill="#52606d" font-size="14">The grid lights up once:</text>
+<text x="500" y="387" text-anchor="middle" fill="#52606d" font-size="14">time to attack</text>
+<path d="M590 204H606" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<clipPath id="c4"><rect width="176" height="284" rx="12"/></clipPath><g transform="translate(608 62)" clip-path="url(#c4)"><rect width="176" height="284" fill="#141a2e"/>
+<rect x="21" y="41" width="134.5" height="134.5" fill="#0b0f1c" rx="4" stroke="#6b7a94" stroke-width="1" />
+<rect x="26" y="46" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="46" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="46" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="46" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="64" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="64" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="64" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="64" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="64" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="64" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="64" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="82" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="82" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="82" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="82" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="82" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="116" y="82" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="82" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="100" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="100" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="100" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="100" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="100" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="116" y="100" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="100" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="118" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="116" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="134" y="118" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="136" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="116" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="134" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="26" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="44" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="62" y="154" width="16.5" height="16.5" fill="#f4f6fa" />
+<rect x="80" y="154" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="154" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="154" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="134" y="154" width="16.5" height="16.5" fill="#f2b632" />
+<text x="88" y="28" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="600">4. Being filled</text>
+<circle cx="80" cy="232" r="34" fill="#a64dff" fill-opacity=".22"/>
+<circle cx="80" cy="232" r="11" fill="#5aa9ff"/><path d="M80 232l17.0 0.0" stroke="#ffffff" stroke-width="3"/>
+<path d="M97.8 198.4A38 38 0 0 1 97.8 265.6A30.4 30.4 0 0 0 97.8 198.4z" fill="#a64dff"/><path d="M97.8 198.4A38 38 0 0 1 97.8 265.6" fill="none" stroke="#d9b3ff" stroke-width="2"/>
+<path d="M86.1 243.5L97.8 265.6" stroke="#d9b3ff" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(132 232) rotate(180) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<path d="M123.8 230.0L118.1 232.8L122.3 237.5L116.3 235.5L116.0 241.8L113.2 236.1L108.5 240.3L110.5 234.3L104.2 234.0L109.9 231.2L105.7 226.5L111.7 228.5L112.0 222.2L114.8 227.9L119.5 223.7L117.5 229.7z" fill="#d9b3ff" stroke="#a64dff" stroke-width="1.5"/>
+</g>
+<text x="696" y="368" text-anchor="middle" fill="#52606d" font-size="14">A Critical Strike</text>
+<text x="696" y="387" text-anchor="middle" fill="#52606d" font-size="14">fills a lot at once</text>
+<path d="M786 204H802" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<clipPath id="c5"><rect width="176" height="284" rx="12"/></clipPath><g transform="translate(804 62)" clip-path="url(#c5)"><rect width="176" height="284" fill="#141a2e"/>
+<rect x="21" y="41" width="134.5" height="134.5" fill="#0b0f1c" rx="4" stroke="#6b7a94" stroke-width="1" />
+<rect x="26" y="46" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="46" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="46" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="46" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="46" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="64" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="64" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="64" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="64" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="64" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="64" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="64" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="82" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="82" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="82" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="82" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="82" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="116" y="82" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="82" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="100" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="100" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="100" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="100" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="100" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="116" y="100" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="134" y="100" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="116" y="118" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="134" y="118" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="26" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="116" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="134" y="136" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="26" y="154" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="44" y="154" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="62" y="154" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="80" y="154" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="98" y="154" width="16.5" height="16.5" fill="#1b2236" />
+<rect x="116" y="154" width="16.5" height="16.5" fill="#f2b632" />
+<rect x="134" y="154" width="16.5" height="16.5" fill="#f2b632" />
+<text x="88" y="28" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="600">5. Dead</text>
+<circle cx="80" cy="232" r="34" fill="#a64dff" fill-opacity=".22"/>
+<circle cx="80" cy="232" r="11" fill="#5aa9ff"/><path d="M80 232l17.0 0.0" stroke="#ffffff" stroke-width="3"/>
+<path d="M97.8 198.4A38 38 0 0 1 97.8 265.6A30.4 30.4 0 0 0 97.8 198.4z" fill="#a64dff"/><path d="M97.8 198.4A38 38 0 0 1 97.8 265.6" fill="none" stroke="#d9b3ff" stroke-width="2"/>
+<path d="M86.1 243.5L97.8 265.6" stroke="#d9b3ff" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(130 232) rotate(180) scale(1.25)" opacity="0.3"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<rect x="118" y="212" width="5" height="5" fill="#f2b632" />
+<rect x="140" y="208" width="5" height="5" fill="#f2b632" />
+<rect x="152" y="226" width="5" height="5" fill="#f2b632" />
+<rect x="150" y="246" width="5" height="5" fill="#f2b632" />
+<rect x="128" y="254" width="5" height="5" fill="#f2b632" />
+<rect x="112" y="248" width="5" height="5" fill="#f2b632" />
+<rect x="162" y="238" width="5" height="5" fill="#f2b632" />
+</g>
+<text x="892" y="368" text-anchor="middle" fill="#52606d" font-size="14">The last cell is filled,</text>
+<text x="892" y="387" text-anchor="middle" fill="#52606d" font-size="14">whichever attack does it</text>
+</svg>

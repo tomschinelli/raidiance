@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 482" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">Unfocused, the Lantern is a wide and long cone with a Light Core; Focused, it is a shorter beam that reveals much faster and holds Enemies nearly still</title>
+<defs>
+<marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c4a8f5"/></marker>
+<marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4c1d95"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a64dff"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f2b632"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<text x="255" y="36" text-anchor="middle" fill="#1f2933" font-size="18" font-weight="600">Unfocused</text>
+<clipPath id="c1"><rect width="470" height="344" rx="12"/></clipPath><g transform="translate(20 52)" clip-path="url(#c1)"><rect width="470" height="344" fill="#141a2e"/>
+<circle cx="235" cy="306" r="25" fill="#f6d365" fill-opacity=".3"/>
+<path d="M235 306L4.0 144.3A282 282 0 0 1 466.0 144.3z" fill="#f6d365" fill-opacity="0.2" />
+<path d="M235 306L32.1 110.1A282 282 0 0 1 437.9 110.1z" fill="#f6d365" fill-opacity="0.2" />
+<path d="M235 306L69.2 77.9A282 282 0 0 1 400.8 77.9z" fill="#f6d365" fill-opacity="0.2" />
+<path d="M235 306L115.8 50.4A282 282 0 0 1 354.2 50.4z" fill="#f6d365" fill-opacity="0.2" />
+<path d="M235 306L196.5 279.0A47 47 0 0 1 273.5 279.0z" fill="#fff3c4" fill-opacity="0.95" />
+<path d="M262 282L318 312" fill="none" stroke="#e4e7eb" stroke-width="1.5"/>
+<text x="324" y="318" text-anchor="start" fill="#e4e7eb" font-size="14">Light Core</text>
+<g transform="translate(235 190) rotate(90) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<rect x="199" y="87" width="71.5" height="71.5" fill="#0b0f1c" rx="4" stroke="#6b7a94" stroke-width="1" />
+<rect x="204" y="92" width="8" height="8" fill="#f4f6fa" />
+<rect x="213" y="92" width="8" height="8" fill="#46536e" />
+<rect x="222" y="92" width="8" height="8" fill="#46536e" />
+<rect x="231" y="92" width="8" height="8" fill="#46536e" />
+<rect x="240" y="92" width="8" height="8" fill="#1b2236" />
+<rect x="249" y="92" width="8" height="8" fill="#1b2236" />
+<rect x="258" y="92" width="8" height="8" fill="#46536e" />
+<rect x="204" y="101" width="8" height="8" fill="#46536e" />
+<rect x="213" y="101" width="8" height="8" fill="#f4f6fa" />
+<rect x="222" y="101" width="8" height="8" fill="#46536e" />
+<rect x="231" y="101" width="8" height="8" fill="#46536e" />
+<rect x="240" y="101" width="8" height="8" fill="#1b2236" />
+<rect x="249" y="101" width="8" height="8" fill="#1b2236" />
+<rect x="258" y="101" width="8" height="8" fill="#46536e" />
+<rect x="204" y="110" width="8" height="8" fill="#46536e" />
+<rect x="213" y="110" width="8" height="8" fill="#46536e" />
+<rect x="222" y="110" width="8" height="8" fill="#46536e" />
+<rect x="231" y="110" width="8" height="8" fill="#f4f6fa" />
+<rect x="240" y="110" width="8" height="8" fill="#46536e" />
+<rect x="249" y="110" width="8" height="8" fill="#46536e" />
+<rect x="258" y="110" width="8" height="8" fill="#46536e" />
+<rect x="204" y="119" width="8" height="8" fill="#46536e" />
+<rect x="213" y="119" width="8" height="8" fill="#46536e" />
+<rect x="222" y="119" width="8" height="8" fill="#46536e" />
+<rect x="231" y="119" width="8" height="8" fill="#46536e" />
+<rect x="240" y="119" width="8" height="8" fill="#46536e" />
+<rect x="249" y="119" width="8" height="8" fill="#46536e" />
+<rect x="258" y="119" width="8" height="8" fill="#46536e" />
+<rect x="204" y="128" width="8" height="8" fill="#46536e" />
+<rect x="213" y="128" width="8" height="8" fill="#46536e" />
+<rect x="222" y="128" width="8" height="8" fill="#46536e" />
+<rect x="231" y="128" width="8" height="8" fill="#46536e" />
+<rect x="240" y="128" width="8" height="8" fill="#46536e" />
+<rect x="249" y="128" width="8" height="8" fill="#46536e" />
+<rect x="258" y="128" width="8" height="8" fill="#1b2236" />
+<rect x="204" y="137" width="8" height="8" fill="#46536e" />
+<rect x="213" y="137" width="8" height="8" fill="#46536e" />
+<rect x="222" y="137" width="8" height="8" fill="#46536e" />
+<rect x="231" y="137" width="8" height="8" fill="#46536e" />
+<rect x="240" y="137" width="8" height="8" fill="#46536e" />
+<rect x="249" y="137" width="8" height="8" fill="#46536e" />
+<rect x="258" y="137" width="8" height="8" fill="#46536e" />
+<rect x="204" y="146" width="8" height="8" fill="#f4f6fa" />
+<rect x="213" y="146" width="8" height="8" fill="#46536e" />
+<rect x="222" y="146" width="8" height="8" fill="#f4f6fa" />
+<rect x="231" y="146" width="8" height="8" fill="#46536e" />
+<rect x="240" y="146" width="8" height="8" fill="#1b2236" />
+<rect x="249" y="146" width="8" height="8" fill="#46536e" />
+<rect x="258" y="146" width="8" height="8" fill="#46536e" />
+<circle cx="235" cy="306" r="11" fill="#5aa9ff"/><path d="M235 306l0.0 -17.0" stroke="#ffffff" stroke-width="3"/>
+<text x="201" y="328" text-anchor="end" fill="#e4e7eb" font-size="14">faint glow</text>
+</g>
+<text x="255" y="422" text-anchor="middle" fill="#1f2933" font-size="15">Reveals slowly. Enemies move about half as fast.</text>
+<text x="255" y="446" text-anchor="middle" fill="#1f2933" font-size="15">Its Raider walks and attacks as usual.</text>
+<text x="745" y="36" text-anchor="middle" fill="#1f2933" font-size="18" font-weight="600">Focused</text>
+<clipPath id="c2"><rect width="470" height="344" rx="12"/></clipPath><g transform="translate(510 52)" clip-path="url(#c2)"><rect width="470" height="344" fill="#141a2e"/>
+<circle cx="235" cy="306" r="25" fill="#f6d365" fill-opacity=".3"/>
+<path d="M235 306L144.4 198.0A141 141 0 0 1 325.6 198.0z" fill="#ffefb5" fill-opacity="0.95" />
+<path d="M131 190q-10 10 -12 24M121 182q-13 13 -15 31" fill="none" stroke="#ffedb0" stroke-width="2"/>
+<path d="M339 190q10 10 12 24M349 182q13 13 15 31" fill="none" stroke="#ffedb0" stroke-width="2"/>
+<text x="372" y="214" text-anchor="start" fill="#e4e7eb" font-size="14">it shakes</text>
+<g transform="translate(235 210) rotate(90) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<path d="M212 200q-6 10 0 20M258 200q6 10 0 20" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<rect x="199" y="85" width="71.5" height="71.5" fill="#0b0f1c" rx="4" stroke="#6b7a94" stroke-width="1" />
+<rect x="204" y="90" width="8" height="8" fill="#f4f6fa" />
+<rect x="213" y="90" width="8" height="8" fill="#f4f6fa" />
+<rect x="222" y="90" width="8" height="8" fill="#f4f6fa" />
+<rect x="231" y="90" width="8" height="8" fill="#f4f6fa" />
+<rect x="240" y="90" width="8" height="8" fill="#1b2236" />
+<rect x="249" y="90" width="8" height="8" fill="#1b2236" />
+<rect x="258" y="90" width="8" height="8" fill="#1b2236" />
+<rect x="204" y="99" width="8" height="8" fill="#f4f6fa" />
+<rect x="213" y="99" width="8" height="8" fill="#f4f6fa" />
+<rect x="222" y="99" width="8" height="8" fill="#f4f6fa" />
+<rect x="231" y="99" width="8" height="8" fill="#f4f6fa" />
+<rect x="240" y="99" width="8" height="8" fill="#1b2236" />
+<rect x="249" y="99" width="8" height="8" fill="#46536e" />
+<rect x="258" y="99" width="8" height="8" fill="#46536e" />
+<rect x="204" y="108" width="8" height="8" fill="#f4f6fa" />
+<rect x="213" y="108" width="8" height="8" fill="#f4f6fa" />
+<rect x="222" y="108" width="8" height="8" fill="#f4f6fa" />
+<rect x="231" y="108" width="8" height="8" fill="#f4f6fa" />
+<rect x="240" y="108" width="8" height="8" fill="#f4f6fa" />
+<rect x="249" y="108" width="8" height="8" fill="#1b2236" />
+<rect x="258" y="108" width="8" height="8" fill="#1b2236" />
+<rect x="204" y="117" width="8" height="8" fill="#f4f6fa" />
+<rect x="213" y="117" width="8" height="8" fill="#f4f6fa" />
+<rect x="222" y="117" width="8" height="8" fill="#f4f6fa" />
+<rect x="231" y="117" width="8" height="8" fill="#f4f6fa" />
+<rect x="240" y="117" width="8" height="8" fill="#f4f6fa" />
+<rect x="249" y="117" width="8" height="8" fill="#1b2236" />
+<rect x="258" y="117" width="8" height="8" fill="#46536e" />
+<rect x="204" y="126" width="8" height="8" fill="#f4f6fa" />
+<rect x="213" y="126" width="8" height="8" fill="#f4f6fa" />
+<rect x="222" y="126" width="8" height="8" fill="#f4f6fa" />
+<rect x="231" y="126" width="8" height="8" fill="#46536e" />
+<rect x="240" y="126" width="8" height="8" fill="#f4f6fa" />
+<rect x="249" y="126" width="8" height="8" fill="#f4f6fa" />
+<rect x="258" y="126" width="8" height="8" fill="#1b2236" />
+<rect x="204" y="135" width="8" height="8" fill="#f4f6fa" />
+<rect x="213" y="135" width="8" height="8" fill="#f4f6fa" />
+<rect x="222" y="135" width="8" height="8" fill="#f4f6fa" />
+<rect x="231" y="135" width="8" height="8" fill="#f4f6fa" />
+<rect x="240" y="135" width="8" height="8" fill="#f4f6fa" />
+<rect x="249" y="135" width="8" height="8" fill="#f4f6fa" />
+<rect x="258" y="135" width="8" height="8" fill="#46536e" />
+<rect x="204" y="144" width="8" height="8" fill="#f4f6fa" />
+<rect x="213" y="144" width="8" height="8" fill="#f4f6fa" />
+<rect x="222" y="144" width="8" height="8" fill="#f4f6fa" />
+<rect x="231" y="144" width="8" height="8" fill="#f4f6fa" />
+<rect x="240" y="144" width="8" height="8" fill="#1b2236" />
+<rect x="249" y="144" width="8" height="8" fill="#f4f6fa" />
+<rect x="258" y="144" width="8" height="8" fill="#f4f6fa" />
+<circle cx="235" cy="306" r="11" fill="#5aa9ff"/><path d="M235 306l0.0 -17.0" stroke="#ffffff" stroke-width="3"/>
+<text x="201" y="328" text-anchor="end" fill="#e4e7eb" font-size="14">faint glow</text>
+</g>
+<text x="745" y="422" text-anchor="middle" fill="#1f2933" font-size="15">Reveals much faster. Enemies hardly move at all.</text>
+<text x="745" y="446" text-anchor="middle" fill="#1f2933" font-size="15">Its Raider walks slowly and cannot attack.</text>
+</svg>

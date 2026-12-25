@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 432" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">In Darkness a Stalker sees Raiders in front of it and Strikes sooner; in normal Light it moves slowly but Strikes at full speed; in a Light Core or the beam it Retreats</title>
+<defs>
+<marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c4a8f5"/></marker>
+<marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4c1d95"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a64dff"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f2b632"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<text x="173" y="36" text-anchor="middle" fill="#1f2933" font-size="18" font-weight="600">Darkness</text>
+<clipPath id="c1"><rect width="306" height="306" rx="12"/></clipPath><g transform="translate(20 52)" clip-path="url(#c1)"><rect width="306" height="306" fill="#141a2e"/>
+<path d="M80 120L240.9 -15.0A210 210 0 0 1 116.5 326.8z" fill="#c4a8f5" fill-opacity="0.16" />
+<path d="M106 129L188 159" fill="none" stroke="#c4a8f5" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#p)"/>
+<g transform="translate(80 120) rotate(20) scale(1.4)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<path d="M106 112q5 -4 10 0t10 0" fill="none" stroke="#dccbf5" stroke-width="2"/>
+<text x="134" y="112" text-anchor="start" fill="#ffffff" font-size="14">sniff</text>
+<circle cx="210" cy="167" r="11" fill="#5aa9ff"/><path d="M210 167l14.7 8.5" stroke="#ffffff" stroke-width="3"/>
+<text x="153" y="262" text-anchor="middle" fill="#e4e7eb" font-size="14">It sees only what is in front</text>
+<text x="153" y="281" text-anchor="middle" fill="#e4e7eb" font-size="14">of it, and not too far away</text>
+</g>
+<text x="173" y="386" text-anchor="middle" fill="#1f2933" font-size="15">It sees Raiders here too,</text>
+<text x="173" y="407" text-anchor="middle" fill="#1f2933" font-size="15">and Strikes sooner</text>
+<text x="500" y="36" text-anchor="middle" fill="#1f2933" font-size="18" font-weight="600">Normal Light</text>
+<clipPath id="c2"><rect width="306" height="306" rx="12"/></clipPath><g transform="translate(347 52)" clip-path="url(#c2)"><rect width="306" height="306" fill="#141a2e"/>
+<circle cx="306" cy="150" r="236" fill="#f6d365" fill-opacity=".72"/>
+<path d="M22 86H64" fill="none" stroke="#c4a8f5" stroke-width="2.5" stroke-dasharray="7 5"/>
+<path d="M76 86H150" fill="none" stroke="#4c1d95" stroke-width="2.5" stroke-dasharray="3 7" marker-end="url(#v)"/>
+<g transform="translate(174 86) rotate(0) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<text x="148" y="58" text-anchor="middle" fill="#1f2933" font-size="14">moves slowly</text>
+<path d="M109 158q9 -7 18 0M104 152q14 -11 28 0" fill="none" stroke="#4c1d95" stroke-width="2"/>
+<g transform="translate(118 184) rotate(0) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<path d="M142 184H214" fill="none" stroke="#4c1d95" stroke-width="6" marker-end="url(#v)"/>
+<circle cx="244" cy="184" r="11" fill="#5aa9ff"/><path d="M244 184l-17.0 0.0" stroke="#ffffff" stroke-width="3"/>
+<text x="180" y="226" text-anchor="middle" fill="#1f2933" font-size="14">Strikes at full speed</text>
+</g>
+<text x="500" y="386" text-anchor="middle" fill="#1f2933" font-size="15">Light slows its way,</text>
+<text x="500" y="407" text-anchor="middle" fill="#1f2933" font-size="15">but never its Strike</text>
+<text x="827" y="36" text-anchor="middle" fill="#1f2933" font-size="18" font-weight="600">Light Core or beam</text>
+<clipPath id="c3"><rect width="306" height="149" rx="12"/></clipPath><g transform="translate(674 52)" clip-path="url(#c3)"><rect width="306" height="149" fill="#141a2e"/>
+<circle cx="86" cy="74" r="96" fill="#f6d365" fill-opacity=".6"/><circle cx="86" cy="74" r="46" fill="#fff3c4"/><circle cx="86" cy="74" r="5" fill="#b45309"/>
+<g transform="translate(118 74) rotate(180) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<path d="M138 74H212" fill="none" stroke="#4c1d95" stroke-width="3"/>
+<path d="M182 74H216" fill="none" stroke="#c4a8f5" stroke-width="3" marker-end="url(#p)"/>
+<text x="86" y="51" text-anchor="middle" fill="#1f2933" font-size="13">Light Core</text>
+<text x="226" y="79" text-anchor="start" fill="#ffffff" font-size="14">Retreats</text>
+</g>
+<clipPath id="c4"><rect width="306" height="149" rx="12"/></clipPath><g transform="translate(674 209)" clip-path="url(#c4)"><rect width="306" height="149" fill="#141a2e"/>
+<g transform="translate(0 -157)">
+<circle cx="34" cy="232" r="25" fill="#f6d365" fill-opacity=".3"/>
+<path d="M34 232L148.9 135.6A150 150 0 0 1 148.9 328.4z" fill="#ffefb5" fill-opacity="0.95" />
+<circle cx="34" cy="232" r="11" fill="#5aa9ff"/><path d="M34 232l17.0 0.0" stroke="#ffffff" stroke-width="3"/>
+<g transform="translate(136 232) rotate(180) scale(1.25)" opacity="1"><path d="M15 0L6 7L-4 13L-12 9L-8 0L-12 -9L-4 -13L6 -7z" fill="#8f76b8"/><path d="M15 0L9 5L3 4L3 -4L9 -5z" fill="#dccbf5"/></g>
+<path d="M156 232H180" fill="none" stroke="#4c1d95" stroke-width="3"/>
+<path d="M184 232H216" fill="none" stroke="#c4a8f5" stroke-width="3" marker-end="url(#p)"/>
+<text x="112" y="276" text-anchor="middle" fill="#1f2933" font-size="13">beam</text>
+<text x="226" y="229" text-anchor="start" fill="#ffffff" font-size="14">tries to</text>
+<text x="226" y="247" text-anchor="start" fill="#ffffff" font-size="14">get out</text>
+</g>
+</g>
+<text x="827" y="386" text-anchor="middle" fill="#1f2933" font-size="15">Its growl breaks off,</text>
+<text x="827" y="407" text-anchor="middle" fill="#1f2933" font-size="15">and it wants to get out</text>
+</svg>
