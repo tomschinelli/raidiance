@@ -4,7 +4,7 @@ The Host decides nearly everything in a Raid, and the other computers show what 
 
 A sword stops, springs back or cuts through at the moment of contact, with its own flash and sound. If that waited for the Host's answer, every joined player would feel it late, and would miss Enemies that they clearly hit on their own screen. Raidiance is played with friends against Enemies, so nobody gains much by cheating.
 
-This holds for every Weapon. The Host keeps the one true grid and still decides what is revealed, how an Enemy moves or is thrown, its Strikes, its death and when it Regenerates.
+This holds for every Weapon. The Host keeps the one true grid and still decides what is revealed, how an Enemy moves or is thrown, its Strikes, its death and whether it Regenerates.
 
 ## Considered Options
 
@@ -13,7 +13,7 @@ This holds for every Weapon. The Host keeps the one true grid and still decides 
 
 ## Consequences
 
-- What the attacker saw counts, also if the grid has changed on the way. Two Raiders can land the same Critical Strike at the same moment, and both count. This is safe because a grid never goes back during a fight: cells are only revealed and filled.
+- What the attacker saw counts, also if the grid has changed on the way. Two Raiders can land the same Critical Strike at the same moment, and both count. This is safe because the grid of a Stalker never goes back: cells are only revealed and filled. A kind of Enemy that Regenerates during a fight has to check this again.
 - The Host refuses only what makes no sense any more, such as an attack by a Raider who is already Downed, or on an Enemy that is dead or much too far away. The attacker then saw a hit that does nothing.
 - A Strike that has landed for the Host stays, even if the attacker saw their Critical Strike stop it in time.
 - A changed copy of the game could cheat.

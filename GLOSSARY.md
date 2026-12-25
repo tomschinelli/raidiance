@@ -73,7 +73,7 @@ How a Raid ended: "Boss defeated" or "Party wiped out". The first one stands, bu
 _Avoid_: Outcome, score, game over
 
 **Boss**:
-The single enemy that guards a Level and must be defeated to complete it. Like Enemies it is light-averse. Each Boss behaves in its own way.
+The single enemy that guards a Level and must be defeated to complete it. Like Enemies it is light-averse. Each Boss behaves in its own way, such as how its Ward breaks, whether it can be Staggered and whether it Regenerates.
 _Avoid_: Final enemy, guardian
 
 **Enemy**:
@@ -113,11 +113,11 @@ What every attack by a Raider does while an Enemy still has any of its Ward: it 
 _Avoid_: Block, parry, Stagger (that happens to an Enemy)
 
 **Ward**:
-The part of an Enemy's grid that is not revealed yet. While any of it is left, the Enemy cannot be damaged and attacks Bounce Off. Raiders Weaken the Enemy to reveal it, and it comes back when the Enemy Regenerates.
+The part of an Enemy's grid that is not revealed yet. While any of it is left, the Enemy cannot be damaged and attacks Bounce Off. Raiders Weaken the Enemy to reveal it, and it comes back only if the Enemy is of a kind that Regenerates.
 _Avoid_: Barrier, shield, force field
 
 **Regenerate**:
-What an Enemy does once it has been left alone for a while: it is after no Raider, no Light is on it and nobody attacks it. First its filled cells open again one by one, then its Ward comes back. Sections whose Patterns are all filled stay filled and revealed. An interruption stops it, but what has come back stays. Nothing Regenerates during a fight.
+What only some kinds of Enemy do: their filled cells open again, or their Ward comes back. Each kind has its own rules for when and how. Sections whose Patterns are all filled stay filled. A Stalker never Regenerates, and neither does an Elder Stalker: what is revealed or filled on it stays so for the whole Raid.
 _Avoid_: Heal, recover, reset
 
 **Weaken**:
@@ -131,7 +131,7 @@ Illumination cast by a Light Source; it reveals anyone it reaches, Raiders inclu
 _Avoid_: Glow, brightness, friendly light, enemy light
 
 **Banelight**:
-The Light that a Weapon attacks with, and the only thing that damages an Enemy: it fills the Enemy's Patterns once its Ward is gone. It is mystical and always violet, whatever the Weapon. All other Light is normal Light, which is never violet. Banelight exposes whoever it reaches, also the Raider who attacks, but it Weakens no one.
+The Light that Weapons attack with and that a Light Puzzle can make too. It is the only thing that damages an Enemy: it fills the Enemy's Patterns once its Ward is gone. It is mystical and always violet, whatever makes it. All other Light is normal Light, which is never violet. Banelight exposes whoever it reaches, also the Raider who attacks, but it Weakens no one.
 _Avoid_: Magic, damage light
 
 **Darkness**:

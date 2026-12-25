@@ -2,7 +2,7 @@
 
 Enemies are creatures of the dark, so Enemies that fired Light would be using the one thing that works against them. We decided that Enemies are light-averse: they never make Light, which leaves Raiders and the Level as the only Light Sources. Raidiance is PvE, so the two sides don't need to be symmetric. This also gives the game its core tension: Raiders carry Light into the Enemies' Darkness, and that Light is both what they fight with and what exposes them.
 
-Light works against Enemies in two steps. Normal Light Weakens them, which reveals their Patterns but does no damage. Only Banelight, which Raiders make with their Weapons, damages them. No Light ever hurts a Raider.
+Light works against Enemies in two steps. Normal Light Weakens them, which reveals their Patterns but does no damage. Only Banelight damages them. Raiders make it with their Weapons, and a Light Puzzle can make it too. No Light ever hurts a Raider.
 
 This holds for every kind of Enemy and for the Boss. How strongly a kind shuns Light, whether it walks into a Light Core, how much Light makes it Slowed and what it does in the beam of a Focused Lantern may differ. The Stalker is meant to be the one that minds Light the most.
 
