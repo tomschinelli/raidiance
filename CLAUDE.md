@@ -46,7 +46,7 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 - **Looking at pictures**, such as drawing art or checking screenshots: hand the draw, screenshot and look loop to a subagent that returns the file paths and its verdict, so the pictures stay out of the implementing session.
 - **Reading a check**: read the text at the top of its `check.py` first, then only the part that you change. Read in full, they fill much of a session.
 - **Agreed test seams**: the four checks above. Rules go in the tests, networking in the multiplayer check, anything drawn in the visibility check, tick times and garbage collection in the performance check. Ask only when a ticket needs a fifth.
-- **Art**: `python art/export.py` exports every `.aseprite` template to what the game uses and imports it into Godot. It needs Aseprite, which it finds in Steam. `art/templates.json` lists what each template must keep. A template whose fingerprint no longer matches was changed by a maker: ask before changing it. After creating or changing an untouched one, store its new fingerprint with `--record <template>`.
+- **Art**: `python art/export.py` exports every `.aseprite` template to what the game uses and imports it into Godot. It needs Aseprite, which it finds in Steam. `art/templates.json` lists what each template must keep. Only the makers draw in Aseprite.
 - **Build**: `dotnet build`. Run it before starting the game from the command line, because `godot` does not rebuild C#.
 - **Windows build for friends**: `python tools/export.py`. It writes `builds/raidiance`, a folder to zip and send, which stays out of git. The menu shows its version, and only players with the same version can join each other: a game started from the code has the version `dev`, so play with friends from the build too. Its `raidiance.exe` takes the same launch options, also after `--`.
 - **Release**: `gh workflow run release.yml`, or **Run workflow** on GitHub, only on `main` and only when a maker asks for it. It finds the next version from the commits since the last tag, builds the game for Windows, and publishes the zip as a GitHub release with a tag such as `v1.0.3`. A `perf` or a revert counts as a patch too. If no commit calls for a new version, it fails and releases nothing.
@@ -78,6 +78,14 @@ Avoid merge commits. This applies to local branch integration and to merging PRs
 - **Merge commit** only when conflicts are expected and rebasing would mean resolving them commit by commit.
 
 This holds when a skill says "merge" too: `/implement-spec`'s implementers rebase onto the integration branch, and its merger fast-forwards the integration branch to them. When the tickets form a chain, fast-forward it yourself instead of starting a merger.
+
+## Human work
+
+The makers do a part of the work by hand, to learn. Read `docs/agents/human-work.md` before adding a sound or a picture, and before slicing a spec into tickets.
+
+- **Every sound or picture that an agent makes is named `gen_*`.** Files without the prefix are a maker's work.
+- **Every `gen_` sound in the game gets a ticket to replace it by hand.**
+- **Tickets labelled `ready-for-human` are for the makers to build.** When one asks for help with such a ticket, use `/coach`, which explains and reviews but never implements.
 
 ## Documentation
 

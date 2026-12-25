@@ -62,6 +62,6 @@ Not all at once, and not before it is needed: the first playable has only the Gu
 
 ### Still open
 
-- **The look:** either the upper body gets a hold and a fire animation for each Weapon, or the Weapon becomes a picture of its own on top of the Raider. The second needs fewer drawings, but the hands must fit every Weapon.
+- **The look** is decided in [Which art and sounds the fight system needs](https://github.com/tomschinelli/raidiance/issues/180): the Weapon is a picture of its own on top of a body with empty hands. The makers can later draw an attack animation for each Weapon.
 - **Aiming a throw:** whether the input also sends the spot under the cursor, or a grenade always flies equally far.
 - **Choosing** is decided in [The first Weapons and how to pick one](https://github.com/tomschinelli/raidiance/issues/159): everyone starts with a sword, carries at most one Weapon, and changes it during the Raid.
