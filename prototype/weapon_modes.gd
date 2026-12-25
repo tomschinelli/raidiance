@@ -4,7 +4,8 @@ extends Node
 #   prototype\play.cmd   builds it and starts it
 # Left click swings once, right click changes the Mode, and the arrow keys change single values. All keys are on the screen.
 # The rules on Sections, Modes and Critical Strikes are as Tom chose them in prototype/weapon-modes (#156), the Lantern as in prototype/staggering (#163).
-# Round 2: Tom chose the crescent with a visible blade, a stop of 0.1 s, cutting through and 2.5 tiles of Light. Still open: what makes an impact satisfying.
+# Verdict by Tom: a visible blade with a crescent of light, which stops for 0.1 s on contact, and only a Critical Strike cuts through. The side changes only when a swing goes through.
+# The impact is "flash, ring and squash" with the sounds "glass and light". The other values stay for comparison.
 # Rough stand-ins, because another ticket decides them: the Staff and the Hammer (#159).
 
 const TILE := 32.0
@@ -110,7 +111,7 @@ const SWING_SECONDS := 0.2
 const BORDER := 8.0
 
 var values := {"slow": 10, "boss": 50, "linger": 1.0, "reach": 9.0, "width": 80.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1,
-	"lit": 50, "impact": 3, "sounds": 0, "revealed": 0}
+	"lit": 50, "impact": 2, "sounds": 1, "revealed": 0}
 # For each Weapon.
 var stagger_of := [0.25, 0.15, 0.4]
 var push_of := [0.3, 0.3, 1.5]
