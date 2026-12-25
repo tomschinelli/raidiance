@@ -1,6 +1,6 @@
 # How Raiders move together
 
-Every computer in the Party has a copy of every Raider, but only the Host's computer moves them. The others send what their player wants to do and show what the Host's computer decided.
+Every computer in the Party has a copy of every Raider, but only the Host's computer moves them. The others send what their player wants to do and show what the Host's computer decided. [Who decides what](who-decides-what.md) shows this for the whole game.
 
 The examples follow one Raider, Anna's, in a Party where Ben has also joined.
 

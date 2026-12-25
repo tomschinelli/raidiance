@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 496" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">Anna’s computer decides what the attack hits and shows it at once; the Host enters the result into the grid, decides what follows, and tells every computer</title>
+<defs>
+<marker id="own" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+<marker id="out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+<marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<rect x="20" y="56" width="250" height="420" rx="12" fill="#eef4fc"/>
+<text x="145" y="88" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Anna’s computer</text>
+<rect x="375" y="56" width="250" height="420" rx="12" fill="#fdf3e3"/>
+<text x="500" y="88" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Host’s computer</text>
+<rect x="730" y="56" width="250" height="420" rx="12" fill="#f1f3f5"/>
+<text x="855" y="88" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Ben’s computer</text>
+<rect x="20" y="16" width="84" height="26" rx="13" fill="#ffffff" stroke="#52606d" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="62" y="34" text-anchor="middle" fill="#52606d" font-size="14" font-weight="600">planned</text>
+<rect x="40" y="112" width="210" height="44" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="145" y="139" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Anna attacks</text>
+<rect x="40" y="196" width="210" height="60" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="145" y="222" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Judge the contact</text>
+<text x="145" y="242" text-anchor="middle" fill="#52606d" font-size="13">which Enemy, and what it does</text>
+<rect x="40" y="296" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="145" y="322" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Show it at once</text>
+<text x="145" y="342" text-anchor="middle" fill="#52606d" font-size="13">flash, sound, filled cells</text>
+<rect x="40" y="396" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="145" y="422" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Show the Enemy</text>
+<text x="145" y="442" text-anchor="middle" fill="#52606d" font-size="13">as the Host has it</text>
+<rect x="395" y="196" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="500" y="222" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Does it still make sense?</text>
+<text x="500" y="242" text-anchor="middle" fill="#52606d" font-size="13">refuses only what does not</text>
+<rect x="395" y="296" width="210" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="500" y="322" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Enter it into the grid</text>
+<text x="500" y="342" text-anchor="middle" fill="#52606d" font-size="13">the only true grid</text>
+<rect x="395" y="396" width="210" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="500" y="422" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Decide what follows</text>
+<text x="500" y="442" text-anchor="middle" fill="#52606d" font-size="13">throw, broken Strike, death</text>
+<rect x="750" y="196" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="855" y="222" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Replay the attack</text>
+<text x="855" y="242" text-anchor="middle" fill="#52606d" font-size="13">judges nothing</text>
+<rect x="750" y="396" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="855" y="422" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Show the Enemy</text>
+<text x="855" y="442" text-anchor="middle" fill="#52606d" font-size="13">as the Host has it</text>
+<path d="M145 156V194" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<path d="M145 256V294" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<path d="M500 256V294" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<path d="M500 356V394" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<path d="M250 226H393" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#own)"/>
+<path d="M605 226H748" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#own)"/>
+<text x="322" y="198" text-anchor="middle" fill="#7c3aed" font-size="14">contact</text>
+<text x="322" y="216" text-anchor="middle" fill="#7c3aed" font-size="14">and result</text>
+<text x="322" y="398" text-anchor="middle" fill="#b45309" font-size="14">grid, Enemy,</text>
+<text x="322" y="416" text-anchor="middle" fill="#b45309" font-size="14">death</text>
+<text x="678" y="198" text-anchor="middle" fill="#7c3aed" font-size="14">contact</text>
+<text x="678" y="216" text-anchor="middle" fill="#7c3aed" font-size="14">and result</text>
+<text x="678" y="398" text-anchor="middle" fill="#b45309" font-size="14">grid, Enemy,</text>
+<text x="678" y="416" text-anchor="middle" fill="#b45309" font-size="14">death</text>
+<path d="M395 326H385V426" fill="none" stroke="#b45309" stroke-width="2.5"/>
+<path d="M605 326H615V426" fill="none" stroke="#b45309" stroke-width="2.5"/>
+<path d="M395 426H252" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#out)"/>
+<path d="M605 426H748" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#out)"/>
+</svg>

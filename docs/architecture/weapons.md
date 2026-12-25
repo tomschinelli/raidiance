@@ -24,7 +24,7 @@ The example follows one Raider, Anna's, in a Party where Ben has also joined.
 ![Anna's input goes to the Host, which fires the Shot, tells every computer, decides where the Shot stops and lets it burst there](assets/weapons-firing.svg)
 
 - **Blue is a wish.** The trigger travels with Anna's movement and aim, as in [How Raiders move together](raider-movement.md). Anna's computer never says that it fired, so a modified game cannot fire faster.
-- **Orange is the result.** There are only two messages for each Shot: that it was fired, from where and in which direction, and where it stopped. Both always arrive.
+- **Orange is the result.** There are only two messages for each Shot: that it was fired, from where and in which direction, and where it stopped. Both always arrive. [Who decides what](who-decides-what.md) compares this with the rest of the game, and with the attacks that are planned.
 - **Every computer flies its own copy in between.** A copy that touches something stops there, but that is only a guess. If the Host's Shot stopped elsewhere, a copy that has not got there yet flies on to that spot, and any other jumps to it.
 - **Only the Host's Shot hurts and makes noise that Enemies Sense.** The bang that players hear is just a sound, though it carries as far.
 
