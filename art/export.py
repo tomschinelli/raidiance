@@ -1,13 +1,11 @@
-"""Exports every template in this folder to what the game uses, and reports which ones a maker has changed.
+"""Exports every template in this folder to what the game uses.
 
-    python art/export.py                                    export everything
-    python art/export.py --record raider/raider.aseprite    for agents only: first store this template as untouched
+    python art/export.py
 
 Needs Aseprite, and Godot on the PATH. What is fixed in each template is listed in templates.json.
 """
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -152,10 +150,6 @@ def playing_order(tag):
     }[tag["direction"]]
 
 
-def fingerprint(name):
-    return hashlib.sha256((ART / name).read_bytes()).hexdigest()
-
-
 def import_into_godot():
     godot = shutil.which("godot")
     if not godot:
@@ -164,31 +158,20 @@ def import_into_godot():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--record", metavar="TEMPLATE", nargs="+", default=[])
-    record = parser.parse_args().record
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
 
     templates = json.loads(LIST.read_text(encoding="utf-8"))
     on_disk = {path.relative_to(ART).as_posix() for path in ART.rglob("*.aseprite")}
     for name in templates.keys() - on_disk:
         raise Problem(f"{name} is listed in {LIST.name} but does not exist")
-    for name in record:
-        if name not in templates:
-            raise Problem(f"{name} is not listed in {LIST.name}")
 
     aseprite = find_aseprite()
     for name, rules in templates.items():
         export(aseprite, name, rules)
     import_into_godot()
 
-    if record:
-        for name in record:
-            templates[name]["fingerprint"] = fingerprint(name)
-        LIST.write_text(json.dumps(templates, indent=2) + "\n", encoding="utf-8", newline="\n")
-
-    for name, rules in templates.items():
-        state = "untouched" if fingerprint(name) == rules.get("fingerprint") else "changed"
-        print(f"{state:9}  {name}")
+    for name in templates:
+        print(f"done       {name}")
     for name in sorted(on_disk - templates.keys()):
         print(f"skipped    {name}, which is not listed in {LIST.name}")
 

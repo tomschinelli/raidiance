@@ -7,24 +7,21 @@
     ],
     "animations": [
       "burning"
-    ],
-    "fingerprint": "5f80494926799aa2f22c24ea1a41f65ccaaaf0353ccfb05da5d6246b9c6d1a05"
+    ]
   },
   "floor/floor.aseprite": {
     "exports": "picture",
     "size": [
       192,
       64
-    ],
-    "fingerprint": "867d645cfed61edf357bfd090e2e7d94d58e31874c5e79340093eb222caa1213"
+    ]
   },
   "palette.aseprite": {
     "exports": "nothing",
     "size": [
       8,
       4
-    ],
-    "fingerprint": "08586c4a61c19fb2653ec26dc41692045dff9892a0cba83e4771f7053eebfc15"
+    ]
   },
   "raider/raider.aseprite": {
     "exports": "animations",
@@ -42,8 +39,7 @@
       "drag",
       "revive",
       "downed"
-    ],
-    "fingerprint": "9b14af548aa084e335338921f380749e15e24522546681bcab37d3d2933b83d5"
+    ]
   },
   "walls/walls.aseprite": {
     "exports": "wall tiles",
@@ -53,7 +49,6 @@
     ],
     "layers": [
       "front"
-    ],
-    "fingerprint": "4168ffd2afb930fa71066669ef335cfc5bd50fd983ff4994d722ac273493f210"
+    ]
   }
 }
