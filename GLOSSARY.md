@@ -1,6 +1,6 @@
 # Raidiance
 
-A top-down co-op shooter where a Party of Raiders fights through pitch-dark Levels using light, solves Light Puzzles, then defeats the Boss. The name blends *raid* and *radiance*.
+A top-down co-op action game where a Party of Raiders fights through pitch-dark Levels using light, solves Light Puzzles, then defeats the Boss. The name blends *raid* and *radiance*.
 
 ## Players
 
@@ -127,7 +127,7 @@ Illumination cast by a Light Source; it reveals anyone it reaches, Raiders inclu
 _Avoid_: Glow, brightness, friendly light, enemy light
 
 **Ban Light**:
-The Light that a Weapon attacks with, and the only thing that damages an Enemy: it fills the Enemy's Patterns once its Ward is gone. All other Light is normal Light.
+The Light that a Weapon attacks with, and the only thing that damages an Enemy: it fills the Enemy's Patterns once its Ward is gone. It is mystical and always violet, whatever the Weapon. All other Light is normal Light, which is never violet. Ban Light exposes whoever it reaches, also the Raider who attacks, but it Weakens no one.
 _Avoid_: Magic, damage light
 
 **Darkness**:
@@ -163,8 +163,12 @@ The state of an Enemy that Light makes move slower: about half as fast in normal
 _Avoid_: Slow motion, freeze, hold, stun
 
 **Weapon**:
-Something a Raider attacks with by making Light, such as a staff that fires Shots or a light grenade; only Raiders have them. Each kind behaves in its own way, including what limits its use and how loud it is, and so how far away it can be Sensed.
+Something a Raider attacks with by making Ban Light, such as a sword for Swings or a staff that fires Shots; only Raiders have them. Each kind behaves in its own way, including what limits its use and how loud it is, and so how far away it can be Sensed.
 _Avoid_: Light gun, blaster
+
+**Swing**:
+One attack with a sword, one for each click. The blade is made of Ban Light and exists only while its Raider attacks, so a sword at rest exposes no one. It stops at the first Enemy it touches. Only a Critical Strike cuts through, and can then hit the next Enemy too. The next Swing comes from the other side if this one went through, and from the same side if it was stopped. A wall protects whoever is behind it, and other Raiders neither block a Swing nor are hurt by it.
+_Avoid_: Slash, hit, Strike (that is what Enemies and the Boss do)
 
 **Shot**:
 A burst of Light fired from a staff that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired. A standing Raider in its path blocks it but is not hurt.
