@@ -17,7 +17,7 @@ What each player reads in a top corner during a Raid: the name of each other Rai
 _Avoid_: Roster, team list, scoreboard
 
 **Downed**:
-The state of a Raider whose health has run out; they cannot act until another Raider revives them. Until then nothing can hurt them, Enemies ignore them, and they block neither movement nor Shots. The Party is wiped out when every Raider is Downed, so a lone Raider who is Downed ends the Raid.
+The state of a Raider whose health has run out; they cannot act until another Raider revives them. Until then nothing can hurt them, Enemies ignore them, and they do not block movement. They keep their Weapon. The Party is wiped out when every Raider is Downed, so a lone Raider who is Downed ends the Raid.
 _Avoid_: Dead, knocked out, incapacitated
 
 **Revive**:
@@ -39,11 +39,11 @@ Anything a Raider can act on with E when it is within their Use Range, such as a
 _Avoid_: Interactable, interactive object, trigger
 
 **Usage**:
-What E does to a Usable, named on its prompt: Switch, Carry, Put down and Revive now, and later Drag. With several Usables in range, E prefers the Usage that ranks first, Revive always first, then the nearest. A Usable can offer nothing, as an always-on Light Source does. A Raider whose hands are full can only let go of what they hold, and its prompt goes away after a few seconds.
+What E does to a Usable, named on its prompt: Revive, Switch, Take a Weapon, Carry and Put down, and later Drag. With several Usables in range, E prefers the Usage that comes first in this list, then the nearest. A Usable can offer nothing, as an always-on Light Source does. A Raider whose hands are full can only let go of what they hold, and its prompt goes away after a few seconds.
 _Avoid_: Action, interaction, verb
 
 **Full Hands**:
-The state of a Raider who holds something with both hands, such as a portable Light Source. They cannot attack, Focus their Lantern, or use or pick up anything else, until they let go. What they let go of stays on the spot, whatever made them do so, also when their player leaves the game.
+The state of a Raider who holds something with both hands, such as a portable Light Source. They cannot attack, Focus their Lantern, let go of their Weapon, or use or pick up anything else, until they let go. A Weapon alone does not fill the hands. What they let go of stays on the spot, whatever made them do so, also when their player leaves the game.
 _Avoid_: Encumbered, busy, occupied
 
 **Use Range**:
@@ -77,7 +77,7 @@ The single enemy that guards a Level and must be defeated to complete it. Like E
 _Avoid_: Final enemy, guardian
 
 **Enemy**:
-Any hostile creature in a Level other than the Boss. Enemies are light-averse: they never make Light, normal Light Weakens them, and only Ban Light damages them. How much they shun Light, and how much it makes them Slowed, differs from kind to kind.
+Any hostile creature in a Level other than the Boss. Enemies are light-averse: they never make Light, normal Light Weakens them, and only Banelight damages them. How much they shun Light, and how much it makes them Slowed, differs from kind to kind.
 _Avoid_: Mob, monster, minion, creep
 
 **Stalker**:
@@ -89,7 +89,7 @@ A close-range attack on a Raider by an Enemy or the Boss, and the only way they 
 _Avoid_: Melee, hit, bite, claw
 
 **Pattern**:
-A shape on the grid of an Enemy that Raiders must fill with Ban Light. The Enemy dies as soon as all its Patterns are filled. Once the whole grid is revealed, an attack fills those cells of a Pattern that the shape of the Weapon covers, so it can take several attacks to fill one. Patterns can overlap. The stronger an Enemy is, the more Patterns it has, and Enemies of the same kind and strength always have the same ones, so that players learn them. Each Pattern contains a shape of every Weapon, so everyone can land a Critical Strike on it.
+A shape on the grid of an Enemy that Raiders must fill with Banelight. The Enemy dies as soon as all its Patterns are filled. Once the whole grid is revealed, an attack fills those cells of a Pattern that the shape of the Weapon covers, so it can take several attacks to fill one. Patterns can overlap. The stronger an Enemy is, the more Patterns it has, and Enemies of the same kind and strength always have the same ones, so that players learn them. Each Pattern contains a shape of every Weapon, so everyone can land a Critical Strike on it.
 _Avoid_: Life form, weak spot, symbol
 
 **Section**:
@@ -97,7 +97,7 @@ One of the equal square parts that the grid of an Enemy is made of. A small Enem
 _Avoid_: Tile (that is a piece of the floor), block, quadrant
 
 **Mode**:
-One of the few shapes that a Weapon can attack with, up to four, which its Raider changes with right click. Each Weapon has its own number of them: few big ones or several small ones. The Modes of one Weapon together cover a whole Section, so any Weapon can fill any Pattern it can reach, but the fitting one is much faster.
+One of the few shapes that a Weapon can attack with, up to four, which its Raider chooses with the number keys or changes with right click. Each Weapon has its own number of them: few big ones, as a hammer has, or several small ones. The Modes of one Weapon together cover a whole Section, so any Weapon can fill any Pattern it can reach, but the fitting one is much faster.
 _Avoid_: Stance, setting, fire mode
 
 **Critical Strike**:
@@ -123,11 +123,11 @@ _Avoid_: Scan, reveal (as a name for this), break the Ward
 ## Light
 
 **Light**:
-Illumination cast by a Light Source; it reveals anyone it reaches, Raiders included. Normal Light damages no one, but Weakens Enemies and the Boss and makes them Slowed. Only Ban Light damages them, and no Light ever hurts a Raider. It belongs to no side and works the same whoever made it.
+Illumination cast by a Light Source; it reveals anyone it reaches, Raiders included. Normal Light damages no one, but Weakens Enemies and the Boss and makes them Slowed. Only Banelight damages them, and no Light ever hurts a Raider. It belongs to no side and works the same whoever made it.
 _Avoid_: Glow, brightness, friendly light, enemy light
 
-**Ban Light**:
-The Light that a Weapon attacks with, and the only thing that damages an Enemy: it fills the Enemy's Patterns once its Ward is gone. It is mystical and always violet, whatever the Weapon. All other Light is normal Light, which is never violet. Ban Light exposes whoever it reaches, also the Raider who attacks, but it Weakens no one.
+**Banelight**:
+The Light that a Weapon attacks with, and the only thing that damages an Enemy: it fills the Enemy's Patterns once its Ward is gone. It is mystical and always violet, whatever the Weapon. All other Light is normal Light, which is never violet. Banelight exposes whoever it reaches, also the Raider who attacks, but it Weakens no one.
 _Avoid_: Magic, damage light
 
 **Darkness**:
@@ -163,16 +163,20 @@ The state of an Enemy that Light makes move slower: about half as fast in normal
 _Avoid_: Slow motion, freeze, hold, stun
 
 **Weapon**:
-Something a Raider attacks with by making Ban Light, such as a sword for Swings or a staff that fires Shots; only Raiders have them. Each kind behaves in its own way, including what limits its use and how loud it is, and so how far away it can be Sensed.
+Something a Raider attacks with by making Banelight, such as a sword for Swings, a staff that fires Shots or a hammer for Blows; only Raiders have them. Each kind behaves in its own way, including what limits its use and how loud it is, and so how far away it can be Sensed. Every Raider starts a Raid with a sword and has at most one Weapon: taking another one leaves the old one in its place. They can also let go of it and have none. A Weapon on the floor makes no Light, and any Raider can take it.
 _Avoid_: Light gun, blaster
 
 **Swing**:
-One attack with a sword, one for each click. The blade is made of Ban Light and exists only while its Raider attacks, so a sword at rest exposes no one. It stops at the first Enemy it touches. Only a Critical Strike cuts through, and can then hit the next Enemy too. The next Swing comes from the other side if this one went through, and from the same side if it was stopped. A wall protects whoever is behind it, and other Raiders neither block a Swing nor are hurt by it.
+One attack with a sword, one for each click. The blade is made of Banelight and exists only while its Raider attacks, so a sword at rest exposes no one. It stops at the first Enemy it touches. Only a Critical Strike cuts through, and can then hit the next Enemy too. The next Swing comes from the other side if this one went through, and from the same side if it was stopped. A wall protects whoever is behind it, and other Raiders neither block a Swing nor are hurt by it.
 _Avoid_: Slash, hit, Strike (that is what Enemies and the Boss do)
 
 **Shot**:
-A burst of Light fired from a staff that travels through the Level and stops at the first thing it touches. It lights up its surroundings as it flies, and the shooter as it is fired. A standing Raider in its path blocks it but is not hurt.
+A burst of Banelight fired from a staff, one for each click. It stops at the first Enemy or wall it touches, also when it is a Critical Strike, and goes out after about 12 tiles. It lights up its surroundings as it flies, and the shooter as it is fired. It flies past other Raiders and does not hurt them.
 _Avoid_: Bullet, projectile, beam
+
+**Blow**:
+One attack with a hammer, one for each click. It is slow and loud, and winds up for a moment before it lands. It hits only one Enemy, and a Critical Strike throws that Enemy away. Other Raiders neither block it nor are hurt by it.
+_Avoid_: Smash, slam, hit, Swing (that is what a sword does)
 
 **Exposure**:
 Anyone standing in Light, whatever its source; whoever is exposed can be seen from any distance by anyone who has them in their Line of Sight. Raiders see only the exposed, while Enemies also have Dark Sight. Being exposed does not by itself mean taking damage.
