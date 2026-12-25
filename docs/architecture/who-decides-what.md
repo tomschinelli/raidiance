@@ -2,7 +2,7 @@
 
 In a Party, every computer runs its own copy of the game. This page shows for each interaction which computer decides it, and what the others are told.
 
-It is a picture of the code, not a specification: where the two differ, the code is right and this page is out of date. Rows marked **planned** belong to the [fight system](https://github.com/tomschinelli/raidiance/issues/152), which is decided but not built. What can go wrong on the way, such as a late message, is in [Network cases](../agents/network-cases.md).
+It is a picture of the code, not a specification: where the two differ, the code is right and this page is out of date. Rows marked **planned** belong to the [fight system](fight-system.md), which is decided but not built. What can go wrong on the way, such as a late message, is in [Network cases](../agents/network-cases.md).
 
 The examples follow Anna and Ben, who have both joined a Host. In the pictures, blue is a wish, orange is what the Host decided, violet is what Anna's computer decided, and grey is a step inside one computer.
 
