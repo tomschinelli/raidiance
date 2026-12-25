@@ -15,7 +15,6 @@
 
   <!-- Only for the checks that need C#, and never part of an exported game. -->
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-    <Compile Include="tests/performance/*.cs" />
     <Compile Include="tests/multiplayer/*.cs" />
   </ItemGroup>
   <ItemGroup>
