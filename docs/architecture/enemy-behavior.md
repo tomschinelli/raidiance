@@ -63,6 +63,6 @@ The brief Light of Shots changes none of this, so firing does not clear a way.
 
 ## Who decides
 
-Only the Host's computer runs any of this. Everyone else gets the Stalker's position, its aim, whether it is Circling and how much health it has left, and sees a figure that glides after them, as with [Raiders](raider-movement.md). They are also told when it growls, when an attack hurts it and when it dies, to show and sound that. What it is after and why stays with the Host.
+Only the Host's computer runs any of this, as with nearly everything in the game: see [Who decides what](who-decides-what.md). Everyone else gets the Stalker's position, its aim, whether it is Circling and how much health it has left, and sees a figure that glides after them, as with [Raiders](raider-movement.md). They are also told when it growls, when an attack hurts it and when it dies, to show and sound that. What it is after and why stays with the Host.
 
 To watch it live, press F3 on the Host: it shows each Enemy's state, Sighting and field of view.

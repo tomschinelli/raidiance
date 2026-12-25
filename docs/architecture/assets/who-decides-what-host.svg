@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 290" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">Anna’s wish goes to the Host, which checks it, decides, and tells every computer the result, Anna’s included</title>
+<defs>
+<marker id="in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fbf"/></marker>
+<marker id="out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+<marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="12" fill="#ffffff"/>
+<rect x="20" y="20" width="250" height="250" rx="12" fill="#eef4fc"/>
+<text x="145" y="52" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Anna’s computer</text>
+<rect x="375" y="20" width="250" height="250" rx="12" fill="#fdf3e3"/>
+<text x="500" y="52" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Host’s computer</text>
+<rect x="730" y="20" width="250" height="250" rx="12" fill="#f1f3f5"/>
+<text x="855" y="52" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Ben’s computer</text>
+<rect x="40" y="90" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="145" y="116" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Anna presses E</text>
+<text x="145" y="136" text-anchor="middle" fill="#52606d" font-size="13">at a lamp</text>
+<rect x="395" y="90" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="500" y="116" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Check the wish</text>
+<text x="500" y="136" text-anchor="middle" fill="#52606d" font-size="13">is Anna still close enough?</text>
+<rect x="395" y="190" width="210" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="500" y="216" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Switch the lamp</text>
+<text x="500" y="236" text-anchor="middle" fill="#52606d" font-size="13">the only true state</text>
+<rect x="40" y="190" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="145" y="216" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Lamp goes on</text>
+<text x="145" y="236" text-anchor="middle" fill="#52606d" font-size="13">only now, not at the press</text>
+<rect x="750" y="190" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
+<text x="855" y="216" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Lamp goes on</text>
+<text x="855" y="236" text-anchor="middle" fill="#52606d" font-size="13">at about the same time</text>
+<path d="M250 120H393" fill="none" stroke="#1d5fbf" stroke-width="2.5" marker-end="url(#in)"/>
+<text x="322" y="92" text-anchor="middle" fill="#1d5fbf" font-size="14">wish:</text>
+<text x="322" y="110" text-anchor="middle" fill="#1d5fbf" font-size="14">switch it</text>
+<path d="M500 150V188" fill="none" stroke="#52606d" stroke-width="2.5" marker-end="url(#n)"/>
+<path d="M395 220H252" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#out)"/>
+<path d="M605 220H748" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#out)"/>
+<text x="322" y="192" text-anchor="middle" fill="#b45309" font-size="14">the lamp</text>
+<text x="322" y="210" text-anchor="middle" fill="#b45309" font-size="14">is on</text>
+<text x="678" y="192" text-anchor="middle" fill="#b45309" font-size="14">the lamp</text>
+<text x="678" y="210" text-anchor="middle" fill="#b45309" font-size="14">is on</text>
+</svg>
