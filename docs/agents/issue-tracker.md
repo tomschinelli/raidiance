@@ -45,6 +45,10 @@ A ticket must fit one fresh agent session, including its checks. [Fire Shots](ht
 
 Split it into sub-issues of the ticket (`gh issue create --parent <n>`), each a vertical slice that can be played or tested alone, with blocking edges between them. List them indented under the ticket in the epic's **Suggested path**. The ticket stays in the epic as their group: it loses `ready-for-agent`, its own blockers gate its first sub-issues, and whoever closes its last sub-issue closes it too, so the tickets it blocks can start.
 
+## Tickets for a maker
+
+When slicing a spec, also split off what a maker builds by hand, as `docs/agents/human-work.md` describes. Those tickets get `ready-for-human` and stay outside the groups that `/implement-spec` builds.
+
 ## Model for a ticket
 
 Opus implements every ticket, except those labelled `model:sonnet`. The makers' usage limits are tight, so clear work goes to Sonnet.

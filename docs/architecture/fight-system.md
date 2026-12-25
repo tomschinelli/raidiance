@@ -25,7 +25,7 @@ Light helps and gives away at the same time. Darkness is dangerous, because Stal
 - **The Ward** is all that is still hidden. While any of it is left, nothing can be filled.
 - **Revealing** goes at random over the whole grid, not Pattern by Pattern. Dots flicker first and then vanish, and the Patterns stay.
 - **The cue to attack**: when the whole grid is revealed, it lights up once, with a quiet sound.
-- **A Section** is a square of 7×7 cells. A finished one looks different (the gold frame in the picture is only a stand-in), and a finished Pattern gives a flash and a sound.
+- **A Section** is a square of 7×7 cells. A finished one gets cracks over its gold cells (the gold frame in the picture is only a stand-in). On an Enemy with only one Section, they appear in a short animation as it dies. The outline of a Section is thin and white, and one's own shape in it has a violet edge. All of it is drawn by code, apart from the picture of the cracks. A finished Pattern gives a flash and a sound.
 - **Patterns are always the same** for Enemies of the same kind and strength, so players learn them. Each one contains a shape of every Weapon.
 - **Nothing goes back.** What is revealed or filled on a Stalker or an Elder Stalker stays so for the whole Raid, also when it is left alone.
 
@@ -35,7 +35,7 @@ More: [how the grid looks](https://github.com/tomschinelli/raidiance/issues/153)
 
 ![Unfocused, the Lantern is a wide and long cone with a Light Core that reveals slowly while its Raider can attack; Focused, it is a shorter beam that reveals much faster and holds Enemies nearly still, but its Raider is slow and cannot attack](assets/fight-system-lantern.svg)
 
-Every Raider carries a Lantern. It is on when a Raid starts and never runs out.
+Every Raider carries a Lantern, small on their belt. It is on when a Raid starts and never runs out.
 
 - **On or off**: while it is on, it always exposes its own Raider, with a faint glow all round them. Off is the only way to hide. Switching is instant, and no Enemy Senses it.
 - **Focus or attack, never both.** With both buttons held, Focus wins. If the Lantern is off, Focus does nothing.
@@ -95,7 +95,8 @@ More: [how an attack fills the grid](https://github.com/tomschinelli/raidiance/i
 - **Everyone starts with a Sword** and has at most one Weapon. Staffs and Hammers lie in the Level, and each Level sets how many.
 - **Taking another one swaps**: the old one stays where the new one lay. The new one starts with its first Mode.
 - **One can let go of a Weapon** and have none. Such a Raider still has their Lantern, can carry, Switch and Revive, and Stalkers treat them like anyone else.
-- **On the floor** a Weapon makes no Light, so one finds it only in Light or by its prompt.
+- **On the floor** a Weapon gently hovers, to show that one can take it. It makes no Light, so one finds it only in Light or by its prompt.
+- **On the Raider** the Weapon is a picture of its own on top of the body. It is not drawn while they carry something, Revive someone or are Downed.
 - **A Downed Raider keeps theirs.** With Full Hands it stays with the Raider, but works only once the hands are free. When a player leaves, it falls on the spot.
 
 More: [the first Weapons](https://github.com/tomschinelli/raidiance/issues/159), [how the Sword fights](https://github.com/tomschinelli/raidiance/issues/166).
