@@ -41,7 +41,7 @@ Every Raider carries a Lantern, small on their belt. It is on when a Raid starts
 - **Focus or attack, never both.** With both buttons held, Focus wins. If the Lantern is off, Focus does nothing.
 - **The beam shakes**, so it is hard to hold on an Enemy, and hums steadily, which no Enemy Senses. An Enemy in it trembles, and less so once its whole grid is revealed. The beam reaches every Enemy in it: only walls and objects block it, not characters.
 - **Several beams reveal faster together**, but do not slow an Enemy more than one does. All other normal Light counts only once, however much of it there is.
-- **Other Light Sources** Weaken as slowly as an unfocused Lantern. They shine all round and stay where they are, so they cover a Raider's back.
+- **Other Light Sources** Weaken as slowly as an unfocused Lantern. They shine all round and stay where they are, so they cover a Raider's back. Each one sets how big its own Light Core is.
 
 | The Raider | Their Lantern |
 | --- | --- |
@@ -148,6 +148,10 @@ More: [how Stalkers notice Raiders in Darkness](https://github.com/tomschinelli/
 - **Each Level sets by hand** how many of each come for which size of the Party. More than five Raiders meet what five meet, unless the Level sets something for them. The size at the start counts until the Raid ends, also when someone leaves or is Downed. The same Enemy is always equally strong.
 
 More, with the numbers for the test Room: [teamplay for Parties of 1 to 5](https://github.com/tomschinelli/raidiance/issues/160).
+
+## Practising in the test Room
+
+Two **practice dummies** take the place of the target dummies: one has the grid of a Stalker, the other that of an Elder Stalker. They stand still and never Strike. A few seconds after their grid is complete, they start again with a full Ward. They are for practising Modes and for tuning the feel of a Weapon. See [What becomes of the Gun's leftovers](https://github.com/tomschinelli/raidiance/issues/181).
 
 ## Controls
 
