@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://cxvul4vfwucuh"
-path="res://.godot/imported/stalker_death.wav-b430e61123cfb370622007b0c0eaa7da.sample"
+path="res://.godot/imported/gen_stalker_death.wav-11bef4add4936ad809716690ac23fe69.sample"
 
 [deps]
 
-source_file="res://sounds/stalker_death.wav"
-dest_files=["res://.godot/imported/stalker_death.wav-b430e61123cfb370622007b0c0eaa7da.sample"]
+source_file="res://sounds/gen_stalker_death.wav"
+dest_files=["res://.godot/imported/gen_stalker_death.wav-11bef4add4936ad809716690ac23fe69.sample"]
 
 [params]
 

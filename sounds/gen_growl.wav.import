@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b2gegacah2jj5"
-path="res://.godot/imported/circling.wav-0e00ded98e1319a1e6074edce73e0109.sample"
+uid="uid://cmwp0a5duyj4m"
+path="res://.godot/imported/gen_growl.wav-7280fd5a71871ea55f8b4896bba68b8d.sample"
 
 [deps]
 
-source_file="res://sounds/circling.wav"
-dest_files=["res://.godot/imported/circling.wav-0e00ded98e1319a1e6074edce73e0109.sample"]
+source_file="res://sounds/gen_growl.wav"
+dest_files=["res://.godot/imported/gen_growl.wav-7280fd5a71871ea55f8b4896bba68b8d.sample"]
 
 [params]
 
