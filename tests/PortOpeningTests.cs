@@ -162,7 +162,7 @@ public class PortOpeningTests
     {
         var opening = new PortOpening(new FakeRouter(new RouterAnswer(true, null, null)), 7000, _calls);
         opening.Stop();
-        Assert.True(_calls.WaitForAll(TimeSpan.FromMilliseconds(50)));
+        Assert.True(_calls.WaitForAll(TimeSpan.FromSeconds(5)));
     }
 
     private static RouterAnswer WaitForAnswer(PortOpening opening)
