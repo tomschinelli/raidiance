@@ -103,7 +103,8 @@ public partial class Stalker : Enemy, IHurtable
 
     public void PrototypeFlinch(Node by, float seconds)
     {
-        ShowHit();
+        // The prototype makes its own impact, so only the growl ends.
+        _growlSound.Stop();
         Mind.PrototypeFlinch((ICharacter)by, seconds);
     }
 

@@ -4,6 +4,7 @@ extends Node
 #   prototype\play.cmd   builds it and starts it
 # Left click swings once, right click changes the Mode, and the arrow keys change single values. All keys are on the screen.
 # The rules on Sections, Modes and Critical Strikes are as Tom chose them in prototype/weapon-modes (#156), the Lantern as in prototype/staggering (#163).
+# Round 2: Tom chose the crescent with a visible blade, a stop of 0.1 s, cutting through and 2.5 tiles of Light. Still open: what makes an impact satisfying.
 # Rough stand-ins, because another ticket decides them: the Staff and the Hammer (#159).
 
 const TILE := 32.0
@@ -26,7 +27,7 @@ const WEAPONS := [
 	{"name": "Staff", "every": 0.8, "reach": 12.0, "arc": 0.0, "pitch": 1.5},
 	{"name": "Hammer", "every": 1.0, "reach": 2.2, "arc": 100.0, "pitch": 0.6},
 ]
-const FRIEND_DOES := ["none", "beam", "Sword", "Staff", "Hammer"]
+const FRIEND_DOES := ["none", "beam", "Sword"]
 const BOLT_SPEED := 16.0
 # How much of a push is left on Enemies with 1, 2 and 3 Sections per side.
 const PUSHED_BY := [1.0, 0.6, 0.25]
@@ -45,18 +46,18 @@ const WARD_IS_BACK := 0.6
 
 # Each value one can change: its name, what it can be, and its unit.
 const KNOBS := [
-	["look", "Look", [1, 2, 3], ["blade with an afterimage", "crescent that hangs in the air", "burns its stroke into the Enemy"]],
-	["stop", "The sword stops on contact for", [0.0, 0.06, 0.1, 0.15, 0.25], " s"],
-	["cuts", "A Critical Strike", [0, 1], ["stops too", "cuts through"]],
-	["blade_light", "Light of the blade", [2.5, 4.0, 6.0], " tiles"],
+	["impact", "Impact", [0, 1, 2, 3], ["none", "sparks", "flash, ring and squash", "sparks, flash and camera kick"]],
+	["sounds", "Sounds", [0, 1], ["crack and thump", "glass and light"]],
 	["revealed", "Everything is revealed at once", [0, 1], ["no", "yes"]],
 ]
 
 # A click so much too early still counts.
 const CLICK_KEPT := 0.2
-# How long the blade stays lit after a swing, and how long the arc hangs in the air for each look.
+# How long the blade stays lit after a swing, and how long the crescent hangs in the air.
 const BLADE_STAYS := 0.3
-const ARC_FADES := [0.16, 0.34, 0.16]
+const ARC_FADES := 0.34
+const STOPS_FOR := 0.1
+const BLADE_LIGHT := 2.5
 const BOUNCE_PAUSE := 0.3
 const BACK_SECONDS := 0.16
 const OUT_SECONDS := 0.12
@@ -86,6 +87,8 @@ const DEEP := Color(0.29, 0.18, 0.66)
 const VIOLET := Color(0.48, 0.34, 0.95)
 const PALE := Color(0.70, 0.61, 1.0)
 const WHITE := Color(0.95, 0.92, 1.0)
+# Round every impact, so that it stands out from an Enemy that the lamp bleaches.
+const INK := Color(0.09, 0.04, 0.26)
 const FRIEND := Color(0.35, 0.75, 1.0)
 
 const REVEAL_SECONDS := 14.0
@@ -107,7 +110,7 @@ const SWING_SECONDS := 0.2
 const BORDER := 8.0
 
 var values := {"slow": 10, "boss": 50, "linger": 1.0, "reach": 9.0, "width": 80.0, "shake": 2, "lamp_reach": 18.0, "lamp_width": 110.0, "core": 1,
-	"lit": 50, "look": 1, "stop": 0.1, "cuts": 1, "blade_light": 4.0, "revealed": 0}
+	"lit": 50, "impact": 3, "sounds": 0, "revealed": 0}
 # For each Weapon.
 var stagger_of := [0.25, 0.15, 0.4]
 var push_of := [0.3, 0.3, 1.5]
@@ -118,11 +121,12 @@ var bolts: Array[Dictionary] = []
 var sparks: Array[Dictionary] = []
 # The streak that a Critical Strike leaves as it cuts through.
 var cuts: Array[Dictionary] = []
-var shake := 0.0
+# Where the camera is kicked to, for this player only.
+var kick := Vector2.ZERO
+var flashes: Array[Dictionary] = []
 var bar: Control
-var big_sound: AudioStreamPlayer2D
-var cut_sound: AudioStreamPlayer2D
-var bounce_sound: AudioStreamPlayer2D
+# For each sound set, the player of each result.
+var impact_sounds: Array[Dictionary] = []
 var dull_sound: AudioStreamPlayer2D
 var swing_weapon := 0
 var swing_mode := 0
@@ -151,6 +155,8 @@ var waiting := -1.0
 
 var swing_wait := 0.0
 var swing_side := 1
+# Only a swing that goes through makes the next one come from the other side.
+var next_side := -1
 var swing_hit := []
 var click_left := 0.0
 # "" at rest, "swing", "stop" in an Enemy, "back" as it Bounces Off, "out" as it is pulled out.
@@ -237,10 +243,10 @@ func _process(delta: float) -> void:
 	over.queue_redraw()
 	overlay.queue_redraw()
 	bar.queue_redraw()
-	shake = maxf(0, shake - delta * 25)
+	kick *= exp(-13 * delta)
 	var camera := game.get_viewport().get_camera_2d()
 	if camera != null:
-		camera.offset = Vector2.from_angle(randf() * TAU) * shake
+		camera.offset = kick.round()
 	text.visible = help
 	text.text = describe()
 	show_figure()
@@ -261,6 +267,11 @@ func vibrate(grid: Dictionary) -> void:
 	if grid.get("beat", -1) != beat:
 		grid.beat = beat
 		grid.trembles = Vector2.from_angle(randf() * TAU) * grid.tremble if grid.alive else Vector2.ZERO
+	var figure: Node2D = grid.enemy.get_node("Figure")
+	if grid.alive:
+		# Flatter the way it is hit, and wider across.
+		var is_ahead := absf(cos(grid.get("squash_way", 0.0) - figure.global_rotation)) > 0.7
+		figure.scale = Vector2(1 - grid.squash, 1 + grid.squash * 0.7) * KINDS[grid.kind][2] if is_ahead else Vector2(1 + grid.squash * 0.7, 1 - grid.squash) * KINDS[grid.kind][2]
 	for part in ["Figure/Body", "Figure/Head"]:
 		grid.enemy.get_node(part).position = grid.trembles + grid.jolt.rotated(-grid.enemy.get_node("Figure").global_rotation)
 
@@ -340,9 +351,13 @@ func set_up() -> void:
 	burst_light.color = PALE
 	with_staff = raider.get_node("Figure/UpperBody").sprite_frames
 	with_hilt = without_staff(with_staff)
-	big_sound = make_player(room, 0.35, "big", 0)
-	cut_sound = make_player(room, 0.14, "cut", -5)
-	bounce_sound = make_player(room, 0.2, "bounce", -4)
+	for sounds in IMPACT_SOUNDS:
+		var players := {}
+		for did in sounds:
+			var player := make_player(room, 0.1, "dull", 0)
+			player.stream = make_impact_sound(sounds[did])
+			players[did] = player
+		impact_sounds.append(players)
 	dull_sound = make_player(room, 0.12, "dull", -8)
 	for sound in [swoosh, hum]:
 		game.add_child(sound)
@@ -488,19 +503,6 @@ func make_sound(seconds: float, kind: String) -> AudioStreamWAV:
 			# As the sound of an Enemy that tears itself free had it, but duller and without a hard start.
 			smooth = lerpf(smooth, randf_range(-1, 1), 0.14)
 			value = (smooth * 1.7 + sin(TAU * (300 - 350 * time) * time) * 0.55) * pow(1 - share, 1.7) * minf(1, time / 0.03)
-		elif kind == "big":
-			# A deep thump with a bright crack on top.
-			smooth = lerpf(smooth, randf_range(-1, 1), 0.6)
-			value = sin(TAU * (130 - 160 * time) * time) * pow(1 - share, 1.5) * 1.1 + smooth * pow(1 - share, 6) * 1.2 \
-				+ sin(TAU * 880 * time) * pow(1 - share, 3) * 0.25
-		elif kind == "cut":
-			# Something hard that stops at once.
-			smooth = lerpf(smooth, randf_range(-1, 1), 0.45)
-			value = smooth * pow(1 - share, 4) * 2.2 + sin(TAU * 190 * time) * pow(1 - share, 2) * 0.7
-		elif kind == "bounce":
-			# Muffled, with a dull ring.
-			smooth = lerpf(smooth, randf_range(-1, 1), 0.07)
-			value = smooth * pow(1 - share, 3) * 2.5 + (sin(TAU * 240 * time) + 0.5 * sin(TAU * 377 * time)) * pow(1 - share, 2) * 0.45
 		elif kind == "dull":
 			smooth = lerpf(smooth, randf_range(-1, 1), 0.08)
 			value = smooth * pow(1 - share, 2) * 2.5
@@ -518,6 +520,58 @@ func make_sound(seconds: float, kind: String) -> AudioStreamWAV:
 	return sound
 
 
+# Each sound is laid out of: a crack (loudness, seconds until it is gone), a thump (loudness, from and to which pitch, seconds),
+# a ring (loudness, seconds, its pitches), and a delay between the pitches of the ring, which makes it run upwards.
+const IMPACT_SOUNDS := [
+	{
+		"bounce": {"long": 0.24, "peak": 0.75, "crack": [0.35, 0.008, 0.15], "thump": [0.9, 190, 95, 0.05], "ring": [0.55, 0.045, [236, 377, 561]]},
+		"fill": {"long": 0.24, "peak": 0.8, "crack": [1.0, 0.016, 0.7], "thump": [0.9, 170, 70, 0.06], "ring": [0.16, 0.05, [1480, 2217]]},
+		"crit": {"long": 0.5, "peak": 0.97, "crack": [1.2, 0.028, 0.85], "thump": [1.3, 130, 42, 0.14], "ring": [0.35, 0.16, [1318, 1975, 3136]]},
+		"release": {"long": 0.5, "peak": 0.9, "crack": [1.1, 0.07, 0.5], "thump": [0.6, 90, 50, 0.1], "ring": [0.45, 0.2, [1975, 2637, 3951]], "delay": 0.025},
+	},
+	{
+		"bounce": {"long": 0.3, "peak": 0.7, "crack": [0.2, 0.006, 0.1], "thump": [0.4, 150, 110, 0.05], "ring": [0.8, 0.075, [311, 466, 698]]},
+		"fill": {"long": 0.3, "peak": 0.75, "crack": [0.7, 0.006, 0.9], "thump": [0.6, 200, 90, 0.045], "ring": [0.6, 0.085, [1760, 2637, 3520]]},
+		"crit": {"long": 0.7, "peak": 0.97, "crack": [1.0, 0.05, 0.95], "thump": [1.0, 110, 45, 0.12], "ring": [0.8, 0.24, [1318, 1975, 2637, 3951, 5274]]},
+		"release": {"long": 0.7, "peak": 0.9, "crack": [0.4, 0.09, 0.95], "thump": [0.3, 100, 60, 0.08], "ring": [0.9, 0.2, [1760, 2217, 2637, 3520, 4434, 5274]], "delay": 0.028},
+	},
+]
+
+func make_impact_sound(layers: Dictionary) -> AudioStreamWAV:
+	var rate := 44100
+	var count := int(layers.long * rate)
+	var values_of := PackedFloat32Array()
+	values_of.resize(count)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 7
+	var smooth := 0.0
+	var turned := 0.0
+	var loudest := 0.0
+	for at in count:
+		var time := at / float(rate)
+		var raw := noise.randf_range(-1, 1)
+		smooth = lerpf(smooth, raw, layers.crack[2])
+		var value: float = smooth * layers.crack[0] * exp(-time / layers.crack[1])
+		turned += TAU * lerpf(layers.thump[2], layers.thump[1], exp(-time / 0.03)) / rate
+		# A cosine starts at its loudest, so the blow is there from the first sample.
+		value += cos(turned) * layers.thump[0] * exp(-time / layers.thump[3])
+		for index in layers.ring[2].size():
+			var since: float = time - layers.get("delay", 0.0) * index
+			if since >= 0:
+				value += sin(TAU * layers.ring[2][index] * since) * layers.ring[0] / (1 + 0.5 * index) * exp(-since / layers.ring[1])
+		values_of[at] = value * minf(1, (count - at) / 400.0)
+		loudest = maxf(loudest, absf(values_of[at]))
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	for at in count:
+		data.encode_s16(at * 2, int(values_of[at] / loudest * layers.peak * 32767))
+	var sound := AudioStreamWAV.new()
+	sound.format = AudioStreamWAV.FORMAT_16_BITS
+	sound.mix_rate = rate
+	sound.data = data
+	return sound
+
+
 # ---- Enemies
 
 func renew() -> void:
@@ -528,6 +582,7 @@ func renew() -> void:
 	bolts.clear()
 	sparks.clear()
 	cuts.clear()
+	flashes.clear()
 	struck = {}
 	phase = ""
 	for grid in grids:
@@ -559,7 +614,7 @@ func add_enemy(kind: String, at: Vector2) -> void:
 	var grid := {"enemy": enemy, "kind": kind, "blocks": KINDS[kind][0], "alive": true, "shown": 0.0, "held": false,
 		"reveal": 0.0, "alone": 0.0, "done": {}, "flash": {}, "patterns": [], "starts": {}, "settles": {},
 		"tremble": 0.0, "white": 0.0, "slow_left": 0.0, "revealed": false, "cue": 0.0, "trembles": Vector2.ZERO, "jolt": Vector2.ZERO,
-		"flare": {}, "arrives": {}, "stroke": {}, "white_hot": 0.0,
+		"flare": {}, "white_hot": 0.0, "squash": 0.0, "squash_to": 0.0,
 		"block": 0, "friend_block": 0, "spread": {}, "stopped": 0.0}
 	grid.size = grid.blocks * BLOCK
 	# The same for every Enemy of this kind, so that one can learn them.
@@ -712,17 +767,12 @@ func live(grid: Dictionary, delta: float) -> void:
 			timers[cell] -= delta
 			if timers[cell] <= 0:
 				timers.erase(cell)
-	for cell in grid.arrives.keys():
-		grid.arrives[cell] -= delta
-		if grid.arrives[cell] <= 0:
-			grid.arrives.erase(cell)
-			grid.flash[cell] = 0.3
 	grid.jolt = grid.jolt.move_toward(Vector2.ZERO, delta * 60)
+	# It stays squashed while the sword is stuck in it, and then springs back.
+	if phase != "stop" or struck.is_empty() or struck.grid != grid:
+		grid.squash_to = move_toward(grid.squash_to, 0.0, delta * 3)
+	grid.squash = lerpf(grid.squash, grid.squash_to, 1 - exp(-25 * delta))
 	grid.white_hot = maxf(0, grid.white_hot - delta)
-	if not grid.stroke.is_empty():
-		grid.stroke.left -= delta
-		if grid.stroke.left <= 0:
-			grid.stroke = {}
 	if not grid.alive:
 		# One still sees the last cells fill.
 		grid.shown = move_toward(grid.shown, 0.0, delta * 1.6)
@@ -796,81 +846,104 @@ func play_cue(grid: Dictionary) -> void:
 # ---- what an attack does: this is what the prototype is about
 
 # What it did: "bounce", "nothing", "fill" or "crit". The force of a Critical Strike comes with land(), once the sword cuts through.
-func hit(grid: Dictionary, which: int, mode: int, from: Vector2, mine: bool) -> String:
+# What it did: "bounce", "nothing", "fill" or "crit". The force of a Critical Strike comes with land(), once the sword cuts through.
+# Along is the way in which the attack moves, and spot where it touches the Enemy.
+func hit(grid: Dictionary, which: int, mode: int, spot: Vector2, along: float, mine: bool) -> String:
 	var block: int = grid.block if mine else grid.friend_block
 	var result := judge(grid, block, which, mode)
-	var away: Vector2 = from.direction_to(grid.enemy.position)
-	var spot: Vector2 = grid.enemy.position - away * 9 * KINDS[grid.kind][2]
 	var did := "bounce" if is_warded(grid) else "nothing" if result.fills.is_empty() else "crit" if is_critical(grid, block, result) else "fill"
 	fight["hits" if mine else "friend_hits"] += 1
 	if mine:
 		fight[did] += 1
 	grid.alone = 0.0
-	if values.look == 3 and did != "nothing":
-		grid.stroke = {"cells": modes_of(which)[mode], "left": STROKE_SECONDS, "did": did}
 	match did:
 		"bounce":
 			for cell in result.covers:
 				grid.flare[cell] = FLARE_SECONDS
-			grid.enemy.PrototypeShrugOff(raider)
-			play_at(bounce_sound, spot)
-			burst(spot, -away, 7, 70, 1.0)
-			shake = maxf(shake, 1.0)
 		"nothing":
-			grid.enemy.PrototypeShrugOff(raider)
 			play_at(dull_sound, spot)
-		"fill":
+		_:
 			fill(grid, block, result.fills, false)
-			grid.enemy.PrototypeShrugOff(raider)
-			# Only what one sees of it.
-			grid.jolt = away * 5
-			grid.white_hot = 0.05
-			play_at(cut_sound, spot)
-			burst(spot, -away, 10, 90, 1.2)
-			shake = maxf(shake, 1.2)
-		"crit":
-			fill(grid, block, result.fills, false)
-			spread(grid, block, result.covers)
-			grid.enemy.PrototypeFlinch(raider, stagger_of[which] + values.stop)
-			grid.stopped = stagger_of[which] + values.stop
-			grid.jolt = away * 3
-			# It would hide the stroke.
-			grid.white_hot = 0.0 if values.look == 3 else values.stop + 0.06
-			play_at(cut_sound, spot)
-			play_at(big_sound, spot)
+	if did == "crit":
+		spread(grid, block, result.covers)
+		grid.enemy.PrototypeFlinch(raider, stagger_of[which] + STOPS_FOR)
+		grid.stopped = stagger_of[which] + STOPS_FOR
+	else:
+		grid.enemy.PrototypeShrugOff(raider)
+	if did != "nothing":
+		strike_home(grid, did, spot, along)
 	return did
 
 
 # The sword cuts through: only now it jerks back, in a burst of light. The stronger it is, the less far.
-func land(grid: Dictionary, which: int, from: Vector2, along: float) -> void:
-	var away: Vector2 = from.direction_to(grid.enemy.position)
-	shake = maxf(shake, 2.0 + 2.0 * push_of[which])
+func land(grid: Dictionary, which: int, from: Vector2, spot: Vector2, along: float) -> void:
 	grid.enemy.PrototypeFlinch(raider, stagger_of[which])
-	grid.enemy.PrototypePush(away * push_of[which] * TILE * PUSHED_BY[grid.blocks - 1])
-	cuts.append({"at": grid.enemy.position, "angle": along, "left": CUT_SECONDS})
-	burst(grid.enemy.position, Vector2.from_angle(along), 26, 170, 0.9)
-	shine(burst_light, values.blade_light + 1, grid.enemy.position - away * 14, 0.12)
+	grid.enemy.PrototypePush(from.direction_to(grid.enemy.position) * push_of[which] * TILE * PUSHED_BY[grid.blocks - 1])
+	strike_home(grid, "release", spot, along)
 
 
-const CUT_SECONDS := 0.18
-const STROKE_SECONDS := 0.55
+# ---- the impact: this is what the second round is about
+
+# For each result: sparks, their speed, how far the flash and the ring reach, the squash, and the camera kick in pixels.
+# "release" is the second beat of a Critical Strike, as the sword cuts through.
+const FORCES := {
+	"bounce": {"sparks": 10, "speed": 260.0, "flash": 0, "ring": 21, "squash": 0.0, "kick": -3.0, "seconds": 0.18},
+	"fill": {"sparks": 14, "speed": 420.0, "flash": 15, "ring": 17, "squash": 0.16, "kick": 3.0, "seconds": 0.16},
+	"crit": {"sparks": 24, "speed": 560.0, "flash": 27, "ring": 27, "squash": 0.34, "kick": 6.0, "seconds": 0.2},
+	"release": {"sparks": 34, "speed": 700.0, "flash": 0, "ring": 42, "squash": -0.22, "kick": 9.0, "seconds": 0.26},
+}
 const FLARE_SECONDS := 0.4
 
-func burst(at: Vector2, towards: Vector2, count: int, speed: float, wide_by: float) -> void:
-	for index in count:
-		var life := randf_range(0.12, 0.34)
-		sparks.append({"at": at, "goes": towards.rotated(randfn(0, wide_by * 0.6)) * speed * randf_range(0.3, 1.0), "left": life, "life": life, "size": 2 if randf() < 0.4 else 1})
+# What one sees and hears of an attack that hits, all of it from the very moment of the contact.
+func strike_home(grid: Dictionary, did: String, spot: Vector2, along: float) -> void:
+	play_at(impact_sounds[values.sounds][did], spot)
+	if values.impact == 0:
+		return
+	var force: Dictionary = FORCES[did]
+	var way := Vector2.from_angle(along)
+	var off: Vector2 = grid.enemy.position.direction_to(spot)
+	var has_sparks: bool = values.impact != 2
+	var has_flash: bool = values.impact != 1
+	if has_sparks:
+		# A shield throws them back, a cut takes them along.
+		var towards: Vector2 = off * 1.2 - way * 0.6 if did == "bounce" else way + off * 0.5 if did != "release" else way
+		for index in force.sparks:
+			var life := randf_range(0.1, 0.32)
+			sparks.append({"at": spot if did != "release" else grid.enemy.position + way * randf_range(-12, 12), "left": life, "life": life, "dull": did == "bounce",
+				"goes": towards.normalized().rotated(randfn(0, 0.7 if did == "bounce" else 0.55)) * force.speed * randf_range(0.25, 1.0), "big": randf() < 0.45})
+	if has_flash:
+		flashes.append({"at": spot if did in ["bounce", "fill"] else grid.enemy.position.lerp(spot, 0.5), "did": did, "arm": force.flash, "left": force.seconds, "seconds": force.seconds,
+			"ring": force.ring if values.impact == 2 or did == "bounce" else 0, "turned": (spot - raider.position).angle(), "faces": off.angle(), "enemy": grid.enemy})
+	if did == "release":
+		cuts.append({"at": grid.enemy.position, "angle": along, "left": CUT_SECONDS})
+	if values.impact == 2 and did != "bounce":
+		grid.squash_to = force.squash
+		grid.squash = force.squash
+		grid.squash_way = off.angle()
+	if did != "bounce":
+		grid.jolt = -off * {"fill": 5, "crit": 4, "release": 7}[did]
+	if has_flash:
+		grid.white_hot = {"bounce": 0.0, "fill": 0.05, "crit": STOPS_FOR, "release": 0.05}[did]
+	if values.impact == 3:
+		kick = way * force.kick
+	if did == "release":
+		shine(burst_light, BLADE_LIGHT + 1, spot, 0.1)
 
+
+const CUT_SECONDS := 0.2
 
 func fly(delta: float) -> void:
 	for spark in sparks:
 		spark.left -= delta
 		spark.at += spark.goes * delta
-		spark.goes *= 1 - 4 * delta
+		spark.goes *= 1 - 9 * delta
 	sparks = sparks.filter(func(spark): return spark.left > 0)
 	for cut in cuts:
 		cut.left -= delta
 	cuts = cuts.filter(func(cut): return cut.left > 0)
+	for flash in flashes:
+		flash.left -= delta
+	flashes = flashes.filter(func(flash): return flash.left > 0)
 
 
 func fill(grid: Dictionary, block: int, cells: Array, is_spread: bool) -> void:
@@ -879,25 +952,19 @@ func fill(grid: Dictionary, block: int, cells: Array, is_spread: bool) -> void:
 		grid.done[cell] = true
 		if is_spread:
 			grid.spread[cell] = SPREAD_SECONDS
-		elif not grid.stroke.is_empty():
-			# The light runs up from the stroke, one cell after the other.
-			grid.arrives[cell] = MOTE_SECONDS + 0.012 * index
 		else:
 			grid.flash[cell] = 0.3
 	for pattern in grid.patterns:
 		if not pattern.complete and pattern.block == block and pattern.cells.all(func(cell): return grid.done.has(cell)):
 			pattern.complete = true
 			for cell in pattern.cells:
-				if not grid.arrives.has(cell):
-					grid.flash[cell] = 0.5
+				grid.flash[cell] = 0.5
 
 
 func die_if_filled(grid: Dictionary) -> void:
 	if grid.alive and grid.patterns.all(func(pattern): return pattern.complete):
 		die(grid)
 
-
-const MOTE_SECONDS := 0.2
 
 # A Critical Strike also fills cells near by. That is no hit of its own: it has no impact and never spreads on.
 func spread(grid: Dictionary, block: int, covers: Dictionary) -> void:
@@ -979,14 +1046,14 @@ func swing(delta: float, focus: bool) -> void:
 			pulled = move_toward(pulled, 0, delta * 100)
 			lit_left -= delta
 			# To where the next swing begins.
-			blade = move_toward(blade, width() / 2 * swing_side, delta * 9)
+			blade = move_toward(blade, -width() / 2 * next_side, delta * 9)
 	if is_lit_now():
 		lit_for += delta
 		var spot: Vector2 = raider.position + Vector2.from_angle(swing_aim + blade) * 34
-		shine(blade_light, values.blade_light, spot if game.PrototypeIsClear(raider.position, spot) else raider.position, 0.03)
+		shine(blade_light, BLADE_LIGHT, spot if game.PrototypeIsClear(raider.position, spot) else raider.position, 0.03)
 	else:
 		lit_for = 0.0
-	arc_left = maxf(0, arc_left - delta / ARC_FADES[values.look - 1]) if phase in ["", "back", "out"] else 1.0
+	arc_left = maxf(0, arc_left - delta / ARC_FADES) if phase in ["", "back", "out"] else 1.0
 
 
 func attack() -> void:
@@ -1006,8 +1073,7 @@ func attack() -> void:
 		raider.get_node("Figure").ShowFiring()
 		shoot(raider.position, raider.Aim, weapon, swing_mode, true)
 		return
-	# From the right, where the hand is at rest, and then to and fro.
-	swing_side = -swing_side if is_lit_now() else -1
+	swing_side = next_side
 	swing_at = 0.0
 	swing_hit = []
 	struck = {}
@@ -1032,6 +1098,7 @@ func move_on(delta: float) -> void:
 	if not next.is_empty():
 		touch(next.grid)
 	elif swing_at >= 1:
+		next_side = -swing_side
 		come_to_rest()
 
 
@@ -1056,7 +1123,9 @@ func first_in_way(to: float) -> Dictionary:
 
 func touch(grid: Dictionary) -> void:
 	swing_hit.append(grid)
-	var did := hit(grid, swing_weapon, swing_mode, raider.position, true)
+	# All else falls silent for the blow.
+	swoosh.stop()
+	var did := hit(grid, swing_weapon, swing_mode, contact_spot(grid), sword_moves(), true)
 	struck = {"grid": grid, "did": did}
 	if did == "bounce":
 		phase = "back"
@@ -1066,9 +1135,18 @@ func touch(grid: Dictionary) -> void:
 		raider.PrototypeJerk(grid.enemy.position.direction_to(raider.position) * 7)
 		return
 	phase = "stop"
-	phase_left = values.stop
-	if values.stop == 0:
+	phase_left = STOPS_FOR
+	if STOPS_FOR == 0:
 		let_go()
+
+
+func sword_moves() -> float:
+	return swing_aim + blade + PI / 2 * swing_side
+
+
+# On the blade, where it is in the side of the Enemy.
+func contact_spot(grid: Dictionary) -> Vector2:
+	return raider.position + Vector2.from_angle(swing_aim + blade) * clampf(raider.position.distance_to(grid.enemy.position) - 6, 18, 54)
 
 
 func let_go() -> void:
@@ -1077,9 +1155,8 @@ func let_go() -> void:
 	phase_left = OUT_SECONDS
 	if struck.did == "crit":
 		if grid.alive:
-			land(grid, swing_weapon, raider.position, swing_aim + blade + PI / 2 * swing_side)
-		if values.cuts == 1:
-			phase = "swing"
+			land(grid, swing_weapon, raider.position, contact_spot(grid), sword_moves())
+		phase = "swing"
 	die_if_filled(grid)
 
 
@@ -1099,8 +1176,8 @@ func move_bolts(delta: float) -> void:
 		var met := grids.filter(func(grid):
 			return grid.alive and Geometry2D.get_closest_point_to_segment(grid.enemy.position, bolt.at, next).distance_to(grid.enemy.position) < 15 * KINDS[grid.kind][2])
 		if not met.is_empty():
-			if hit(met[0], bolt.weapon, bolt.mode, bolt.from, bolt.mine) == "crit":
-				land(met[0], bolt.weapon, bolt.from, bolt.aim)
+			if hit(met[0], bolt.weapon, bolt.mode, bolt.at, bolt.aim, bolt.mine) == "crit":
+				land(met[0], bolt.weapon, bolt.from, bolt.at, bolt.aim)
 			die_if_filled(met[0])
 		if not met.is_empty() or bolt.left <= 0 or not game.PrototypeIsClear(bolt.at, next):
 			bolts.erase(bolt)
@@ -1193,7 +1270,7 @@ func show_arc() -> void:
 		# It goes along with the Raider during the swing, and then hangs where it is.
 		arc.position = raider.get_node("Figure").global_position - arc.size / 2
 		arc.rotation = swing_aim
-	var uniforms := {"look": values.look, "start": -width() / 2 * swing_side, "span": width(), "now": swing_at * width(), "side": float(swing_side),
+	var uniforms := {"start": -width() / 2 * swing_side, "span": width(), "now": swing_at * width(), "side": float(swing_side),
 		"reach": WEAPONS[swing_weapon].reach * TILE - 2, "left": arc_left}
 	for one in uniforms:
 		arc.material.set_shader_parameter(one, uniforms[one])
@@ -1208,19 +1285,19 @@ func draw_over() -> void:
 		if grid.white_hot > 0:
 			var body: Polygon2D = grid.enemy.get_node("Figure/Body")
 			over.draw_set_transform_matrix(body.global_transform)
-			over.draw_colored_polygon(body.polygon, Color(WHITE, 0.8))
+			over.draw_colored_polygon(body.polygon, WHITE)
+			over.draw_polyline(body.polygon + PackedVector2Array([body.polygon[0]]), INK, 2)
 			over.draw_set_transform_matrix(Transform2D.IDENTITY)
-		if not grid.stroke.is_empty():
-			draw_stroke(grid)
 	if is_lit_now():
 		draw_blade()
-	if phase == "stop":
-		draw_contact()
 	for cut in cuts:
 		draw_cut(cut)
+	for flash in flashes:
+		draw_flash(flash)
 	for spark in sparks:
-		var share: float = spark.left / spark.life
-		over.draw_rect(Rect2(spark.at.floor(), Vector2.ONE * spark.size), WHITE if share > 0.6 else PALE if share > 0.3 else VIOLET)
+		draw_spark(spark, true)
+	for spark in sparks:
+		draw_spark(spark, false)
 	if friend_does > 0:
 		over.draw_circle(friend_at, 9, FRIEND)
 		over.draw_line(friend_at, friend_at + Vector2.from_angle(friend_aim) * 14, FRIEND, 3)
@@ -1251,61 +1328,79 @@ func draw_blade() -> void:
 		for ring in [[0, DEEP], [1, VIOLET], [3, PALE], [5, WHITE]]:
 			if length > 24:
 				over.draw_rect(Rect2(from + length - 18 + ring[0], -11 + ring[0], 17 - 2 * ring[0], 23 - 2 * ring[0]), ring[1])
-	elif values.look == 2:
-		# No blade, only light that wells out of the hilt.
-		over.draw_rect(Rect2(from, -2, 4 * grown, 5), PALE)
-		over.draw_rect(Rect2(from, -1, 6 * grown, 3), WHITE)
 	else:
-		var rows := [[3, DEEP, 0.7], [2, VIOLET, 1.0], [1, PALE, 1.0], [0, WHITE, 1.0]] if values.look == 1 else [[2, DEEP, 0.6], [1, VIOLET, 1.0], [0, WHITE, 1.0]]
-		for row in rows:
+		# A dark rim, or it would melt into the crescent behind it.
+		for row in [[3, INK, 0.8], [2, VIOLET, 1.0], [1, PALE, 1.0], [0, WHITE, 1.0]]:
 			# Each row ends a little earlier than the one inside it, which makes the tip.
 			over.draw_rect(Rect2(from, -row[0], maxf(0, length - 3 * row[0]), 2 * row[0] + 1), Color(row[1], row[2]))
 	over.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-# Where the sword is stuck: a small star, and a big one if it is about to cut through.
-func draw_contact() -> void:
-	var grid: Dictionary = struck.grid
-	if struck.did == "nothing" or not is_instance_valid(grid.enemy):
+# A streak of whole pixels the way it flies, the faster the longer. First the dark rims of all, then their bright middles.
+func draw_spark(spark: Dictionary, is_rim: bool) -> void:
+	var share: float = spark.left / spark.life
+	var size := 2 if spark.big and share > 0.4 else 1
+	var colour := VIOLET if spark.dull and share < 0.7 else WHITE if share > 0.5 else PALE if share > 0.25 else VIOLET
+	var way: Vector2 = spark.goes.normalized()
+	for step in clampi(int(spark.goes.length() / 32), 1, 13):
+		var at: Vector2 = (spark.at - way * step).floor()
+		if is_rim:
+			over.draw_rect(Rect2(at - Vector2.ONE, Vector2.ONE * (size + 2)), INK if spark.big else DEEP)
+		else:
+			over.draw_rect(Rect2(at, Vector2.ONE * size), colour)
+
+
+# A star at the contact and, if it has one, a ring that runs outwards. On a Ward the ring is the side of a shield.
+func draw_flash(flash: Dictionary) -> void:
+	var share: float = flash.left / flash.seconds
+	var at: Vector2 = flash.at.floor()
+	if flash.ring > 0:
+		var is_shield: bool = flash.did == "bounce"
+		var middle: Vector2 = flash.enemy.global_position.floor() if is_shield and is_instance_valid(flash.enemy) else at
+		var radius: float = flash.ring if is_shield else lerpf(5, flash.ring, 1 - share * share)
+		var half := 0.95 if is_shield else PI
+		var thick := 3 if share > 0.6 else 2 if share > 0.3 else 1
+		var steps := int(2 * half * radius)
+		for ring in [[radius - 1, thick + 2, INK], [radius, thick, VIOLET if is_shield and share < 0.75 else WHITE if share > 0.45 else PALE]]:
+			for step in steps + 1:
+				var spot: Vector2 = middle + Vector2.from_angle(flash.faces - half + 2 * half * step / steps) * (radius + 0.0)
+				over.draw_rect(Rect2(spot.floor() - Vector2.ONE * (ring[1] / 2), Vector2.ONE * ring[1]), ring[2])
+	if flash.arm == 0:
 		return
-	var at: Vector2 = raider.get_node("Figure").global_position + Vector2.from_angle(swing_aim + blade) * minf(50, raider.position.distance_to(grid.enemy.position) - 4)
-	at = at.floor()
-	var arm := 11 if struck.did == "crit" else 6
-	for ring in [[2, VIOLET, 0], [1, PALE, 2], [0, WHITE, 4]]:
-		var long: int = arm - ring[2] / 2
-		over.draw_rect(Rect2(at - Vector2(long, ring[0]), Vector2(2 * long + 1, 2 * ring[0] + 1)), ring[1])
-		over.draw_rect(Rect2(at - Vector2(ring[0], long), Vector2(2 * ring[0] + 1, 2 * long + 1)), ring[1])
+	# Full while the sword is stuck, then it closes. One long ray lies across the blade, so that it looks like a blow.
+	var arm: float = flash.arm * minf(1, share * 2)
+	for ring in [[2, INK], [0, VIOLET], [-3, PALE], [-6, WHITE]]:
+		if flash.did == "crit":
+			draw_star(at, flash.turned + PI / 4, arm * 0.62 + ring[0], arm * 0.62 + ring[0], 3.0 + ring[0] * 0.5, ring[1])
+	for ring in [[2, INK], [0, VIOLET], [-3, PALE], [-6, WHITE]]:
+		draw_star(at, flash.turned, arm * 0.6 + ring[0], arm + ring[0], arm * 0.22 + 1 + ring[0] * 0.5, ring[1])
+	over.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+# Four rays that run out into a point, in whole art pixels, turned as a whole.
+func draw_star(at: Vector2, turned: float, ahead: float, across: float, thick: float, colour: Color) -> void:
+	over.draw_set_transform(at, turned)
+	for step in int(maxf(ahead, across)) + 1:
+		for ray in [[ahead, true], [across, false]]:
+			if step > ray[0] or thick <= 0:
+				continue
+			var half := roundf(thick * pow(1 - step / maxf(1, ray[0]), 1.6))
+			for side in [-1, 1]:
+				if ray[1]:
+					over.draw_rect(Rect2(step * side, -half, 1, 2 * half + 1), colour)
+				else:
+					over.draw_rect(Rect2(-half, step * side, 2 * half + 1, 1), colour)
 
 
 # A streak right through the Enemy, the way the sword went.
 func draw_cut(cut: Dictionary) -> void:
 	var share: float = cut.left / CUT_SECONDS
 	over.draw_set_transform(cut.at, cut.angle)
-	for ring in [[4, VIOLET], [2, PALE], [1, WHITE]]:
+	for ring in [[5, INK], [4, VIOLET], [2, PALE], [1, WHITE]]:
 		var half := roundf(ring[0] * share)
 		var long := roundf(34 - 4 * ring[0])
 		over.draw_rect(Rect2(-long + roundf(30 * (1 - share)), -half, 2 * long, 2 * half + 1), ring[1])
 	over.draw_set_transform_matrix(Transform2D.IDENTITY)
-
-
-# The stroke of the Mode, upright as on the grid. It burns white, cools down to violet and goes out. On a Ward it only glimmers.
-func draw_stroke(grid: Dictionary) -> void:
-	var cells: Array = grid.stroke.cells
-	var share: float = grid.stroke.left / STROKE_SECONDS
-	var step: float = 3.0 * KINDS[grid.kind][2]
-	var corner: Vector2 = (grid.enemy.get_node("Figure").global_position - Vector2.ONE * 3.5 * step).floor()
-	for cell in cells:
-		var is_core := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].all(func(side):
-			var next: Vector2i = cell + side
-			return next in cells or next.x < 0 or next.y < 0 or next.x >= BLOCK or next.y >= BLOCK)
-		var colour := WHITE if share > 0.45 else PALE if share > 0.2 else VIOLET
-		if grid.stroke.did == "bounce":
-			colour = VIOLET if share > 0.6 else DEEP
-		if not is_core:
-			if share < 0.3:
-				continue
-			colour = VIOLET if share > 0.6 else DEEP
-		over.draw_rect(Rect2((corner + Vector2(cell) * step).floor(), Vector2.ONE * ceilf(step)), colour)
 
 
 # The Modes of the Weapon in hand, at the bottom of the screen.
@@ -1343,20 +1438,6 @@ func draw_overlay() -> void:
 		grid.side = move_toward(grid.get("side", -1.0), 1.0 if is_in_the_way else -1.0, 0.15)
 		grid.outlined = 0.0 if grid != target or not grid.alive else 1.0 if is_in_reach(grid) else 0.55
 		draw_grid(grid, body + Vector2(0, grid.side * (radius + 4 + grid.size * cell / 2)), cell)
-		draw_motes(grid, body, body + Vector2(0, grid.side * (radius + 4 + grid.size * cell / 2)), cell)
-
-
-# The light on its way from the stroke on the Enemy up to the cells that it fills.
-func draw_motes(grid: Dictionary, body: Vector2, middle: Vector2, cell: float) -> void:
-	for spot in grid.arrives:
-		if grid.arrives[spot] > MOTE_SECONDS:
-			continue
-		var share: float = 1 - grid.arrives[spot] / MOTE_SECONDS
-		var from: Vector2 = body + (Vector2(spot.x % BLOCK, spot.y % BLOCK) - Vector2.ONE * 3) * 3
-		var to: Vector2 = middle + (Vector2(spot) + Vector2.ONE * 0.5 - Vector2.ONE * grid.size / 2.0) * cell
-		for trail in 3:
-			var at := from.lerp(to, maxf(0, share * share - 0.09 * trail)).floor()
-			overlay.draw_rect(Rect2(at - Vector2.ONE, Vector2.ONE * (3 - trail)), [WHITE, PALE, VIOLET][trail])
 
 
 func draw_grid(grid: Dictionary, middle: Vector2, cell: float) -> void:
@@ -1381,9 +1462,7 @@ func draw_grid(grid: Dictionary, middle: Vector2, cell: float) -> void:
 	var flicker := int(clock * 7)
 	for spot in grid.starts:
 		var colour := Color.TRANSPARENT
-		if grid.arrives.has(spot):
-			colour = REVEALED
-		elif grid.done.has(spot):
+		if grid.done.has(spot):
 			colour = FILLED if finished.has(spot) else FILLED.darkened(0.4)
 		elif is_settled(grid, spot):
 			colour = REVEALED if open.has(spot) else Color.TRANSPARENT
@@ -1429,7 +1508,7 @@ func draw_outline(grid: Dictionary, corner: Vector2, cell: float, alpha: float) 
 	for spot in result.covers if is_critical(grid, grid.block, result) else {}:
 		var fits: bool = spot in result.fills
 		# Filled cells must go on looking filled.
-		if not grid.flash.has(spot) and not grid.spread.has(spot) and not grid.arrives.has(spot):
+		if not grid.flash.has(spot) and not grid.spread.has(spot):
 			overlay.draw_rect(Rect2(corner + Vector2(spot) * cell, Vector2.ONE * (cell - gap)),
 				Color(PALE if fits else VIOLET, (0.85 if fits else 0.2 if grid.done.has(spot) else 0.55) * alpha))
 	overlay.draw_rect(Rect2(corner + Vector2(corner_of(grid, grid.block)) * cell - Vector2.ONE, Vector2.ONE * (BLOCK * cell + 2 - gap)),
@@ -1452,7 +1531,6 @@ func _input(event: InputEvent) -> void:
 			KEY_DOWN: chosen = (chosen + 1) % KNOBS.size()
 			KEY_LEFT: turn(-1)
 			KEY_RIGHT: turn(1)
-			KEY_TAB: weapon = (weapon + 1) % WEAPONS.size()
 			KEY_C:
 				cast = (cast + 1) % CASTS.size()
 				renew()
@@ -1471,7 +1549,7 @@ func turn(by: int) -> void:
 
 
 func describe() -> String:
-	var lines := ["Right click: next Mode   (also wheel, 1 to 4)", "Left click: attack once   Tab: Weapon (%s)" % WEAPONS[weapon].name, "Hold Shift: focus the beam",
+	var lines := ["Right click: next Mode   (also wheel, 1 to 4)", "Left click: swing once", "Hold Shift: focus the beam",
 		"C: Enemies (%s)   X: start over" % " + ".join(CASTS[cast]), "B: friend (%s)" % FRIEND_DOES[friend_does],
 		"Q: lamp %s   L: room light %s   H: hide this" % ["on" if lantern else "off", "on" if room_light else "off"], "", "Arrow keys: choose and change"]
 	for index in KNOBS.size():
@@ -1573,7 +1651,7 @@ func next_plan() -> void:
 	for which in OS.get_environment("PROTOTYPE_AUTOPLAY").split(","):
 		for tool in ([OS.get_environment("PROTOTYPE_WEAPON").to_int()] if OS.has_environment("PROTOTYPE_WEAPON") else range(WEAPONS.size())):
 			for chooses in [false, true]:
-				for friend in [0] if OS.has_environment("PROTOTYPE_ALONE") else [0, 2 + (tool + 1) % WEAPONS.size()]:
+				for friend in [0] if OS.has_environment("PROTOTYPE_ALONE") else [0, 2]:
 					plans.append([which.to_int(), tool, chooses, friend])
 	var rounds := 4
 	if bot_plan == 0:
@@ -1605,44 +1683,52 @@ func next_plan() -> void:
 	bot_plan += 1
 
 
-# Poses each moment that has to look right and saves one sheet per look into the folder that the environment variable names:
-# at rest, mid-swing, stopped in a hit that fills, stopped in a Critical Strike, cutting through, springing back.
-const SHOT := Vector2i(420, 420)
+# Poses each moment that has to look right and saves one sheet per Impact into the folder that the environment variable names.
+# From left to right: mid-swing, Bounces Off, fills, Critical Strike and its release, each on the first picture and 3 ticks later.
+# Above with the Lantern, below without it.
+const SHOT := Vector2i(340, 340)
 
 func stage() -> void:
 	help = false
 	raider.position = Vector2(560, 420)
 	raider.PrototypeAim = -0.35
 	cast = 1
-	for row in [[1, true], [2, true], [3, true], [1, false], [2, false], [3, false]]:
-		values.look = row[0]
-		lantern = row[1]
-		var sheet := Image.create(SHOT.x * 6, SHOT.y, false, Image.FORMAT_RGBA8)
-		for column in 6:
-			var wants: String = ["", "", "fill", "crit", "crit", "bounce"][column]
-			await pose(wants)
-			if column > 0:
+	for style in 4:
+		values.impact = style
+		var sheet := Image.create(SHOT.x * 9, SHOT.y * 2, false, Image.FORMAT_RGBA8)
+		for row in 2:
+			lantern = row == 0
+			var column := 0
+			for one in [["", "swing", 0], ["bounce", "back", 1], ["fill", "stop", 1], ["crit", "stop", 1], ["crit", "swing", 1]]:
+				await pose(one[0])
 				bot_fires = true
-				await until(func(): return phase != "")
-			match column:
-				0: await pause(0.3)
-				1: await until(func(): return swing_at > 0.55)
-				2, 3: await until(func(): return phase == "stop" and phase_left < values.stop * 0.6)
-				4: await until(func(): return phase == "swing" and not struck.is_empty() and swing_at > 0.7 or phase == "")
-				5: await until(func(): return phase == "back" and phase_left < BACK_SECONDS * 0.6 or phase == "")
-			print("SHOT look %d, lantern %s, wants '%s': did '%s', phase '%s', swing at %.2f" % [row[0], row[1], wants, struck.get("did", ""), phase, swing_at])
-			await RenderingServer.frame_post_draw
-			var picture := get_viewport().get_texture().get_image()
-			picture.convert(Image.FORMAT_RGBA8)
-			var middle := Vector2i(get_viewport().get_screen_transform() * get_viewport().get_canvas_transform() * (raider.position + Vector2(20, -20)))
-			sheet.blit_rect(picture, Rect2i(middle - SHOT / 2, SHOT), Vector2i(column * SHOT.x, 0))
-			await until(func(): return not is_lit_now())
-		sheet.save_png("%s/look-%d-%s.png" % [OS.get_environment("PROTOTYPE_PICTURES"), row[0], "lantern" if row[1] else "dark"])
+				if one[0] == "":
+					await until(func(): return phase == "swing")
+					await until(func(): return swing_at > 0.6)
+				else:
+					await until(func(): return not struck.is_empty() and phase == one[1])
+				await shoot_picture(sheet, Vector2i(column, row))
+				column += 1
+				if one[2] == 1:
+					await pause(0.05)
+					await shoot_picture(sheet, Vector2i(column, row))
+					column += 1
+				print("SHOT impact %d, lantern %s, wants '%s' %s: did '%s'" % [style, lantern, one[0], one[1], struck.get("did", "")])
+				await until(func(): return not is_lit_now())
+		sheet.save_png("%s/impact-%d.png" % [OS.get_environment("PROTOTYPE_PICTURES"), style])
 	get_tree().quit()
 
 
+func shoot_picture(sheet: Image, place: Vector2i) -> void:
+	await RenderingServer.frame_post_draw
+	var picture := get_viewport().get_texture().get_image()
+	picture.convert(Image.FORMAT_RGBA8)
+	var middle := Vector2i(get_viewport().get_screen_transform() * get_viewport().get_canvas_transform() * (raider.position + Vector2(24, -26)))
+	sheet.blit_rect(picture, Rect2i(middle - SHOT / 2, SHOT), place * SHOT)
+
+
 # An Enemy that stands still in front of the Raider, in the state that leads to what is wanted.
-func pose(wants: String, is_pair := false) -> void:
+func pose(wants: String, is_pair := false, side := -1) -> void:
 	renew()
 	var grid: Dictionary = grids[0]
 	grid.enemy.set_physics_process(false)
@@ -1652,11 +1738,12 @@ func pose(wants: String, is_pair := false) -> void:
 	grid.shown = 1.0
 	grid.reveal = 0.5 if wants == "bounce" else 1.0
 	if is_pair:
-		add_enemy("Strong", raider.position + Vector2.from_angle(raider.PrototypeAim - 0.7) * 50)
+		add_enemy("Strong", raider.position + Vector2.from_angle(raider.PrototypeAim + 0.7 * side) * 50)
 		grids[1].enemy.set_physics_process(false)
 		grids[1].shown = 1.0
 		grids[1].reveal = grid.reveal
 	swing_wait = 0
+	next_side = side
 	await pause(0.7)
 	for mode in modes_of(0).size():
 		mode_in[0] = mode
@@ -1696,13 +1783,42 @@ func check() -> void:
 		Input.action_release("fire")
 		await pause(0.8)
 		tell("a click %.2f s too early %s" % [early, "counts" if early < CLICK_KEPT else "is lost"], fight.attacks == (2 if early < CLICK_KEPT else 1), fight.attacks)
-	for one in [["crit", 1, 2], ["crit", 0, 1], ["fill", 1, 1], ["bounce", 1, 1]]:
-		values.cuts = one[1]
-		await pose(one[0], true)
-		bot_fires = true
-		await pause(0.8)
-		tell("two Enemies, %s, cuts through %d: hits %d" % one, fight.hits == one[2] and fight[one[0]] == one[2], fight)
-	values.cuts = 1
+	# After each kind of swing: how often it hits, and whether the next one comes from the other side.
+	for one in [["", false, 0, true], ["fill", false, 1, false], ["bounce", false, 1, false], ["crit", false, 1, true], ["crit", true, 2, true], ["fill", true, 1, false], ["bounce", true, 1, false]]:
+		for start in [-1, 1]:
+			await pose(one[0], one[1], start)
+			next_side = start
+			bot_fires = true
+			await until(func(): return phase != "")
+			await until(func(): return phase == "")
+			tell("%s with %d Enemies from side %d: hits %d, then %s side" % [one[0] if one[0] != "" else "a miss", 2 if one[1] else 1, start, one[2], "the other" if one[3] else "the same"],
+				fight.hits == one[2] and next_side == (-start if one[3] else start), [fight.hits, next_side])
+	# It cuts through the first and stops in the second: the last contact decides.
+	await pose("crit", true, -1)
+	next_side = -1
+	grids[1].reveal = 0.5
+	bot_fires = true
+	await until(func(): return phase != "")
+	await until(func(): return phase == "")
+	tell("cuts through one, Bounces Off the next: the same side", fight.crit == 1 and fight.bounce == 1 and next_side == -1, [fight.crit, fight.bounce, next_side])
+	await pose("fill")
+	next_side = 1
+	grids[0].done = {}
+	for pattern in grids[0].patterns:
+		for cell in modes_of(0)[mode_now()]:
+			grids[0].done[cell] = true
+	bot_fires = true
+	await until(func(): return phase != "")
+	await until(func(): return phase == "")
+	tell("nothing to fill: stopped, so the same side", fight.nothing == 1 and next_side == 1, [fight.nothing, next_side])
+	await pause(2.0)
+	bot_fires = true
+	await until(func(): return phase != "")
+	tell("the side is still the same after a pause of 2 s", swing_side == 1, swing_side)
+	if OS.get_environment("PROTOTYPE_CHECK") != "1":
+		for index in impact_sounds.size():
+			for did in impact_sounds[index]:
+				impact_sounds[index][did].stream.save_to_wav("%s/%d-%s.wav" % [OS.get_environment("PROTOTYPE_CHECK"), index, did])
 	await pose("crit")
 	# On the other side of the nearest wall.
 	for turn in 72:
@@ -1738,7 +1854,7 @@ func check() -> void:
 			for mode in 4:
 				var result := judge(grids[0], 0, 0, mode)
 				if one[0] == "bounce" or is_critical(grids[0], 0, result) == (one[0] == "crit") and not result.fills.is_empty():
-					var did := hit(grids[0], 0, mode, raider.position, true)
+					var did := hit(grids[0], 0, mode, grids[0].enemy.position, 0.0, true)
 					began += ", did " + did
 					break
 		var lunged := false
