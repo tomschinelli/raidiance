@@ -14,7 +14,7 @@ namespace Raidiance.Raiders;
 /// <para>It has the camera, <see cref="LineOfSight"/>, <see cref="Crosshair"/>, <see cref="UsePrompt"/>,
 /// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom.</para>
 /// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move or shoot, and does not start to
-/// use anything. A Revive that already began goes on while the player holds E.</para>
+/// use anything. A Revive that already began goes on while the player holds the use key.</para>
 /// </remarks>
 public partial class OwnPlayer : Node2D
 {
@@ -38,7 +38,7 @@ public partial class OwnPlayer : Node2D
     private HealthHud _healthHud = null!;
     private DownedNotice _downedNotice = null!;
 
-    // What E acts on now, and what it does to it.
+    // What the use key acts on now, and what it does to it.
     private IUsable? _thingToUse;
     private Usage? _usage;
 
@@ -80,11 +80,11 @@ public partial class OwnPlayer : Node2D
     }
 
     /// <summary>
-    /// For pressing E and letting go of it. The Raider calls it in each frame, because a press shows for only one.
+    /// For pressing the use key and letting go of it. The Raider calls it in each frame, because a press shows for only one.
     /// </summary>
     public void HandleUseKeyInput()
     {
-        // Both can happen within one frame, and then whether E is held now tells which came last.
+        // Both can happen within one frame, and then whether the use key is held now tells which came last.
         var isReleased = Input.IsActionJustReleased(UseAction);
         var isHeld = Input.IsActionPressed(UseAction);
         if (isReleased && isHeld)
@@ -155,8 +155,8 @@ public partial class OwnPlayer : Node2D
         }
         else if (!_game.IsMenuOpen)
         {
-            _thingToUse = _raider.Hands.WhatEActsOn(_raider.GlobalPosition, IUsable.All.Members(GetTree()));
-            _usage = _raider.Hands.WhatEDoesTo(_thingToUse);
+            _thingToUse = _raider.Hands.WhatUseKeyActsOn(_raider.GlobalPosition, IUsable.All.Members(GetTree()));
+            _usage = _raider.Hands.WhatUseKeyDoesTo(_thingToUse);
         }
     }
 

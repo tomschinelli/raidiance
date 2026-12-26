@@ -4,7 +4,7 @@ using Raidiance.Shared;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Something that a Raider can use with the E key, such as a <see cref="Levels.LightSource"/> with a switch or a Downed
+/// Something that a Raider can use with the use key, such as a <see cref="Levels.LightSource"/> with a switch or a Downed
 /// <see cref="Raider"/>. A class must implement this interface to become a Usable.
 /// </summary>
 /// <remarks>
@@ -17,7 +17,7 @@ public interface IUsable
 
     Vector2 Centre { get; }
 
-    /// <summary>What E would do to it right now, or nothing.</summary>
+    /// <summary>What the use key would do to it right now, or nothing.</summary>
     Usage? Offers { get; }
 
     /// <summary>For the host only, once this Raider may use it.</summary>
@@ -34,7 +34,7 @@ public interface IUsable
 /// </remarks>
 public interface IHoldable : IUsable
 {
-    /// <summary>What E does to it for the Raider who holds it.</summary>
+    /// <summary>What the use key does to it for the Raider who holds it.</summary>
     Usage OffersItsHolder { get; }
 
     /// <summary>For the host only, and only through <see cref="HandsHost.LetGoIfHolding"/>: leaves the hands and stays on the spot.</summary>

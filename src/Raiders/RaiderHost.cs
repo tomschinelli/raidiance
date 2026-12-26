@@ -10,7 +10,7 @@ namespace Raidiance.Raiders;
 /// </summary>
 /// <remarks>
 /// <para>The Host has one for each Raider in the Party. The Raider sends the results to the players.</para>
-/// <para><see cref="LastCheckedInput"/> has what the player wants, <see cref="HandsHost"/> does what the E key does,
+/// <para><see cref="LastCheckedInput"/> has what the player wants, <see cref="HandsHost"/> does what the use key does,
 /// and <see cref="Reviving"/> brings back a Downed Raider.</para>
 /// </remarks>
 public sealed class RaiderHost : IRevivable

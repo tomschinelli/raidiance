@@ -21,7 +21,7 @@ public class HandsTests
     [Fact]
     public void With_free_hands_E_acts_on_what_is_in_reach()
     {
-        Assert.Same(_portable, _hands.WhatEActsOn(Raider, [_portable]));
+        Assert.Same(_portable, _hands.WhatUseKeyActsOn(Raider, [_portable]));
         Assert.True(_handsHost.MayUse(Raider, _portable, Usage.Carry));
         Assert.Equal(Usage.Carry, _hands.Prompt(_portable));
     }
@@ -33,7 +33,7 @@ public class HandsTests
         _hands.Take(_portable);
 
         Assert.True(_hands.AreFull);
-        Assert.Same(_portable, _hands.WhatEActsOn(Raider, [another, _switchable]));
+        Assert.Same(_portable, _hands.WhatUseKeyActsOn(Raider, [another, _switchable]));
         Assert.True(_handsHost.MayUse(Raider, _portable, Usage.PutDown));
         Assert.False(_handsHost.MayUse(Raider, _switchable, Usage.Switch));
         Assert.False(_handsHost.MayUse(Raider, another, Usage.Carry));
@@ -42,11 +42,11 @@ public class HandsTests
     [Fact]
     public void Pressing_E_twice_before_the_host_answers_does_not_undo_the_first_press()
     {
-        Assert.Equal(Usage.Carry, _hands.WhatEDoesTo(_portable));
+        Assert.Equal(Usage.Carry, _hands.WhatUseKeyDoesTo(_portable));
         _hands.Take(_portable);
         Assert.False(_handsHost.MayUse(Raider, _portable, Usage.Carry));
 
-        Assert.Equal(Usage.PutDown, _hands.WhatEDoesTo(_portable));
+        Assert.Equal(Usage.PutDown, _hands.WhatUseKeyDoesTo(_portable));
         _handsHost.LetGoIfHolding();
         Assert.False(_handsHost.MayUse(Raider, _portable, Usage.PutDown));
     }
@@ -61,8 +61,8 @@ public class HandsTests
 
         _hands.Tick(3);
         Assert.Null(_hands.Prompt(_portable));
-        Assert.Equal(Usage.PutDown, _hands.WhatEDoesTo(_portable));
-        Assert.Same(_portable, _hands.WhatEActsOn(Raider, []));
+        Assert.Equal(Usage.PutDown, _hands.WhatUseKeyDoesTo(_portable));
+        Assert.Same(_portable, _hands.WhatUseKeyActsOn(Raider, []));
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class HandsTests
         _handsHost.LetGoIfHolding();
 
         Assert.False(_hands.AreFull);
-        Assert.Same(_switchable, _hands.WhatEActsOn(Raider, [_switchable]));
+        Assert.Same(_switchable, _hands.WhatUseKeyActsOn(Raider, [_switchable]));
     }
 
     [Fact]
