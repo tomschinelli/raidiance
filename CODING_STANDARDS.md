@@ -64,6 +64,11 @@ _ownPlayer?.HandleInputKeys();
 _host?.MoveAndAct(seconds);
 ```
 
+**A method that only works on the Host, in a class that every computer has, ends in `OnHost`.** Otherwise a reader has to follow the whole chain of calls to find out where it runs.
+
+- Bad: `BeUsedBy(raider)`, with the comment "For the host only"
+- Good: `BeUsedByOnHost(raider)`
+
 **A message is a pair**: the method that sends, and directly below it the one that receives. `RpcId` and `MethodName` appear nowhere else. The receiver is one line that passes on or shows, and decides nothing.
 
 | Direction | Sender | Receiver |
