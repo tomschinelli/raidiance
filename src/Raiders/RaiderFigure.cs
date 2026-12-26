@@ -85,6 +85,8 @@ public partial class RaiderFigure : Figure
         }
     }
 
+    // --- Helpers ---
+
     private void PlayPose() => _upperBody.Play(_pose switch
     {
         RaiderPose.Downed => Lying,
@@ -92,4 +94,37 @@ public partial class RaiderFigure : Figure
         RaiderPose.Carrying => Carrying,
         _ => _isWalking ? HoldingWeaponWalking : HoldingWeapon,
     });
+}
+
+/// <summary>
+/// What the players see a Raider do. A Raider has one pose at a time.
+/// </summary>
+/// <remarks>
+/// <see cref="Raider"/> selects the pose, and <see cref="RaiderFigure"/> shows it.
+/// </remarks>
+public enum RaiderPose
+{
+    HoldingWeapon,
+    Carrying,
+    Reviving,
+    Downed,
+}
+
+/// <summary>
+/// Calculates in which direction the legs of a Raider point, and if they walk or stand.
+/// </summary>
+/// <remarks>
+/// The legs follow the movement, but the upper body follows the aim. Thus, a Raider can walk in one direction and aim
+/// in a different one.
+/// </remarks>
+public static class Legs
+{
+    // What is left of the speed while a wall is in the way.
+    private const float StoppedInTilesPerSecond = 0.1f;
+
+    /// <summary>In radians.</summary>
+    public static float Direction(Vector2 velocity, float aim) => IsWalking(velocity) ? velocity.Angle() : aim;
+
+    public static bool IsWalking(Vector2 velocity) =>
+        velocity.Length() > Tiles.ToPixels(StoppedInTilesPerSecond);
 }
