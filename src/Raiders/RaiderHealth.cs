@@ -7,8 +7,8 @@ namespace Raidiance.Raiders;
 /// if nothing hurts the Raider for some time. A Raider who is revived starts again with one third.
 /// </summary>
 /// <remarks>
-/// <para>The Host has the correct value. The computer of the player uses the same rules between the messages of the
-/// Host, so that the bar moves smoothly.</para>
+/// <para>There are two for a Raider. <see cref="RaiderHost"/> has the correct one. <see cref="OwnPlayer"/> has its own, which
+/// uses the same rules between the messages of the Host, so that the bar moves smoothly.</para>
 /// <para><see cref="HealthHud"/> shows the value. For the Health of an Enemy, see
 /// <see cref="Enemies.EnemyHealth"/>.</para>
 /// </remarks>

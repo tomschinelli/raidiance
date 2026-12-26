@@ -215,7 +215,7 @@ func has_own_raider(raiders: Array[Node]) -> bool:
 func forge_input(raiders: Array[Node]) -> void:
 	for raider in raiders:
 		if raider.name in party and raider.name != str(multiplayer.get_unique_id()):
-			raider.rpc_id(1, "Steer", Vector2.DOWN, 1.0, true)
+			raider.rpc_id(1, "SteerOnHost", Vector2.DOWN, 1.0, true)
 
 
 func shoot_right() -> void:
