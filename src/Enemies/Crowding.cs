@@ -10,7 +10,7 @@ namespace Raidiance.Enemies;
 /// are too near.
 /// </summary>
 /// <remarks>
-/// <see cref="Enemy"/> adds this push to its movement in each tick.
+/// <see cref="EnemyHost"/> adds this push to the movement of the Enemy in each tick.
 /// </remarks>
 public static class Crowding
 {

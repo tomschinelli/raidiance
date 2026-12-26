@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using Godot;
 using Raidiance.Raiders;
 using Raidiance.Shared;
@@ -8,24 +6,26 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// The Stalker in the Level: its body, its Health, its sounds and its effects.
+/// The Stalker in the Level, as each computer in the Party has it: its body, its sounds, its effects and the numbers that
+/// a maker tunes. It also carries the messages from the Host to all players.
 /// </summary>
 /// <remarks>
-/// <para>This class does not decide what the Stalker does. <see cref="StalkerMind"/> does that on the computer of the
-/// Host. This class then tells all players what they must see and hear.</para>
+/// <para><see cref="StalkerHost"/> decides what the Stalker does. Only the computer of the Host has it.</para>
+/// <para>To tune all Stalkers, change the numbers in <c>stalker.tscn</c>. To tune one Stalker, change them where it
+/// stands in the Level. <see cref="IStalkerNumbers"/> tells what each number does.</para>
 /// <para>The sounds are important, because players cannot see a Stalker in Darkness. The sound is the only warning
 /// there.</para>
-/// <para>See <see cref="Enemy"/> for the movement that all Enemies have.</para>
+/// <para>See <see cref="Enemy"/> for what all Enemies have.</para>
 /// </remarks>
-public partial class Stalker : Enemy, IHurtable
+public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
 {
+    public const float MaxHealth = 30;
+
     // Reaches from the edge of the largest Light to its middle, but far less far than a Shot.
     private const float HeardWithinInTiles = 20;
 
     // So that it does not break off with a click.
     private const float FadeSeconds = 0.3f;
-
-    public const float MaxHealth = 30;
 
     // Brief, so that it reads as a hit and not as another colour.
     private const float ShowHitSeconds = 0.12f;
@@ -38,40 +38,60 @@ public partial class Stalker : Enemy, IHurtable
     [Export] private AudioStreamPlayer2D _hitSound = null!;
     [Export] private AudioStreamPlayer2D _deathSound = null!;
 
+    [ExportGroup("Movement")]
+    [Export] public float TilesPerSecond { get; private set; } = Raider.TilesPerSecond * 0.85f;
+    [Export] public float ChasingTilesPerSecond { get; private set; } = Raider.TilesPerSecond * 1.1f;
+
+    [ExportGroup("Strike")]
+    [Export] public float ShortestWaitSeconds { get; private set; } = 1;
+    [Export] public float LongestWaitSeconds { get; private set; } = 3;
+    [Export] public float WindUpSeconds { get; private set; } = 0.4f;
+    [Export] public float ReachInTiles { get; private set; } = 6;
+    [Export] public float LungeTilesPerSecond { get; private set; } = 25;
+    [Export] public float LungePastThemInTiles { get; private set; } = 1.5f;
+
+    [ExportGroup("Stagger")]
+    [Export] public float StaggerSeconds { get; private set; } = 0.6f;
+
+    [ExportGroup("Retreat")]
+    [Export] public float RetreatSeconds { get; private set; } = 2;
+    [Export] public float RetreatSecondsAfterStrike { get; private set; } = 0.25f;
+    [Export] public float RetreatFurtherAwayInTiles { get; private set; } = 5;
+
+    [ExportGroup("Search")]
+    [Export] public float SearchSeconds { get; private set; } = 8;
+
+    // Only on the computer of the Host.
+    private StalkerHost? _host;
     private float _fullVolume;
-    private StalkerMind? _mind;
-    private EnemyHealth _health = new(MaxHealth);
     private bool _isGone;
-    private Vector2 _startingSpot;
-    private string _state = "";
-    // Remembered, because Godot makes a new object with a finalizer each time it is asked for a name.
-    private (ICharacter? Raider, string Name) _noticed = (null, "");
-
-    public override float FieldOfViewInDegrees => StalkerMind.FieldOfViewInDegrees;
-
-    // Kept as text, because a Raider who leaves may be gone before the next decision.
-    public override string State => IsDead ? "dead" : _state;
-
-    public override Vector2? Sighting => _mind?.Sighting;
 
     /// <summary>
     /// What is left of its health according to the host, who tells everyone, those who join late included. It never
     /// goes up, and once it is gone the Stalker stays dead.
     /// </summary>
-    [Export] public float HealthLeft { get => _health.Current; private set => _health = new EnemyHealth(value); }
-
-    public bool IsDead => _health.IsDead;
+    [ExportGroup("Set by the Host")]
+    [Export] public float HealthLeft { get; set; } = MaxHealth;
 
     /// <summary>Whether it circles a Raider according to the host, who tells everyone so that they hear it.</summary>
-    [Export] public bool IsCircling { get; private set; }
+    [Export] public bool IsCircling { get; set; }
+
+    public bool IsDead => HealthLeft <= 0;
+
+    protected override StalkerHost? Host => _host;
 
     public override void _Ready()
     {
         base._Ready();
-        _startingSpot = Centre;
         _fullVolume = _circlingSound.VolumeLinear;
         _circlingSound.MaxDistance = Tiles.ToPixels(HeardWithinInTiles);
         _growlSound.MaxDistance = _hitSound.MaxDistance = _deathSound.MaxDistance = Tiles.ToPixels(HeardWithinInTiles);
+
+        // Only asked here: once the connection to the host has ended, this computer takes the host's id.
+        if (Multiplayer.IsServer())
+        {
+            _host = new StalkerHost(this);
+        }
     }
 
     public override void _Process(double delta)
@@ -87,97 +107,35 @@ public partial class Stalker : Enemy, IHurtable
         SoundLikeCircling((float)delta);
     }
 
-    protected override Intent Decide(IReadOnlyCollection<Raider> raiders, float seconds)
-    {
-        var before = Mind.Activity;
-        var intent = Mind.Decide(this, raiders, seconds);
-        var now = Mind.Activity;
-        IsCircling = now is StalkerActivity.Circling;
-        if (now is StalkerActivity.WindingUp && before is not StalkerActivity.WindingUp)
-        {
-            Rpc(MethodName.Growl);
-        }
-        else if (before is StalkerActivity.WindingUp && now is not (StalkerActivity.WindingUp or StalkerActivity.Lunging))
-        {
-            Rpc(MethodName.StopGrowling);
-        }
-
-        if (Mind.Struck is Raider struck)
-        {
-            struck.TakeStrike(from: GlobalPosition);
-        }
-
-        _state = Describe(Mind);
-        return intent;
-    }
-
-    public override void Sense(NoiseMade noise) => _mind?.Sense(noise);
-
     /// <summary>The same as by steady Light. The checks use it, because Godot cannot pass them an <see cref="ICharacter"/>.</summary>
     public void Hurt(float amount) => Hurt(amount, attacker: null);
 
-    /// <summary>
-    /// For the host only: every attack by a Raider staggers it, and that Raider becomes the one it goes for. Steady
-    /// Light takes health and drives it back, but neither staggers it nor shows as a hit.
-    /// </summary>
-    public void Hurt(float amount, ICharacter? attacker)
-    {
-        // Nobody can be hurt once the Raid has a result.
-        if (Game.Of(this).IsDecided || !_health.Hurt(amount))
-        {
-            return;
-        }
-
-        if (attacker is not null)
-        {
-            Mind.Stagger(this, attacker);
-        }
-
-        if (IsDead)
-        {
-            Mind.Leave();
-            Rpc(MethodName.Die);
-        }
-        else if (attacker is not null)
-        {
-            Rpc(MethodName.ShowHit);
-        }
-    }
+    /// <summary>For the host only.</summary>
+    public void Hurt(float amount, ICharacter? attacker) => _host?.HurtIfPossible(amount, attacker);
 
     // --- Messages ---
 
+    public void HostTellsToShowHit() => Rpc(MethodName.ShowHit);
+
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ShowHit()
-    {
-        // It no longer means a lunge, which every attack that hurts it stops.
-        _growlSound.Stop();
-        _hitSound.Play();
-        var tween = CreateTween();
-        Figure.Modulate = HitColour;
-        tween.TweenProperty(Figure, "modulate", Colors.White, ShowHitSeconds);
-    }
+    private void ShowHit() => FlashAndSoundHit();
 
     /// <summary>The only warning of a Strike in Darkness, so everyone hears it at once and from where it is.</summary>
+    public void HostTellsToGrowl() => Rpc(MethodName.Growl);
+
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Growl() => _growlSound.Play();
 
     /// <summary>It wound up but does not lunge after all, so there is nothing left to warn of.</summary>
+    public void HostTellsToStopGrowling() => Rpc(MethodName.StopGrowling);
+
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void StopGrowling() => _growlSound.Stop();
 
+    public void HostTellsToDie() => Rpc(MethodName.Die);
+
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void Die()
-    {
-        Vanish();
-        // The news of its health may come first and have hidden it already, so it is shown again to die.
-        Figure.Show();
-        Figure.Modulate = Colors.White;
-        _deathSound.Play();
-        var tween = CreateTween().SetParallel();
-        tween.TweenProperty(Figure, "modulate:a", 0f, DyingSeconds);
-        tween.TweenProperty(Figure, "scale", Vector2.One * 1.6f, DyingSeconds);
-        tween.Chain().TweenCallback(Callable.From(Figure.Hide));
-    }
+    private void Die() => VanishAndShowDeath();
 
     // --- Helpers ---
 
@@ -216,33 +174,26 @@ public partial class Stalker : Enemy, IHurtable
         }
     }
 
-    // Made when first needed, which only the host does, and where it started.
-    private StalkerMind Mind => _mind ??= MakeMind(Game.Of(this).Host!);
-
-    private StalkerMind MakeMind(GameHost host) => new(
-        host.LevelOverseer, host.Paths, startingSpot: _startingSpot, Random.Shared, host.StalkerStrikeTurns);
-
-    // The checks that run the game read these words.
-    private string Describe(StalkerMind mind) => mind.Activity switch
+    private void FlashAndSoundHit()
     {
-        StalkerActivity.Staggered => "staggered",
-        StalkerActivity.Retreating => "retreating",
-        StalkerActivity.WindingUp => "winding up",
-        StalkerActivity.Lunging => "lunging",
-        StalkerActivity.Approaching => $"approaching {NameOf(mind.Noticed!)}",
-        StalkerActivity.Circling => $"circling {NameOf(mind.Noticed!)}",
-        StalkerActivity.Chasing => $"chasing {NameOf(mind.Noticed!)}",
-        StalkerActivity.Searching => "Searching",
-        _ => "wandering",
-    };
+        // It no longer means a lunge, which every attack that hurts it stops.
+        _growlSound.Stop();
+        _hitSound.Play();
+        var tween = CreateTween();
+        Figure.Modulate = HitColour;
+        tween.TweenProperty(Figure, "modulate", Colors.White, ShowHitSeconds);
+    }
 
-    private string NameOf(ICharacter raider)
+    private void VanishAndShowDeath()
     {
-        if (raider != _noticed.Raider)
-        {
-            _noticed = (raider, ((Node)raider).Name.ToString());
-        }
-
-        return _noticed.Name;
+        Vanish();
+        // The news of its health may come first and have hidden it already, so it is shown again to die.
+        Figure.Show();
+        Figure.Modulate = Colors.White;
+        _deathSound.Play();
+        var tween = CreateTween().SetParallel();
+        tween.TweenProperty(Figure, "modulate:a", 0f, DyingSeconds);
+        tween.TweenProperty(Figure, "scale", Vector2.One * 1.6f, DyingSeconds);
+        tween.Chain().TweenCallback(Callable.From(Figure.Hide));
     }
 }

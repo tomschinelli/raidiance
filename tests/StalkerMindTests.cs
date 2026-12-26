@@ -11,11 +11,18 @@ public class StalkerMindTests
     private const float Tick = StalkerWalk.Tick;
     private const float RaiderWidth = 28;
 
+    private static readonly TestStalkerNumbers Numbers = new()
+    {
+        TilesPerSecond = Raider.TilesPerSecond * 0.85f,
+        ChasingTilesPerSecond = Raider.TilesPerSecond * 1.1f,
+        SearchSeconds = 8,
+    };
+
     private readonly TestSurroundings _surroundings = new();
     private readonly StalkerMind _mind;
 
     public StalkerMindTests() =>
-        _mind = new StalkerMind(new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1), new StalkerStrikeTurns(), strikes: false);
+        _mind = new StalkerMind(new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1), new StalkerStrikeTurns(), Numbers, strikes: false);
 
     [Fact]
     public void A_lit_Raider_in_front_is_noticed_however_far_away()

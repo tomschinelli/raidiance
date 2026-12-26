@@ -13,13 +13,8 @@ namespace Raidiance.Enemies;
 /// Light. If there is no Darkness, it does not Retreat.</para>
 /// <para><see cref="StalkerMind"/> starts the Retreat, and <see cref="LeavingLight"/> finds the dark spot.</para>
 /// </remarks>
-public sealed class StalkerRetreat(LevelOverseer levelOverseer, Paths paths)
+public sealed class StalkerRetreat(LevelOverseer levelOverseer, Paths paths, IStalkerNumbers numbers)
 {
-    // Once it is in the dark, however long it took to get there.
-    private const float Seconds = 2;
-    private const float SecondsAfterStrike = 0.25f;
-    private const float FurtherAwayInTiles = 5;
-
     private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
     private float _secondsLeft;
     private bool _isFromHurt;
@@ -53,19 +48,19 @@ public sealed class StalkerRetreat(LevelOverseer levelOverseer, Paths paths)
     /// <summary>Starts to retreat from whoever attacked it, which may cut an earlier retreat short.</summary>
     public void StartAwayFrom(Vector2 attacker, Vector2 self)
     {
-        var farEnough = self.DistanceTo(attacker) + Tiles.ToPixels(FurtherAwayInTiles);
+        var farEnough = self.DistanceTo(attacker) + Tiles.ToPixels(numbers.RetreatFurtherAwayInTiles);
         // Not past the attacker, unless that is the only way into the dark.
         bool IsAway(Vector2 spot) => spot.DistanceTo(attacker) >= farEnough && spot.DistanceTo(self) < spot.DistanceTo(attacker);
 
-        Start(Seconds, isFromHurt: true, IsAway, _ => true);
+        Start(numbers.RetreatSeconds, isFromHurt: true, IsAway, _ => true);
         _leavingLight.Interrupt();
     }
 
     /// <summary>Starts to retreat from the steady Light it stands in, to wherever it is dark.</summary>
-    public void StartFromLight() => Start(Seconds, isFromHurt: true, _ => true);
+    public void StartFromLight() => Start(numbers.RetreatSeconds, isFromHurt: true, _ => true);
 
     /// <summary>Starts to get out of the Light after a Strike, to come back as soon as it is out.</summary>
-    public void PullBack() => Start(SecondsAfterStrike, isFromHurt: false, _ => true);
+    public void PullBack() => Start(numbers.RetreatSecondsAfterStrike, isFromHurt: false, _ => true);
 
     // --- Helpers ---
 

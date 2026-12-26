@@ -19,9 +19,27 @@ internal sealed record TestCharacter : ICharacter
     /// <summary>At the middle of the Level, facing right.</summary>
     public static TestCharacter Stalker() => new()
     {
-        FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees,
+        FieldOfViewInDegrees = 120,
         IsLightAverse = true,
     };
+}
+
+/// <summary>A test that checks one of them names it itself, so that one can tune the game without breaking a test.</summary>
+internal sealed record TestStalkerNumbers : IStalkerNumbers
+{
+    public float TilesPerSecond { get; init; } = 6.375f;
+    public float ChasingTilesPerSecond { get; init; } = 8.25f;
+    public float ShortestWaitSeconds { get; init; } = 1;
+    public float LongestWaitSeconds { get; init; } = 3;
+    public float WindUpSeconds { get; init; } = 0.4f;
+    public float ReachInTiles { get; init; } = 6;
+    public float LungeTilesPerSecond { get; init; } = 25;
+    public float LungePastThemInTiles { get; init; } = 1.5f;
+    public float StaggerSeconds { get; init; } = 0.6f;
+    public float RetreatSeconds { get; init; } = 2;
+    public float RetreatSecondsAfterStrike { get; init; } = 0.25f;
+    public float RetreatFurtherAwayInTiles { get; init; } = 5;
+    public float SearchSeconds { get; init; } = 8;
 }
 
 internal sealed class TestDownedRaider : IRevivable

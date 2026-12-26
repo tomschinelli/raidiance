@@ -12,6 +12,15 @@ public class StalkerStrikeTests
     private const float Touching = 28;
     private const float BodyWidth = 28;
 
+    private static readonly TestStalkerNumbers Numbers = new()
+    {
+        ShortestWaitSeconds = 1,
+        LongestWaitSeconds = 3,
+        WindUpSeconds = 0.4f,
+        LungeTilesPerSecond = 25,
+        StaggerSeconds = 0.6f,
+    };
+
     private readonly TestSurroundings _surroundings = new();
     private readonly LevelOverseer _levelOverseer;
     private readonly StalkerMind _mind;
@@ -23,7 +32,7 @@ public class StalkerStrikeTests
     private StalkerStrikeTests(int seed)
     {
         _levelOverseer = new LevelOverseer(_surroundings);
-        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed), new StalkerStrikeTurns());
+        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed), new StalkerStrikeTurns(), Numbers);
     }
 
     [Fact]
@@ -33,7 +42,7 @@ public class StalkerStrikeTests
         var windingUp = UntilItWindsUp(StalkerAt(0), raider);
 
         var ready = Until(() => _mind.Activity is StalkerActivity.Lunging, windingUp, out var seconds, raider);
-        Assert.InRange(seconds, 0.35f, 0.45f);
+        Assert.Equal(Numbers.WindUpSeconds, seconds, tolerance: 0.05f);
         Assert.Equal(windingUp.Centre, ready.Centre);
 
         var lunging = _mind.Decide(ready, [raider with { Centre = At(0, 5) }], Tick);
@@ -190,7 +199,7 @@ public class StalkerStrikeTests
         var stalker = UntilItWindsUp(StalkerAt(0), raider);
 
         _mind.Stagger(stalker, raider);
-        var after = Watch(stalker, StalkerMind.StaggerSeconds + 0.5f, raider);
+        var after = Watch(stalker, Numbers.StaggerSeconds + 0.5f, raider);
 
         Assert.DoesNotContain(after, step => step.IsStriking);
     }

@@ -16,19 +16,13 @@ namespace Raidiance.Enemies;
 /// <para><see cref="StalkerMind"/> uses this class. <see cref="StalkerStrikeTurns"/> tells it if a different Stalker attacks the
 /// Raider at this moment.</para>
 /// </remarks>
-public sealed class StalkerStrike(LevelOverseer levelOverseer, Paths paths, Random random, StalkerStrikeTurns turns)
+public sealed class StalkerStrike(
+    LevelOverseer levelOverseer, Paths paths, Random random, StalkerStrikeTurns turns, IStalkerNumbers numbers)
 {
-    private const float ShortestWaitSeconds = 1;
-    private const float LongestWaitSeconds = 3;
     // How much faster the wait passes while the Raider is in Darkness or looks away.
     private const float SoonerTimes = 2;
     // How soon it tries again if there was no way to them.
     private const float SecondsBetweenTries = 0.25f;
-    private const float WindUpSeconds = 0.4f;
-    private const float LungeTilesPerSecond = 25;
-    private const float ReachInTiles = 6;
-    // Past where the Raider stood, to catch one who only backs off, but still close enough to Sense them after a miss.
-    private const float PastThemInTiles = 1.5f;
     // Between the centres. A little more than where their bodies stop each other, which have a radius of 14 pixels each.
     private const float TouchesWithinInTiles = 0.94f;
     // Half a pixel less than its body, or it would never lunge along a wall that it touches.
@@ -38,7 +32,7 @@ public sealed class StalkerStrike(LevelOverseer levelOverseer, Paths paths, Rand
     private const float StoppedTilesPerSecond = 4;
 
     private readonly OffLimits _hurtRadii = OffLimits.HurtRadii(levelOverseer);
-    private float _secondsToWait = NewWait(random);
+    private float _secondsToWait = NewWait(random, numbers);
     private float _windUpSecondsLeft;
     private float _lungePixelsLeft;
     private Vector2 _direction;
@@ -58,7 +52,7 @@ public sealed class StalkerStrike(LevelOverseer levelOverseer, Paths paths, Rand
     /// <summary>Gives up on this Strike and waits anew before the next.</summary>
     public void Interrupt()
     {
-        _secondsToWait = NewWait(random);
+        _secondsToWait = NewWait(random, numbers);
         _windUpSecondsLeft = 0;
         _lungePixelsLeft = 0;
         _shouldBeAt = null;
@@ -66,8 +60,8 @@ public sealed class StalkerStrike(LevelOverseer levelOverseer, Paths paths, Rand
     }
 
     /// <summary>Whether it could lunge at them from where it is, if nothing is in the way.</summary>
-    public static bool IsWithinReach(ICharacter self, ICharacter raider) =>
-        self.Centre.DistanceTo(raider.Centre) <= Tiles.ToPixels(ReachInTiles);
+    public bool IsWithinReach(ICharacter self, ICharacter raider) =>
+        self.Centre.DistanceTo(raider.Centre) <= Tiles.ToPixels(numbers.ReachInTiles);
 
     /// <summary>To be called every tick in which it is close enough to a Raider to look for an opening.</summary>
     public void Wait(ICharacter self, ICharacter raider, float seconds)
@@ -80,7 +74,7 @@ public sealed class StalkerStrike(LevelOverseer levelOverseer, Paths paths, Rand
     /// Once it has waited long enough, the direction to walk in to come within reach, or zero as it starts to wind up.
     /// Nothing if it is not time yet or there is no straight way to them outside of Hurt Radii.
     /// </summary>
-    public Vector2? Approach(ICharacter self, ICharacter raider)
+    public Vector2? ApproachOrWindUpIfPossible(ICharacter self, ICharacter raider)
     {
         // It keeps circling until the one who attacks them is done.
         if (_secondsToWait > 0 || turns.IsTakenFromBy(raider, this))
@@ -91,7 +85,7 @@ public sealed class StalkerStrike(LevelOverseer levelOverseer, Paths paths, Rand
         var (from, to) = (self.Centre, raider.Centre);
         // Right up to their body and no further, as there may be no room for its own beside a wall they stand at.
         var isOpen = paths.IsOpenForBody(from, to.MoveToward(from, Tiles.ToPixels(TouchesWithinInTiles)), NeedsRoomInPixels);
-        if (!isOpen || _hurtRadii.IsOnTheWay(from, to.MoveToward(from, Tiles.ToPixels(ReachInTiles))))
+        if (!isOpen || _hurtRadii.IsOnTheWay(from, to.MoveToward(from, Tiles.ToPixels(numbers.ReachInTiles))))
         {
             _secondsToWait = SecondsBetweenTries;
             return null;
@@ -104,8 +98,8 @@ public sealed class StalkerStrike(LevelOverseer levelOverseer, Paths paths, Rand
         }
 
         turns.Take(raider, this);
-        _windUpSecondsLeft = WindUpSeconds;
-        _lungePixelsLeft = from.DistanceTo(to) + Tiles.ToPixels(PastThemInTiles);
+        _windUpSecondsLeft = numbers.WindUpSeconds;
+        _lungePixelsLeft = from.DistanceTo(to) + Tiles.ToPixels(numbers.LungePastThemInTiles);
         return Vector2.Zero;
     }
 
@@ -119,7 +113,7 @@ public sealed class StalkerStrike(LevelOverseer levelOverseer, Paths paths, Rand
     /// <summary>The velocity to lunge with in this tick, which is the last one if it touches a Raider or was stopped.</summary>
     public Vector2 Lunge(ICharacter self, IEnumerable<ICharacter> raiders, float seconds)
     {
-        var step = Mathf.Min(Tiles.ToPixels(LungeTilesPerSecond) * seconds, _lungePixelsLeft);
+        var step = Mathf.Min(Tiles.ToPixels(numbers.LungeTilesPerSecond) * seconds, _lungePixelsLeft);
         // Before it counts as stopped, because it may be the Raider's own body that did.
         foreach (var raider in raiders)
         {
@@ -160,6 +154,6 @@ public sealed class StalkerStrike(LevelOverseer levelOverseer, Paths paths, Rand
             : null;
     }
 
-    private static float NewWait(Random random) =>
-        Mathf.Lerp(ShortestWaitSeconds, LongestWaitSeconds, random.NextSingle());
+    private static float NewWait(Random random, IStalkerNumbers numbers) =>
+        Mathf.Lerp(numbers.ShortestWaitSeconds, numbers.LongestWaitSeconds, random.NextSingle());
 }

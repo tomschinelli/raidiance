@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
 
@@ -23,19 +22,14 @@ namespace Raidiance.Enemies;
 /// </list>
 /// <para>This class selects one of them and tells the result as a <see cref="StalkerActivity"/>. <see cref="StalkerMemory"/> tells it which Raider the Stalker is after.
 /// Stalkers do not tell each other where a Raider is.</para>
-/// <para>It is not a Godot node. Thus, the tests can run it without a scene. <see cref="Stalker"/> is the body.</para>
+/// <para>It is not a Godot node. Thus, the tests can run it without a scene. <see cref="StalkerHost"/> makes it and does
+/// what it decides, and <see cref="Stalker"/> is the body.</para>
 /// </remarks>
 /// <param name="strikes">Whether it Strikes; without that one can watch it circle for as long as one likes.</param>
 public sealed class StalkerMind(
-    LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random, StalkerStrikeTurns turns, bool strikes = true)
+    LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random, StalkerStrikeTurns turns,
+    IStalkerNumbers numbers, bool strikes = true)
 {
-    public const float FieldOfViewInDegrees = 120;
-
-    /// <summary>How long an attack that hurts it stops it in its tracks.</summary>
-    public const float StaggerSeconds = 0.6f;
-
-    private const float TilesPerSecond = Raider.TilesPerSecond * 0.85f;
-    private const float ChasingTilesPerSecond = Raider.TilesPerSecond * 1.1f;
     private const float TurnPerSecond = Mathf.Tau;
     // How soon it notices that something was moved or switched.
     private const float SecondsBetweenRefreshes = 0.25f;
@@ -45,8 +39,8 @@ public sealed class StalkerMind(
     private readonly StalkerMemory _memory = new(levelOverseer);
     private readonly StalkerWander _wander = new(levelOverseer, paths, startingSpot, random);
     private readonly StalkerCircle _circle = new(levelOverseer, paths, random);
-    private readonly StalkerRetreat _retreat = new(levelOverseer, paths);
-    private readonly StalkerStrike _strike = new(levelOverseer, paths, random, turns);
+    private readonly StalkerRetreat _retreat = new(levelOverseer, paths, numbers);
+    private readonly StalkerStrike _strike = new(levelOverseer, paths, random, turns, numbers);
     // Only while it Searches. A new Sighting or noise makes it start over.
     private StalkerSearch? _search;
     private float _secondsUntilRefresh;
@@ -101,7 +95,7 @@ public sealed class StalkerMind(
     /// </summary>
     public void Stagger(ICharacter self, ICharacter attacker)
     {
-        _staggeredFor = StaggerSeconds;
+        _staggeredFor = numbers.StaggerSeconds;
         _memory.RememberAttacker(attacker);
         _retreat.StartAwayFrom(attacker.Centre, self.Centre);
         Become(StalkerActivity.Staggered);
@@ -186,13 +180,13 @@ public sealed class StalkerMind(
 
     private Intent? ApproachIfTimeToStrike(ICharacter self, float seconds)
     {
-        if (!strikes || Noticed is not { } raider || _strike.Approach(self, raider) is not { } heading)
+        if (!strikes || Noticed is not { } raider || _strike.ApproachOrWindUpIfPossible(self, raider) is not { } heading)
         {
             return null;
         }
 
         Become(_strike.IsWindingUp ? StalkerActivity.WindingUp : StalkerActivity.Approaching);
-        return Go(self, heading, ChasingTilesPerSecond, facing: self.Centre.DirectionTo(raider.Centre), seconds);
+        return Go(self, heading, numbers.ChasingTilesPerSecond, facing: self.Centre.DirectionTo(raider.Centre), seconds);
     }
 
     private Intent? ChaseOrCircleIfNoticed(ICharacter self, float seconds)
@@ -205,12 +199,12 @@ public sealed class StalkerMind(
         var heading = _circle.WalkOn(self, raider, seconds);
         TellCirclingFromChasing(seconds);
         // Also while it chases them that close, or it would never Strike one who keeps walking.
-        if (Activity is StalkerActivity.Circling || _circle.IsGoingStraight || StalkerStrike.IsWithinReach(self, raider))
+        if (Activity is StalkerActivity.Circling || _circle.IsGoingStraight || _strike.IsWithinReach(self, raider))
         {
             _strike.Wait(self, raider, seconds);
         }
 
-        var speed = _circle.IsChasing ? ChasingTilesPerSecond : TilesPerSecond;
+        var speed = _circle.IsChasing ? numbers.ChasingTilesPerSecond : numbers.TilesPerSecond;
         return Go(self, heading, speed, facing: self.Centre.DirectionTo(raider.Centre), seconds);
     }
 
@@ -237,7 +231,7 @@ public sealed class StalkerMind(
         }
 
         Become(StalkerActivity.Searching);
-        _search ??= new StalkerSearch(levelOverseer, paths, sighting, random);
+        _search ??= new StalkerSearch(levelOverseer, paths, sighting, random, numbers);
         var heading = _search.WalkOn(self, seconds);
         if (_search.IsLookingAround)
         {
@@ -295,10 +289,10 @@ public sealed class StalkerMind(
 
     /// <summary>Backs away from whoever it is after, so as not to lose track of them.</summary>
     private Intent FacingTheSighting(ICharacter self, Vector2 heading, float seconds) =>
-        Go(self, heading, ChasingTilesPerSecond, Sighting is { } sighting ? self.Centre.DirectionTo(sighting) : heading, seconds);
+        Go(self, heading, numbers.ChasingTilesPerSecond, Sighting is { } sighting ? self.Centre.DirectionTo(sighting) : heading, seconds);
 
     private Intent Walk(ICharacter self, Vector2 heading, float seconds) =>
-        Go(self, heading, TilesPerSecond, facing: heading, seconds);
+        Go(self, heading, numbers.TilesPerSecond, facing: heading, seconds);
 
     private Intent Go(ICharacter self, Vector2 heading, float tilesPerSecond, Vector2 facing, float seconds)
     {
@@ -315,8 +309,8 @@ public sealed class StalkerMind(
 /// The one thing that a Stalker does at a moment.
 /// </summary>
 /// <remarks>
-/// <see cref="StalkerMind"/> selects it. <see cref="Stalker"/> uses it to make the correct sound, and the debug view
-/// shows it.
+/// <see cref="StalkerMind"/> selects it. <see cref="StalkerHost"/> uses it to have the correct sound made, and the
+/// debug view shows it.
 /// </remarks>
 public enum StalkerActivity
 {

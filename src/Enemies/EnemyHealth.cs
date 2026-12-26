@@ -6,7 +6,7 @@ namespace Raidiance.Enemies;
 /// Counts the Health of an Enemy. This Health never comes back. When it is empty, the Enemy is dead permanently.
 /// </summary>
 /// <remarks>
-/// <see cref="Stalker"/> uses this class. For the Health of a Raider, which comes back, see
+/// <see cref="StalkerHost"/> uses this class. For the Health of a Raider, which comes back, see
 /// <see cref="Raiders.RaiderHealth"/>.
 /// </remarks>
 public sealed class EnemyHealth(float left)
