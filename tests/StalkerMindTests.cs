@@ -15,7 +15,7 @@ public class StalkerMindTests
     private readonly StalkerMind _mind;
 
     public StalkerMindTests() =>
-        _mind = new StalkerMind(new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1), new StrikeTurns(), strikes: false);
+        _mind = new StalkerMind(new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1), new StalkerStrikeTurns(), strikes: false);
 
     [Fact]
     public void A_lit_Raider_in_front_is_noticed_however_far_away()
@@ -452,7 +452,7 @@ public class StalkerMindTests
         var stalker = StalkerFacing(degrees: 0);
 
         var sides = Enumerable.Range(0, 60)
-            .Select(_ => Mathf.Sign(_mind.Decide(stalker, [RaiderAt(Circling.ClosestInTiles)], Tick).Velocity.Y))
+            .Select(_ => Mathf.Sign(_mind.Decide(stalker, [RaiderAt(StalkerCircle.ClosestInTiles)], Tick).Velocity.Y))
             .Distinct();
 
         Assert.Equal(2, sides.Count());

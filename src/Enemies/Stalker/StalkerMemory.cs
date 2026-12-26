@@ -61,6 +61,8 @@ public sealed class StalkerMemory(LevelOverseer levelOverseer)
     /// <summary>To be called when it has Searched for long enough.</summary>
     public void ForgetSighting() => Sighting = null;
 
+    // --- Helpers ---
+
     /// <summary>It is done with the one it is after once they are Downed, so it does not Search for them either.</summary>
     private void ForgetWhoeverIsDowned(IReadOnlyCollection<ICharacter> raiders)
     {

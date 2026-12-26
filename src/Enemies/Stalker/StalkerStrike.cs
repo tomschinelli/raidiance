@@ -13,10 +13,10 @@ namespace Raidiance.Enemies;
 /// <para>The Stalker goes through Light to come near, if that is necessary. The direction of the lunge does not change
 /// after the wind-up starts. Thus, a Raider can step away. The lunge hits the first Raider that it touches, and a wall
 /// stops it.</para>
-/// <para><see cref="StalkerMind"/> uses this class. <see cref="StrikeTurns"/> tells it if a different Enemy attacks the
+/// <para><see cref="StalkerMind"/> uses this class. <see cref="StalkerStrikeTurns"/> tells it if a different Stalker attacks the
 /// Raider at this moment.</para>
 /// </remarks>
-public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random random, StrikeTurns turns)
+public sealed class StalkerStrike(LevelOverseer levelOverseer, Paths paths, Random random, StalkerStrikeTurns turns)
 {
     private const float ShortestWaitSeconds = 1;
     private const float LongestWaitSeconds = 3;
@@ -53,7 +53,7 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
     public ICharacter? Struck { get; private set; }
 
     /// <summary>To be called at the start of every tick.</summary>
-    public void StartTick() => Struck = null;
+    public void ForgetWhoWasStruck() => Struck = null;
 
     /// <summary>Gives up on this Strike and waits anew before the next.</summary>
     public void Interrupt()
@@ -146,6 +146,8 @@ public sealed class Striking(LevelOverseer levelOverseer, Paths paths, Random ra
 
         return _direction * step / seconds;
     }
+
+    // --- Helpers ---
 
     /// <summary>Nothing if the lunge goes past them or away from them.</summary>
     private float? PixelsUntilTouching(Vector2 self, Vector2 raider)

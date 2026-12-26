@@ -11,8 +11,8 @@ namespace Raidiance.Enemies;
 /// </summary>
 /// <remarks>
 /// <see cref="Paths"/> finds the path. This class then follows the path from corner to corner. When the Level changes,
-/// it gets a new path. All behaviors that send an Enemy to a spot use it, such as <see cref="Searching"/> and
-/// <see cref="Wandering"/>.
+/// it gets a new path. All behaviors that send an Enemy to a spot use it, such as <see cref="StalkerSearch"/> and
+/// <see cref="StalkerWander"/>.
 /// </remarks>
 /// <param name="lightCost">As for <see cref="Paths.Find"/>.</param>
 /// <param name="mayEndHurt">As for <see cref="Paths.Find"/>.</param>
@@ -48,7 +48,7 @@ public sealed class Errand(Paths paths, Vector2 goal, float lightCost, bool mayE
     }
 
     /// <summary>The direction to walk in, or nothing once there is no use in going on. To be asked once every tick.</summary>
-    public Vector2? Heading(ICharacter self, float seconds)
+    public Vector2? WalkOn(ICharacter self, float seconds)
     {
         var path = PathFor(self);
         if (HasArrived(self, path))

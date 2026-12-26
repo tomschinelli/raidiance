@@ -6,14 +6,14 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Moves an Enemy back into the dark after Light hurt it. It stays there for a short time.
+/// Moves a Stalker back into the dark after Light hurt it. It stays there for a short time.
 /// </summary>
 /// <remarks>
-/// <para>After an attack by a Raider, the Enemy goes away from that Raider. After a Strike, it only goes out of the
+/// <para>After an attack by a Raider, the Stalker goes away from that Raider. After a Strike, it only goes out of the
 /// Light. If there is no Darkness, it does not Retreat.</para>
 /// <para><see cref="StalkerMind"/> starts the Retreat, and <see cref="LeavingLight"/> finds the dark spot.</para>
 /// </remarks>
-public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
+public sealed class StalkerRetreat(LevelOverseer levelOverseer, Paths paths)
 {
     // Once it is in the dark, however long it took to get there.
     private const float Seconds = 2;
@@ -28,7 +28,27 @@ public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
     public bool IsOver => _secondsLeft <= 0;
 
     /// <summary>Whether it retreats because Light hurt it, and not just after a Strike.</summary>
-    public bool IsFromHurt => !IsOver && _isFromHurt;
+    public bool IsRetreatingFromHurt => !IsOver && _isFromHurt;
+
+    /// <summary>The direction to walk in, zero to stay in the dark, or nothing once it is over.</summary>
+    public Vector2? WalkOn(ICharacter self, float seconds)
+    {
+        var heading = _leavingLight.WalkOn(self, seconds, _goodSpots);
+        if (levelOverseer.IsInLastingLight(self.Centre))
+        {
+            _secondsLeft = heading is null ? 0 : _secondsLeft;
+            return heading;
+        }
+
+        _secondsLeft -= seconds;
+        if (IsOver)
+        {
+            _leavingLight.Interrupt();
+            return null;
+        }
+
+        return heading ?? Vector2.Zero;
+    }
 
     /// <summary>Starts to retreat from whoever attacked it, which may cut an earlier retreat short.</summary>
     public void StartAwayFrom(Vector2 attacker, Vector2 self)
@@ -47,30 +67,12 @@ public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
     /// <summary>Starts to get out of the Light after a Strike, to come back as soon as it is out.</summary>
     public void PullBack() => Start(SecondsAfterStrike, isFromHurt: false, _ => true);
 
+    // --- Helpers ---
+
     private void Start(float seconds, bool isFromHurt, params Predicate<Vector2>[] goodSpots)
     {
         _secondsLeft = seconds;
         _isFromHurt = isFromHurt;
         _goodSpots = goodSpots;
-    }
-
-    /// <summary>The direction to walk in, zero to stay in the dark, or nothing once it is over.</summary>
-    public Vector2? Heading(ICharacter self, float seconds)
-    {
-        var heading = _leavingLight.Heading(self, seconds, _goodSpots);
-        if (levelOverseer.IsInLastingLight(self.Centre))
-        {
-            _secondsLeft = heading is null ? 0 : _secondsLeft;
-            return heading;
-        }
-
-        _secondsLeft -= seconds;
-        if (IsOver)
-        {
-            _leavingLight.Interrupt();
-            return null;
-        }
-
-        return heading ?? Vector2.Zero;
     }
 }

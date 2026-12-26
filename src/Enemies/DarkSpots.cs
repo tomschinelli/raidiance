@@ -10,7 +10,7 @@ namespace Raidiance.Enemies;
 /// Finds a random dark spot near a given spot, to which an Enemy can walk.
 /// </summary>
 /// <remarks>
-/// <see cref="Wandering"/> and <see cref="Searching"/> use this class when the Enemy has no Raider to go to.
+/// <see cref="StalkerWander"/> and <see cref="StalkerSearch"/> use this class when the Enemy has no Raider to go to.
 /// </remarks>
 public sealed class DarkSpots(LevelOverseer levelOverseer, Paths paths, Random random)
 {
@@ -26,6 +26,8 @@ public sealed class DarkSpots(LevelOverseer levelOverseer, Paths paths, Random r
         .FirstOrDefault(spot => !paths.IsInOrNearLight(spot!.Value)
             && paths.HasRoom(spot.Value)
             && levelOverseer.IsClear(inViewOf, spot.Value));
+
+    // --- Helpers ---
 
     // The root spreads the spots evenly instead of crowding them in the middle.
     private Vector2 SpotAround(Vector2 centre) => centre

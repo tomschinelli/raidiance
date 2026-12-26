@@ -15,7 +15,7 @@ public class StalkerTurnsTests
     [Fact]
     public void With_three_Stalkers_around_one_Raider_only_one_attacks_at_a_time_and_each_gets_a_turn()
     {
-        var pack = Pack(new StrikeTurns());
+        var pack = Pack(new StalkerStrikeTurns());
 
         var attackers = Watch(pack, seconds: 30);
 
@@ -26,7 +26,7 @@ public class StalkerTurnsTests
     [Fact]
     public void Without_the_rule_they_attack_at_the_same_time()
     {
-        var pack = Pack(new StrikeTurns(isOneAtATime: false));
+        var pack = Pack(new StalkerStrikeTurns(isOneAtATime: false));
 
         var attackers = Watch(pack, seconds: 30);
 
@@ -61,7 +61,7 @@ public class StalkerTurnsTests
         public TestCharacter Body { get; set; } = body;
     }
 
-    private List<Member> Pack(StrikeTurns turns) =>
+    private List<Member> Pack(StalkerStrikeTurns turns) =>
     [
         .. Enumerable.Range(0, 3).Select(index =>
         {
@@ -75,7 +75,7 @@ public class StalkerTurnsTests
     /// <summary>The others have not moved yet, so that it has the turn.</summary>
     private List<Member> PackWhoseFirstWindsUp()
     {
-        var pack = Pack(new StrikeTurns());
+        var pack = Pack(new StalkerStrikeTurns());
         while (pack[0].Mind.Activity is not StalkerActivity.WindingUp)
         {
             Step([pack[0]]);

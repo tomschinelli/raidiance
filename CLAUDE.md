@@ -23,7 +23,7 @@ Read the folders that your ticket needs:
 - `src/Sight`: the rules on who is exposed, who sees whom and how much Light hurts (`LevelOverseer`), and noise. `Picture` has how Line of Sight and Darkness look, with the shaders. F3's view of the rules is `src/LevelOverseerView.cs`.
 - `src/Levels`: the Room: walls, floor, tiles and Light Sources.
 - `src/Raiders`: a Raider's controls, movement, Health and spawning. `OwnPlayer` has what exists only for the player at this computer, such as the input, the camera and the displays, and `Using` has what E does.
-- `src/Enemies`: what all Enemies share, such as the body and Health. `Stalking` has the Stalker and how it decides what to do, and `Pathfinding` has how an Enemy finds its way.
+- `src/Enemies`: what all Enemies share, such as the body and Health, and the ways of moving that any Enemy could use. `Stalker` has the Stalker and how it decides what to do, and `Pathfinding` has how an Enemy finds its way.
 - `src/Weapons`: Weapons, their Shots and the brief Light they make.
 - `src/Connecting`: hosting and joining, the names in the Party, launch options. `Internet` has opening the router and the Port Check.
 - `src/Menus`: the main menu, the Lobby and the Raid's Esc menu.
@@ -99,7 +99,7 @@ The code is the source of truth. Markdown holds only what the code cannot say: a
 
 - **`<summary>`**: what the type is for, in terms of the game, in one to three sentences.
 - **`<remarks>`**, only for what the code does not show and a reader would get wrong, in at most about five lines. A longer process, such as joining a Party, goes to `docs/architecture` with a picture, and the section names that page.
-- **Language**: ASD-STE100 Simplified Technical English. Short sentences of at most 25 words, one idea each, active voice, simple present, simple words, no contractions, and always the same word for the same thing. Terms from `GLOSSARY.md` count as technical names: use them as they are written there. `src/Enemies/Stalking/StalkerMind.cs` is an example.
+- **Language**: ASD-STE100 Simplified Technical English. Short sentences of at most 25 words, one idea each, active voice, simple present, simple words, no contractions, and always the same word for the same thing. Terms from `GLOSSARY.md` count as technical names: use them as they are written there. `src/Enemies/Stalker/StalkerMind.cs` is an example.
 
 ## Agent skills
 

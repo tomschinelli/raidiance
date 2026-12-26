@@ -13,7 +13,7 @@ public class StalkerAndDownedTests
     private readonly StalkerMind _mind;
 
     public StalkerAndDownedTests() => _mind = new StalkerMind(
-        new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(1), new StrikeTurns());
+        new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(1), new StalkerStrikeTurns());
 
     [Fact]
     public void It_turns_to_another_Raider_once_its_chosen_one_is_Downed()
