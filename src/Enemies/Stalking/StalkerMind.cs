@@ -34,8 +34,8 @@ public sealed class StalkerMind(
     /// <summary>How long an attack that hurts it stops it in its tracks.</summary>
     public const float StaggerSeconds = 0.6f;
 
-    private const float TilesPerSecond = RaiderControls.TilesPerSecond * 0.85f;
-    private const float ChasingTilesPerSecond = RaiderControls.TilesPerSecond * 1.1f;
+    private const float TilesPerSecond = Raider.TilesPerSecond * 0.85f;
+    private const float ChasingTilesPerSecond = Raider.TilesPerSecond * 1.1f;
     private const float TurnPerSecond = Mathf.Tau;
     // How soon it notices that something was moved or switched.
     private const float SecondsBetweenRefreshes = 0.25f;

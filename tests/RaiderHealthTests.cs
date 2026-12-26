@@ -11,20 +11,20 @@ public class RaiderHealthTests
     {
         Assert.Equal(1, _health.Fraction);
 
-        _health.Strike();
+        _health.TakeStrike();
         Assert.Equal(2 / 3f, _health.Fraction, tolerance: 0.001f);
-        _health.Strike();
+        _health.TakeStrike();
         Assert.Equal(1 / 3f, _health.Fraction, tolerance: 0.001f);
     }
 
     [Fact]
     public void The_third_Strike_makes_a_Raider_Downed()
     {
-        _health.Strike();
-        _health.Strike();
+        _health.TakeStrike();
+        _health.TakeStrike();
         Assert.False(_health.IsDowned);
 
-        _health.Strike();
+        _health.TakeStrike();
 
         Assert.True(_health.IsDowned);
         Assert.Equal(0, _health.Fraction);
@@ -46,7 +46,7 @@ public class RaiderHealthTests
     {
         BeDowned();
 
-        _health.Strike();
+        _health.TakeStrike();
 
         Assert.Equal(0, _health.Fraction);
     }
@@ -54,7 +54,7 @@ public class RaiderHealthTests
     [Fact]
     public void Nothing_comes_back_during_the_8_seconds_after_being_hurt()
     {
-        _health.Strike();
+        _health.TakeStrike();
 
         Tick(RaiderHealth.UnhurtSeconds - 0.1f);
 
@@ -64,9 +64,9 @@ public class RaiderHealthTests
     [Fact]
     public void A_new_Strike_starts_the_8_seconds_again()
     {
-        _health.Strike();
+        _health.TakeStrike();
         Tick(RaiderHealth.UnhurtSeconds - 0.1f);
-        _health.Strike();
+        _health.TakeStrike();
 
         Tick(RaiderHealth.UnhurtSeconds - 0.1f);
 
@@ -88,7 +88,7 @@ public class RaiderHealthTests
     [Fact]
     public void Recovery_never_goes_beyond_full()
     {
-        _health.Strike();
+        _health.TakeStrike();
 
         Tick(60);
 
@@ -109,7 +109,7 @@ public class RaiderHealthTests
     {
         BeDowned();
 
-        _health.Revive();
+        _health.StandUp();
 
         Assert.False(_health.IsDowned);
         Assert.Equal(1 / 3f, _health.Fraction, tolerance: 0.001f);
@@ -119,9 +119,9 @@ public class RaiderHealthTests
     public void A_revived_Raider_is_Downed_again_by_the_next_Strike()
     {
         BeDowned();
-        _health.Revive();
+        _health.StandUp();
 
-        _health.Strike();
+        _health.TakeStrike();
 
         Assert.True(_health.IsDowned);
     }
@@ -130,7 +130,7 @@ public class RaiderHealthTests
     public void The_health_of_a_revived_Raider_comes_back_after_8_seconds()
     {
         BeDowned();
-        _health.Revive();
+        _health.StandUp();
 
         Tick(RaiderHealth.UnhurtSeconds - 0.1f);
         Assert.Equal(1 / 3f, _health.Fraction, tolerance: 0.001f);
@@ -143,7 +143,7 @@ public class RaiderHealthTests
     {
         for (var strike = 0; strike < RaiderHealth.StrikesToEmpty; strike++)
         {
-            _health.Strike();
+            _health.TakeStrike();
         }
     }
 

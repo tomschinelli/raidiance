@@ -23,7 +23,7 @@ public class CrowdingTests
         var further = Crowding.PushApart(Vector2.Zero, [At(tiles: 0.8f)]).Length();
 
         Assert.True(close > further);
-        Assert.InRange(close, 1, Tiles.ToPixels(RaiderControls.TilesPerSecond) / 2);
+        Assert.InRange(close, 1, Tiles.ToPixels(Raider.TilesPerSecond) / 2);
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public class CrowdingTests
     {
         var push = Crowding.PushApart(Vector2.Zero, Enumerable.Repeat(At(tiles: 0.1f), 10));
 
-        Assert.InRange(push.Length(), 1, Tiles.ToPixels(RaiderControls.TilesPerSecond) / 2);
+        Assert.InRange(push.Length(), 1, Tiles.ToPixels(Raider.TilesPerSecond) / 2);
     }
 
     [Fact]

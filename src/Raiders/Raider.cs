@@ -17,7 +17,7 @@ namespace Raidiance.Raiders;
 /// <para><see cref="Hands"/> tells what the Raider holds, such as a <see cref="Levels.PortableLightSource"/>. While the
 /// hands are full, the Raider cannot fire.</para>
 /// <para>When the Health is empty, the Raider is Downed. The Host tells this to all players. The Raider then lies on the
-/// floor, lets go of what they hold and blocks nothing. <see cref="RaiderControls"/> stops the input of the player.</para>
+/// floor, lets go of what they hold and blocks nothing. <see cref="LastCheckedInput"/> stops the input of the player.</para>
 /// <para>A Downed Raider is a Usable: another Raider revives them. <see cref="Reviving"/> counts how long that Raider
 /// holds E. The Host tells the progress to all players, but only the two Raiders see a <see cref="ReviveRing"/>.</para>
 /// <para><see cref="RaidEnding"/> notices when all Raiders are Downed. After that, no Strike hurts a Raider.</para>
@@ -27,6 +27,8 @@ namespace Raidiance.Raiders;
 /// </remarks>
 public partial class Raider : CharacterBody2D, ICharacter, IUsable
 {
+    public const float TilesPerSecond = 7.5f;
+
     /// <summary>All Raiders in the Level, also those who are Downed.</summary>
     public static readonly Group<Raider> All = new("raiders");
 
@@ -34,7 +36,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     [Export] private PackedScene _ownPlayerScene = null!;
     [Export] private Weapon _weapon = null!;
 
-    private RaiderControls _controls = null!;
+    private LastCheckedInput _input = null!;
     private Game _game = null!;
     // Only on the computer of its player.
     private OwnPlayer? _ownPlayer;
@@ -123,7 +125,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         PlayerId = playerId;
         Name = NameFor(playerId);
         Position = position;
-        _controls = new RaiderControls(playerId, _health, _reviving);
+        _input = new LastCheckedInput(playerId, _health, _reviving);
     }
 
     /// <summary>
@@ -138,7 +140,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         }
 
         _reviving.Cancel();
-        _health.Strike();
+        _health.TakeStrike();
         IsDowned = _health.IsDowned;
         if (IsDowned)
         {
@@ -182,11 +184,11 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         {
             _health.Tick((float)delta);
             TickReviving((float)delta);
-            _controls.Tick((float)delta);
-            Velocity = _controls.Velocity;
+            _input.Tick((float)delta);
+            Velocity = _input.Velocity;
             this.SlideUnlessStill();
-            Aim = _controls.Aim;
-            _weapon.Hold(_controls.TriggerHeld && !Hands.AreFull, (float)delta);
+            Aim = _input.Aim;
+            _weapon.Hold(_input.TriggerHeld && !Hands.AreFull, (float)delta);
         }
     }
 
@@ -228,7 +230,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// <summary>For the host only. Everyone sees it, but only its owner is told the health.</summary>
     private void StandUp()
     {
-        _health.Revive();
+        _health.StandUp();
         IsDowned = false;
         RpcId(PlayerId, MethodName.Revived, _health.Fraction);
     }
@@ -256,7 +258,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     {
         if (Multiplayer.IsServer())
         {
-            _controls.Steer(Multiplayer.GetRemoteSenderId(), move, aim, triggerHeld);
+            _input.KeepIfValid(Multiplayer.GetRemoteSenderId(), move, aim, triggerHeld);
         }
     }
 
@@ -277,7 +279,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         TransferChannel = PartyConnection.InputChannel)]
     private void ReleaseUse()
     {
-        if (Multiplayer.IsServer() && _controls.IsOwner(Multiplayer.GetRemoteSenderId()))
+        if (Multiplayer.IsServer() && _input.IsOwner(Multiplayer.GetRemoteSenderId()))
         {
             _reviving.Cancel();
         }
@@ -289,7 +291,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     private void Use(NodePath chosen, int usage)
     {
         if (Multiplayer.IsServer()
-            && _controls.MayUse(Multiplayer.GetRemoteSenderId())
+            && _input.MayUse(Multiplayer.GetRemoteSenderId())
             && GetNodeOrNull(chosen) is IUsable thing and Node node
             && IUsable.All.Has(node)
             && Hands.MayUse(GlobalPosition, thing, (Usage)usage))
