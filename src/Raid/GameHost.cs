@@ -45,7 +45,7 @@ public sealed class GameHost
     public StalkerStrikeTurns StalkerStrikeTurns { get; }
 
     /// <summary>For the Game to call in each physics tick.</summary>
-    public void EndRaidIfDecided(float seconds)
+    public void DecideAndEndRaid(float seconds)
     {
         if (_ending.IsOver)
         {

@@ -78,7 +78,7 @@ public partial class Game : Node
         }
     }
 
-    public override void _PhysicsProcess(double delta) => Host?.EndRaidIfDecided((float)delta);
+    public override void _PhysicsProcess(double delta) => Host?.DecideAndEndRaid((float)delta);
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {

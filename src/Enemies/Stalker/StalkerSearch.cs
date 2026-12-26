@@ -38,7 +38,7 @@ public sealed class StalkerSearch(
     /// <summary>The direction to walk in, or zero to wait. To be asked once every tick.</summary>
     public Vector2 WalkOn(ICharacter self, float seconds)
     {
-        if (_searchedAround is not null && HasWayOpened(self))
+        if (_searchedAround is not null && RetryAndTellWhetherWayOpened(self))
         {
             _searchedAround = null;
         }
@@ -71,7 +71,7 @@ public sealed class StalkerSearch(
     // --- Helpers ---
 
     /// <summary>Whether it could not get to the Sighting, but can since something was moved or switched.</summary>
-    private bool HasWayOpened(ICharacter self)
+    private bool RetryAndTellWhetherWayOpened(ICharacter self)
     {
         if (_couldGetThere || _knownVersion == paths.Version)
         {
