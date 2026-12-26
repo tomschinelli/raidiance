@@ -10,8 +10,8 @@ namespace Raidiance.Levels;
 /// <remarks>
 /// <para>It blocks nothing and casts no Shadow, because its scene has no body. While a Raider carries it, its Light
 /// comes from the center of the Raider. Thus, a wall in front of the Raider cannot block the Light.</para>
-/// <para>The Host decides who gets it and tells all players. <see cref="Raiders.Hands"/> tells what the carrier can do.
-/// </para>
+/// <para>The Host decides who gets it and tells all players, with <see cref="PortableLightSourceHost"/>.
+/// <see cref="Raiders.Hands"/> tells what the carrier can do.</para>
 /// </remarks>
 [Tool]
 public partial class PortableLightSource : LightSource, IHoldable
@@ -25,12 +25,16 @@ public partial class PortableLightSource : LightSource, IHoldable
 
     [Export] private Node2D _picture = null!;
 
-    private Raider? _carrier;
+    // Only on the computer of the Host.
+    private PortableLightSourceHost? _host;
+
+    /// <summary>Who holds it, which everyone knows, or no one while it is on the ground.</summary>
+    public Raider? Carrier { get; private set; }
 
     /// <summary>For the rules it is where the host has the carrier, not where a computer draws them.</summary>
-    public override Vector2 Centre => _carrier?.Centre ?? base.Centre;
+    public override Vector2 Centre => Carrier?.Centre ?? base.Centre;
 
-    public override Usage? Offers => _carrier is null ? Usage.Carry : null;
+    public override Usage? Offers => Carrier is null ? Usage.Carry : null;
 
     public Usage OffersItsHolder => Usage.PutDown;
 
@@ -39,6 +43,21 @@ public partial class PortableLightSource : LightSource, IHoldable
         base._Ready();
         ProcessPriority = AfterTheRaiders;
         SetProcess(false);
+        // Only asked here: once the connection to the host has ended, this computer takes the host's id.
+        if (!Engine.IsEditorHint() && Multiplayer.IsServer())
+        {
+            _host = new PortableLightSourceHost(this);
+            Multiplayer.PeerConnected += _host.TellLateJoiner;
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+        if (_host is not null)
+        {
+            Multiplayer.PeerConnected -= _host.TellLateJoiner;
+        }
     }
 
     // It is always on and shines all round, so the editor does not offer to change that.
@@ -55,48 +74,47 @@ public partial class PortableLightSource : LightSource, IHoldable
     // Only while someone carries it.
     public override void _Process(double delta)
     {
-        if (_carrier is not null)
+        if (Carrier is not null)
         {
-            GlobalPosition = _carrier.ShownPosition;
-            _picture.Position = Vector2.FromAngle(_carrier.ShownAim) * InHandsInPixels;
+            GlobalPosition = Carrier.ShownPosition;
+            _picture.Position = Vector2.FromAngle(Carrier.ShownAim) * InHandsInPixels;
         }
     }
 
-    public override void Use(Raider raider) => Rpc(MethodName.PickUp, raider.GetPath());
+    public override void BeUsedBy(Raider raider) => _host?.PutInHandsOf(raider);
 
-    public void LetGo() => Rpc(MethodName.PutDown, Centre);
+    public void BeLetGo() => _host?.PutOnGround();
 
-    protected override void TellLateJoiner(long playerId)
-    {
-        if (!Multiplayer.IsServer())
-        {
-            return;
-        }
+    // --- Messages ---
 
-        if (_carrier is null)
-        {
-            RpcId(playerId, MethodName.PutDown, Centre);
-        }
-        else
-        {
-            RpcId(playerId, MethodName.PickUp, _carrier.GetPath());
-        }
-    }
+    /// <summary>To everyone, or only to this player.</summary>
+    public void HostTellsToMoveToHands(Raider carrier, long playerId = MultiplayerPeer.TargetPeerBroadcast) =>
+        RpcId(playerId, MethodName.MoveToHands, carrier.GetPath());
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void PickUp(NodePath carrier)
+    private void MoveToHands(NodePath carrier) => GoIntoHandsOf(GetNode<Raider>(carrier));
+
+    /// <summary>To everyone, or only to this player.</summary>
+    public void HostTellsToMoveToGround(Vector2 at, long playerId = MultiplayerPeer.TargetPeerBroadcast) =>
+        RpcId(playerId, MethodName.MoveToGround, at);
+
+    [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void MoveToGround(Vector2 at) => LieOnGround(at);
+
+    // --- Helpers ---
+
+    private void GoIntoHandsOf(Raider carrier)
     {
-        _carrier = GetNode<Raider>(carrier);
-        _carrier.Hands.Take(this);
+        Carrier = carrier;
+        carrier.Hands.Take(this);
         _picture.ZIndex = AboveTheCarrier;
         SetProcess(true);
     }
 
-    [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void PutDown(Vector2 at)
+    private void LieOnGround(Vector2 at)
     {
-        _carrier?.Hands.Empty();
-        _carrier = null;
+        Carrier?.Hands.Empty();
+        Carrier = null;
         GlobalPosition = at;
         _picture.Position = Vector2.Zero;
         _picture.ZIndex = 0;

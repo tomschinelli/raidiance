@@ -7,26 +7,20 @@ using Raidiance.Weapons;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// The character of a player. This class connects all parts of a Raider: movement, aim, Weapon, Health and
-/// figure.
+/// The character of a player, as each computer in the Party has it: the body, the figure, the Weapon and the hands. It
+/// also carries the messages between the player and the Host.
 /// </summary>
 /// <remarks>
-/// <para>Each player sends their input to the Host. The Host moves the body and sends the position and the aim to all
-/// players. <see cref="RaiderFigure"/> is the part that the players see. This class selects its
-/// <see cref="RaiderPose"/>.</para>
-/// <para><see cref="Hands"/> tells what the Raider holds, such as a <see cref="Levels.PortableLightSource"/>. While the
-/// hands are full, the Raider cannot fire.</para>
-/// <para>When the Health is empty, the Raider is Downed. The Host tells this to all players. The Raider then lies on the
-/// floor, lets go of what they hold and blocks nothing. <see cref="RaiderControls"/> stops the input of the player.</para>
-/// <para>A Downed Raider is a Usable: another Raider revives them. <see cref="Reviving"/> counts how long that Raider
-/// holds E. The Host tells the progress to all players, but only the two Raiders see a <see cref="ReviveRing"/>.</para>
-/// <para><see cref="RaidEnding"/> notices when all Raiders are Downed. After that, no Strike hurts a Raider.</para>
-/// <para><see cref="PartyList"/> shows each player the other Raiders of the Party.</para>
-/// <para><see cref="OwnPlayer"/> has the parts that are only for the player at this computer: the input, the camera and
-/// the displays. Only the Raider of that player has it.</para>
+/// <para><see cref="RaiderHost"/> decides what happens to the Raider. Only the computer of the Host has it.</para>
+/// <para><see cref="OwnPlayer"/> has the input, the camera and the displays. Only the computer of the player has it.
+/// </para>
+/// <para>A Downed Raider lies on the floor and blocks nothing. They are a Usable, because another Raider can revive
+/// them.</para>
 /// </remarks>
 public partial class Raider : CharacterBody2D, ICharacter, IUsable
 {
+    public const float TilesPerSecond = 7.5f;
+
     /// <summary>All Raiders in the Level, also those who are Downed.</summary>
     public static readonly Group<Raider> All = new("raiders");
 
@@ -34,30 +28,23 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     [Export] private PackedScene _ownPlayerScene = null!;
     [Export] private Weapon _weapon = null!;
 
-    private RaiderControls _controls = null!;
-    private Game _game = null!;
     // Only on the computer of its player.
     private OwnPlayer? _ownPlayer;
-    private readonly RaiderHealth _health = new();
-    private readonly Reviving _reviving = new();
+    // Only on the computer of the Host.
+    private RaiderHost? _host;
     private bool _isDowned;
     private long _revivesPlayerId;
     private uint _layersWhileStanding;
 
     /// <summary>The direction it faces according to the host, in radians.</summary>
-    [Export] public float Aim { get; private set; }
+    [Export] public float Aim { get; set; }
 
-    public Vector2 Centre => GlobalPosition;
-
-    /// <summary>
-    /// Whether it is Downed according to the host, who tells everyone, those who join late included. It is apart from
-    /// the health, which only the owner is told.
-    /// </summary>
+    /// <summary>Whether it is Downed according to the host, who tells everyone, those who join late included.</summary>
     [Export]
     public bool IsDowned
     {
         get => _isDowned;
-        private set
+        set
         {
             var hasChanged = value != _isDowned;
             _isDowned = value;
@@ -77,7 +64,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     public long RevivesPlayerId
     {
         get => _revivesPlayerId;
-        private set
+        set
         {
             var hasChanged = value != _revivesPlayerId;
             _revivesPlayerId = value;
@@ -89,7 +76,16 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     }
 
     /// <summary>How far it is with that according to the host, from 0 to 1.</summary>
-    [Export] public float ReviveProgress { get; private set; }
+    [Export] public float ReviveProgress { get; set; }
+
+    /// <summary>The player whose Raider it is.</summary>
+    public long PlayerId { get; private set; }
+
+    public Vector2 Centre => GlobalPosition;
+
+    public float FieldOfViewInDegrees => 160;
+
+    public bool IsLightAverse => false;
 
     public Usage? Offers => IsDowned ? Usage.Revive : null;
 
@@ -102,58 +98,14 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// <summary>Which way this computer draws it facing, in radians.</summary>
     public float ShownAim => _figure.ShownAim;
 
-    public float FieldOfViewInDegrees => 160;
-
-    public bool IsLightAverse => false;
-
     /// <summary>
     /// Its health as a share of full. Only the host and the player who owns it know it, so that no one sees
-    /// another's health.
+    /// another's health. For everyone else it is always full.
     /// </summary>
-    public float HealthFraction => _health.Fraction;
-
-    /// <summary>The player whose Raider it is.</summary>
-    public long PlayerId { get; private set; }
-
-    // The same for everyone, because messages find their Raider by its path.
-    public static string NameFor(long playerId) => playerId.ToString();
-
-    public void Prepare(long playerId, Vector2 position)
-    {
-        PlayerId = playerId;
-        Name = NameFor(playerId);
-        Position = position;
-        _controls = new RaiderControls(playerId, _health, _reviving);
-    }
-
-    /// <summary>
-    /// For the host only: an Enemy's Strike hit it, from where the Enemy stood. Only its owner is told, but everyone
-    /// learns if it is Downed now. Once the Raid has a result, it does nothing.
-    /// </summary>
-    public void TakeStrike(Vector2 from)
-    {
-        if (IsDowned || _game.IsDecided)
-        {
-            return;
-        }
-
-        _reviving.Cancel();
-        _health.Strike();
-        IsDowned = _health.IsDowned;
-        if (IsDowned)
-        {
-            Hands.LetGo();
-        }
-
-        RpcId(PlayerId, MethodName.Struck, _health.Fraction, from - GlobalPosition);
-    }
-
-    /// <summary>For the host only: this Raider begins to revive it.</summary>
-    public void Use(Raider raider) => raider._reviving.Begin(this);
+    public float HealthFraction => _host?.HealthFraction ?? _ownPlayer?.HealthFraction ?? 1;
 
     public override void _Ready()
     {
-        _game = Game.Of(this);
         ICharacter.All.Add(this);
         Raider.All.Add(this);
         IUsable.All.Add(this);
@@ -162,13 +114,18 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _weapon.Fired += _figure.ShowFiring;
         Hands.Changed += ShowPose;
 
-        // Only asked here: once the connection to the host has ended, this computer takes the host's id.
+        // Both only asked here: once the connection to the host has ended, this computer takes the host's id.
+        if (Multiplayer.IsServer())
+        {
+            _host = new RaiderHost(this, _weapon);
+        }
+
         if (PlayerId == Multiplayer.GetUniqueId())
         {
             // Players can always make out their own Raider, even in Darkness.
             _figure.Material = null;
             _ownPlayer = _ownPlayerScene.Instantiate<OwnPlayer>();
-            _ownPlayer.Prepare(this, _health);
+            _ownPlayer.Prepare(this);
             AddChild(_ownPlayer);
         }
 
@@ -177,17 +134,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     public override void _PhysicsProcess(double delta)
     {
-        _ownPlayer?.SendInput();
-        if (Multiplayer.IsServer())
-        {
-            _health.Tick((float)delta);
-            TickReviving((float)delta);
-            _controls.Tick((float)delta);
-            Velocity = _controls.Velocity;
-            this.SlideUnlessStill();
-            Aim = _controls.Aim;
-            _weapon.Hold(_controls.TriggerHeld && !Hands.AreFull, (float)delta);
-        }
+        _ownPlayer?.HandleInputKeys();
+        _host?.MoveAndAct((float)delta);
     }
 
     public override void _Process(double delta)
@@ -204,34 +152,74 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _figure.ShowMovement(Velocity, (float)delta);
         Hands.Tick((float)delta);
         _ownPlayer?.ShowFrame((float)delta);
+        _ownPlayer?.HandleUseKeyInput();
     }
 
-    /// <summary>For the host only.</summary>
-    private void TickReviving(float seconds)
+    // The same for everyone, because messages find their Raider by its path.
+    public static string NameFor(long playerId) => playerId.ToString();
+
+    /// <summary>To be called before it enters the tree.</summary>
+    public void Prepare(long playerId, Vector2 position)
     {
-        var downed = _reviving.Whom as Raider;
-        if (downed is not null && !IsInstanceValid(downed))
-        {
-            // Their player left the game.
-            _reviving.Cancel();
-        }
-
-        if (_reviving.Tick(seconds))
-        {
-            downed!.StandUp();
-        }
-
-        RevivesPlayerId = (_reviving.Whom as Raider)?.PlayerId ?? 0;
-        ReviveProgress = _reviving.Progress;
+        PlayerId = playerId;
+        Name = NameFor(playerId);
+        Position = position;
     }
 
-    /// <summary>For the host only. Everyone sees it, but only its owner is told the health.</summary>
-    private void StandUp()
-    {
-        _health.Revive();
-        IsDowned = false;
-        RpcId(PlayerId, MethodName.Revived, _health.Fraction);
-    }
+    /// <summary>For the host only: an Enemy's Strike hit it, from where the Enemy stood.</summary>
+    public void TakeStrike(Vector2 from) => _host?.TakeStrikeIfPossible(from);
+
+    /// <summary>For the host only: the other Raider begins to revive this one.</summary>
+    public void BeUsedBy(Raider other) => other._host?.StartReviving(_host!);
+
+    /// <summary>For the host only: what it holds stays on the spot.</summary>
+    public void LetGoIfHolding() => _host?.LetGoIfHolding();
+
+    // --- Messages ---
+
+    public void AskHostToSteer(Vector2 move, float aim, bool triggerHeld) =>
+        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.SteerOnHost, move, aim, triggerHeld);
+
+    // Sent every physics tick, so a lost message is made up for by the next one.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true,
+        TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = PartyConnection.InputChannel)]
+    private void SteerOnHost(Vector2 move, float aim, bool triggerHeld) =>
+        _host?.SteerIfAllowed(Multiplayer.GetRemoteSenderId(), move, aim, triggerHeld);
+
+    /// <summary>The host is told which thing and what for, so that E does that and nothing else.</summary>
+    public void AskHostToUse(Node thing, Usage usage) =>
+        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.UseOnHost, thing.GetPath(), (int)usage);
+
+    // The host's own E press arrives here too, with the host's id as the sender.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
+        TransferChannel = PartyConnection.InputChannel)]
+    private void UseOnHost(NodePath thing, int usage) =>
+        _host?.UseIfAllowed(Multiplayer.GetRemoteSenderId(), thing, (Usage)usage);
+
+    public void AskHostToStopReviving() =>
+        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.StopRevivingOnHost);
+
+    // Reliable like the press, so that the two arrive in the order in which the player did them.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
+        TransferChannel = PartyConnection.InputChannel)]
+    private void StopRevivingOnHost() => _host?.StopRevivingIfAllowed(Multiplayer.GetRemoteSenderId());
+
+    /// <summary>Only its owner is told, because no one else may know its health.</summary>
+    public void HostTellsToShowStrike(float healthFraction, Vector2 towards) =>
+        RpcId(PlayerId, MethodName.ShowStrike, healthFraction, towards);
+
+    // The host's own Raider is "sent" it too, which is why it is local as well.
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ShowStrike(float healthFraction, Vector2 towards) => _ownPlayer?.ShowStrike(healthFraction, towards);
+
+    /// <summary>Only its owner is told, like a Strike.</summary>
+    public void HostTellsToShowRevive(float healthFraction) =>
+        RpcId(PlayerId, MethodName.ShowRevive, healthFraction);
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ShowRevive(float healthFraction) => _ownPlayer?.ShowRevive(healthFraction);
+
+    // --- Helpers ---
 
     /// <summary>Only a standing Raider blocks movement and Shots.</summary>
     private void LieDownOrStand()
@@ -248,53 +236,4 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         { Hands.AreFull: true } => RaiderPose.Carrying,
         _ => RaiderPose.HoldingWeapon,
     });
-
-    // Sent every physics tick, so a lost message is made up for by the next one.
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true,
-        TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = PartyConnection.InputChannel)]
-    private void Steer(Vector2 move, float aim, bool triggerHeld)
-    {
-        if (Multiplayer.IsServer())
-        {
-            _controls.Steer(Multiplayer.GetRemoteSenderId(), move, aim, triggerHeld);
-        }
-    }
-
-    // Only the owner is sent it. The host's own Raider is "sent" it too, which is why it is local as well.
-    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void Struck(float healthFraction, Vector2 towards)
-    {
-        _health.Set(healthFraction);
-        _ownPlayer?.ShowStrike(towards);
-    }
-
-    // Only the owner is sent it, like a Strike.
-    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void Revived(float healthFraction) => _health.Set(healthFraction);
-
-    // Reliable like the press, so that the two arrive in the order in which the player did them.
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
-        TransferChannel = PartyConnection.InputChannel)]
-    private void ReleaseUse()
-    {
-        if (Multiplayer.IsServer() && _controls.IsOwner(Multiplayer.GetRemoteSenderId()))
-        {
-            _reviving.Cancel();
-        }
-    }
-
-    // The host's own E press arrives here too, with the host's id as the sender.
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
-        TransferChannel = PartyConnection.InputChannel)]
-    private void Use(NodePath chosen, int usage)
-    {
-        if (Multiplayer.IsServer()
-            && _controls.MayUse(Multiplayer.GetRemoteSenderId())
-            && GetNodeOrNull(chosen) is IUsable thing and Node node
-            && IUsable.All.Has(node)
-            && Hands.MayUse(GlobalPosition, thing, (Usage)usage))
-        {
-            Hands.Use(this, thing);
-        }
-    }
 }

@@ -7,8 +7,8 @@ namespace Raidiance.Raiders;
 /// if nothing hurts the Raider for some time. A Raider who is revived starts again with one third.
 /// </summary>
 /// <remarks>
-/// <para>The Host has the correct value. The computer of the player uses the same rules between the messages of the
-/// Host, so that the bar moves smoothly.</para>
+/// <para>There are two for a Raider. <see cref="RaiderHost"/> has the correct one. <see cref="OwnPlayer"/> has its own, which
+/// uses the same rules between the messages of the Host, so that the bar moves smoothly.</para>
 /// <para><see cref="HealthHud"/> shows the value. For the Health of an Enemy, see
 /// <see cref="Enemies.EnemyHealth"/>.</para>
 /// </remarks>
@@ -28,7 +28,7 @@ public sealed class RaiderHealth
     public bool IsDowned => Fraction <= 0;
 
     /// <summary>Takes one Strike's worth.</summary>
-    public void Strike()
+    public void TakeStrike()
     {
         _secondsUnhurt = 0;
         Fraction -= 1f / StrikesToEmpty;
@@ -41,7 +41,7 @@ public sealed class RaiderHealth
     /// <summary>
     /// Another Raider brought them back, with one Strike's worth. The rest comes back as it does after being hurt.
     /// </summary>
-    public void Revive() => Set(1f / StrikesToEmpty);
+    public void StandUp() => Set(1f / StrikesToEmpty);
 
     /// <summary>What the host says it is, which counts as being hurt just now.</summary>
     public void Set(float fraction)

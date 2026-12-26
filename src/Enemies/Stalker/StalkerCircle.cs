@@ -7,17 +7,17 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Moves an Enemy around the Raider that it noticed. The Enemy stays in the dark, immediately outside the Light. If the
-/// Raider is in Darkness, the Enemy stays a small distance away.
+/// Moves a Stalker around the Raider that it noticed. The Stalker stays in the dark, immediately outside the Light. If
+/// the Raider is in Darkness, the Stalker stays a small distance away.
 /// </summary>
 /// <remarks>
-/// <para>If Light or a wall is in the way, the Enemy turns back. If the Raider is far away, the Enemy first finds a
+/// <para>If Light or a wall is in the way, the Stalker turns back. If the Raider is far away, the Stalker first finds a
 /// path to a spot where it can Circle.</para>
-/// <para>If there is no Darkness, the Enemy does not Circle, and <see cref="GoingStraight"/> moves it to the Raider. If
-/// the Raider is in a Hurt Radius or out of reach, the Enemy goes around immediately outside the Hurt Radius.</para>
+/// <para>If there is no Darkness, the Stalker does not Circle, and <see cref="GoingStraight"/> moves it to the Raider. If
+/// the Raider is in a Hurt Radius or out of reach, the Stalker goes around immediately outside the Hurt Radius.</para>
 /// <para><see cref="StalkerMind"/> uses this class to Chase and to Circle.</para>
 /// </remarks>
-public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random random)
+public sealed class StalkerCircle(LevelOverseer levelOverseer, Paths paths, Random random)
 {
     /// <summary>
     /// Between the centres, so a little over two Raider widths. A Raider in Darkness is only Sensed, so this
@@ -64,16 +64,16 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     public bool IsGoingStraight { get; private set; }
 
     /// <summary>The direction to walk in, or zero to wait. To be asked once every tick.</summary>
-    public Vector2 Heading(ICharacter self, ICharacter raider, float seconds)
+    public Vector2 WalkOn(ICharacter self, ICharacter raider, float seconds)
     {
-        if (IsHeldUp(self, seconds))
+        if (CountAndTellWhetherHeldUp(self, seconds))
         {
             _side = -_side;
         }
 
         IsChasing = false;
         _secondsUntilLook -= seconds;
-        var heading = InTheDark(self, raider, seconds) ?? InTheOpen(self, raider, seconds);
+        var heading = WalkInTheDark(self, raider, seconds) ?? WalkInTheOpen(self, raider, seconds);
         _walkedFrom = heading.IsZeroApprox() ? null : self.Centre;
         return heading;
     }
@@ -88,7 +88,9 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
         StopGoingStraight();
     }
 
-    private bool IsHeldUp(ICharacter self, float seconds)
+    // --- Helpers ---
+
+    private bool CountAndTellWhetherHeldUp(ICharacter self, float seconds)
     {
         var isSlow = _walkedFrom is { } from
             && self.Centre.DistanceTo(from) < Tiles.ToPixels(HeldUpTilesPerSecond) * seconds;
@@ -103,14 +105,14 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
     }
 
     /// <summary>Nothing if it stands in Light without a way out.</summary>
-    private Vector2? InTheDark(ICharacter self, ICharacter raider, float seconds)
+    private Vector2? WalkInTheDark(ICharacter self, ICharacter raider, float seconds)
     {
         // A sliver of Shadow that it crosses while going straight for them is no place to stay.
         var isLit = _light.Contains(self.Centre) || (IsGoingStraight && paths.IsInOrNearLight(self.Centre));
         if (isLit && _approach is null)
         {
             // Somewhere it still sees the Raider, or it would come right back into the Light to look for them.
-            return _leavingLight.Heading(self, seconds, spot => levelOverseer.IsClear(raider.Centre, spot));
+            return _leavingLight.WalkOn(self, seconds, spot => levelOverseer.IsClear(raider.Centre, spot));
         }
 
         _leavingLight.Interrupt();
@@ -118,9 +120,9 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
         return GoRound(new Round(self, raider, _light), seconds);
     }
 
-    private Vector2 InTheOpen(ICharacter self, ICharacter raider, float seconds)
+    private Vector2 WalkInTheOpen(ICharacter self, ICharacter raider, float seconds)
     {
-        if (_goingStraight.Heading(self, raider, seconds) is { } towards)
+        if (_goingStraight.WalkOn(self, raider, seconds) is { } towards)
         {
             IsGoingStraight = IsChasing = true;
             return towards;
@@ -144,7 +146,7 @@ public sealed class Circling(LevelOverseer levelOverseer, Paths paths, Random ra
             _approach = FindApproach(round);
         }
 
-        if (_approach?.Heading(round.Self, seconds) is { } approaching)
+        if (_approach?.WalkOn(round.Self, seconds) is { } approaching)
         {
             IsChasing = true;
             return approaching;

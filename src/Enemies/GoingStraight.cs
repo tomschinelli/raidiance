@@ -10,7 +10,7 @@ namespace Raidiance.Enemies;
 /// </summary>
 /// <remarks>
 /// The Enemy stays out of each Hurt Radius. But if it is already in one and there is no way out, it ignores them.
-/// <see cref="Circling"/> uses this class.
+/// <see cref="StalkerCircle"/> uses this class.
 /// </remarks>
 public sealed class GoingStraight(LevelOverseer levelOverseer, Paths paths)
 {
@@ -22,7 +22,7 @@ public sealed class GoingStraight(LevelOverseer levelOverseer, Paths paths)
     private Errand? _errand;
 
     /// <summary>The direction to walk in, zero right beside them, or nothing if they are out of reach. To be asked once every tick.</summary>
-    public Vector2? Heading(ICharacter self, ICharacter raider, float seconds)
+    public Vector2? WalkOn(ICharacter self, ICharacter raider, float seconds)
     {
         var (from, to) = (self.Centre, raider.Centre);
         if (from.DistanceTo(to) <= Tiles.ToPixels(RightBesideInTiles))
@@ -40,6 +40,11 @@ public sealed class GoingStraight(LevelOverseer levelOverseer, Paths paths)
         return _hurtRadii.Contains(to) ? null : AroundWhatIsInTheWay(self, to, seconds);
     }
 
+    /// <summary>Forgets the way it was going, for when something else has moved it since.</summary>
+    public void Interrupt() => _errand = null;
+
+    // --- Helpers ---
+
     private Vector2? AroundWhatIsInTheWay(ICharacter self, Vector2 raider, float seconds)
     {
         if (_errand is null || _errand.Goal.DistanceTo(raider) > Tiles.ToPixels(RaiderMovedInTiles))
@@ -52,11 +57,8 @@ public sealed class GoingStraight(LevelOverseer levelOverseer, Paths paths)
             return null;
         }
 
-        var heading = _errand.Heading(self, seconds);
+        var heading = _errand.WalkOn(self, seconds);
         _errand = heading is null ? null : _errand;
         return heading;
     }
-
-    /// <summary>Forgets the way it was going, for when something else has moved it since.</summary>
-    public void Interrupt() => _errand = null;
 }

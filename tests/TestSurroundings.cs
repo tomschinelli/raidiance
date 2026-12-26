@@ -1,5 +1,6 @@
 using Godot;
 using Raidiance.Enemies;
+using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
 
@@ -18,9 +19,57 @@ internal sealed record TestCharacter : ICharacter
     /// <summary>At the middle of the Level, facing right.</summary>
     public static TestCharacter Stalker() => new()
     {
-        FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees,
+        FieldOfViewInDegrees = 120,
         IsLightAverse = true,
     };
+}
+
+/// <summary>A test that checks one of them names it itself, so that one can tune the game without breaking a test.</summary>
+internal sealed record TestStalkerNumbers : IStalkerNumbers
+{
+    public float TilesPerSecond { get; init; } = 6.375f;
+    public float ChasingTilesPerSecond { get; init; } = 8.25f;
+    public float ShortestWaitSeconds { get; init; } = 1;
+    public float LongestWaitSeconds { get; init; } = 3;
+    public float WindUpSeconds { get; init; } = 0.4f;
+    public float ReachInTiles { get; init; } = 6;
+    public float LungeTilesPerSecond { get; init; } = 25;
+    public float LungePastThemInTiles { get; init; } = 1.5f;
+    public float StaggerSeconds { get; init; } = 0.6f;
+    public float RetreatSeconds { get; init; } = 2;
+    public float RetreatSecondsAfterStrike { get; init; } = 0.25f;
+    public float RetreatFurtherAwayInTiles { get; init; } = 5;
+    public float SearchSeconds { get; init; } = 8;
+}
+
+internal static class TestStalkerMind
+{
+    public static StalkerMind In(
+        TestSurroundings surroundings,
+        LevelOverseer? levelOverseer = null,
+        IStalkerNumbers? numbers = null,
+        Vector2 startingSpot = default,
+        int seed = 1,
+        StalkerStrikeTurns? turns = null,
+        bool strikes = true) => new(
+            levelOverseer ?? new LevelOverseer(surroundings),
+            new Paths(surroundings),
+            startingSpot,
+            new Random(seed),
+            turns ?? new StalkerStrikeTurns(),
+            numbers ?? new TestStalkerNumbers(),
+            strikes);
+}
+
+internal sealed class TestDownedRaider : IRevivable
+{
+    public long PlayerId => 9;
+
+    public bool CanBeRevived => TimesStoodUp == 0;
+
+    public int TimesStoodUp { get; private set; }
+
+    public void StandUp() => TimesStoodUp++;
 }
 
 internal sealed record TestLight : ILightSource

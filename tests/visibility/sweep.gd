@@ -20,7 +20,7 @@ func play() -> void:
 			# Its picture and the prompt would be in the way of the floor.
 			portable.get_node("Sprite").hide()
 			viewer.get_node("OwnPlayer/UsePrompt").hide()
-			portable.Use(viewer)
+			portable.BeUsedBy(viewer)
 		await get_tree().create_timer(SETTLE_SECONDS).timeout
 		var picture := await screenshot()
 		var unlimited := await screenshot_without_cover(viewer)

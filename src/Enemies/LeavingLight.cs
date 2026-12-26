@@ -13,7 +13,7 @@ namespace Raidiance.Enemies;
 /// <remarks>
 /// <para>A different character can stop the Enemy, because paths ignore characters. Then the Enemy goes around that
 /// character or to a different spot. If there is no other spot, it continues to push.</para>
-/// <para><see cref="Circling"/>, <see cref="Retreating"/>, <see cref="Searching"/> and <see cref="Wandering"/> use this
+/// <para><see cref="StalkerCircle"/>, <see cref="StalkerRetreat"/>, <see cref="StalkerSearch"/> and <see cref="StalkerWander"/> use this
 /// class.</para>
 /// </remarks>
 /// <param name="settlesForLessHarm">Whether it goes where it hurts least if there is no way out of the Hurt Radius either.</param>
@@ -34,7 +34,7 @@ public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths, bool 
 
     /// <summary>The direction to walk in, or nothing if there is no better spot. To be asked every tick it is in Light.</summary>
     /// <param name="goodSpots">What else the dark spot has to be; each further one only counts if no spot fits the ones before.</param>
-    public Vector2? Heading(ICharacter self, float seconds, params Predicate<Vector2>[] goodSpots)
+    public Vector2? WalkOn(ICharacter self, float seconds, params Predicate<Vector2>[] goodSpots)
     {
         _secondsUntilLook -= seconds;
         if (_knownVersion != _paths.Version || (_errand is null && _secondsUntilLook <= 0))
@@ -43,7 +43,7 @@ public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths, bool 
             Look(self, goodSpots);
         }
 
-        var heading = _errand?.Heading(self, seconds);
+        var heading = _errand?.WalkOn(self, seconds);
         if (heading is null && _errand is not null)
         {
             // It may only have left the Hurt Radius so far.
@@ -51,7 +51,7 @@ public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths, bool 
                 ? _pathsPastBodies.WithBodyAt(self.Centre + _lastHeading * Tiles.ToPixels(InTheWayInTiles))
                 : _paths;
             Look(self, goodSpots);
-            heading = _errand?.Heading(self, seconds);
+            heading = _errand?.WalkOn(self, seconds);
         }
 
         _errand = heading is null ? null : _errand;
@@ -65,6 +65,8 @@ public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths, bool 
         _errand = null;
         _secondsUntilLook = 0;
     }
+
+    // --- Helpers ---
 
     private void Look(ICharacter self, Predicate<Vector2>[] goodSpots)
     {

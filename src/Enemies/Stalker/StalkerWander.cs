@@ -6,15 +6,15 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Moves an Enemy that knows of no Raider. The Enemy walks from one dark spot to the next near its starting spot, and
+/// Moves a Stalker that knows of no Raider. The Stalker walks from one dark spot to the next near its starting spot, and
 /// rests between them.
 /// </summary>
 /// <remarks>
-/// <para>If the Enemy is far from its starting spot, it goes back first. It goes through Light only if that is
+/// <para>If the Stalker is far from its starting spot, it goes back first. It goes through Light only if that is
 /// necessary. If someone switches on a Light above it, it goes away.</para>
 /// <para><see cref="StalkerMind"/> uses this class.</para>
 /// </remarks>
-public sealed class Wandering(LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random)
+public sealed class StalkerWander(LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random)
 {
     private const float LeastRestSeconds = 0.5f;
     private const float MostRestSeconds = 2;
@@ -26,13 +26,13 @@ public sealed class Wandering(LevelOverseer levelOverseer, Paths paths, Vector2 
     private float _restSeconds;
 
     /// <summary>The direction to walk in, or zero to rest.</summary>
-    public Vector2 Heading(ICharacter self, float seconds)
+    public Vector2 WalkOn(ICharacter self, float seconds)
     {
         // On its way through Light into the dark it just goes on.
         if (paths.IsInOrNearLight(self.Centre) && (_errand is null || paths.IsInOrNearLight(_errand.Goal)))
         {
             Interrupt();
-            return _leavingLight.Heading(self, seconds, _ => true) ?? Vector2.Zero;
+            return _leavingLight.WalkOn(self, seconds, _ => true) ?? Vector2.Zero;
         }
 
         if (_restSeconds > 0)
@@ -50,7 +50,7 @@ public sealed class Wandering(LevelOverseer levelOverseer, Paths paths, Vector2 
         // Only on its way back may it go into Light, and then to the end, or it would turn back in the middle of it.
         if (_errand is null
             || (!_isComingBack && _errand.PathFor(self).EntersLight)
-            || _errand.Heading(self, seconds) is not { } heading)
+            || _errand.WalkOn(self, seconds) is not { } heading)
         {
             Rest();
             return Vector2.Zero;
@@ -65,6 +65,8 @@ public sealed class Wandering(LevelOverseer levelOverseer, Paths paths, Vector2 
         _errand = null;
         _restSeconds = 0;
     }
+
+    // --- Helpers ---
 
     private void Rest()
     {

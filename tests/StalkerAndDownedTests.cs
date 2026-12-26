@@ -12,8 +12,7 @@ public class StalkerAndDownedTests
     private readonly TestSurroundings _surroundings = new();
     private readonly StalkerMind _mind;
 
-    public StalkerAndDownedTests() => _mind = new StalkerMind(
-        new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(1), new StrikeTurns());
+    public StalkerAndDownedTests() => _mind = TestStalkerMind.In(_surroundings);
 
     [Fact]
     public void It_turns_to_another_Raider_once_its_chosen_one_is_Downed()

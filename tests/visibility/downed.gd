@@ -33,7 +33,7 @@ func play() -> void:
 
 	var other := raider_of("other")
 	other.position = LYING_AT + OTHER_BESIDE
-	raider.Use(other)
+	raider.BeUsedBy(other)
 	await get_tree().create_timer(HALF_A_REVIVE).timeout
 	report(await ring_on(raider.get_node("OwnPlayer/DownedNotice"), "being revived", RADIUS_IN_MIDDLE))
 	await get_tree().create_timer(HALF_A_REVIVE + SETTLE_SECONDS).timeout

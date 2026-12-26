@@ -12,8 +12,8 @@ namespace Raidiance.Levels;
 /// <para>You set these values in the editor: how far it shines, how much it hurts, and if it is on at the start. You
 /// also set if it shines in all directions or as a cone. It never becomes empty, and no one can destroy it. If its
 /// scene has a body, the Light Source stands in the Room and blocks the way.</para>
-/// <para>The Host switches it for all players. For one that Raiders can carry, see <see cref="PortableLightSource"/>.
-/// For the short Light of a Weapon, see <see cref="Weapons.WeaponLight"/>.</para>
+/// <para>The Host switches it for all players, with <see cref="LightSourceHost"/>. For one that Raiders can carry, see
+/// <see cref="PortableLightSource"/>. For the short Light of a Weapon, see <see cref="Weapons.WeaponLight"/>.</para>
 /// </remarks>
 [Tool]
 public partial class LightSource : PointLight2D, ILightSource, IUsable
@@ -29,6 +29,8 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
     private float _reachInTiles = 1;
     private float _widthInDegrees = 360;
     private bool _isOn = true;
+    // Only on the computer of the Host, and only if Raiders can switch it.
+    private LightSourceHost? _host;
 
     [Export]
     public float ReachInTiles
@@ -87,23 +89,20 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         if (!Engine.IsEditorHint())
         {
             IUsable.All.Add(this);
-            Multiplayer.PeerConnected += TellLateJoiner;
+            // Only asked here: once the connection to the host has ended, this computer takes the host's id.
+            if (IsSwitchable && Multiplayer.IsServer())
+            {
+                _host = new LightSourceHost(this);
+                Multiplayer.PeerConnected += _host.TellLateJoiner;
+            }
         }
     }
 
     public override void _ExitTree()
     {
-        if (!Engine.IsEditorHint())
+        if (_host is not null)
         {
-            Multiplayer.PeerConnected -= TellLateJoiner;
-        }
-    }
-
-    public virtual void Use(Raider raider)
-    {
-        if (IsSwitchable)
-        {
-            Rpc(MethodName.Switch, !IsOn);
+            Multiplayer.PeerConnected -= _host.TellLateJoiner;
         }
     }
 
@@ -117,17 +116,18 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         }
     }
 
-    /// <summary>Someone who joins later starts from the Level as it was set up, not as it was changed since.</summary>
-    protected virtual void TellLateJoiner(long playerId)
-    {
-        if (Multiplayer.IsServer() && IsSwitchable)
-        {
-            RpcId(playerId, MethodName.Switch, IsOn);
-        }
-    }
+    public virtual void BeUsedBy(Raider raider) => _host?.SwitchOnOrOff();
+
+    // --- Messages ---
+
+    /// <summary>To everyone, or only to this player.</summary>
+    public void HostTellsToSwitch(bool on, long playerId = MultiplayerPeer.TargetPeerBroadcast) =>
+        RpcId(playerId, MethodName.Switch, on);
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Switch(bool on) => IsOn = on;
+
+    // --- Helpers ---
 
     // Builds the Light's texture, which only its width changes.
     private void Shape()

@@ -6,20 +6,15 @@ using Raidiance.Sight;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// Moves an Enemy back into the dark after Light hurt it. It stays there for a short time.
+/// Moves a Stalker back into the dark after Light hurt it. It stays there for a short time.
 /// </summary>
 /// <remarks>
-/// <para>After an attack by a Raider, the Enemy goes away from that Raider. After a Strike, it only goes out of the
+/// <para>After an attack by a Raider, the Stalker goes away from that Raider. After a Strike, it only goes out of the
 /// Light. If there is no Darkness, it does not Retreat.</para>
 /// <para><see cref="StalkerMind"/> starts the Retreat, and <see cref="LeavingLight"/> finds the dark spot.</para>
 /// </remarks>
-public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
+public sealed class StalkerRetreat(LevelOverseer levelOverseer, Paths paths, IStalkerNumbers numbers)
 {
-    // Once it is in the dark, however long it took to get there.
-    private const float Seconds = 2;
-    private const float SecondsAfterStrike = 0.25f;
-    private const float FurtherAwayInTiles = 5;
-
     private readonly LeavingLight _leavingLight = new(levelOverseer, paths);
     private float _secondsLeft;
     private bool _isFromHurt;
@@ -28,36 +23,12 @@ public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
     public bool IsOver => _secondsLeft <= 0;
 
     /// <summary>Whether it retreats because Light hurt it, and not just after a Strike.</summary>
-    public bool IsFromHurt => !IsOver && _isFromHurt;
-
-    /// <summary>Starts to retreat from whoever attacked it, which may cut an earlier retreat short.</summary>
-    public void StartAwayFrom(Vector2 attacker, Vector2 self)
-    {
-        var farEnough = self.DistanceTo(attacker) + Tiles.ToPixels(FurtherAwayInTiles);
-        // Not past the attacker, unless that is the only way into the dark.
-        bool IsAway(Vector2 spot) => spot.DistanceTo(attacker) >= farEnough && spot.DistanceTo(self) < spot.DistanceTo(attacker);
-
-        Start(Seconds, isFromHurt: true, IsAway, _ => true);
-        _leavingLight.Interrupt();
-    }
-
-    /// <summary>Starts to retreat from the steady Light it stands in, to wherever it is dark.</summary>
-    public void StartFromLight() => Start(Seconds, isFromHurt: true, _ => true);
-
-    /// <summary>Starts to get out of the Light after a Strike, to come back as soon as it is out.</summary>
-    public void PullBack() => Start(SecondsAfterStrike, isFromHurt: false, _ => true);
-
-    private void Start(float seconds, bool isFromHurt, params Predicate<Vector2>[] goodSpots)
-    {
-        _secondsLeft = seconds;
-        _isFromHurt = isFromHurt;
-        _goodSpots = goodSpots;
-    }
+    public bool IsRetreatingFromHurt => !IsOver && _isFromHurt;
 
     /// <summary>The direction to walk in, zero to stay in the dark, or nothing once it is over.</summary>
-    public Vector2? Heading(ICharacter self, float seconds)
+    public Vector2? WalkOn(ICharacter self, float seconds)
     {
-        var heading = _leavingLight.Heading(self, seconds, _goodSpots);
+        var heading = _leavingLight.WalkOn(self, seconds, _goodSpots);
         if (levelOverseer.IsInLastingLight(self.Centre))
         {
             _secondsLeft = heading is null ? 0 : _secondsLeft;
@@ -72,5 +43,31 @@ public sealed class Retreating(LevelOverseer levelOverseer, Paths paths)
         }
 
         return heading ?? Vector2.Zero;
+    }
+
+    /// <summary>Starts to retreat from whoever attacked it, which may cut an earlier retreat short.</summary>
+    public void StartAwayFrom(Vector2 attacker, Vector2 self)
+    {
+        var farEnough = self.DistanceTo(attacker) + Tiles.ToPixels(numbers.RetreatFurtherAwayInTiles);
+        // Not past the attacker, unless that is the only way into the dark.
+        bool IsAway(Vector2 spot) => spot.DistanceTo(attacker) >= farEnough && spot.DistanceTo(self) < spot.DistanceTo(attacker);
+
+        Start(numbers.RetreatSeconds, isFromHurt: true, IsAway, _ => true);
+        _leavingLight.Interrupt();
+    }
+
+    /// <summary>Starts to retreat from the steady Light it stands in, to wherever it is dark.</summary>
+    public void StartFromLight() => Start(numbers.RetreatSeconds, isFromHurt: true, _ => true);
+
+    /// <summary>Starts to get out of the Light after a Strike, to come back as soon as it is out.</summary>
+    public void PullBack() => Start(numbers.RetreatSecondsAfterStrike, isFromHurt: false, _ => true);
+
+    // --- Helpers ---
+
+    private void Start(float seconds, bool isFromHurt, params Predicate<Vector2>[] goodSpots)
+    {
+        _secondsLeft = seconds;
+        _isFromHurt = isFromHurt;
+        _goodSpots = goodSpots;
     }
 }

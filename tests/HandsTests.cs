@@ -8,16 +8,21 @@ public class HandsTests
     private static readonly Vector2 Raider = new(100, 100);
 
     private readonly Hands _hands = new();
+    private readonly HandsHost _handsHost;
     private readonly TestUsable _switchable = new(Raider + new Vector2(10, 0), Usage.Switch);
     private readonly TestHoldable _portable;
 
-    public HandsTests() => _portable = new TestHoldable(Raider + new Vector2(20, 0), _hands);
+    public HandsTests()
+    {
+        _handsHost = new HandsHost(_hands);
+        _portable = new TestHoldable(Raider + new Vector2(20, 0), _hands);
+    }
 
     [Fact]
     public void With_free_hands_E_acts_on_what_is_in_reach()
     {
-        Assert.Same(_portable, _hands.Choose(Raider, [_portable]));
-        Assert.True(_hands.MayUse(Raider, _portable, Usage.Carry));
+        Assert.Same(_portable, _hands.WhatEActsOn(Raider, [_portable]));
+        Assert.True(_handsHost.MayUse(Raider, _portable, Usage.Carry));
         Assert.Equal(Usage.Carry, _hands.Prompt(_portable));
     }
 
@@ -28,10 +33,10 @@ public class HandsTests
         _hands.Take(_portable);
 
         Assert.True(_hands.AreFull);
-        Assert.Same(_portable, _hands.Choose(Raider, [another, _switchable]));
-        Assert.True(_hands.MayUse(Raider, _portable, Usage.PutDown));
-        Assert.False(_hands.MayUse(Raider, _switchable, Usage.Switch));
-        Assert.False(_hands.MayUse(Raider, another, Usage.Carry));
+        Assert.Same(_portable, _hands.WhatEActsOn(Raider, [another, _switchable]));
+        Assert.True(_handsHost.MayUse(Raider, _portable, Usage.PutDown));
+        Assert.False(_handsHost.MayUse(Raider, _switchable, Usage.Switch));
+        Assert.False(_handsHost.MayUse(Raider, another, Usage.Carry));
     }
 
     [Fact]
@@ -39,11 +44,11 @@ public class HandsTests
     {
         Assert.Equal(Usage.Carry, _hands.WhatEDoesTo(_portable));
         _hands.Take(_portable);
-        Assert.False(_hands.MayUse(Raider, _portable, Usage.Carry));
+        Assert.False(_handsHost.MayUse(Raider, _portable, Usage.Carry));
 
         Assert.Equal(Usage.PutDown, _hands.WhatEDoesTo(_portable));
-        _hands.LetGo();
-        Assert.False(_hands.MayUse(Raider, _portable, Usage.PutDown));
+        _handsHost.LetGoIfHolding();
+        Assert.False(_handsHost.MayUse(Raider, _portable, Usage.PutDown));
     }
 
     [Fact]
@@ -57,7 +62,7 @@ public class HandsTests
         _hands.Tick(3);
         Assert.Null(_hands.Prompt(_portable));
         Assert.Equal(Usage.PutDown, _hands.WhatEDoesTo(_portable));
-        Assert.Same(_portable, _hands.Choose(Raider, []));
+        Assert.Same(_portable, _hands.WhatEActsOn(Raider, []));
     }
 
     [Fact]
@@ -65,7 +70,7 @@ public class HandsTests
     {
         _hands.Take(_portable);
         _hands.Tick(5);
-        _hands.LetGo();
+        _handsHost.LetGoIfHolding();
 
         _hands.Take(_portable);
 
@@ -77,16 +82,16 @@ public class HandsTests
     {
         _hands.Take(_portable);
 
-        _hands.LetGo();
+        _handsHost.LetGoIfHolding();
 
         Assert.False(_hands.AreFull);
-        Assert.Same(_switchable, _hands.Choose(Raider, [_switchable]));
+        Assert.Same(_switchable, _hands.WhatEActsOn(Raider, [_switchable]));
     }
 
     [Fact]
     public void Letting_go_with_free_hands_does_nothing()
     {
-        _hands.LetGo();
+        _handsHost.LetGoIfHolding();
 
         Assert.False(_hands.AreFull);
     }
@@ -97,7 +102,7 @@ public class HandsTests
 
         public Usage? Offers => offers;
 
-        public void Use(Raider raider) => throw new NotSupportedException();
+        public void BeUsedBy(Raider raider) => throw new NotSupportedException();
     }
 
     /// <summary>Has no other computers to tell, so the hands are empty at once.</summary>
@@ -109,8 +114,8 @@ public class HandsTests
 
         public Usage OffersItsHolder => Usage.PutDown;
 
-        public void Use(Raider raider) => throw new NotSupportedException();
+        public void BeUsedBy(Raider raider) => throw new NotSupportedException();
 
-        public void LetGo() => hands.Empty();
+        public void BeLetGo() => hands.Empty();
     }
 }

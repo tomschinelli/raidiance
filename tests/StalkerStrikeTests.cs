@@ -12,6 +12,15 @@ public class StalkerStrikeTests
     private const float Touching = 28;
     private const float BodyWidth = 28;
 
+    private static readonly TestStalkerNumbers Numbers = new()
+    {
+        ShortestWaitSeconds = 1,
+        LongestWaitSeconds = 3,
+        WindUpSeconds = 0.4f,
+        LungeTilesPerSecond = 25,
+        StaggerSeconds = 0.6f,
+    };
+
     private readonly TestSurroundings _surroundings = new();
     private readonly LevelOverseer _levelOverseer;
     private readonly StalkerMind _mind;
@@ -23,7 +32,7 @@ public class StalkerStrikeTests
     private StalkerStrikeTests(int seed)
     {
         _levelOverseer = new LevelOverseer(_surroundings);
-        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed), new StrikeTurns());
+        _mind = TestStalkerMind.In(_surroundings, _levelOverseer, Numbers, seed: seed);
     }
 
     [Fact]
@@ -33,11 +42,11 @@ public class StalkerStrikeTests
         var windingUp = UntilItWindsUp(StalkerAt(0), raider);
 
         var ready = Until(() => _mind.Activity is StalkerActivity.Lunging, windingUp, out var seconds, raider);
-        Assert.InRange(seconds, 0.35f, 0.45f);
+        Assert.Equal(Numbers.WindUpSeconds, seconds, tolerance: 0.05f);
         Assert.Equal(windingUp.Centre, ready.Centre);
 
         var lunging = _mind.Decide(ready, [raider with { Centre = At(0, 5) }], Tick);
-        Assert.True(lunging.Velocity.Length() > 2.5f * Tiles.ToPixels(RaiderControls.TilesPerSecond));
+        Assert.True(lunging.Velocity.Length() > 2.5f * Tiles.ToPixels(Raider.TilesPerSecond));
     }
 
     [Fact]
@@ -65,7 +74,7 @@ public class StalkerStrikeTests
 
         for (var seconds = 0f; seconds < 1; seconds += Tick)
         {
-            var step = seconds < ReactionSeconds ? Vector2.Zero : aside * Tiles.ToPixels(RaiderControls.TilesPerSecond) * Tick;
+            var step = seconds < ReactionSeconds ? Vector2.Zero : aside * Tiles.ToPixels(Raider.TilesPerSecond) * Tick;
             raider = raider with { Centre = raider.Centre + step };
             stalker = Next(stalker, struck, raider);
         }
@@ -155,7 +164,7 @@ public class StalkerStrikeTests
     {
         var raider = RaiderAt(2);
         var stalker = StalkerAt(0);
-        var walk = Vector2.Right.Rotated(Mathf.DegToRad(turnedInDegrees)) * Tiles.ToPixels(RaiderControls.TilesPerSecond) * Tick;
+        var walk = Vector2.Right.Rotated(Mathf.DegToRad(turnedInDegrees)) * Tiles.ToPixels(Raider.TilesPerSecond) * Tick;
 
         // At least the shortest wait, halved because of the Darkness.
         for (var seconds = 0f; _mind.Activity is not StalkerActivity.WindingUp; seconds += Tick)
@@ -172,7 +181,7 @@ public class StalkerStrikeTests
     {
         var raider = RaiderAt(2);
         var stalker = UntilItWindsUp(StalkerAt(0), raider);
-        var walk = stalker.Centre.DirectionTo(raider.Centre).Orthogonal() * Tiles.ToPixels(RaiderControls.TilesPerSecond) * Tick;
+        var walk = stalker.Centre.DirectionTo(raider.Centre).Orthogonal() * Tiles.ToPixels(Raider.TilesPerSecond) * Tick;
 
         for (var seconds = 0f; seconds < 1.5f; seconds += Tick)
         {
@@ -190,7 +199,7 @@ public class StalkerStrikeTests
         var stalker = UntilItWindsUp(StalkerAt(0), raider);
 
         _mind.Stagger(stalker, raider);
-        var after = Watch(stalker, StalkerMind.StaggerSeconds + 0.5f, raider);
+        var after = Watch(stalker, Numbers.StaggerSeconds + 0.5f, raider);
 
         Assert.DoesNotContain(after, step => step.IsStriking);
     }
