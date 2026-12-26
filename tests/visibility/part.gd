@@ -72,8 +72,7 @@ func raider_of(player: String) -> Node2D:
 
 # A Raider without a player, who still stands when the others are Downed, so that the Raid goes on.
 func add_someone_out_of_sight() -> void:
-	game.get_node("RaiderSpawner").SpawnRaider(2)
-	raider_of("other").position = OUT_OF_SIGHT
+	game.get_node("RaiderSpawner").spawn([2, OUT_OF_SIGHT])
 
 
 # With the red flash of the last Strike over.
