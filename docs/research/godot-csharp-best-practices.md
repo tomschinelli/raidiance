@@ -60,7 +60,7 @@ The docs do not discuss plain C# classes that do not derive from `GodotObject`. 
 
 **What `Raider.cs` contains**
 
-The rules are already out: `RaiderControls`, `RaiderHealth`, `Reviving`, `Hands`. Five jobs are left in its 486 lines, about a tenth of which are documentation:
+The rules are already out: `LastCheckedInput`, `RaiderHealth`, `Reviving`, `Hands`. Five jobs are left in its 486 lines, about a tenth of which are documentation:
 
 1. The body on the Host: `_PhysicsProcess`, `TickReviving`, `StandUp`, `TakeStrike`.
 2. What the network needs: four exported synced properties and five RPCs.
@@ -118,7 +118,7 @@ The basics are in [godot-multiplayer-csharp.md, section 3](godot-multiplayer-csh
 - **Secure design** [S15]: let the server decide what matters, validate RPC arguments, do not trust positions, timers or cooldowns from clients, and limit actions that can be sent often. The docs recommend sending input or intent instead of a position.
 - **Sync modes in use:** all synced properties here use `Always`, also rare ones such as `IsDowned`. That works, because the next update repairs a lost one. `OnChange`, which is reliable [S16], would save traffic, but we have no sign that this matters.
 
-**Here:** the Host owns every node, and input arrives by `AnyPeer` RPCs. `RaiderControls` checks sender, finite numbers and speed; `Hands.MayUse` checks reach. `Trigger` keeps the fire rate on the Host. That is what the docs ask for. Since no node changes its authority, the first point matters only if that changes.
+**Here:** the Host owns every node, and input arrives by `AnyPeer` RPCs. `LastCheckedInput` checks sender, finite numbers and speed; `HandsHost.MayUse` checks reach. `Trigger` keeps the fire rate on the Host. That is what the docs ask for. Since no node changes its authority, the first point matters only if that changes.
 
 ## 6. Custom Resources for tunable values
 
