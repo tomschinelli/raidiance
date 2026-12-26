@@ -3,7 +3,7 @@ using System;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// What a Raider does while the player holds E beside a Downed Raider. It counts the seconds, makes the Downed Raider
+/// What a Raider does while the player holds the use key beside a Downed Raider. It counts the seconds, makes the Downed Raider
 /// stand up at the end, and stops if there is no one to revive any more.
 /// </summary>
 /// <remarks>

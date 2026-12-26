@@ -186,11 +186,11 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     private void SteerOnHost(Vector2 move, float aim, bool triggerHeld) =>
         _host?.SteerIfAllowed(Multiplayer.GetRemoteSenderId(), move, aim, triggerHeld);
 
-    /// <summary>The host is told which thing and what for, so that E does that and nothing else.</summary>
+    /// <summary>The host is told which thing and what for, so that the use key does that and nothing else.</summary>
     public void AskHostToUse(Node thing, Usage usage) =>
         RpcId(MultiplayerPeer.TargetPeerServer, MethodName.UseOnHost, thing.GetPath(), (int)usage);
 
-    // The host's own E press arrives here too, with the host's id as the sender.
+    // The host's own press of the use key arrives here too, with the host's id as the sender.
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
         TransferChannel = PartyConnection.InputChannel)]
     private void UseOnHost(NodePath thing, int usage) =>

@@ -8,7 +8,7 @@ namespace Raidiance.Raiders;
 
 /// <summary>
 /// The hands of a Raider. They are free, or they are full because the Raider holds one <see cref="IHoldable"/>. With
-/// full hands, the E key only lets go of that object.
+/// full hands, the use key only lets go of that object.
 /// </summary>
 /// <remarks>
 /// Each computer has the hands of all Raiders, because all players see what a <see cref="Raider"/> holds. Only the Host
@@ -44,18 +44,18 @@ public sealed class Hands
 
     public void Tick(float seconds) => _secondsLeftToPrompt = Mathf.Max(_secondsLeftToPrompt - seconds, 0);
 
-    /// <summary>The one thing E acts on.</summary>
-    public IUsable? WhatEActsOn(Vector2 raider, IEnumerable<IUsable> things) => Held ?? UseRange.Choose(raider, things);
+    /// <summary>The one thing the use key acts on.</summary>
+    public IUsable? WhatUseKeyActsOn(Vector2 raider, IEnumerable<IUsable> things) => Held ?? UseRange.Choose(raider, things);
 
-    /// <summary>What E does to the chosen thing, whether a prompt says so or not.</summary>
-    public Usage? WhatEDoesTo(IUsable? chosen) => Held is null ? chosen?.Offers : Held.OffersItsHolder;
+    /// <summary>What the use key does to the chosen thing, whether a prompt says so or not.</summary>
+    public Usage? WhatUseKeyDoesTo(IUsable? chosen) => Held is null ? chosen?.Offers : Held.OffersItsHolder;
 
     /// <summary>What the prompt says about the chosen thing. For something held, it goes away after a while.</summary>
-    public Usage? Prompt(IUsable? chosen) => AreFull && _secondsLeftToPrompt <= 0 ? null : WhatEDoesTo(chosen);
+    public Usage? Prompt(IUsable? chosen) => AreFull && _secondsLeftToPrompt <= 0 ? null : WhatUseKeyDoesTo(chosen);
 }
 
 /// <summary>
-/// Selects the one Usable that the E key uses. The Usable must be near the Raider.
+/// Selects the one Usable that the use key uses. The Usable must be near the Raider.
 /// </summary>
 /// <remarks>
 /// The computer of the player selects the Usable. The Host then does a second check. It permits a larger distance,
@@ -66,10 +66,10 @@ public static class UseRange
 {
     private const float InTiles = 1.5f;
 
-    // Beyond the range, for how far a Raider walks between its player pressing E and the host hearing of it.
+    // Beyond the range, for how far a Raider walks between its player pressing the use key and the host hearing of it.
     private const float LeewayForTheHostInTiles = 1;
 
-    /// <summary>The one thing E acts on, and so the only one with a prompt.</summary>
+    /// <summary>The one thing the use key acts on, and so the only one with a prompt.</summary>
     public static IUsable? Choose(Vector2 raider, IEnumerable<IUsable> things) => things
         .Where(thing => thing.Offers is not null && raider.DistanceTo(thing.Centre) <= Tiles.ToPixels(InTiles))
         .OrderBy(thing => thing.Offers)
@@ -77,7 +77,7 @@ public static class UseRange
         .FirstOrDefault();
 
     /// <summary>
-    /// Whether the host lets E act on the thing its player was prompted with. The host has the Raider a
+    /// Whether the host lets the use key act on the thing its player was prompted with. The host has the Raider a
     /// little further along than the player did, so it allows some leeway beyond the range.
     /// </summary>
     public static bool MayStillUse(Vector2 raider, IUsable thing) =>
