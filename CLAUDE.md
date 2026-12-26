@@ -29,9 +29,14 @@ Read the folders that your ticket needs:
 - `src/Menus`: the main menu, the Lobby and the Raid's Esc menu.
 - `src/Raid`: a Raid from its start to its Raid Result (`Game`). `src/Main.cs` switches between the menus and the Raid.
 - **A fight** spans four of these: attacks in `src/Weapons`, how much Light hurts in `src/Sight`, how Enemies take it and Strike in `src/Enemies`, a Raider's Health in `src/Raiders`.
-- **Subfolders** in `src/Sight`, `src/Enemies`, `src/Raiders` and `src/Connecting` only sort the files: their types keep the namespace of the folder above. So does `src/Raid`, whose types are in `Raidiance`.
+- **Subfolders** in `src/Sight`, `src/Enemies`, `src/Raiders`, `src/Weapons` and `src/Connecting` only sort the files: their types keep the namespace of the folder above. So does `src/Raid`, whose types are in `Raidiance`.
+- **Folders to come**, each made with its first class: `src/Enemies/Grid` for the grid of an Enemy with its Sections and Patterns, `src/Raiders/Lantern` for the Lantern, and `src/Weapons/Sword`, `Staff` (with its Shot) and `Hammer`. `src/Weapons` itself keeps what all Weapons share. An Elder Stalker is a scene with other numbers, not a folder.
 - `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
 - `tests/`: the rule tests; `tests/multiplayer` and `tests/visibility` hold the two checks that run the game.
+
+## Writing C#
+
+**Before writing or changing C#, read `CODING_STANDARDS.md`.** This holds for implementers, subagents and reviewers alike. It is all they need to read about style, so that the context stays free for the ticket.
 
 ## Running and testing
 
@@ -93,10 +98,8 @@ The code is the source of truth. Markdown holds only what the code cannot say: a
 **Every type in `src/` has a section above it that explains its purpose**: classes, records, structs, interfaces and enums, nested ones too. Types in `tests/` need none. Write it for someone who knows the game but only a little about game engines. Update it in the same commit when the type's purpose or its connections change.
 
 - **`<summary>`**: what the type is for, in terms of the game, in one to three sentences.
-- **`<remarks>`**, where useful: which types it works with, as `<see cref="..."/>` links so that one can navigate from class to class, and any non-obvious *why*. Leave out how the code works step by step.
+- **`<remarks>`**, only for what the code does not show and a reader would get wrong, in at most about five lines. A longer process, such as joining a Party, goes to `docs/architecture` with a picture, and the section names that page.
 - **Language**: ASD-STE100 Simplified Technical English. Short sentences of at most 25 words, one idea each, active voice, simple present, simple words, no contractions, and always the same word for the same thing. Terms from `GLOSSARY.md` count as technical names: use them as they are written there. `src/Enemies/Stalking/StalkerMind.cs` is an example.
-
-When reviewing, also read `CODING_STANDARDS.md`.
 
 ## Agent skills
 
