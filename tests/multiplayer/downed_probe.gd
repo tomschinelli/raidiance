@@ -74,7 +74,7 @@ func _ready() -> void:
 	if NAMES.has(part):
 		# After the game has said that this player has no name.
 		multiplayer.connected_to_server.connect(func() -> void:
-			main.get_node("PartyConnection").rpc_id(1, "Introduce", NAMES[part]))
+			main.get_node("PartyConnection").rpc_id(1, "IntroduceOnHost", NAMES[part]))
 
 
 # The launch options start the game as soon as the main node is there. Its Level has not started yet at this point.

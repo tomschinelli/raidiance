@@ -29,6 +29,8 @@ Today's Gun does not work like this yet: it follows the rule above.
 
 ### The Party and the Lobby
 
+[How players join a Party](joining-a-party.md) shows the order of these steps, and why the Host sometimes waits.
+
 | Interaction | Who decides | What the others are told | At once |
 | --- | --- | --- | --- |
 | Joining | the Host: only with the same version of the game, and not while a Raid runs, starts or ends | who joins: yes, or the reason for a no. Everyone else: the new list of names | the Lobby, still without names |

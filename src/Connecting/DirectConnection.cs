@@ -46,10 +46,11 @@ public static class DirectConnection
     }
 
     /// <summary>
-    /// For the moment when the other computer has answered. From then on, a slow one is more likely than a missing one,
-    /// so ENet waits longer than for the first answer. After about 10 seconds without a sign of life, it gives up.
+    /// Sets how long the other computer may be silent before ENet gives up on it: about 10 seconds. It is for the moment
+    /// when that computer has answered. From then on, a slow one is more likely than a missing one, so ENet waits longer
+    /// than for the first answer.
     /// </summary>
-    public static void WaitAsUsual(MultiplayerPeer peer, int playerId)
+    public static void SetUsualPatienceWithSilence(MultiplayerPeer peer, int playerId)
     {
         if (peer is ENetMultiplayerPeer enet)
         {
