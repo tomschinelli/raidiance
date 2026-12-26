@@ -32,7 +32,7 @@ public class StalkerStrikeTests
     private StalkerStrikeTests(int seed)
     {
         _levelOverseer = new LevelOverseer(_surroundings);
-        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed), new StalkerStrikeTurns(), Numbers);
+        _mind = TestStalkerMind.In(_surroundings, _levelOverseer, Numbers, seed: seed);
     }
 
     [Fact]

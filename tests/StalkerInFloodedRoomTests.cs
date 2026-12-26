@@ -20,7 +20,7 @@ public class StalkerInFloodedRoomTests
     public StalkerInFloodedRoomTests()
     {
         _levelOverseer = new LevelOverseer(_surroundings);
-        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1), new StalkerStrikeTurns(), Numbers, strikes: false);
+        _mind = TestStalkerMind.In(_surroundings, _levelOverseer, Numbers, strikes: false);
         _surroundings.AddBox(x: -11, y: -7, width: 22, height: 1);
         _surroundings.AddBox(x: -11, y: 6, width: 22, height: 1);
         _surroundings.AddBox(x: -11, y: -6, width: 1, height: 12);
@@ -70,7 +70,7 @@ public class StalkerInFloodedRoomTests
         var surroundings = new TestSurroundings();
         // All round, but for a sliver above its middle.
         surroundings.Add(new TestLight { ReachInTiles = 60, Spread = new Spread(Mathf.Pi / 2, 356) });
-        var mind = new StalkerMind(new LevelOverseer(surroundings), new Paths(surroundings), Vector2.Zero, new Random(Seed: 1), new StalkerStrikeTurns(), Numbers, strikes: false);
+        var mind = TestStalkerMind.In(surroundings, numbers: Numbers, strikes: false);
         var raider = RaiderAt(6, -8);
 
         var walked = mind.Walk(StalkerAt(-6, -8), 4, [raider]);

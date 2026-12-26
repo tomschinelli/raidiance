@@ -42,6 +42,25 @@ internal sealed record TestStalkerNumbers : IStalkerNumbers
     public float SearchSeconds { get; init; } = 8;
 }
 
+internal static class TestStalkerMind
+{
+    public static StalkerMind In(
+        TestSurroundings surroundings,
+        LevelOverseer? levelOverseer = null,
+        IStalkerNumbers? numbers = null,
+        Vector2 startingSpot = default,
+        int seed = 1,
+        StalkerStrikeTurns? turns = null,
+        bool strikes = true) => new(
+            levelOverseer ?? new LevelOverseer(surroundings),
+            new Paths(surroundings),
+            startingSpot,
+            new Random(seed),
+            turns ?? new StalkerStrikeTurns(),
+            numbers ?? new TestStalkerNumbers(),
+            strikes);
+}
+
 internal sealed class TestDownedRaider : IRevivable
 {
     public long PlayerId => 9;
