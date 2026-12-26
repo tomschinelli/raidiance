@@ -47,8 +47,8 @@ public sealed class LastCheckedInput(long playerId, RaiderHealth health, Revivin
         _silentFor = 0;
     }
 
-    /// <summary>Whether pressing E, sent from another computer, may act for this Raider.</summary>
-    public bool MayUse(long senderId) => IsOwner(senderId) && MayAct;
+    /// <summary>Whether whoever sent it owns this Raider, and the Raider can use their hands now.</summary>
+    public bool SenderMayAct(long senderId) => IsOwner(senderId) && MayAct;
 
     public bool IsOwner(long senderId) => senderId == playerId;
 }

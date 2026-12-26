@@ -99,7 +99,7 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         }
     }
 
-    public virtual void Use(Raider raider)
+    public virtual void BeUsedBy(Raider raider)
     {
         if (IsSwitchable)
         {

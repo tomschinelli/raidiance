@@ -76,7 +76,7 @@ public partial class RaiderSpawner : MultiplayerSpawner
         }
 
         // While everyone still has the Raider, so that what they held stays where they were.
-        raider.Hands.LetGo();
+        raider.LetGoIfHolding();
         raider.QueueFree();
     }
 

@@ -169,8 +169,11 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// <summary>For the host only: an Enemy's Strike hit it, from where the Enemy stood.</summary>
     public void TakeStrike(Vector2 from) => _host?.TakeStrikeIfPossible(from);
 
-    /// <summary>For the host only: this Raider begins to revive it.</summary>
-    public void Use(Raider raider) => raider._host?.StartReviving(_host!);
+    /// <summary>For the host only: the other Raider begins to revive this one.</summary>
+    public void BeUsedBy(Raider other) => other._host?.StartReviving(_host!);
+
+    /// <summary>For the host only: what it holds stays on the spot.</summary>
+    public void LetGoIfHolding() => _host?.LetGoIfHolding();
 
     // --- Messages ---
 

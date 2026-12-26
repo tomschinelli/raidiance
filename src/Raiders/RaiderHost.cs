@@ -10,8 +10,8 @@ namespace Raidiance.Raiders;
 /// </summary>
 /// <remarks>
 /// <para>The Host has one for each Raider in the Party. The Raider sends the results to the players.</para>
-/// <para><see cref="LastCheckedInput"/> has what the player wants, and <see cref="Reviving"/> brings back a Downed
-/// Raider.</para>
+/// <para><see cref="LastCheckedInput"/> has what the player wants, <see cref="HandsHost"/> does what the E key does,
+/// and <see cref="Reviving"/> brings back a Downed Raider.</para>
 /// </remarks>
 public sealed class RaiderHost : IRevivable
 {
@@ -21,6 +21,7 @@ public sealed class RaiderHost : IRevivable
     private readonly RaiderHealth _health = new();
     private readonly Reviving _reviving = new();
     private readonly LastCheckedInput _input;
+    private readonly HandsHost _hands;
 
     public RaiderHost(Raider raider, Weapon weapon)
     {
@@ -28,6 +29,7 @@ public sealed class RaiderHost : IRevivable
         _weapon = weapon;
         _game = Game.Of(raider);
         _input = new LastCheckedInput(raider.PlayerId, _health, _reviving);
+        _hands = new HandsHost(raider.Hands);
         _reviving.Changed += ShareReviving;
     }
 
@@ -55,12 +57,11 @@ public sealed class RaiderHost : IRevivable
 
     public void UseIfAllowed(long senderId, NodePath path, Usage usage)
     {
-        if (_input.MayUse(senderId)
-            && _raider.GetNodeOrNull(path) is IUsable thing and Node node
-            && IUsable.All.Has(node)
-            && _raider.Hands.MayUse(_raider.GlobalPosition, thing, usage))
+        if (_input.SenderMayAct(senderId)
+            && FindUsable(path) is { } thing
+            && _hands.MayUse(_raider.GlobalPosition, thing, usage))
         {
-            _raider.Hands.Use(_raider, thing);
+            _hands.UseOrLetGo(_raider, thing);
         }
     }
 
@@ -73,6 +74,8 @@ public sealed class RaiderHost : IRevivable
             _reviving.Cancel();
         }
     }
+
+    public void LetGoIfHolding() => _hands.LetGoIfHolding();
 
     /// <summary>An Enemy's Strike hit the Raider, from where the Enemy stood.</summary>
     public void TakeStrikeIfPossible(Vector2 from)
@@ -87,7 +90,7 @@ public sealed class RaiderHost : IRevivable
         _raider.IsDowned = _health.IsDowned;
         if (_raider.IsDowned)
         {
-            _raider.Hands.LetGo();
+            LetGoIfHolding();
         }
 
         _raider.HostTellsToShowStrike(_health.Fraction, from - _raider.GlobalPosition);
@@ -99,6 +102,12 @@ public sealed class RaiderHost : IRevivable
         _raider.IsDowned = false;
         _raider.HostTellsToShowRevive(_health.Fraction);
     }
+
+    // --- Helpers ---
+
+    // The path comes from another computer, so it can lead to anything or to nothing.
+    private IUsable? FindUsable(NodePath path) =>
+        _raider.GetNodeOrNull(path) is IUsable thing and Node node && IUsable.All.Has(node) ? thing : null;
 
     private void ShareReviving()
     {

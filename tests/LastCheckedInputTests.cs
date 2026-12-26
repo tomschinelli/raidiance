@@ -83,13 +83,13 @@ public class LastCheckedInputTests
     [Fact]
     public void Its_own_player_uses_what_is_in_reach()
     {
-        Assert.True(_input.MayUse(Owner));
+        Assert.True(_input.SenderMayAct(Owner));
     }
 
     [Fact]
     public void No_one_else_can_use_things_for_it()
     {
-        Assert.False(_input.MayUse(SomeoneElse));
+        Assert.False(_input.SenderMayAct(SomeoneElse));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class LastCheckedInputTests
 
         Assert.Equal(Vector2.Zero, _input.Velocity);
         Assert.False(_input.TriggerHeld);
-        Assert.False(_input.MayUse(Owner));
+        Assert.False(_input.SenderMayAct(Owner));
 
         _input.KeepIfValid(Owner, Vector2.Left, aim: 0, triggerHeld: true);
 
@@ -128,14 +128,14 @@ public class LastCheckedInputTests
 
         Assert.Equal(Vector2.Zero, _input.Velocity);
         Assert.False(_input.TriggerHeld);
-        Assert.False(_input.MayUse(Owner));
+        Assert.False(_input.SenderMayAct(Owner));
         Assert.Equal(1.5f, _input.Aim);
 
         _reviving.Cancel();
 
         Assert.Equal(new Vector2(240, 0), _input.Velocity);
         Assert.True(_input.TriggerHeld);
-        Assert.True(_input.MayUse(Owner));
+        Assert.True(_input.SenderMayAct(Owner));
     }
 
     [Fact]

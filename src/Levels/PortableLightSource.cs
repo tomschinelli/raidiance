@@ -62,9 +62,9 @@ public partial class PortableLightSource : LightSource, IHoldable
         }
     }
 
-    public override void Use(Raider raider) => Rpc(MethodName.PickUp, raider.GetPath());
+    public override void BeUsedBy(Raider raider) => Rpc(MethodName.PickUp, raider.GetPath());
 
-    public void LetGo() => Rpc(MethodName.PutDown, Centre);
+    public void BeLetGo() => Rpc(MethodName.PutDown, Centre);
 
     protected override void TellLateJoiner(long playerId)
     {
