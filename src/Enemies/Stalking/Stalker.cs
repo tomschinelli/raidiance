@@ -197,9 +197,10 @@ public partial class Stalker : Enemy, IHurtable
     }
 
     // Made when first needed, which only the host does, and where it started.
-    private StalkerMind Mind => _mind ??= new StalkerMind(
-        Game.Of(this).LevelOverseer!, Game.Of(this).Paths!, startingSpot: _startingSpot, Random.Shared,
-        Game.Of(this).StrikeTurns!);
+    private StalkerMind Mind => _mind ??= MakeMind(Game.Of(this).Host!);
+
+    private StalkerMind MakeMind(GameHost host) => new(
+        host.LevelOverseer, host.Paths, startingSpot: _startingSpot, Random.Shared, host.StrikeTurns);
 
     private void SoundLikeCircling(float seconds)
     {

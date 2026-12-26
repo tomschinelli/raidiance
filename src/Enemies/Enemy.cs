@@ -53,14 +53,14 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Game.Of(this).LevelOverseer is not { } levelOverseer)
+        if (Game.Of(this).Host is not { } host)
         {
             return;
         }
 
         var intent = Decide(Raider.All.Members(GetTree()), (float)delta);
         Aim = intent.Aim;
-        Velocity = intent.Velocity + PushFromOthers(levelOverseer, intent.Velocity, (float)delta);
+        Velocity = intent.Velocity + PushFromOthers(host.LevelOverseer, intent.Velocity, (float)delta);
         this.SlideUnlessStill();
     }
 

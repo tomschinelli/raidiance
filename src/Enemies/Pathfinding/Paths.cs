@@ -13,8 +13,8 @@ namespace Raidiance.Enemies;
 /// <remarks>
 /// <para>A path goes around obstacles. It also goes around Light, unless that path is much longer. It never goes into a
 /// Hurt Radius. If the Enemy is already in a Hurt Radius, the path only goes out of it.</para>
-/// <para><see cref="Ground"/> gives the map of the Level. <see cref="Game"/> makes one object of this class for all
-/// Enemies. Thus, each new Enemy adds only a small quantity of work.</para>
+/// <para><see cref="Ground"/> gives the map of the Level. <see cref="GameHost"/> makes one object of this class for
+/// all Enemies. Thus, each new Enemy adds only a small quantity of work.</para>
 /// </remarks>
 public sealed class Paths(ISurroundings surroundings)
 {

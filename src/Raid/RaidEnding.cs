@@ -8,8 +8,8 @@ namespace Raidiance;
 /// every Raider who is still in the Raid is Downed.
 /// </summary>
 /// <remarks>
-/// <para><see cref="Game"/> has one for each Raid, only on the computer of the Host, and asks it in every tick. Thus, the
-/// time of one Raid can never end the next Raid.</para>
+/// <para><see cref="GameHost"/> has one for each Raid and asks it in every tick. Thus, the time of one Raid can
+/// never end the next Raid.</para>
 /// <para>The first <see cref="RaidResult"/> stands. If a win and a wipe come in the same tick, it is a win.</para>
 /// <para>It looks at the Raiders, and not at single events. Thus, it also notices a wipe when the last standing Raider
 /// leaves. A Raid without Raiders is not a wipe.</para>
