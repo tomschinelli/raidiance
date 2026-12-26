@@ -13,10 +13,9 @@ namespace Raidiance.Enemies;
 /// get to the Sighting, it looks around at the spot where it stopped.</para>
 /// <para><see cref="StalkerMind"/> makes a new object of this class for each Sighting.</para>
 /// </remarks>
-public sealed class StalkerSearch(LevelOverseer levelOverseer, Paths paths, Vector2 sighting, Random random)
+public sealed class StalkerSearch(
+    LevelOverseer levelOverseer, Paths paths, Vector2 sighting, Random random, IStalkerNumbers numbers)
 {
-    // Once it is there.
-    private const float Seconds = 8;
     // Before it looks around again where it found nowhere to go.
     private const float WaitSeconds = 0.5f;
 
@@ -26,7 +25,7 @@ public sealed class StalkerSearch(LevelOverseer levelOverseer, Paths paths, Vect
     private bool _couldGetThere = true;
     private int _knownVersion;
     private Vector2? _searchedAround;
-    private float _secondsLeft = Seconds;
+    private float _secondsLeft = numbers.SearchSeconds;
     private Errand? _errand;
     private float _waitSeconds;
 

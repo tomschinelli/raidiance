@@ -1,48 +1,42 @@
-using System.Collections.Generic;
-using System.Linq;
 using Godot;
-using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
 
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// The body of each Enemy in a Level. It moves the Enemy and shows it to all players.
+/// The body of each Enemy in a Level, as each computer in the Party has it. It shows the Enemy to the player.
 /// </summary>
 /// <remarks>
-/// <para>You put an Enemy in a Level by hand, and it starts in the direction in which you turned it. The Host moves the
-/// body and sends its position and direction to all players. The <see cref="Shared.Figure"/> is the part that the
-/// players see.</para>
-/// <para>This class does not know what the Enemy wants to do. Each type of Enemy, such as <see cref="Stalker"/>, tells
-/// it that with an <see cref="Intent"/>.</para>
+/// <para>You put an Enemy in a Level by hand, and it starts in the direction in which you turned it. The Host sends its
+/// position and direction to all players. The <see cref="Shared.Figure"/> is the part that the players see.</para>
+/// <para><see cref="EnemyHost"/> decides what the Enemy does and moves the body. Only the computer of the Host has it.
+/// </para>
 /// </remarks>
 public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 {
     [Export] private Figure _figure = null!;
 
+    [Export] public float FieldOfViewInDegrees { get; private set; } = 120;
+
     /// <summary>What everyone sees of it, which glides after the body.</summary>
     public Figure Figure => _figure;
 
     /// <summary>The direction it faces according to the host, in radians.</summary>
-    [Export] public float Aim { get; private set; }
+    [Export] public float Aim { get; set; }
 
     public Vector2 Centre => GlobalPosition;
 
-    public abstract float FieldOfViewInDegrees { get; }
-
     public bool IsLightAverse => true;
 
-    /// <summary>What it is doing, in a few words for the debug view. Only the host's knows.</summary>
-    public abstract string State { get; }
+    /// <inheritdoc cref="EnemyHost.State"/>
+    public string State => Host?.State ?? "";
 
-    /// <summary>Where it last saw or Sensed someone, for the debug view, or nothing once it has Searched there. Only the host's knows.</summary>
-    public abstract Vector2? Sighting { get; }
+    /// <inheritdoc cref="EnemyHost.Sighting"/>
+    public Vector2? Sighting => Host?.Sighting;
 
-    public abstract void Sense(NoiseMade noise);
-
-    /// <summary>Called on the host only, once every physics tick.</summary>
-    protected abstract Intent Decide(IReadOnlyCollection<Raider> raiders, float seconds);
+    /// <summary>Only on the computer of the Host.</summary>
+    protected abstract EnemyHost? Host { get; }
 
     public override void _Ready()
     {
@@ -51,31 +45,9 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
         _figure.ShowAt(GlobalPosition, Aim);
     }
 
-    public override void _PhysicsProcess(double delta)
-    {
-        if (Game.Of(this).Host is not { } host)
-        {
-            return;
-        }
-
-        var intent = Decide(Raider.All.Members(GetTree()), (float)delta);
-        Aim = intent.Aim;
-        Velocity = intent.Velocity + PushFromOthers(host.LevelOverseer, intent.Velocity, (float)delta);
-        this.SlideUnlessStill();
-    }
+    public override void _PhysicsProcess(double delta) => Host?.DecideAndMove((float)delta);
 
     public override void _Process(double delta) => _figure.GlideTo(GlobalPosition, Aim, (float)delta);
 
-    /// <summary>Nothing where it would push it into a Hurt Radius.</summary>
-    private Vector2 PushFromOthers(LevelOverseer levelOverseer, Vector2 velocity, float seconds)
-    {
-        var push = Crowding.PushApart(Centre, OtherEnemies().Select(enemy => enemy.Centre));
-        return !push.IsZeroApprox() && levelOverseer.IsStepIntoHurtRadius(Centre, Centre + (velocity + push) * seconds)
-            ? Vector2.Zero
-            : push;
-    }
-
-    private IEnumerable<Enemy> OtherEnemies() => Characters().OfType<Enemy>().Where(enemy => enemy != this);
-
-    private IReadOnlyList<ICharacter> Characters() => ICharacter.All.Members(GetTree());
+    public void Sense(NoiseMade noise) => Host?.Sense(noise);
 }

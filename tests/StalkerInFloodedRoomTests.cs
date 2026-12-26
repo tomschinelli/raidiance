@@ -11,6 +11,8 @@ public class StalkerInFloodedRoomTests
     // Between the centres; their bodies are a little less than one tile wide.
     private const float RightBesideInTiles = 1.1f;
 
+    private static readonly TestStalkerNumbers Numbers = new() { StaggerSeconds = 0.6f };
+
     private readonly TestSurroundings _surroundings = new();
     private readonly LevelOverseer _levelOverseer;
     private readonly StalkerMind _mind;
@@ -18,7 +20,7 @@ public class StalkerInFloodedRoomTests
     public StalkerInFloodedRoomTests()
     {
         _levelOverseer = new LevelOverseer(_surroundings);
-        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1), new StalkerStrikeTurns(), strikes: false);
+        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1), new StalkerStrikeTurns(), Numbers, strikes: false);
         _surroundings.AddBox(x: -11, y: -7, width: 22, height: 1);
         _surroundings.AddBox(x: -11, y: 6, width: 22, height: 1);
         _surroundings.AddBox(x: -11, y: -6, width: 1, height: 12);
@@ -44,7 +46,7 @@ public class StalkerInFloodedRoomTests
         var raider = RaiderAt(6, 3);
         _mind.Stagger(StalkerAt(-6, 0), raider);
 
-        var walked = _mind.Walk(StalkerAt(-6, 0), StalkerMind.StaggerSeconds + 2, [raider]);
+        var walked = _mind.Walk(StalkerAt(-6, 0), Numbers.StaggerSeconds + 2, [raider]);
 
         Assert.True(TilesBetween(walked[^1], raider) < RightBesideInTiles);
     }
@@ -68,7 +70,7 @@ public class StalkerInFloodedRoomTests
         var surroundings = new TestSurroundings();
         // All round, but for a sliver above its middle.
         surroundings.Add(new TestLight { ReachInTiles = 60, Spread = new Spread(Mathf.Pi / 2, 356) });
-        var mind = new StalkerMind(new LevelOverseer(surroundings), new Paths(surroundings), Vector2.Zero, new Random(Seed: 1), new StalkerStrikeTurns(), strikes: false);
+        var mind = new StalkerMind(new LevelOverseer(surroundings), new Paths(surroundings), Vector2.Zero, new Random(Seed: 1), new StalkerStrikeTurns(), Numbers, strikes: false);
         var raider = RaiderAt(6, -8);
 
         var walked = mind.Walk(StalkerAt(-6, -8), 4, [raider]);
