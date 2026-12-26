@@ -155,7 +155,7 @@ public partial class OwnPlayer : Node2D
         }
         else if (!_game.IsMenuOpen)
         {
-            _thingToUse = _raider.Hands.Choose(_raider.GlobalPosition, IUsable.All.Members(GetTree()));
+            _thingToUse = _raider.Hands.WhatEActsOn(_raider.GlobalPosition, IUsable.All.Members(GetTree()));
             _usage = _raider.Hands.WhatEDoesTo(_thingToUse);
         }
     }

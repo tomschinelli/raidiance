@@ -12,7 +12,7 @@ namespace Raidiance.Raiders;
 /// </summary>
 /// <remarks>
 /// Each computer has the hands of all Raiders, because all players see what a <see cref="Raider"/> holds. Only the Host
-/// decides when they change. <see cref="LetGo"/> is the only way to make a Raider let go, for each possible reason.
+/// decides when they change, with <see cref="HandsHost"/>.
 /// </remarks>
 public sealed class Hands
 {
@@ -35,46 +35,23 @@ public sealed class Hands
         Changed?.Invoke();
     }
 
-    /// <summary>For what was held to call on every computer. To make a Raider let go, use <see cref="LetGo"/>.</summary>
+    /// <summary>For what was held to call on every computer. The host starts it with <see cref="HandsHost.LetGoIfHolding"/>.</summary>
     public void Empty()
     {
         Held = null;
         Changed?.Invoke();
     }
 
-    /// <summary>For the host only. With free hands, it does nothing.</summary>
-    public void LetGo() => Held?.LetGo();
-
     public void Tick(float seconds) => _secondsLeftToPrompt = Mathf.Max(_secondsLeftToPrompt - seconds, 0);
 
     /// <summary>The one thing E acts on.</summary>
-    public IUsable? Choose(Vector2 raider, IEnumerable<IUsable> things) => Held ?? UseRange.Choose(raider, things);
+    public IUsable? WhatEActsOn(Vector2 raider, IEnumerable<IUsable> things) => Held ?? UseRange.Choose(raider, things);
 
     /// <summary>What E does to the chosen thing, whether a prompt says so or not.</summary>
     public Usage? WhatEDoesTo(IUsable? chosen) => Held is null ? chosen?.Offers : Held.OffersItsHolder;
 
     /// <summary>What the prompt says about the chosen thing. For something held, it goes away after a while.</summary>
     public Usage? Prompt(IUsable? chosen) => AreFull && _secondsLeftToPrompt <= 0 ? null : WhatEDoesTo(chosen);
-
-    /// <summary>
-    /// Whether the host lets E do this to the thing its player chose. By now it may do something else, such as after a
-    /// second press before the host answered the first, and then the press must not undo the first one.
-    /// </summary>
-    public bool MayUse(Vector2 raider, IUsable thing, Usage usage) =>
-        (Held is null ? UseRange.MayStillUse(raider, thing) : ReferenceEquals(thing, Held)) && usage == WhatEDoesTo(thing);
-
-    /// <summary>For the host only, once <see cref="MayUse"/> allows it.</summary>
-    public void Use(Raider raider, IUsable thing)
-    {
-        if (AreFull)
-        {
-            LetGo();
-        }
-        else
-        {
-            thing.Use(raider);
-        }
-    }
 }
 
 /// <summary>
@@ -82,8 +59,8 @@ public sealed class Hands
 /// </summary>
 /// <remarks>
 /// The computer of the player selects the Usable. The Host then does a second check. It permits a larger distance,
-/// because the Raider can move before the message arrives. <see cref="Hands"/> asks this class only while the Raider
-/// holds nothing.
+/// because the Raider can move before the message arrives. <see cref="Hands"/> and <see cref="HandsHost"/> ask this class
+/// only while the Raider holds nothing.
 /// </remarks>
 public static class UseRange
 {
