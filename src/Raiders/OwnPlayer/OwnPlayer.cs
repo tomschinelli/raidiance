@@ -162,13 +162,14 @@ public partial class OwnPlayer : Node2D
 
     private void ShowUsePrompt()
     {
-        if (_thingToUse is null)
+        if (IsReviving && !_raider.IsDowned)
+        {
+            // Also when the player of the Downed Raider just left, until the Host ends the Revive.
+            _usePrompt.PointAt(_thingToUse, _usage, _raider.ReviveProgress);
+        }
+        else if (_thingToUse is null)
         {
             _usePrompt.PointAt(null, null);
-        }
-        else if (IsReviving)
-        {
-            _usePrompt.PointAt(_thingToUse, _usage, _raider.ReviveProgress);
         }
         else
         {
