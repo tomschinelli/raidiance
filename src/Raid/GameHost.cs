@@ -33,7 +33,7 @@ public sealed class GameHost
         var surroundings = new LevelSurroundings(game);
         LevelOverseer = new LevelOverseer(surroundings);
         Paths = new Paths(surroundings);
-        StrikeTurns = new StrikeTurns(stalkersTakeTurns);
+        StalkerStrikeTurns = new StalkerStrikeTurns(stalkersTakeTurns);
     }
 
     public LevelOverseer LevelOverseer { get; }
@@ -42,7 +42,7 @@ public sealed class GameHost
     public Paths Paths { get; }
 
     /// <summary>Decides who may attack which Raider.</summary>
-    public StrikeTurns StrikeTurns { get; }
+    public StalkerStrikeTurns StalkerStrikeTurns { get; }
 
     /// <summary>For the Game to call in each physics tick.</summary>
     public void EndRaidIfDecided(float seconds)

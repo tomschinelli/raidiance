@@ -15,11 +15,11 @@ namespace Raidiance.Enemies;
 /// <remarks>
 /// <para>Each behavior has its own class:</para>
 /// <list type="bullet">
-/// <item><see cref="Wandering"/>: it knows of no Raider.</item>
-/// <item><see cref="Circling"/>: it noticed a Raider. It Chases the Raider and then Circles.</item>
-/// <item><see cref="Striking"/>: it attacks the Raider.</item>
-/// <item><see cref="Searching"/>: it lost the Raider or Sensed a noise.</item>
-/// <item><see cref="Retreating"/>: Light hurt it, or it completed a Strike.</item>
+/// <item><see cref="StalkerWander"/>: it knows of no Raider.</item>
+/// <item><see cref="StalkerCircle"/>: it noticed a Raider. It Chases the Raider and then Circles.</item>
+/// <item><see cref="StalkerStrike"/>: it attacks the Raider.</item>
+/// <item><see cref="StalkerSearch"/>: it lost the Raider or Sensed a noise.</item>
+/// <item><see cref="StalkerRetreat"/>: Light hurt it, or it completed a Strike.</item>
 /// </list>
 /// <para>This class selects one of them and tells the result as a <see cref="StalkerActivity"/>. <see cref="StalkerMemory"/> tells it which Raider the Stalker is after.
 /// Stalkers do not tell each other where a Raider is.</para>
@@ -27,7 +27,7 @@ namespace Raidiance.Enemies;
 /// </remarks>
 /// <param name="strikes">Whether it Strikes; without that one can watch it circle for as long as one likes.</param>
 public sealed class StalkerMind(
-    LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random, StrikeTurns turns, bool strikes = true)
+    LevelOverseer levelOverseer, Paths paths, Vector2 startingSpot, Random random, StalkerStrikeTurns turns, bool strikes = true)
 {
     public const float FieldOfViewInDegrees = 120;
 
@@ -43,12 +43,12 @@ public sealed class StalkerMind(
     private const float SecondsBeforeItCounts = 0.5f;
 
     private readonly StalkerMemory _memory = new(levelOverseer);
-    private readonly Wandering _wandering = new(levelOverseer, paths, startingSpot, random);
-    private readonly Circling _circling = new(levelOverseer, paths, random);
-    private readonly Retreating _retreating = new(levelOverseer, paths);
-    private readonly Striking _striking = new(levelOverseer, paths, random, turns);
+    private readonly StalkerWander _wander = new(levelOverseer, paths, startingSpot, random);
+    private readonly StalkerCircle _circle = new(levelOverseer, paths, random);
+    private readonly StalkerRetreat _retreat = new(levelOverseer, paths);
+    private readonly StalkerStrike _strike = new(levelOverseer, paths, random, turns);
     // Only while it Searches. A new Sighting or noise makes it start over.
-    private Searching? _searching;
+    private StalkerSearch? _search;
     private float _secondsUntilRefresh;
     private float _secondsOfTheOther;
     private float _staggeredFor;
@@ -62,34 +62,12 @@ public sealed class StalkerMind(
     /// <inheritdoc cref="StalkerMemory.Sighting"/>
     public Vector2? Sighting => _memory.Sighting;
 
-    /// <inheritdoc cref="StalkerMemory.Sense"/>
-    public void Sense(NoiseMade noise)
-    {
-        _memory.Sense(noise);
-        // Also for another noise from the same spot, which it goes back to.
-        _searching = null;
-    }
-
     /// <summary>The Raider whom its Strike hit in the last tick, if any.</summary>
-    public ICharacter? Struck => _striking.Struck;
-
-    /// <summary>
-    /// An attack hurt it: it stops for a moment and then retreats, and the Raider who made it becomes the one it goes for.
-    /// </summary>
-    public void Stagger(ICharacter self, ICharacter attacker)
-    {
-        _staggeredFor = StaggerSeconds;
-        _memory.RememberAttacker(attacker);
-        _retreating.StartAwayFrom(attacker.Centre, self.Centre);
-        Become(StalkerActivity.Staggered);
-    }
-
-    /// <summary>It is dead or gone, and must not hold anyone up.</summary>
-    public void Leave() => _striking.Interrupt();
+    public ICharacter? Struck => _strike.Struck;
 
     public Intent Decide(ICharacter self, IReadOnlyCollection<ICharacter> raiders, float seconds)
     {
-        _striking.StartTick();
+        _strike.ForgetWhoWasStruck();
         _secondsUntilRefresh -= seconds;
         // Right away when it hurts, or it could walk deeper into a Hurt Radius that was just switched on.
         if (_secondsUntilRefresh <= 0 || levelOverseer.HurtTo(self) > 0)
@@ -100,14 +78,184 @@ public sealed class StalkerMind(
 
         _memory.Update(self, raiders, isStaggered: Activity is StalkerActivity.Staggered);
         // The first of these that has something to do goes before the others.
-        return Reel(self, seconds)
-            ?? Lunge(self, raiders, seconds)
-            ?? Retreat(self, seconds)
-            ?? WindUp(self, seconds)
-            ?? Approach(self, seconds)
-            ?? ChaseOrCircle(self, seconds)
-            ?? Search(self, seconds)
+        return ReelIfStaggered(self, seconds)
+            ?? ContinueLungeIfStarted(self, raiders, seconds)
+            ?? RetreatIfNeeded(self, seconds)
+            ?? ContinueWindUpIfStarted(self, seconds)
+            ?? ApproachIfTimeToStrike(self, seconds)
+            ?? ChaseOrCircleIfNoticed(self, seconds)
+            ?? SearchIfRaiderLost(self, seconds)
             ?? Wander(self, seconds);
+    }
+
+    /// <inheritdoc cref="StalkerMemory.Sense"/>
+    public void Sense(NoiseMade noise)
+    {
+        _memory.Sense(noise);
+        // Also for another noise from the same spot, which it goes back to.
+        _search = null;
+    }
+
+    /// <summary>
+    /// An attack hurt it: it stops for a moment and then retreats, and the Raider who made it becomes the one it goes for.
+    /// </summary>
+    public void Stagger(ICharacter self, ICharacter attacker)
+    {
+        _staggeredFor = StaggerSeconds;
+        _memory.RememberAttacker(attacker);
+        _retreat.StartAwayFrom(attacker.Centre, self.Centre);
+        Become(StalkerActivity.Staggered);
+    }
+
+    /// <summary>It is dead or gone, and must not hold anyone up.</summary>
+    public void Leave() => _strike.Interrupt();
+
+    // --- Helpers ---
+
+    private Intent? ReelIfStaggered(ICharacter self, float seconds)
+    {
+        if (Activity is not StalkerActivity.Staggered)
+        {
+            return null;
+        }
+
+        _staggeredFor -= seconds;
+        if (_staggeredFor <= 0)
+        {
+            Become(StalkerActivity.Retreating);
+        }
+
+        return FacingTheSighting(self, Vector2.Zero, seconds);
+    }
+
+    // Steady Light does not stop a lunge, so it may end up in a Hurt Radius.
+    private Intent? ContinueLungeIfStarted(ICharacter self, IReadOnlyCollection<ICharacter> raiders, float seconds)
+    {
+        if (Activity is not StalkerActivity.Lunging)
+        {
+            return null;
+        }
+
+        var velocity = _strike.Lunge(self, raiders.Where(raider => !raider.IsDowned), seconds);
+        if (!_strike.IsLunging)
+        {
+            _retreat.PullBack();
+            Become(StalkerActivity.Retreating);
+        }
+
+        return new Intent(velocity, self.Aim);
+    }
+
+    private Intent? RetreatIfNeeded(ICharacter self, float seconds)
+    {
+        if (!_retreat.IsRetreatingFromHurt && levelOverseer.HurtTo(self) > 0)
+        {
+            _retreat.StartFromLight();
+        }
+
+        if (_retreat.IsOver)
+        {
+            return null;
+        }
+
+        if (_retreat.WalkOn(self, seconds) is not { } heading)
+        {
+            return null;
+        }
+
+        Become(StalkerActivity.Retreating);
+        return FacingTheSighting(self, heading, seconds);
+    }
+
+    // It goes on with a wind-up even if it loses track of the Raider.
+    private Intent? ContinueWindUpIfStarted(ICharacter self, float seconds)
+    {
+        if (Activity is not StalkerActivity.WindingUp)
+        {
+            return null;
+        }
+
+        var facing = _strike.WindUp(seconds);
+        if (!_strike.IsWindingUp)
+        {
+            Become(StalkerActivity.Lunging);
+        }
+
+        return Go(self, Vector2.Zero, tilesPerSecond: 0, facing, seconds);
+    }
+
+    private Intent? ApproachIfTimeToStrike(ICharacter self, float seconds)
+    {
+        if (!strikes || Noticed is not { } raider || _strike.Approach(self, raider) is not { } heading)
+        {
+            return null;
+        }
+
+        Become(_strike.IsWindingUp ? StalkerActivity.WindingUp : StalkerActivity.Approaching);
+        return Go(self, heading, ChasingTilesPerSecond, facing: self.Centre.DirectionTo(raider.Centre), seconds);
+    }
+
+    private Intent? ChaseOrCircleIfNoticed(ICharacter self, float seconds)
+    {
+        if (Noticed is not { } raider)
+        {
+            return null;
+        }
+
+        var heading = _circle.WalkOn(self, raider, seconds);
+        TellCirclingFromChasing(seconds);
+        // Also while it chases them that close, or it would never Strike one who keeps walking.
+        if (Activity is StalkerActivity.Circling || _circle.IsGoingStraight || StalkerStrike.IsWithinReach(self, raider))
+        {
+            _strike.Wait(self, raider, seconds);
+        }
+
+        var speed = _circle.IsChasing ? ChasingTilesPerSecond : TilesPerSecond;
+        return Go(self, heading, speed, facing: self.Centre.DirectionTo(raider.Centre), seconds);
+    }
+
+    private void TellCirclingFromChasing(float seconds)
+    {
+        var now = _circle.IsChasing ? StalkerActivity.Chasing : StalkerActivity.Circling;
+        var shown = Activity is StalkerActivity.Circling ? StalkerActivity.Circling : StalkerActivity.Chasing;
+        var hasJustNoticedThem = Activity is StalkerActivity.Wandering or StalkerActivity.Searching;
+        _secondsOfTheOther = now == shown ? 0 : _secondsOfTheOther + seconds;
+        if (hasJustNoticedThem || _secondsOfTheOther >= SecondsBeforeItCounts)
+        {
+            shown = now;
+            _secondsOfTheOther = 0;
+        }
+
+        Become(shown);
+    }
+
+    private Intent? SearchIfRaiderLost(ICharacter self, float seconds)
+    {
+        if (Sighting is not { } sighting)
+        {
+            return null;
+        }
+
+        Become(StalkerActivity.Searching);
+        _search ??= new StalkerSearch(levelOverseer, paths, sighting, random);
+        var heading = _search.WalkOn(self, seconds);
+        if (_search.IsLookingAround)
+        {
+            _memory.ForgetAttacker();
+        }
+
+        if (_search.IsOver)
+        {
+            _memory.ForgetSighting();
+        }
+
+        return Walk(self, heading, seconds);
+    }
+
+    private Intent Wander(ICharacter self, float seconds)
+    {
+        Become(StalkerActivity.Wandering);
+        return Walk(self, _wander.WalkOn(self, seconds), seconds);
     }
 
     /// <summary>
@@ -124,171 +272,25 @@ public sealed class StalkerMind(
         Activity = activity;
         if (activity is not StalkerActivity.Wandering)
         {
-            _wandering.Interrupt();
+            _wander.Interrupt();
         }
 
         if (activity is not StalkerActivity.Searching)
         {
-            _searching = null;
+            _search = null;
         }
 
         var isChasingOrCircling = activity is StalkerActivity.Chasing or StalkerActivity.Circling;
         if (!isChasingOrCircling)
         {
-            _circling.Interrupt();
+            _circle.Interrupt();
         }
 
         if (!isChasingOrCircling
             && activity is not (StalkerActivity.Approaching or StalkerActivity.WindingUp or StalkerActivity.Lunging))
         {
-            _striking.Interrupt();
+            _strike.Interrupt();
         }
-    }
-
-    /// <summary>Nothing unless it is staggered.</summary>
-    private Intent? Reel(ICharacter self, float seconds)
-    {
-        if (Activity is not StalkerActivity.Staggered)
-        {
-            return null;
-        }
-
-        _staggeredFor -= seconds;
-        if (_staggeredFor <= 0)
-        {
-            Become(StalkerActivity.Retreating);
-        }
-
-        return FacingTheSighting(self, Vector2.Zero, seconds);
-    }
-
-    /// <summary>Nothing unless it lunges. Steady Light does not stop it, and it may end up in a Hurt Radius.</summary>
-    private Intent? Lunge(ICharacter self, IReadOnlyCollection<ICharacter> raiders, float seconds)
-    {
-        if (Activity is not StalkerActivity.Lunging)
-        {
-            return null;
-        }
-
-        var velocity = _striking.Lunge(self, raiders.Where(raider => !raider.IsDowned), seconds);
-        if (!_striking.IsLunging)
-        {
-            _retreating.PullBack();
-            Become(StalkerActivity.Retreating);
-        }
-
-        return new Intent(velocity, self.Aim);
-    }
-
-    /// <summary>Nothing unless it retreats, as steady Light makes it do too.</summary>
-    private Intent? Retreat(ICharacter self, float seconds)
-    {
-        if (!_retreating.IsFromHurt && levelOverseer.HurtTo(self) > 0)
-        {
-            _retreating.StartFromLight();
-        }
-
-        if (_retreating.IsOver || _retreating.Heading(self, seconds) is not { } heading)
-        {
-            return null;
-        }
-
-        Become(StalkerActivity.Retreating);
-        return FacingTheSighting(self, heading, seconds);
-    }
-
-    /// <summary>Nothing unless it winds up, which it goes on with even if it loses track of the Raider.</summary>
-    private Intent? WindUp(ICharacter self, float seconds)
-    {
-        if (Activity is not StalkerActivity.WindingUp)
-        {
-            return null;
-        }
-
-        var facing = _striking.WindUp(seconds);
-        if (!_striking.IsWindingUp)
-        {
-            Become(StalkerActivity.Lunging);
-        }
-
-        return Go(self, Vector2.Zero, tilesPerSecond: 0, facing, seconds);
-    }
-
-    /// <summary>Nothing unless it is time to Strike the Raider it noticed and it can get to them.</summary>
-    private Intent? Approach(ICharacter self, float seconds)
-    {
-        if (!strikes || Noticed is not { } raider || _striking.Approach(self, raider) is not { } heading)
-        {
-            return null;
-        }
-
-        Become(_striking.IsWindingUp ? StalkerActivity.WindingUp : StalkerActivity.Approaching);
-        return Go(self, heading, ChasingTilesPerSecond, facing: self.Centre.DirectionTo(raider.Centre), seconds);
-    }
-
-    /// <summary>Nothing unless it noticed a Raider.</summary>
-    private Intent? ChaseOrCircle(ICharacter self, float seconds)
-    {
-        if (Noticed is not { } raider)
-        {
-            return null;
-        }
-
-        var heading = _circling.Heading(self, raider, seconds);
-        TellCirclingFromChasing(seconds);
-        // Also while it chases them that close, or it would never Strike one who keeps walking.
-        if (Activity is StalkerActivity.Circling || _circling.IsGoingStraight || Striking.IsWithinReach(self, raider))
-        {
-            _striking.Wait(self, raider, seconds);
-        }
-
-        var speed = _circling.IsChasing ? ChasingTilesPerSecond : TilesPerSecond;
-        return Go(self, heading, speed, facing: self.Centre.DirectionTo(raider.Centre), seconds);
-    }
-
-    private void TellCirclingFromChasing(float seconds)
-    {
-        var now = _circling.IsChasing ? StalkerActivity.Chasing : StalkerActivity.Circling;
-        var shown = Activity is StalkerActivity.Circling ? StalkerActivity.Circling : StalkerActivity.Chasing;
-        var hasJustNoticedThem = Activity is StalkerActivity.Wandering or StalkerActivity.Searching;
-        _secondsOfTheOther = now == shown ? 0 : _secondsOfTheOther + seconds;
-        if (hasJustNoticedThem || _secondsOfTheOther >= SecondsBeforeItCounts)
-        {
-            shown = now;
-            _secondsOfTheOther = 0;
-        }
-
-        Become(shown);
-    }
-
-    /// <summary>Nothing unless it has a Sighting.</summary>
-    private Intent? Search(ICharacter self, float seconds)
-    {
-        if (Sighting is not { } sighting)
-        {
-            return null;
-        }
-
-        Become(StalkerActivity.Searching);
-        _searching ??= new Searching(levelOverseer, paths, sighting, random);
-        var heading = _searching.Heading(self, seconds);
-        if (_searching.IsLookingAround)
-        {
-            _memory.ForgetAttacker();
-        }
-
-        if (_searching.IsOver)
-        {
-            _memory.ForgetSighting();
-        }
-
-        return Walk(self, heading, seconds);
-    }
-
-    private Intent Wander(ICharacter self, float seconds)
-    {
-        Become(StalkerActivity.Wandering);
-        return Walk(self, _wandering.Heading(self, seconds), seconds);
     }
 
     /// <summary>Backs away from whoever it is after, so as not to lose track of them.</summary>
@@ -307,4 +309,39 @@ public sealed class StalkerMind(
             isStopped ? Vector2.Zero : velocity,
             facing.IsZeroApprox() ? self.Aim : Mathf.RotateToward(self.Aim, facing.Angle(), TurnPerSecond * seconds));
     }
+}
+
+/// <summary>
+/// The one thing that a Stalker does at a moment.
+/// </summary>
+/// <remarks>
+/// <see cref="StalkerMind"/> selects it. <see cref="Stalker"/> uses it to make the correct sound, and the debug view
+/// shows it.
+/// </remarks>
+public enum StalkerActivity
+{
+    /// <summary>It knows of no Raider.</summary>
+    Wandering,
+
+    /// <summary>It goes to where it last saw or Sensed someone, or looks around there.</summary>
+    Searching,
+
+    /// <summary>It goes after the Raider it noticed. A short dash while it circles does not count.</summary>
+    Chasing,
+
+    Circling,
+
+    /// <summary>It left the dark to come within reach of the Raider it noticed, to Strike them.</summary>
+    Approaching,
+
+    /// <summary>It stands still, about to lunge in a direction that no longer changes.</summary>
+    WindingUp,
+
+    Lunging,
+
+    /// <summary>An attack has stopped it in its tracks, and it cannot move yet.</summary>
+    Staggered,
+
+    /// <summary>It was hurt or has just lunged and falls back into the dark, before it goes on with what it was after.</summary>
+    Retreating,
 }

@@ -11,8 +11,8 @@ namespace Raidiance.Enemies;
 /// area.
 /// </summary>
 /// <remarks>
-/// <see cref="Circling"/> uses it to stay immediately outside the Light. <see cref="GoingStraight"/> and
-/// <see cref="Striking"/> use it to stay out of each Hurt Radius.
+/// <see cref="StalkerCircle"/> uses it to stay immediately outside the Light. <see cref="GoingStraight"/> and
+/// <see cref="StalkerStrike"/> use it to stay out of each Hurt Radius.
 /// </remarks>
 /// <param name="lightCost">As for <see cref="Paths.Find"/>, for a path that keeps out of it too.</param>
 internal sealed class OffLimits(Predicate<Vector2> contains, float lightCost)

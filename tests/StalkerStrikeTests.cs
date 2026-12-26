@@ -23,7 +23,7 @@ public class StalkerStrikeTests
     private StalkerStrikeTests(int seed)
     {
         _levelOverseer = new LevelOverseer(_surroundings);
-        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed), new StrikeTurns());
+        _mind = new StalkerMind(_levelOverseer, new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(seed), new StalkerStrikeTurns());
     }
 
     [Fact]

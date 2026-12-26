@@ -87,6 +87,30 @@ public partial class Stalker : Enemy, IHurtable
         SoundLikeCircling((float)delta);
     }
 
+    protected override Intent Decide(IReadOnlyCollection<Raider> raiders, float seconds)
+    {
+        var before = Mind.Activity;
+        var intent = Mind.Decide(this, raiders, seconds);
+        var now = Mind.Activity;
+        IsCircling = now is StalkerActivity.Circling;
+        if (now is StalkerActivity.WindingUp && before is not StalkerActivity.WindingUp)
+        {
+            Rpc(MethodName.Growl);
+        }
+        else if (before is StalkerActivity.WindingUp && now is not (StalkerActivity.WindingUp or StalkerActivity.Lunging))
+        {
+            Rpc(MethodName.StopGrowling);
+        }
+
+        if (Mind.Struck is Raider struck)
+        {
+            struck.TakeStrike(from: GlobalPosition);
+        }
+
+        _state = Describe(Mind);
+        return intent;
+    }
+
     public override void Sense(NoiseMade noise) => _mind?.Sense(noise);
 
     /// <summary>The same as by steady Light. The checks use it, because Godot cannot pass them an <see cref="ICharacter"/>.</summary>
@@ -119,6 +143,8 @@ public partial class Stalker : Enemy, IHurtable
             Rpc(MethodName.ShowHit);
         }
     }
+
+    // --- Messages ---
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ShowHit()
@@ -153,6 +179,8 @@ public partial class Stalker : Enemy, IHurtable
         tween.Chain().TweenCallback(Callable.From(Figure.Hide));
     }
 
+    // --- Helpers ---
+
     /// <summary>Nothing of it is left to hit, to see or to hear, but its death effect may still play out.</summary>
     private void Vanish()
     {
@@ -172,36 +200,6 @@ public partial class Stalker : Enemy, IHurtable
         Figure.Hide();
     }
 
-    protected override Intent Decide(IReadOnlyCollection<Raider> raiders, float seconds)
-    {
-        var before = Mind.Activity;
-        var intent = Mind.Decide(this, raiders, seconds);
-        var now = Mind.Activity;
-        IsCircling = now is StalkerActivity.Circling;
-        if (now is StalkerActivity.WindingUp && before is not StalkerActivity.WindingUp)
-        {
-            Rpc(MethodName.Growl);
-        }
-        else if (before is StalkerActivity.WindingUp && now is not (StalkerActivity.WindingUp or StalkerActivity.Lunging))
-        {
-            Rpc(MethodName.StopGrowling);
-        }
-
-        if (Mind.Struck is Raider struck)
-        {
-            struck.TakeStrike(from: GlobalPosition);
-        }
-
-        _state = Describe(Mind);
-        return intent;
-    }
-
-    // Made when first needed, which only the host does, and where it started.
-    private StalkerMind Mind => _mind ??= MakeMind(Game.Of(this).Host!);
-
-    private StalkerMind MakeMind(GameHost host) => new(
-        host.LevelOverseer, host.Paths, startingSpot: _startingSpot, Random.Shared, host.StrikeTurns);
-
     private void SoundLikeCircling(float seconds)
     {
         var volume = IsCircling
@@ -218,15 +216,11 @@ public partial class Stalker : Enemy, IHurtable
         }
     }
 
-    private string NameOf(ICharacter raider)
-    {
-        if (raider != _noticed.Raider)
-        {
-            _noticed = (raider, ((Node)raider).Name.ToString());
-        }
+    // Made when first needed, which only the host does, and where it started.
+    private StalkerMind Mind => _mind ??= MakeMind(Game.Of(this).Host!);
 
-        return _noticed.Name;
-    }
+    private StalkerMind MakeMind(GameHost host) => new(
+        host.LevelOverseer, host.Paths, startingSpot: _startingSpot, Random.Shared, host.StalkerStrikeTurns);
 
     // The checks that run the game read these words.
     private string Describe(StalkerMind mind) => mind.Activity switch
@@ -241,4 +235,14 @@ public partial class Stalker : Enemy, IHurtable
         StalkerActivity.Searching => "Searching",
         _ => "wandering",
     };
+
+    private string NameOf(ICharacter raider)
+    {
+        if (raider != _noticed.Raider)
+        {
+            _noticed = (raider, ((Node)raider).Name.ToString());
+        }
+
+        return _noticed.Name;
+    }
 }

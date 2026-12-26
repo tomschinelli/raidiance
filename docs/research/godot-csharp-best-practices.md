@@ -182,7 +182,7 @@ An area or body can jump over a thin target between two ticks. The docs suggest 
 The rule of thumb **(inference)**: an area is safe only if it moves less per tick than its own length plus the target's.
 
 - **Shot:** 60 tiles per second at 60 ticks is 32 pixels per tick. A Raider or Stalker is 28 pixels wide. A small area could jump over one, above all where it would only clip the edge, so the ray from the old to the new position in `Shot` is right.
-- **Lunge:** 25 tiles per second is about 13 pixels per tick. That would not tunnel, but `Striking` calculates the exact touch, which also works in the rule tests.
+- **Lunge:** 25 tiles per second is about 13 pixels per tick. That would not tunnel, but `StalkerStrike` calculates the exact touch, which also works in the rule tests.
 
 ### Hitting once
 
@@ -204,7 +204,7 @@ private void OnBodyEntered(Node2D body)
 
 Godot's physics is not deterministic with any engine [S22], and combat results belong on the server [S15]. An area on a client also fires its signals, for positions that arrived late **(inference)**. So the Host decides, and clients show what it sends.
 
-**Here:** `Striking` and `Gun.BurstAt` already work this way, and a client's own copy of a Shot only guesses until the Host answers.
+**Here:** `StalkerStrike` and `Gun.BurstAt` already work this way, and a client's own copy of a Shot only guesses until the Host answers.
 
 ### Suggested shape for a thrown object
 
@@ -264,7 +264,7 @@ The docs also mark `NavigationAgent2D`, `NavigationServer2D` and `NavigationRegi
 
 ### Timers and animation here
 
-- Rules count seconds in `Tick(float seconds)`: `Reviving`, `Trigger`, `Striking`. Keep that. The tests can drive it, and it runs in the same tick and order as the rule. A `Timer` node counts in render frames unless `ProcessCallback` is set to physics [S33].
+- Rules count seconds in `Tick(float seconds)`: `Reviving`, `Trigger`, `StalkerStrike`. Keep that. The tests can drive it, and it runs in the same tick and order as the rule. A `Timer` node counts in render frames unless `ProcessCallback` is set to physics [S33].
 - Do not let an `AnimationPlayer` decide a hit. It updates in the render frame by default, and its method calls are delayed to the end of processing unless set otherwise [S32]. Let the rule decide and the animation follow, as the growl and the wind-up do.
 
 ## Where the sources and our notes or code differ
