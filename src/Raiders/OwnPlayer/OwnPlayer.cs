@@ -10,8 +10,7 @@ namespace Raidiance.Raiders;
 /// <remarks>
 /// <para>Each computer makes one, for the Raider of its own player. The Raiders of the other players do not have this
 /// part.</para>
-/// <para>It sends the input to the Host through the messages of the Raider. A message finds its node by the path, and
-/// this part is not on the other computers.</para>
+/// <para>The Raider sends the messages to the Host, because this part is not on the other computers.</para>
 /// <para>It has the camera, <see cref="LineOfSight"/>, <see cref="Crosshair"/>, <see cref="UsePrompt"/>,
 /// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom.</para>
 /// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move or shoot, and does not start to
@@ -33,16 +32,19 @@ public partial class OwnPlayer : Node2D
 
     private Game _game = null!;
     private Raider _raider = null!;
-    private RaiderHealth _health = null!;
+    // The host has the correct one. This one runs by the same rules between the messages of the host.
+    private readonly RaiderHealth _health = new();
     private UsePrompt _usePrompt = null!;
     private HealthHud _healthHud = null!;
     private DownedNotice _downedNotice = null!;
 
-    public void Prepare(Raider raider, RaiderHealth health)
-    {
-        _raider = raider;
-        _health = health;
-    }
+    // What E acts on now, and what it does to it.
+    private IUsable? _thingToUse;
+    private Usage? _usage;
+
+    public float HealthFraction => _health.Fraction;
+
+    private bool IsReviving => _raider.RevivesPlayerId != 0;
 
     public override void _Ready()
     {
@@ -59,31 +61,56 @@ public partial class OwnPlayer : Node2D
         _ears.MakeCurrent();
     }
 
+    /// <summary>To be called before it enters the tree.</summary>
+    public void Prepare(Raider raider) => _raider = raider;
+
     /// <summary>The direction from the Raider to the mouse, in radians.</summary>
     public float AimAtMouse() => _raider.GlobalPosition.AngleToPoint(GetGlobalMousePosition());
 
-    /// <summary>For the Raider to call in each physics tick, before the Host moves it.</summary>
-    public void SendInput()
+    /// <summary>
+    /// For moving, aiming and attacking. The Raider calls it in each physics tick, before the Host moves it.
+    /// </summary>
+    public void HandleInputKeys()
     {
         // Behind the menu, the Raider stands and holds its fire, but still turns to the mouse.
         var listens = !_game.IsMenuOpen;
         var move = listens ? Input.GetVector(MoveLeft, MoveRight, MoveUp, MoveDown) : Vector2.Zero;
         var triggerHeld = listens && Input.IsActionPressed(FireAction);
-        _raider.RpcId(MultiplayerPeer.TargetPeerServer, Raider.MethodName.Steer, move, AimAtMouse(), triggerHeld);
+        _raider.AskHostToSteer(move, AimAtMouse(), triggerHeld);
+    }
+
+    /// <summary>
+    /// For pressing E and letting go of it. The Raider calls it in each frame, because a press shows for only one.
+    /// </summary>
+    public void HandleUseKeyInput()
+    {
+        // Both can happen within one frame, and then whether E is held now tells which came last.
+        var isReleased = Input.IsActionJustReleased(UseAction);
+        var isHeld = Input.IsActionPressed(UseAction);
+        if (isReleased && isHeld)
+        {
+            _raider.AskHostToStopReviving();
+        }
+
+        if (Input.IsActionJustPressed(UseAction) && _thingToUse is Node thing && _usage is { } usage)
+        {
+            _raider.AskHostToUse(thing, usage);
+        }
+
+        if (isReleased && !isHeld)
+        {
+            _raider.AskHostToStopReviving();
+        }
     }
 
     /// <summary>For the Raider to call in each frame, once it has moved its figure.</summary>
     public void ShowFrame(float seconds)
     {
-        if (!Multiplayer.IsServer())
-        {
-            // The host's rules, run between its messages.
-            _health.Tick(seconds);
-        }
-
+        _health.Tick(seconds);
         ApplyZoom();
         _lineOfSight.LookFrom(_raider.ShownPosition, _raider.ShownAim);
-        OfferUse();
+        ChooseThingToUse();
+        ShowUsePrompt();
         _downedNotice.ReviveProgress = ProgressOfWhoeverRevivesIt();
     }
 
@@ -94,7 +121,60 @@ public partial class OwnPlayer : Node2D
     }
 
     /// <summary>A Strike came from this direction, seen from the Raider.</summary>
-    public void ShowStrike(Vector2 towards) => _healthHud.Flash(towards);
+    public void ShowStrike(float healthFraction, Vector2 towards)
+    {
+        _health.Set(healthFraction);
+        _healthHud.Flash(towards);
+    }
+
+    public void ShowRevive(float healthFraction) => _health.Set(healthFraction);
+
+    // --- Helpers ---
+
+    private void ApplyZoom()
+    {
+        // The window already stretches its content by a fraction, which has to be taken out again.
+        var stretch = GetViewport().GetStretchTransform().Scale;
+        _camera.Zoom = Vector2.One * CameraZoom.For(GetWindow().Size) / stretch;
+    }
+
+    private void ChooseThingToUse()
+    {
+        (_thingToUse, _usage) = (null, null);
+        if (_raider.IsDowned)
+        {
+            return;
+        }
+
+        if (IsReviving)
+        {
+            // Another Downed Raider may be nearer, but the ring belongs to this one. The host may already have cancelled
+            // this, so it has to hear of a new press.
+            _thingToUse = _raider.GetParent().GetNodeOrNull<Raider>(Raider.NameFor(_raider.RevivesPlayerId));
+            _usage = Usage.Revive;
+        }
+        else if (!_game.IsMenuOpen)
+        {
+            _thingToUse = _raider.Hands.Choose(_raider.GlobalPosition, IUsable.All.Members(GetTree()));
+            _usage = _raider.Hands.WhatEDoesTo(_thingToUse);
+        }
+    }
+
+    private void ShowUsePrompt()
+    {
+        if (_thingToUse is null)
+        {
+            _usePrompt.PointAt(null, null);
+        }
+        else if (IsReviving)
+        {
+            _usePrompt.PointAt(_thingToUse, _usage, _raider.ReviveProgress);
+        }
+        else
+        {
+            _usePrompt.PointAt(_thingToUse, _raider.Hands.Prompt(_thingToUse));
+        }
+    }
 
     /// <summary>With several of them, whoever is done first counts.</summary>
     private float? ProgressOfWhoeverRevivesIt()
@@ -112,66 +192,5 @@ public partial class OwnPlayer : Node2D
         }
 
         return most;
-    }
-
-    private void OfferUse()
-    {
-        if (_raider.IsDowned)
-        {
-            _usePrompt.PointAt(null, null);
-            SendUseKey(null, null);
-        }
-        else if (_raider.RevivesPlayerId != 0)
-        {
-            // Another Downed Raider may be nearer, but the ring belongs to this one.
-            var revived = _raider.GetParent().GetNodeOrNull<Raider>(Raider.NameFor(_raider.RevivesPlayerId));
-            _usePrompt.PointAt(revived, Usage.Revive, _raider.ReviveProgress);
-            // The host may already have cancelled this, so it has to hear of a new press.
-            SendUseKey(revived, Usage.Revive);
-        }
-        else if (_game.IsMenuOpen)
-        {
-            _usePrompt.PointAt(null, null);
-            SendUseKey(null, null);
-        }
-        else
-        {
-            var hands = _raider.Hands;
-            var chosen = hands.Choose(_raider.GlobalPosition, IUsable.All.Members(GetTree()));
-            _usePrompt.PointAt(chosen, hands.Prompt(chosen));
-            SendUseKey(chosen, hands.WhatEDoesTo(chosen));
-        }
-    }
-
-    /// <summary>
-    /// Tells the host that the player pressed E or let go of it, in the order in which they did. Both can happen within
-    /// one frame, and then whether E is held now tells which came last.
-    /// </summary>
-    private void SendUseKey(IUsable? chosen, Usage? usage)
-    {
-        var isReleased = Input.IsActionJustReleased(UseAction);
-        var isHeld = Input.IsActionPressed(UseAction);
-        if (isReleased && isHeld)
-        {
-            _raider.RpcId(MultiplayerPeer.TargetPeerServer, Raider.MethodName.ReleaseUse);
-        }
-
-        // The host is told which thing was chosen and what for, so that E does that and nothing else.
-        if (Input.IsActionJustPressed(UseAction) && chosen is Node thing && usage is { } wanted)
-        {
-            _raider.RpcId(MultiplayerPeer.TargetPeerServer, Raider.MethodName.Use, thing.GetPath(), (int)wanted);
-        }
-
-        if (isReleased && !isHeld)
-        {
-            _raider.RpcId(MultiplayerPeer.TargetPeerServer, Raider.MethodName.ReleaseUse);
-        }
-    }
-
-    private void ApplyZoom()
-    {
-        // The window already stretches its content by a fraction, which has to be taken out again.
-        var stretch = GetViewport().GetStretchTransform().Scale;
-        _camera.Zoom = Vector2.One * CameraZoom.For(GetWindow().Size) / stretch;
     }
 }

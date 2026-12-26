@@ -1,5 +1,6 @@
 using Godot;
 using Raidiance.Enemies;
+using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
 
@@ -21,6 +22,17 @@ internal sealed record TestCharacter : ICharacter
         FieldOfViewInDegrees = StalkerMind.FieldOfViewInDegrees,
         IsLightAverse = true,
     };
+}
+
+internal sealed class TestDownedRaider : IRevivable
+{
+    public long PlayerId => 9;
+
+    public bool CanBeRevived => TimesStoodUp == 0;
+
+    public int TimesStoodUp { get; private set; }
+
+    public void StandUp() => TimesStoodUp++;
 }
 
 internal sealed record TestLight : ILightSource

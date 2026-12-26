@@ -1,60 +1,75 @@
-using Raidiance.Sight;
+using System;
 
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// What a Raider does while the player holds E beside a Downed Raider. It counts the seconds until the Downed Raider
-/// can stand up.
+/// What a Raider does while the player holds E beside a Downed Raider. It counts the seconds, makes the Downed Raider
+/// stand up at the end, and stops if there is no one to revive any more.
 /// </summary>
 /// <remarks>
-/// <para>Each <see cref="Raider"/> has one, and only the Host uses it. Two Raiders can revive the same Downed Raider.
-/// Each one has their own progress, and the first to finish revives.</para>
-/// <para>While a Raider revives another, <see cref="LastCheckedInput"/> stops movement and Shots.
-/// <see cref="ReviveRing"/> shows the progress.</para>
+/// Each <see cref="RaiderHost"/> has one. Two Raiders can revive the same Downed Raider. Each one has their own progress,
+/// and the first to finish revives.
 /// </remarks>
 public sealed class Reviving
 {
     public const float Seconds = 3;
 
+    /// <summary>Whenever it starts, gets further or ends.</summary>
+    public event Action? Changed;
+
     private float _secondsHeld;
 
     /// <summary>The Downed Raider, or no one.</summary>
-    public ICharacter? Whom { get; private set; }
+    public IRevivable? Whom { get; private set; }
 
     public bool IsUnderway => Whom is not null;
 
     /// <summary>From 0 to 1.</summary>
     public float Progress => _secondsHeld / Seconds;
 
-    public void Begin(ICharacter downed)
+    public void ContinueIfStarted(float seconds)
     {
-        Whom = downed;
-        _secondsHeld = 0;
+        if (Whom is not { } downed)
+        {
+            return;
+        }
+
+        if (!downed.CanBeRevived)
+        {
+            Cancel();
+            return;
+        }
+
+        SetTo(downed, _secondsHeld + seconds);
+        if (_secondsHeld >= Seconds)
+        {
+            Cancel();
+            downed.StandUp();
+        }
     }
+
+    public void Start(IRevivable downed) => SetTo(downed, 0);
 
     /// <summary>For every reason to stop. All progress is lost.</summary>
-    public void Cancel()
+    public void Cancel() => SetTo(null, 0);
+
+    private void SetTo(IRevivable? whom, float secondsHeld)
     {
-        Whom = null;
-        _secondsHeld = 0;
+        Whom = whom;
+        _secondsHeld = secondsHeld;
+        Changed?.Invoke();
     }
+}
 
-    /// <returns>Whether it is done just now, so that the Downed Raider must stand up.</returns>
-    public bool Tick(float seconds)
-    {
-        if (Whom is null)
-        {
-            return false;
-        }
+/// <summary>
+/// Someone whom a Raider can revive. In the game, this is always the <see cref="RaiderHost"/> of a Downed Raider.
+/// </summary>
+public interface IRevivable
+{
+    long PlayerId { get; }
 
-        _secondsHeld += seconds;
-        var isStillDowned = Whom.IsDowned;
-        if (isStillDowned && _secondsHeld < Seconds)
-        {
-            return false;
-        }
+    /// <summary>No longer once another Raider was faster, or once their player left the game.</summary>
+    bool CanBeRevived { get; }
 
-        Cancel();
-        return isStillDowned;
-    }
+    void StandUp();
 }
