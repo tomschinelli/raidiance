@@ -40,6 +40,9 @@ public sealed class GoingStraight(LevelOverseer levelOverseer, Paths paths)
         return _hurtRadii.Contains(to) ? null : AroundWhatIsInTheWay(self, to, seconds);
     }
 
+    /// <summary>Forgets the way it was going, for when something else has moved it since.</summary>
+    public void Interrupt() => _errand = null;
+
     // --- Helpers ---
 
     private Vector2? AroundWhatIsInTheWay(ICharacter self, Vector2 raider, float seconds)
@@ -58,7 +61,4 @@ public sealed class GoingStraight(LevelOverseer levelOverseer, Paths paths)
         _errand = heading is null ? null : _errand;
         return heading;
     }
-
-    /// <summary>Forgets the way it was going, for when something else has moved it since.</summary>
-    public void Interrupt() => _errand = null;
 }

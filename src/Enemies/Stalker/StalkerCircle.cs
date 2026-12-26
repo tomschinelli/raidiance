@@ -66,14 +66,14 @@ public sealed class StalkerCircle(LevelOverseer levelOverseer, Paths paths, Rand
     /// <summary>The direction to walk in, or zero to wait. To be asked once every tick.</summary>
     public Vector2 WalkOn(ICharacter self, ICharacter raider, float seconds)
     {
-        if (IsHeldUp(self, seconds))
+        if (CountAndTellWhetherHeldUp(self, seconds))
         {
             _side = -_side;
         }
 
         IsChasing = false;
         _secondsUntilLook -= seconds;
-        var heading = InTheDark(self, raider, seconds) ?? InTheOpen(self, raider, seconds);
+        var heading = WalkInTheDark(self, raider, seconds) ?? WalkInTheOpen(self, raider, seconds);
         _walkedFrom = heading.IsZeroApprox() ? null : self.Centre;
         return heading;
     }
@@ -90,7 +90,7 @@ public sealed class StalkerCircle(LevelOverseer levelOverseer, Paths paths, Rand
 
     // --- Helpers ---
 
-    private bool IsHeldUp(ICharacter self, float seconds)
+    private bool CountAndTellWhetherHeldUp(ICharacter self, float seconds)
     {
         var isSlow = _walkedFrom is { } from
             && self.Centre.DistanceTo(from) < Tiles.ToPixels(HeldUpTilesPerSecond) * seconds;
@@ -105,7 +105,7 @@ public sealed class StalkerCircle(LevelOverseer levelOverseer, Paths paths, Rand
     }
 
     /// <summary>Nothing if it stands in Light without a way out.</summary>
-    private Vector2? InTheDark(ICharacter self, ICharacter raider, float seconds)
+    private Vector2? WalkInTheDark(ICharacter self, ICharacter raider, float seconds)
     {
         // A sliver of Shadow that it crosses while going straight for them is no place to stay.
         var isLit = _light.Contains(self.Centre) || (IsGoingStraight && paths.IsInOrNearLight(self.Centre));
@@ -120,7 +120,7 @@ public sealed class StalkerCircle(LevelOverseer levelOverseer, Paths paths, Rand
         return GoRound(new Round(self, raider, _light), seconds);
     }
 
-    private Vector2 InTheOpen(ICharacter self, ICharacter raider, float seconds)
+    private Vector2 WalkInTheOpen(ICharacter self, ICharacter raider, float seconds)
     {
         if (_goingStraight.WalkOn(self, raider, seconds) is { } towards)
         {
