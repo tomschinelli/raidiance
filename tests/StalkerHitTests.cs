@@ -15,7 +15,7 @@ public class StalkerHitTests
     private readonly StalkerMind _mind;
 
     public StalkerHitTests() =>
-        _mind = new StalkerMind(new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: Vector2.Zero, new Random(Seed: 1), new StalkerStrikeTurns(), Numbers, strikes: false);
+        _mind = TestStalkerMind.In(_surroundings, numbers: Numbers, strikes: false);
 
     [Fact]
     public void A_Stalker_hurt_by_an_attack_stands_staggered_for_a_moment_and_then_goes_on()

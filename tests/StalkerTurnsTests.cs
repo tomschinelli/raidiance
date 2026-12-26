@@ -66,8 +66,7 @@ public class StalkerTurnsTests
         .. Enumerable.Range(0, 3).Select(index =>
         {
             var at = Vector2.Right.Rotated(index * Mathf.Tau / 3) * Tiles.ToPixels(3);
-            var mind = new StalkerMind(
-                new LevelOverseer(_surroundings), new Paths(_surroundings), startingSpot: at, new Random(index + 1), turns, new TestStalkerNumbers());
+            var mind = TestStalkerMind.In(_surroundings, startingSpot: at, seed: index + 1, turns: turns);
             return new Member(mind, TestCharacter.Stalker() with { Centre = at });
         }),
     ];
