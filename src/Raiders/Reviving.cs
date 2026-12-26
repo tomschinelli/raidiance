@@ -9,7 +9,7 @@ namespace Raidiance.Raiders;
 /// <remarks>
 /// <para>Each <see cref="Raider"/> has one, and only the Host uses it. Two Raiders can revive the same Downed Raider.
 /// Each one has their own progress, and the first to finish revives.</para>
-/// <para>While a Raider revives another, <see cref="RaiderControls"/> stops movement and Shots.
+/// <para>While a Raider revives another, <see cref="LastCheckedInput"/> stops movement and Shots.
 /// <see cref="ReviveRing"/> shows the progress.</para>
 /// </remarks>
 public sealed class Reviving

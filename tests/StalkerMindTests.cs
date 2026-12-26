@@ -535,7 +535,7 @@ public class StalkerMindTests
     public void Following_a_Raider_who_walks_through_Darkness_it_does_not_switch_back_and_forth_between_chasing_and_circling()
     {
         var raider = RaiderAt(tilesAway: 2);
-        var step = Vector2.Right * Tiles.ToPixels(RaiderControls.TilesPerSecond) * Tick;
+        var step = Vector2.Right * Tiles.ToPixels(Raider.TilesPerSecond) * Tick;
         var stalker = After(seconds: 1, StalkerFacing(degrees: 0), raider);
         List<bool> circling = [];
 
@@ -556,7 +556,7 @@ public class StalkerMindTests
     public void A_Raider_walking_through_Darkness_does_not_shake_it_off(float directionInDegrees)
     {
         var raider = RaiderAt(tilesAway: 2);
-        var step = Vector2.FromAngle(Mathf.DegToRad(directionInDegrees)) * Tiles.ToPixels(RaiderControls.TilesPerSecond) * Tick;
+        var step = Vector2.FromAngle(Mathf.DegToRad(directionInDegrees)) * Tiles.ToPixels(Raider.TilesPerSecond) * Tick;
         var stalker = After(seconds: 1, StalkerFacing(degrees: 0), raider);
 
         for (var tick = 0; tick < 600; tick++)
@@ -630,7 +630,7 @@ public class StalkerMindTests
     private static float SpeedComparedToRaider(List<Vector2> spots)
     {
         var walked = spots.Zip(spots.Skip(1), (from, to) => from.DistanceTo(to)).Sum();
-        return walked / ((spots.Count - 1) * Tick) / Tiles.ToPixels(RaiderControls.TilesPerSecond);
+        return walked / ((spots.Count - 1) * Tick) / Tiles.ToPixels(Raider.TilesPerSecond);
     }
 
     private List<Vector2> SpotsWithin(float seconds, TestCharacter stalker, params ICharacter[] raiders) =>

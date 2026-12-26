@@ -28,7 +28,7 @@ public sealed class RaiderHealth
     public bool IsDowned => Fraction <= 0;
 
     /// <summary>Takes one Strike's worth.</summary>
-    public void Strike()
+    public void TakeStrike()
     {
         _secondsUnhurt = 0;
         Fraction -= 1f / StrikesToEmpty;
@@ -41,7 +41,7 @@ public sealed class RaiderHealth
     /// <summary>
     /// Another Raider brought them back, with one Strike's worth. The rest comes back as it does after being hurt.
     /// </summary>
-    public void Revive() => Set(1f / StrikesToEmpty);
+    public void StandUp() => Set(1f / StrikesToEmpty);
 
     /// <summary>What the host says it is, which counts as being hurt just now.</summary>
     public void Set(float fraction)
