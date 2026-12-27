@@ -9,7 +9,7 @@
 <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4c1d95"/></marker>
 </defs>
 <rect width="100%" height="100%" rx="12" fill="#ffffff"/>
-<text x="500" y="34" text-anchor="middle" fill="#7c3aed" font-size="18" font-weight="600">It has waited long enough, which is sooner if the Raider looks away: it goes into the Light</text>
+<text x="500" y="34" text-anchor="middle" fill="#7c3aed" font-size="18" font-weight="600">It has waited long enough, which is sooner if the Raider is in Darkness: it goes into the Light</text>
 <text x="173.5" y="72" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Close enough from the dark</text>
 <clipPath id="c0"><rect width="307" height="270" rx="12"/></clipPath>
 <g transform="translate(20 88)" clip-path="url(#c0)">
