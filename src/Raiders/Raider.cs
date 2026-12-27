@@ -248,6 +248,6 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         { IsDowned: true } => RaiderPose.Downed,
         { RevivesPlayerId: not 0 } => RaiderPose.Reviving,
         { Hands.AreFull: true } => RaiderPose.Carrying,
-        _ => RaiderPose.HoldingWeapon,
+        _ => RaiderPose.EmptyHands,
     });
 }
