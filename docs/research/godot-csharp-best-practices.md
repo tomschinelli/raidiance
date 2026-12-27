@@ -12,7 +12,7 @@ Question: how do the official sources say to structure a Godot 4 C# game, and wh
 2. **Split `Raider.cs` only when a feature needs the room.** The best first cut is a child node for what only the owning player sees and presses. Keep the RPCs and the synced properties on the Raider.
 3. **Call methods to start something, raise an event to report something.** A C# `+=` on a custom `[Signal]` or a plain C# event is *not* undone when the receiver is freed.
 4. **An `Area2D` answers one tick late and only checks where things stand at the end of a tick.** It suits zones. For one instant or a fast object, use a ray or shape query.
-5. **A Shot moves a whole tile per tick, so its ray is right.** A thrown object can use the same pattern with a `ShapeCast2D`.
+5. **Something as fast as a Shot needs a ray, because it can move a whole tile per tick.** A thrown object can use the same pattern with a `ShapeCast2D`.
 6. **Keep constants for numbers with one value. Use `[Export]` in a scene for the second variant.** Use a custom `Resource` only when a set of values is shared or needed without its scene.
 7. **Own pathfinding is justified.** Built-in navigation can price Light, but Light would have to become navigation regions, and those classes are marked experimental.
 8. **Only the Host decides hits.** Godot's physics is not deterministic, so two computers can disagree.
@@ -181,7 +181,7 @@ An area or body can jump over a thin target between two ticks. The docs suggest 
 
 The rule of thumb **(inference)**: an area is safe only if it moves less per tick than its own length plus the target's.
 
-- **Shot:** 60 tiles per second at 60 ticks is 32 pixels per tick. A Raider or Stalker is 28 pixels wide. A small area could jump over one, above all where it would only clip the edge, so the ray from the old to the new position in `Shot` is right.
+- **Shot:** at 60 tiles per second and 60 ticks, it would move 32 pixels per tick. A Raider or Stalker is 28 pixels wide. A small area could jump over one, above all where it would only clip the edge, so it needs a ray from the old to the new position.
 - **Lunge:** 25 tiles per second is about 13 pixels per tick. That would not tunnel, but `StalkerStrike` calculates the exact touch, which also works in the rule tests.
 
 ### Hitting once
@@ -208,16 +208,16 @@ Godot's physics is not deterministic with any engine [S22], and combat results b
 
 ### Suggested shape for a thrown object
 
-Follow `Shot`: every computer flies a copy, the Host decides where it stops, and a burst does the hurting. Replace the ray by a circle:
+Every computer flies a copy, and one of them decides where it stops: for an attack by a Raider, the attacker's own ([ADR 0004](../adr/0004-attackers-computer-decides-what-an-attack-hits.md)). A circle finds what is in its way:
 
 ```csharp
-// _cast: a ShapeCast2D child with Enabled off and the mask of a Shot; the thrower is an exception.
+// _cast: a ShapeCast2D child with Enabled off and a mask of what stops it; the thrower is an exception.
 _cast.TargetPosition = step;               // relative to the node, which must not be turned
 _cast.ForceShapecastUpdate();
 GlobalPosition += step * (_cast.IsColliding() ? _cast.GetClosestCollisionSafeFraction() : 1);
 ```
 
-- The burst needs no area. `LevelOverseer.HurtBy` measures distance and Shadow, which an area cannot do.
+- If it hurts all around where it stops, that needs no area. The rules in `LevelOverseer` can measure distance and Shadow, which an area cannot do.
 - If the object should bounce, `MoveAndCollide` of a physics body stops at the hit and returns the collision [S22].
 
 ## 8. Which node, or own code
@@ -242,7 +242,7 @@ All bodies use `CollisionShape2D` with a circle or a rectangle. One trap: `Level
 
 ### Rays here
 
-`LevelSurroundings` keeps two switched-off `RayCast2D` nodes for Light and Line of Sight, because direct queries left so many objects that garbage collection stopped the game ([#110](https://github.com/tomschinelli/raidiance/issues/110)). The docs do not mention this cost; it was measured here. A Shot makes one direct query per tick, which is fine.
+`LevelSurroundings` keeps two switched-off `RayCast2D` nodes for Light and Line of Sight, because direct queries left so many objects that garbage collection stopped the game ([#110](https://github.com/tomschinelli/raidiance/issues/110)). The docs do not mention this cost; it was measured here. One direct query per tick is fine.
 
 `RaiderSpawner.IsFree` queries the space outside `_PhysicsProcess`. The docs warn that the space may be locked then, because physics *can* run on its own thread [S31]. That setting is off by default and not set here, so it works. Remember it if that setting is ever turned on.
 
