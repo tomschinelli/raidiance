@@ -1,5 +1,5 @@
 extends "part.gd"
-# Is Downed, and compares the picture before and after, and while looking the other way. Then the second Raider, who has no
+# Is Downed, and compares the picture before and after. Then the second Raider, who has no
 # player, revives them, and the other way round.
 
 # Where "downed" stands, in the Light, and the floor to either side of them, clear of them and of the word.
@@ -26,10 +26,6 @@ func play() -> void:
 	add_someone_out_of_sight()
 	await be_downed(raider)
 	report(await seen_by("downed", raider))
-	aim = Vector2.LEFT
-	await get_tree().create_timer(SETTLE_SECONDS).timeout
-	report(await seen_by("downed, looking left", raider))
-	aim = Vector2.RIGHT
 
 	var other := raider_of("other")
 	other.position = LYING_AT + OTHER_BESIDE

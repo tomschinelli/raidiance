@@ -2,7 +2,7 @@
 rules say the same there and all over the test Room, whom a Stalker notices, when it shows and that it
 blocks a Raider, and then that Line of Sight lines up with the walls in a window that is stretched and
 zoomed. A Raider who is struck must see the red edge and the health bar without any pixel getting darker.
-One who is Downed must see washed-out colours and the word "Downed", and still look around. While one is
+One who is Downed must see washed-out colours and the word "Downed", and still see all round. While one is
 revived, both Raiders see a ring that fills. When the Party is wiped out, that shows over the Level. With
 company, a Raider reads the other on the Party List, in a light colour, and nothing when alone.
 

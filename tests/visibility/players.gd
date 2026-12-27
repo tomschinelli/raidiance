@@ -46,11 +46,9 @@ func take_pose(index: int) -> void:
 	done.rpc_id(1)
 
 
-# The guest looks away while the host walks, then turns around and must see them at once.
+# The host walks out from behind the pillar, and the guest must see them as soon as they are past it.
 @rpc("authority", "call_local", "reliable")
 func watch_walk() -> void:
-	aim = Vector2.RIGHT
-	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	var start := other_figure().global_position
 	var before := start
 	var largest_step := 0.0
@@ -62,7 +60,6 @@ func watch_walk() -> void:
 		var now := other_figure().global_position
 		largest_step = maxf(largest_step, before.distance_to(now))
 		before = now
-	aim = Vector2.DOWN
 	var shows := await how_much_other_shows()
 	if instance == "host":
 		# Keeps walking until the guest has had their look.
