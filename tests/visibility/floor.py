@@ -1,4 +1,4 @@
-"""Where the host's rules and the picture disagree on the floor, for the parts that compare the two at many spots."""
+"""Where the host's rules and the picture disagree on the floor, for comparing the two at many spots."""
 
 # In pixels between the spots where the rules are compared with the picture.
 SWEEP_SPACING = 12

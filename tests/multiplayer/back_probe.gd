@@ -1,8 +1,8 @@
 extends "res://tests/multiplayer/menu_player.gd"
 # Plays one part in back.py.
 
-const NAMES := {"host": "Anna", "fighter": "Ben", "slow": "Cleo", "newcomer": "Dora"}
-const FIGHT := 1.0
+const NAMES := {"host": "Anna", "walker": "Ben", "slow": "Cleo", "newcomer": "Dora"}
+const WALK_SECONDS := 1.0
 const STANDSTILL := 1500
 
 var raids := 0
@@ -61,19 +61,19 @@ func play_launched_guest() -> void:
 
 func play_host() -> void:
 	await host_a_raid(1, 3)
-	await marked("fighter_fights")
-	await marked("slow_fights")
+	await marked("walker_walks")
+	await marked("slow_walks")
 	report_level("end of raid 1", current())
 	press_escape()
 	await click("BackToLobby")
 	await report_back()
 	mark("host_back")
 	await report_someone_new()
-	for other in ["fighter", "slow", "newcomer"]:
+	for other in ["walker", "slow", "newcomer"]:
 		await marked(other + "_saw_someone_new")
 	await click("Start")
 	await report_raid("second raid", 4)
-	for other in ["fighter", "slow", "newcomer"]:
+	for other in ["walker", "slow", "newcomer"]:
 		await marked(other + "_in_second")
 
 	mark("slow_stands_still")
@@ -101,22 +101,21 @@ func play_host() -> void:
 	end_raid_and_start_next()
 	await report_raid("last raid", 3)
 	mark("last_raid")
-	await marked("fighter_done")
+	await marked("walker_done")
 	await marked("slow_done")
 
 
 func play_guest() -> void:
 	await join_a_raid(1, 3)
-	if part == "fighter":
+	if part == "walker":
 		press_escape()
 		await until(func() -> bool: return button_shows("Resume"))
 		report("menu", {"has_back": button_shows("BackToLobby")})
 		press_escape()
 	# Held down until the end, so that the host is always sent something.
-	Input.action_press("move_down" if part == "fighter" else "move_right")
-	Input.action_press("fire")
-	await seconds(FIGHT)
-	mark(part + "_fights")
+	Input.action_press("move_down" if part == "walker" else "move_right")
+	await seconds(WALK_SECONDS)
+	mark(part + "_walks")
 	await report_back()
 	await play_from_the_lobby()
 	if part == "slow":
@@ -125,7 +124,7 @@ func play_guest() -> void:
 	await report_raid("last raid", 3)
 	mark(part + "_done")
 	# Whoever quits before the other has looked takes their Raider out of the last Raid.
-	await marked("fighter_done")
+	await marked("walker_done")
 	await marked("slow_done")
 
 

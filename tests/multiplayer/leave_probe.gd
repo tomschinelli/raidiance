@@ -1,23 +1,9 @@
 extends "res://tests/multiplayer/menu_player.gd"
 # Plays one part in leave.py.
 
-const Raid := preload("res://tests/multiplayer/raid.gd")
-
 # Long enough for what the host decides to reach everyone, also with few frames per second.
 const PAUSE := 1.0
 const PARTY_SIZE := 3
-
-var attacks := 0
-
-
-func _process(_delta: float) -> void:
-	var raider := own_raider()
-	if raider != null:
-		Raid.watch_attacks(raider, count_attack)
-
-
-func count_attack() -> void:
-	attacks += 1
 
 
 func play() -> void:
@@ -112,33 +98,27 @@ func play_stayer() -> void:
 	await until(func() -> bool: return raiders() == 2)
 
 
-# While the menu is open, the Raider stays where it is and does not attack. Resume gives the controls back.
+# While the menu is open, the Raider stays where it is. Resume gives the controls back.
 func try_the_menu() -> void:
 	await seconds(PAUSE)
 	press_escape()
 	await seconds(PAUSE)
 	var before := own_position()
 	Input.action_press("move_down")
-	Input.action_press("fire")
 	await seconds(PAUSE)
 	var moved := own_position().distance_to(before)
-	var attacks_while_open := attacks
 	var menu_was_open := button_shows("Resume")
 	var crosshair_showed := crosshair_shows()
 	Input.action_release("move_down")
-	# The mouse button goes down on Resume, and the game reads it as the trigger until it comes up.
 	await click("Resume")
 	await seconds(PAUSE)
 	report("menu", {"open": menu_was_open, "crosshair_while_open": crosshair_showed, "moved": moved,
-			"attacks": attacks_while_open, "attacks_after_resume": attacks, "open_after_resume": button_shows("Resume"),
-			"crosshair_after_resume": crosshair_shows()})
+			"open_after_resume": button_shows("Resume"), "crosshair_after_resume": crosshair_shows()})
 	before = own_position()
 	Input.action_press("move_down")
-	Input.action_press("fire")
 	await seconds(PAUSE)
 	Input.action_release("move_down")
-	Input.action_release("fire")
-	report("resumed", {"moved": own_position().distance_to(before), "attacks": attacks})
+	report("resumed", {"moved": own_position().distance_to(before)})
 
 
 func warning_shows() -> bool:

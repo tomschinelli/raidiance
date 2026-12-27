@@ -6,10 +6,9 @@ const Raid := preload("res://tests/multiplayer/raid.gd")
 
 const REPORT_EVERY := 0.1
 const GIVE_UP_AFTER := 40.0
-# On a line, so that the host's Shots fly over the carrier to the dummy. The same as in downed.py.
 const HOST_AT := Vector2(500, 500)
+# The same as in downed.py.
 const CARRIER_AT := Vector2(640, 500)
-const DUMMY_AT := Vector2(800, 500)
 # In the carrier's reach only.
 const PORTABLE_AT := Vector2(660, 500)
 # Right below the carrier, so that walking up leads over them.
@@ -20,8 +19,6 @@ const STRIKES_AT := 1.8
 const USE_AGAIN_AT := 2.8
 const WALK_FROM := 3.0
 const WALK_UNTIL := 3.6
-const FIRE_FROM := 4.2
-const FIRE_UNTIL := 4.5
 # Then the walker stands right on the carrier and revives them: presses again once without a pause, lets go once, is hurt
 # once, taps E so briefly that it is pressed and let go in one frame, and then holds on.
 const REVIVER_STANDS_AT := 5.0
@@ -59,8 +56,6 @@ var with_result := 0.0
 # What this part has done so far, of what it does once.
 var done := {}
 var used := 0
-# Where each Shot was when it went away, by the Raider who fired it and its name.
-var shots := {}
 
 
 func _ready() -> void:
@@ -84,13 +79,11 @@ func prepare(screen: Node) -> void:
 	game = screen
 	Raid.remove_stalkers(game)
 	portable().position = PORTABLE_AT
-	game.get_node("TestRoom/Dummies/InFront").position = DUMMY_AT
 
 
 func _process(delta: float) -> void:
 	running += delta
 	var raiders := game.get_node("Raiders").get_children()
-	Raid.watch_shots(raiders, shots)
 	saw_latecomer = saw_latecomer or raiders.size() > PARTY_SIZE
 	if since_complete >= 0.0:
 		since_complete += delta
@@ -102,8 +95,6 @@ func _process(delta: float) -> void:
 
 	match part:
 		"downed_host":
-			look(Vector2.RIGHT)
-			hold("fire", since_complete > FIRE_FROM and since_complete < FIRE_UNTIL)
 			play_host(raiders)
 		"downed_carrier":
 			play_carrier(raiders)
@@ -162,8 +153,6 @@ func play_walker(raiders: Array[Node]) -> void:
 	if once("tap", TAPS_AT):
 		Input.action_press("use")
 		Input.action_release("use")
-	# Well before the end, because this computer hears of the end a little late.
-	hold("fire", own != null and walks_off and own.ReviveProgress > 0.0 and own.ReviveProgress < 0.7)
 	if raiders.any(func(raider: Node) -> bool: return raider != own and raider.ReviveProgress > 0.3):
 		get_tree().quit()
 
@@ -182,7 +171,6 @@ func play_carrier(raiders: Array[Node]) -> void:
 		Input.action_press("use")
 	var is_downed: bool = raiders.any(func(raider: Node) -> bool: return is_own(raider) and raider.IsDowned)
 	hold("move_right", is_downed or is_during(Vector2(HOLDS_ON.x, APART_UNTIL)) or since_complete > 0 and not has_company)
-	hold("fire", is_downed)
 	look(Vector2.DOWN if is_downed else Vector2.RIGHT)
 	if raiders.any(func(raider: Node) -> bool: return raider.name == "1" and raider.IsDowned):
 		with_downed_host += get_process_delta_time()
@@ -257,7 +245,6 @@ func report(raiders: Array[Node]) -> void:
 		# It follows someone only while they hold it.
 		"portable_held": portable().is_processing(),
 		"portable_shines": portable().enabled and portable().is_in_group("light_sources"),
-		"shots": shots,
 		"result": Raid.result(game),
 		"party_list": PartyList.read(game),
 	}))

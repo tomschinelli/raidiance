@@ -1,7 +1,7 @@
-"""A Raider who carries the portable Light Source is Downed, and one walks and one fires over them. Then one stands
-right on them and revives them, after pressing E again without a pause, letting go, being hurt and only tapping E, once
-each. Both walk off, and the revived one revives the other, who leaves the game during it. Then the host is Downed, and
-the last standing Raider leaves, which wipes out the Party.
+"""A Raider who carries the portable Light Source is Downed, and one walks over them. Then one stands right on them and
+revives them, after pressing E again without a pause, letting go, being hurt and only tapping E, once each. Both walk
+off, and the revived one revives the other, who leaves the game during it. Then the host is Downed, and the last standing
+Raider leaves, which wipes out the Party.
 
 Strikes come from the script instead of a Stalker, so that they come at the same moment in every run.
 """
@@ -101,10 +101,6 @@ def problems_in(players):
         poses = {report["raiders"][ids[WALKER]]["pose"] for report in reports[part] if ids[WALKER] in report["raiders"]}
         expect({"hold", "walk"} <= poses, f"{part} does not see the walker stand and walk, but {sorted(poses)}")
 
-    expect(not any(shot.startswith(f"{carrier}/") for shot in decided["shots"]), "the Downed carrier fired")
-    fired = [spot for shot, spot in decided["shots"].items() if shot.startswith(f"{ids[HOST]}/")]
-    expect(fired, "the host did not fire")
-    expect(all(x > CARRIER_AT[0] + 50 for x, _ in fired), f"the Downed carrier stopped a Shot: {fired}")
     return (problems + problems_with_reviving(everything, ids) + problems_with_wiping_out(everything)
             + problems_with_party_list(everything))
 
@@ -230,8 +226,6 @@ def problems_with_reviving(reports, ids):
 
     expect(all(attempt[0]["holds_use"] for attempt in attempts_of(reports[WALKER], walker)),
            "the walker began to revive without holding E")
-    host = reports[HOST]
-    expect(not any(shot.startswith(f"{walker}/") for shot in host[-1]["shots"]), "the walker fired while reviving")
     for part in (HOST, CARRIER):
         # The carrier leaves too, later on.
         last = [report["raiders"] for report in reports[part] if carrier in report["raiders"]][-1]

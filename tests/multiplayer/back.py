@@ -1,6 +1,6 @@
 """The host brings the Party back to the Lobby. First from a Raid started with launch options. Then from the menu: they go
-back in the middle of a fight, someone new joins in the Lobby, and they play on. After that, the host ends Raids and
-starts the next ones in the same moment, while one player stands still, and while another closes the game.
+back while two of them walk, someone new joins in the Lobby, and they play on. After that, the host ends Raids and starts
+the next ones in the same moment, while one player stands still, and while another closes the game.
 """
 
 import time
@@ -19,7 +19,7 @@ GIVE_UP_AFTER_SECONDS = 55
 TIMEOUT_SECONDS = 60
 ENDED = "The host ended the Raid"
 # In joining order. They type these names into the menu.
-PARTS = {"host": "Anna", "fighter": "Ben", "slow": "Cleo"}
+PARTS = {"host": "Anna", "walker": "Ben", "slow": "Cleo"}
 NEWCOMER = ("newcomer", "Dora")
 LAUNCHED = {"launched_host": ["--host"], "launched_guest": ["--join", "127.0.0.1"]}
 
@@ -77,7 +77,7 @@ def problems_in(players):
         if part != NEWCOMER[0]:
             last = seen[part]["last raid"]
             expect(last["screens"] == 1, f"{part} still has something of an earlier Raid")
-    expect(not seen["fighter"]["menu"]["has_back"], "someone other than the host can end the Raid")
+    expect(not seen["walker"]["menu"]["has_back"], "someone other than the host can end the Raid")
 
     host = seen["host"]
     expect(host["late news"]["downed"] and not host["late news"]["shows"],

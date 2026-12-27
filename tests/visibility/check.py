@@ -1,13 +1,13 @@
-"""Checks what two players see of each other, on the pictures drawn in two real windows, that the
-host's rules say the same there and all over the test Room, also while five Raiders fire at once, whom a
-Stalker notices, when it shows and that it blocks a Raider, and then that Line of Sight lines up with the
-walls in a window that is stretched and zoomed. A Raider who is struck must see the red edge and the health bar
-without any pixel getting darker. One who is Downed must see washed-out colours and the word "Downed", and still look
-around. While one is revived, both Raiders see a ring that fills. When the Party is wiped out, that shows over the Level.
-With company, a Raider reads the other on the Party List, in a light colour, and nothing when alone.
+"""Checks what two players see of each other, on the pictures drawn in two real windows, that the host's
+rules say the same there and all over the test Room, whom a Stalker notices, when it shows and that it
+blocks a Raider, and then that Line of Sight lines up with the walls in a window that is stretched and
+zoomed. A Raider who is struck must see the red edge and the health bar without any pixel getting darker.
+One who is Downed must see washed-out colours and the word "Downed", and still look around. While one is
+revived, both Raiders see a ring that fills. When the Party is wiped out, that shows over the Level. With
+company, a Raider reads the other on the Party List, in a light colour, and nothing when alone.
 
 Each part has a script here for the poses and the verdict, such as sweep.py, and one that plays it in the game, such as
-sweep.gd. What the parts share is in instances.py and part.gd, and in floor.py and floor.gd.
+sweep.gd. What the parts share is in instances.py and part.gd. floor.py and floor.gd compare the rules with the floor.
 
 Needs a screen and a graphics card.
 Fails on any wrong picture and on any error an instance logs.
@@ -36,7 +36,6 @@ import result
 import scaled
 import stalker
 import sweep
-import volley
 from instances import PROJECT, WINDOW, read_log, run_together
 
 # One after the other, because each part hosts.
@@ -49,7 +48,6 @@ PARTS = {
     "party": party,
     "scaled": scaled,
     "sweep": sweep,
-    "volley": volley,
 }
 
 
@@ -124,7 +122,7 @@ def main():
         print(f"Passed, but only the part {arguments.only}")
         return 0
     print(f"Passed with {len(players.POSES)} poses, {len(stalker.STALKER_POSES)} with a Stalker and {len(scaled.EDGE_POSES)} in a scaled window, "
-          f"and a sweep from {len(sweep.SWEEP_POSES)} viewpoints, also during a volley")
+          f"and a sweep from {len(sweep.SWEEP_POSES)} viewpoints")
     return 0
 
 

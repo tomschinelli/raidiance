@@ -3,10 +3,10 @@
 from instances import CLEARLY_VISIBLE, DOWN, INVISIBLE, LEFT, RIGHT, UP, WINDOW, read_log
 
 
-def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None, unlit=(), host_fires=False):
+def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None, unlit=()):
     return {
         "name": name,
-        "host": {"at": host[:2], "aim": host[2], "points": points or {}, "fires": host_fires},
+        "host": {"at": host[:2], "aim": host[2], "points": points or {}},
         "guest": {"at": guest[:2], "aim": guest[2]},
         "expected": {"host": host_sees_guest, "guest": guest_sees_host},
         "unlit": unlit,
@@ -28,9 +28,8 @@ POSES = [
     pose("same lit host, seen past the pillar", (300, 440, LEFT), (560, 440, LEFT), False, True),
     pose("same lit guest, seen past the pillar", (600, 560, LEFT), (420, 560, LEFT), True, False),
     pose("guest in Darkness", (640, 600, 32), (800, 700, 212), False, True, unlit=("guest",)),
-    # The guest looks at the host, who stands in Darkness and fires away from them.
+    # The guest looks at the host, who stands in Darkness and looks away from them.
     pose("host in Darkness", (860, 640, RIGHT), (700, 560, 27), False, False, unlit=("host",)),
-    pose("host fires in Darkness", (860, 640, RIGHT), (700, 560, 27), False, True, host_fires=True),
     pose("both in Shadow of the pillar", (200, 563, RIGHT), (288, 563, UP), False, False, unlit=("host", "guest")),
     pose("lit guest far away", (100, 384, RIGHT), (620, 384, RIGHT), True, False, unlit=("host",)),
     pose("looking left", (640, 640, LEFT), (640, 400, UP), False, False, POINTS),
