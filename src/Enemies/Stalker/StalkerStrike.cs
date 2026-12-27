@@ -19,7 +19,7 @@ namespace Raidiance.Enemies;
 public sealed class StalkerStrike(
     LevelOverseer levelOverseer, Paths paths, Random random, StalkerStrikeTurns turns, IStalkerNumbers numbers)
 {
-    // How much faster the wait passes while the Raider is in Darkness or looks away.
+    // How much faster the wait passes while the Raider is in Darkness.
     private const float SoonerTimes = 2;
     // How soon it tries again if there was no way to them.
     private const float SecondsBetweenTries = 0.25f;
@@ -64,9 +64,9 @@ public sealed class StalkerStrike(
         self.Centre.DistanceTo(raider.Centre) <= Tiles.ToPixels(numbers.ReachInTiles);
 
     /// <summary>To be called every tick in which it is close enough to a Raider to look for an opening.</summary>
-    public void Wait(ICharacter self, ICharacter raider, float seconds)
+    public void Wait(ICharacter raider, float seconds)
     {
-        var isOpening = !levelOverseer.IsInLastingLight(raider.Centre) || !levelOverseer.IsInLineOfSight(raider, self.Centre);
+        var isOpening = !levelOverseer.IsInLastingLight(raider.Centre);
         _secondsToWait -= isOpening ? seconds * SoonerTimes : seconds;
     }
 

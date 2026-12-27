@@ -201,7 +201,7 @@ public sealed class StalkerMind(
         // Also while it chases them that close, or it would never Strike one who keeps walking.
         if (Activity is StalkerActivity.Circling || _circle.IsGoingStraight || _strike.IsWithinReach(self, raider))
         {
-            _strike.Wait(self, raider, seconds);
+            _strike.Wait(raider, seconds);
         }
 
         var speed = _circle.IsChasing ? numbers.ChasingTilesPerSecond : numbers.TilesPerSecond;
