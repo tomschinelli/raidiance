@@ -6,7 +6,7 @@ The multiplayer check runs on one PC, where answers arrive almost at once, so a 
 
 - **Second input before the answer**: a player acts again while their computer still shows the old state. A quick second press of E was lost, because the client waited for the Host to say that the first Revive had ended.
 - **Press and release in one frame**: both reach the Host, in the order in which they happened. A tap of E started a Revive that nobody held.
-- **Silence with keys held**: the connection breaks while a player walks and shoots. The Host kept applying the last input for up to 10 seconds.
+- **Silence with keys held**: the connection breaks while a player walks. The Host kept applying the last input for up to 10 seconds.
 - **Own freeze**: a player's game stands still for some seconds, and all that happened meanwhile arrives at once. A Host who had left normally was reported as "Connection lost".
 - **Late message**: something arrives after the state it belongs to has ended. "Downed" could show over the Lobby.
 - **Leaving halfway**: anyone involved, the Host included, leaves, freezes or disconnects during it. The others learn what they are waiting for.

@@ -2,7 +2,7 @@
 
 This page is a picture of the code in `src/Enemies`, not a specification. It is derived from the code and never the other way round: where the two differ, the code is right and this page is out of date. Distances, speeds and times are left out on purpose. The ones to tune are in the Inspector, on the top node of `scenes/stalker.tscn`; the others are constants in the code.
 
-The Stalker is the only kind of Enemy so far.
+The Stalker is the only kind of Enemy so far. There is no kind of Weapon yet, so for now no attack reaches a Stalker.
 
 ## What a Stalker is doing
 
@@ -19,7 +19,7 @@ The Stalker is the only kind of Enemy so far.
 
 Seeing and Sensing nearby tell it who is there, so it goes after them. A noise tells it only where to look. While it is after a Raider, noise does not draw it away.
 
-The flash of a Weapon counts as Light here: whoever fires can be seen for a moment, on top of being Sensed.
+The brief Light of a Weapon counts as Light here: whoever stands in it can be seen for that moment.
 
 ## Circling
 
@@ -59,7 +59,7 @@ Light is a cost, not a wall. A Stalker weighs the Light on a way against the det
 
 A Hurt Radius is a wall: it never walks into one, only lunges, and if one is switched on over it, it Retreats. If there is no way out, it goes for the Raider all the same, or to where it hurts least if it knows of none.
 
-The brief Light of Shots changes none of this, so firing does not clear a way.
+The brief Light of a Weapon changes none of this, so attacking does not clear a way.
 
 ## Who decides
 
