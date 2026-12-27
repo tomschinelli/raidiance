@@ -83,7 +83,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     public Vector2 Centre => GlobalPosition;
 
-    public float FieldOfViewInDegrees => 160;
+    public float FieldOfViewInDegrees => 360;
 
     public bool IsLightAverse => false;
 

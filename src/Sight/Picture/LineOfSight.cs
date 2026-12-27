@@ -20,7 +20,6 @@ public partial class LineOfSight : Node
 
     [Export] private SubViewport _mask = null!;
     [Export] private Node2D _eye = null!;
-    [Export] private ShaderMaterial _fieldOfView = null!;
     [Export] private ShaderMaterial _cover = null!;
     [Export] private ShaderMaterial _character = null!;
 
@@ -31,8 +30,6 @@ public partial class LineOfSight : Node
         _mask.CanvasCullMask = _eye.VisibilityLayer;
         screen.CanvasCullMask &= ~_eye.VisibilityLayer;
 
-        _fieldOfView.SetShaderParameter("side_softness", Mathf.DegToRad(Look.SideSoftnessInDegrees));
-        _fieldOfView.SetShaderParameter("always_seen_radius", Tiles.ToPixels(Look.AlwaysSeenRadiusInTiles));
         _cover.SetShaderParameter("glow", Look.GlowOutside);
         _cover.SetShaderParameter("brightness", Look.BrightnessOutside);
         _cover.SetShaderParameter(MaskParameter, _mask.GetTexture());
@@ -43,18 +40,13 @@ public partial class LineOfSight : Node
 
     public override void _ExitTree() => RenderingServer.FramePreDraw -= MatchScreen;
 
-    /// <summary>How wide it is, as the rules have it for the Raider who looks.</summary>
-    public void SetFieldOfView(float inDegrees) =>
-        _fieldOfView.SetShaderParameter("half_angle", Mathf.DegToRad(inDegrees / 2));
-
     /// <summary>Takes most of the colour out of the picture, for a Raider who is Downed, or gives it back.</summary>
     public void WashOut(bool isWashedOut) =>
         _cover.SetShaderParameter("colour_left", isWashedOut ? Look.ColourLeftWhileDowned : 1);
 
-    public void LookFrom(Vector2 position, float aim)
+    public void LookFrom(Vector2 position)
     {
         _eye.GlobalPosition = position;
-        _eye.GlobalRotation = aim;
     }
 
     // As late as possible, because the camera still moves after every _Process.

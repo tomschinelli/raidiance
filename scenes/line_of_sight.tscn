@@ -1,15 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ccq3aedxpkkja"]
 
-[ext_resource type="Script" path="res://src/Sight/Picture/LineOfSight.cs" id="1"]
-[ext_resource type="Shader" path="res://src/Sight/Picture/field_of_view.gdshader" id="2"]
-[ext_resource type="Shader" path="res://src/Sight/Picture/cover.gdshader" id="3"]
+[ext_resource type="Script" uid="uid://cpcb5k2qa024v" path="res://src/Sight/Picture/LineOfSight.cs" id="1"]
+[ext_resource type="Shader" uid="uid://bfyr107265b1" path="res://src/Sight/Picture/field_of_view.gdshader" id="2"]
+[ext_resource type="Shader" uid="uid://cra1lwhmtfn1r" path="res://src/Sight/Picture/cover.gdshader" id="3"]
 [ext_resource type="Material" path="res://src/Sight/Picture/character.tres" id="4"]
-
-[sub_resource type="ShaderMaterial" id="field_of_view"]
-shader = ExtResource("2")
 
 [sub_resource type="ShaderMaterial" id="cover"]
 shader = ExtResource("3")
+shader_parameter/glow = 0.0
+shader_parameter/brightness = 0.0
+shader_parameter/colour_left = 1.0
+
+[sub_resource type="ShaderMaterial" id="field_of_view"]
+shader = ExtResource("2")
 
 [sub_resource type="Gradient" id="white"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
@@ -17,28 +20,27 @@ colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
 [sub_resource type="GradientTexture2D" id="light"]
 gradient = SubResource("white")
 
-[node name="LineOfSight" type="Node" node_paths=PackedStringArray("_mask", "_eye")]
+[node name="LineOfSight" type="Node" unique_id=624450284 node_paths=PackedStringArray("_mask", "_eye")]
 script = ExtResource("1")
 _mask = NodePath("Mask")
 _eye = NodePath("Eye")
-_fieldOfView = SubResource("field_of_view")
 _cover = SubResource("cover")
 _character = ExtResource("4")
 
-[node name="Mask" type="SubViewport" parent="."]
+[node name="Mask" type="SubViewport" parent="." unique_id=1121053475]
 disable_3d = true
 render_target_update_mode = 4
 
-[node name="Eye" type="Node2D" parent="."]
+[node name="Eye" type="Node2D" parent="." unique_id=358151923]
 visibility_layer = 524288
 
-[node name="Surface" type="Polygon2D" parent="Eye"]
-visibility_layer = 524288
+[node name="Surface" type="Polygon2D" parent="Eye" unique_id=2095580526]
 light_mask = 524288
+visibility_layer = 524288
 material = SubResource("field_of_view")
 polygon = PackedVector2Array(-2560, -2560, 2560, -2560, 2560, 2560, -2560, 2560)
 
-[node name="Light" type="PointLight2D" parent="Eye"]
+[node name="Light" type="PointLight2D" parent="Eye" unique_id=1211438995]
 range_item_cull_mask = 524288
 shadow_enabled = true
 shadow_color = Color(0, 0, 0, 1)
@@ -48,9 +50,9 @@ shadow_item_cull_mask = 524288
 texture = SubResource("light")
 texture_scale = 80.0
 
-[node name="Screen" type="CanvasLayer" parent="."]
+[node name="Screen" type="CanvasLayer" parent="." unique_id=507681899]
 
-[node name="Cover" type="ColorRect" parent="Screen"]
+[node name="Cover" type="ColorRect" parent="Screen" unique_id=65178032]
 material = SubResource("cover")
 anchors_preset = 15
 anchor_right = 1.0

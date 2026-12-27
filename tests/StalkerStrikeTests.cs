@@ -299,15 +299,27 @@ public class StalkerStrikeTests
         Assert.True(waits.Max() - waits.Min() > 1);
     }
 
-    [Theory]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    public void It_waits_less_if_the_Raider_is_in_Darkness_or_looks_away(bool isLit, bool isWatching)
+
+
+    [Fact]
+    public void It_waits_less_if_the_Raider_is_in_Darkness()
     {
         var usual = Waits(isLit: true, isWatching: true);
+        var inDarkness = Waits(isLit: false, isWatching: true);
 
-        Assert.True(Waits(isLit, isWatching).Average() < 0.7f * usual.Average());
+        Assert.True(inDarkness.Average() < 0.7f * usual.Average());
     }
+
+
+    [Fact]
+    public void It_waits_as_usual_if_the_Raider_in_Light_looks_away()
+    {
+        var usual = Waits(isLit: true, isWatching: true);
+        var inLight = Waits(isLit: true, isWatching: false);
+
+        Assert.Equal(inLight.Average(), usual.Average());
+    }
+
 
     [Fact]
     public void Without_any_Darkness_it_strikes_again_and_again()
