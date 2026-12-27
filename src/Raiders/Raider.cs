@@ -233,11 +233,10 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _weapon = _startingWeapon.Instantiate<Weapon>();
         _weapon.Name = "Weapon";
         _weapon.Prepare(this, GetRid());
-        _weapon.Fired += _figure.ShowFiring;
         AddChild(_weapon);
     }
 
-    /// <summary>Only a standing Raider blocks movement and Shots.</summary>
+    /// <summary>Only a standing Raider blocks movement.</summary>
     private void LieDownOrStand()
     {
         CollisionLayer = IsDowned ? 0 : _layersWhileStanding;

@@ -21,7 +21,6 @@ public partial class RaiderFigure : Figure
     private static readonly StringName Walking = "legs_walk";
     private static readonly StringName HoldingWeapon = "hold";
     private static readonly StringName HoldingWeaponWalking = "walk";
-    private static readonly StringName Firing = "fire";
     private static readonly StringName Carrying = "carry";
     private static readonly StringName Lying = "downed";
     private static readonly StringName RevivingSomeone = "revive";
@@ -32,8 +31,6 @@ public partial class RaiderFigure : Figure
     private RaiderPose _pose;
     private bool _isWalking;
     private float _shownLegsDirection;
-
-    public override void _Ready() => _upperBody.AnimationFinished += PlayPose;
 
     /// <summary>Before its first frame: where it starts and which way it faces.</summary>
     public void Prepare(Vector2 position, float aim)
@@ -52,14 +49,6 @@ public partial class RaiderFigure : Figure
         PlayPose();
     }
 
-    /// <summary>Shows one attack, and then the pose again.</summary>
-    public void ShowFiring()
-    {
-        // While the trigger is held, the next attack can come before the last one has ended.
-        _upperBody.Stop();
-        _upperBody.Play(Firing);
-    }
-
     /// <summary>For each frame, once it is in its place: turns the legs, and shows if it walks or stands.</summary>
     public void ShowMovement(Vector2 velocity, float seconds)
     {
@@ -67,13 +56,7 @@ public partial class RaiderFigure : Figure
         _shownLegsDirection = Smoothing.Angle(_shownLegsDirection, Legs.Direction(velocity, ShownAim), seconds);
         _legs.GlobalRotation = _shownLegsDirection;
         _legs.Play(_isWalking ? Walking : Standing);
-        // Each read makes a new name, which would wait for the garbage collector in every frame.
-        using var shown = _upperBody.Animation;
-        // An attack goes on to its end, also when they start or stop walking.
-        if (shown != Firing)
-        {
-            PlayPose();
-        }
+        PlayPose();
     }
 
     protected override void Face(float aim)

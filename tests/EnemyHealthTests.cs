@@ -1,19 +1,18 @@
 using Raidiance.Enemies;
-using Raidiance.Weapons;
 
 namespace Raidiance.Tests;
 
 public class EnemyHealthTests
 {
     [Fact]
-    public void Three_direct_Shots_use_up_the_health_of_a_Stalker()
+    public void An_Enemy_dies_when_the_hurts_add_up_to_its_health()
     {
-        var health = new EnemyHealth(Stalker.MaxHealth);
+        var health = new EnemyHealth(30);
 
-        health.Hurt(Gun.BurstHurtAtCentre);
-        health.Hurt(Gun.BurstHurtAtCentre);
+        health.Hurt(10);
+        health.Hurt(10);
         Assert.False(health.IsDead);
-        health.Hurt(Gun.BurstHurtAtCentre);
+        health.Hurt(10);
 
         Assert.True(health.IsDead);
         Assert.Equal(0, health.Current);

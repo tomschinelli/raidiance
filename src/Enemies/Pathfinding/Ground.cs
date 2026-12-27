@@ -14,7 +14,7 @@ namespace Raidiance.Enemies;
 /// <remarks>
 /// The map is a grid of spots that are half a tile apart. Thus, there is a spot in the middle of each tile. The class
 /// calculates a spot only when <see cref="Paths"/> asks for it. It keeps the result until a wall, a crate or a Light
-/// Source changes. It ignores the short Light of Shots.
+/// Source changes. It ignores the short Light of a Weapon.
 /// </remarks>
 internal sealed class Ground(ISurroundings surroundings)
 {

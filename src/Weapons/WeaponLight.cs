@@ -5,8 +5,7 @@ using Raidiance.Sight;
 namespace Raidiance.Weapons;
 
 /// <summary>
-/// The short Light of a Weapon: the flash of a <see cref="Gun"/> and the Light of a <see cref="Shot"/>. It shows
-/// characters, but it does not hurt them.
+/// The short Light of a Weapon. It shows characters, but it does not hurt them.
 /// </summary>
 /// <remarks>
 /// It looks the same as the Light of a <see cref="Levels.LightSource"/>. It stops suddenly and does not fade, so that
