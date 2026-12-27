@@ -142,7 +142,7 @@ func play_host() -> void:
 	# In one frame, so that the win and the wipe come in the same tick.
 	for raider in all_raiders():
 		down(raider)
-	current().DefeatBoss()
+	current().DefeatBossOnHost()
 	await until(func() -> bool: return result() != "")
 	report("win and wipe", {"result": result(), "standing": standing()})
 	button("BackToLobby").pressed.emit()
@@ -159,7 +159,7 @@ func play_host() -> void:
 	for raider in all_raiders():
 		down(raider)
 	await until(func() -> bool: return result() != "")
-	third.DefeatBoss()
+	third.DefeatBossOnHost()
 	await seconds(A_MOMENT)
 	report("win after wipe", {"result": result()})
 	for other in ["guest", "slow", "newcomer"]:

@@ -84,7 +84,7 @@ public partial class Game : Node
     {
         if (OS.IsDebugBuild() && @event is InputEventKey { Keycode: DefeatBossKey, Pressed: true, Echo: false })
         {
-            DefeatBoss();
+            DefeatBossOnHost();
         }
     }
 
@@ -133,8 +133,8 @@ public partial class Game : Node
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 
-    /// <summary>For the host only, also for the checks, which cannot reach <see cref="Host"/>.</summary>
-    public void DefeatBoss() => Host?.DefeatBoss();
+    /// <summary>Public for the checks, which cannot reach <see cref="Host"/>.</summary>
+    public void DefeatBossOnHost() => Host?.DefeatBoss();
 
     // --- Messages ---
 

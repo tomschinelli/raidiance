@@ -116,7 +116,7 @@ public partial class LightSource : PointLight2D, ILightSource, IUsable
         }
     }
 
-    public virtual void BeUsedBy(Raider raider) => _host?.SwitchOnOrOff();
+    public virtual void BeUsedByOnHost(Raider raider) => _host?.SwitchOnOrOff();
 
     // --- Messages ---
 

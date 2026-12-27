@@ -8,6 +8,6 @@ namespace Raidiance.Sight;
 /// </remarks>
 public interface ISensing
 {
-    /// <summary>For the host only, and only for noise that <see cref="LevelOverseer.CanSense"/> lets through.</summary>
-    void Sense(NoiseMade noise);
+    /// <summary>Only for noise that <see cref="LevelOverseer.CanSense"/> lets through.</summary>
+    void SenseOnHost(NoiseMade noise);
 }

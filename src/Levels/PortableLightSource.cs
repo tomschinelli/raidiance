@@ -81,9 +81,9 @@ public partial class PortableLightSource : LightSource, IHoldable
         }
     }
 
-    public override void BeUsedBy(Raider raider) => _host?.PutInHandsOf(raider);
+    public override void BeUsedByOnHost(Raider raider) => _host?.PutInHandsOf(raider);
 
-    public void BeLetGo() => _host?.PutOnGround();
+    public void BeLetGoOnHost() => _host?.PutOnGround();
 
     // --- Messages ---
 

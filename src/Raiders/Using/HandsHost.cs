@@ -30,10 +30,10 @@ public sealed class HandsHost(Hands hands)
         }
         else
         {
-            thing.BeUsedBy(raider);
+            thing.BeUsedByOnHost(raider);
         }
     }
 
     /// <summary>The only way to make a Raider let go, for each possible reason.</summary>
-    public void LetGoIfHolding() => hands.Held?.BeLetGo();
+    public void LetGoIfHolding() => hands.Held?.BeLetGoOnHost();
 }

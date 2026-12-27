@@ -22,10 +22,10 @@ func play() -> void:
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	var hud: CanvasLayer = raider.get_node("OwnPlayer/HealthHud")
 	report(await added_by("full", hud))
-	raider.TakeStrike(SUFFERING_AT + STRIKE_FROM)
+	raider.TakeStrikeOnHost(SUFFERING_AT + STRIKE_FROM)
 	await get_tree().process_frame
 	report(await added_by("flash", hud))
-	raider.TakeStrike(SUFFERING_AT + STRIKE_FROM)
+	raider.TakeStrikeOnHost(SUFFERING_AT + STRIKE_FROM)
 	await get_tree().create_timer(SETTLE_SECONDS + 1.0).timeout
 	report(await added_by("faint", hud))
 	get_tree().quit()

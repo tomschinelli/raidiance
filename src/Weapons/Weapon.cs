@@ -45,14 +45,13 @@ public abstract partial class Weapon : Node2D
         }
     }
 
-    /// <summary>For the host only: tells everyone who can Sense the noise.</summary>
-    protected void MakeNoise(NoiseMade noise)
+    protected void MakeNoiseOnHost(NoiseMade noise)
     {
         foreach (var character in Characters())
         {
             if (character is ISensing listener && Rules.CanSense(character, noise))
             {
-                listener.Sense(noise);
+                listener.SenseOnHost(noise);
             }
         }
     }

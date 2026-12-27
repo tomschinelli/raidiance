@@ -78,7 +78,7 @@ func add_someone_out_of_sight() -> void:
 # With the red flash of the last Strike over.
 func be_downed(raider: Node2D) -> void:
 	for strike in 3:
-		raider.TakeStrike(raider.position + Vector2.RIGHT)
+		raider.TakeStrikeOnHost(raider.position + Vector2.RIGHT)
 	await get_tree().create_timer(SETTLE_SECONDS + 1.0).timeout
 
 

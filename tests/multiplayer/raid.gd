@@ -12,7 +12,7 @@ static func result(screen: Node) -> String:
 # For the host only.
 static func strike(raider: Node, times: int) -> void:
 	for count in times:
-		raider.TakeStrike(raider.position + Vector2.LEFT)
+		raider.TakeStrikeOnHost(raider.position + Vector2.LEFT)
 
 
 # Before the Stalkers have done anything. Else they could wipe out the Party, which ends the Raid.
