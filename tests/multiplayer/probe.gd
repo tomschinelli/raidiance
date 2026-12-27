@@ -6,25 +6,21 @@ const Raid := preload("res://tests/multiplayer/raid.gd")
 const REPORT_EVERY := 0.25
 const ACT_FROM := 0.3
 const FORGE_UNTIL := 2.0
-const SHOOT_UNTIL := 2.0
-# Right of where the shooter starts, so that its Shots stop at the dummy and burst beside it.
-const DUMMY_AT := Vector2(840, 344)
 # Right of where the switcher starts, in its reach and out of everyone else's.
 const SWITCHABLE_AT := Vector2(720, 384)
 # Below and between where the leaver and the grabber start, in their reach and out of everyone else's.
 const PORTABLE_AT := Vector2(660, 450)
 # Both grab the portable Light Source at once. If the grabber got it, they put it down and the leaver takes it, who
-# then walks off with it and leaves the game. Whoever has it holds the trigger, but not while putting it down.
-const HOLD_FIRE_UNTIL := 1.2
+# then walks off with it and leaves the game.
 const GRABBER_PUTS_DOWN_AT := 1.6
 const LEAVER_TAKES_AT := 2.2
 const LEAVER_WALKS_FROM := 2.8
 const LEAVER_WALKS_UNTIL := 3.3
 # Above where everyone starts in Light, looking down at them from out of their way.
 const STALKER_AT := Vector2(640, 100)
-# Behind the wall in the dark, where it can only Sense the Shots; the same as in check.py.
+# Behind the wall in the dark, where it never finds anyone.
 const LISTENER_AT := Vector2(1000, 640)
-# In the way of the shooter's Shots, short of the dummy: the third Shot kills it and the rest go on to the dummy.
+# Where the host puts Light on it once the Party is complete, which kills it.
 const VICTIM_AT := Vector2(790, 344)
 # In the Hurt Radius of the cone from the wall, far enough from its middle to outlive the session.
 const BURNING_AT := Vector2(990, 170)
@@ -32,11 +28,6 @@ const BURNING_AT := Vector2(990, 170)
 const INTERRUPTED_AT := Vector2(800, 690)
 # How far into its wind-up Light stops it, so that even with few frames per second everyone hears it growl first.
 const INTERRUPT_AFTER := 0.15
-# Along the wall behind the listener, until the host moves it across the listener's way to the Shots. That leaves
-# one tile free, at the far end from where the listener has to go. The same as in check.py.
-const CRATE_SIZE_IN_TILES := Vector2i(8, 1)
-const CRATE_AT := Vector2(960, 704)
-const CRATE_MOVED_TO := Vector2(960, 448)
 const LEAVE_AT := 4.0
 const HOST_LEAVES_AT := 8.0
 const GIVE_UP_AFTER := 40.0
@@ -50,12 +41,10 @@ var since_complete := -1.0
 # The Raiders who were there once the Party was complete.
 var party: Array[StringName] = []
 var next_report := 0.0
-# Where each Shot was when it went away, by the Raider who fired it and its name.
-var shots := {}
 var switched := false
 var grabbed := false
 var grabbed_again := false
-# The names of the Stalkers that ever looked or sounded as if a Shot had hit them.
+# The names of the Stalkers that ever looked or sounded as if something had hit them.
 var hits_shown := {}
 # For each time the Stalker growled, how far from it that sounded when it began.
 var growls: Array[float] = []
@@ -64,15 +53,15 @@ var was_growling := false
 var interrupted_growled := false
 var interrupted_growled_to_the_end := false
 var interrupted_wound_up_for := 0.0
-# The Light that stops it, which only the host needs.
+# The Lights that stop it and kill the victim, which only the host needs.
 var interrupting_light: Node2D
+var killing_light: Node2D
 
 
 func _ready() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	main.child_entered_tree.connect(prepare)
 	play_in_own_screen(main)
-	dummy().position = DUMMY_AT
 	switchable().position = SWITCHABLE_AT
 	portable().position = PORTABLE_AT
 
@@ -83,8 +72,6 @@ func prepare(screen: Node) -> void:
 		return
 	game = screen
 	place_stalkers()
-	crate().position = CRATE_AT
-	crate().SizeInTiles = CRATE_SIZE_IN_TILES
 
 
 # Before the game starts, because a Stalker looks and wanders from where it is placed.
@@ -103,7 +90,7 @@ func place_stalkers() -> void:
 	stalker().ready.connect(func() -> void: stalker().set_physics_process(false))
 
 
-# It stays where it is, so that nothing but the Shots or the Light there decides what happens to it.
+# It stays where it is, so that nothing but the Light there decides what happens to it.
 func add_still_stalker(its_name: String, at: Vector2) -> void:
 	var still: Node2D = load("res://scenes/stalker.tscn").instantiate()
 	still.name = its_name
@@ -124,17 +111,20 @@ func play_in_own_screen(main: Node) -> void:
 func _process(delta: float) -> void:
 	running += delta
 	var raiders := game.get_node("Raiders").get_children()
-	Raid.watch_shots(raiders, shots)
 	watch_hits_shown()
 	watch_growls()
 	if part == "host":
 		interrupt_wind_up(delta)
+		if killing_light and victim().HealthLeft == 0.0:
+			remove_light(killing_light)
+			killing_light = null
 	if since_complete >= 0.0:
 		since_complete += delta
 	elif raiders.size() == party_size:
 		since_complete = 0.0
 		if part == "host":
-			crate().position = CRATE_MOVED_TO
+			# Too small to reach anything else or to expose the Stalker that circles, and strong enough to kill at once.
+			killing_light = add_light(VICTIM_AT, 100.0)
 			interrupted().set_physics_process(true)
 			stalker().set_physics_process(true)
 		party.assign(raiders.map(func(raider: Node) -> StringName: return raider.name))
@@ -144,8 +134,6 @@ func _process(delta: float) -> void:
 			Input.action_press(keys)
 		if part == "forger" and since_complete < FORGE_UNTIL:
 			forge_input(raiders)
-		if part == "shooter":
-			shoot_right()
 		if part == "switcher":
 			switch_once()
 		if part in ["leaver", "grabber"]:
@@ -182,10 +170,6 @@ func switch_once() -> void:
 func carry() -> void:
 	Input.action_release("use")
 	var carries := str(multiplayer.get_unique_id()) in carrying()
-	if carries and since_complete < HOLD_FIRE_UNTIL:
-		Input.action_press("fire")
-	else:
-		Input.action_release("fire")
 	if not grabbed:
 		grabbed = true
 		Input.action_press("use")
@@ -218,19 +202,8 @@ func forge_input(raiders: Array[Node]) -> void:
 			raider.rpc_id(1, "SteerOnHost", Vector2.DOWN, 1.0, true)
 
 
-func shoot_right() -> void:
-	var screen := game.get_viewport()
-	var motion := InputEventMouseMotion.new()
-	motion.position = Vector2(screen.size) / 2 + Vector2.RIGHT * 200
-	screen.push_input(motion)
-	if since_complete < SHOOT_UNTIL:
-		Input.action_press("fire")
-	else:
-		Input.action_release("fire")
-
-
 func watch_hits_shown() -> void:
-	for enemy: Node in [victim(), burning()]:
+	for enemy: Node in game.get_node("TestRoom/Stalkers").get_children():
 		if enemy.get_node("Figure/HitSound").playing or enemy.get_node("Figure").modulate.r > 1.0:
 			hits_shown[enemy.name] = true
 
@@ -248,18 +221,27 @@ func interrupt_wind_up(delta: float) -> void:
 	if interrupting_light:
 		if interrupted().State != "winding up":
 			interrupted().set_physics_process(false)
-			interrupting_light.get_parent().remove_child(interrupting_light)
-			interrupting_light.free()
+			remove_light(interrupting_light)
 			interrupting_light = null
 	elif interrupted().State == "winding up":
 		interrupted_wound_up_for += delta
 		interrupted().set_physics_process(interrupted_wound_up_for > INTERRUPT_AFTER)
 		if interrupted_wound_up_for > INTERRUPT_AFTER:
-			interrupting_light = load("res://scenes/wall_light_source.tscn").instantiate()
-			interrupting_light.position = interrupted().position
-			interrupting_light.HurtRadiusInTiles = 1.0
-			interrupting_light.HurtPerSecondAtCentre = 1.0
-			game.get_node("TestRoom/LightSources").add_child(interrupting_light)
+			interrupting_light = add_light(interrupted().position, 1.0)
+
+
+func add_light(at: Vector2, hurt_per_second: float) -> Node2D:
+	var light: Node2D = load("res://scenes/wall_light_source.tscn").instantiate()
+	light.position = at
+	light.HurtRadiusInTiles = 1.0
+	light.HurtPerSecondAtCentre = hurt_per_second
+	game.get_node("TestRoom/LightSources").add_child(light)
+	return light
+
+
+func remove_light(light: Node2D) -> void:
+	light.get_parent().remove_child(light)
+	light.free()
 
 
 func prompt() -> String:
@@ -273,11 +255,6 @@ func switchable() -> Node:
 
 func portable() -> Node:
 	return game.get_node("TestRoom/LightSources/Portable")
-
-
-# There are no crates yet, but a wall that moves is in the way just like one.
-func crate() -> Node:
-	return game.get_node("TestRoom/Walls/Block")
 
 
 func stalker() -> Node:
@@ -319,10 +296,6 @@ func rules_on_each(raiders: Array[Node]) -> Dictionary:
 	return rules
 
 
-func dummy() -> Node:
-	return game.get_node("TestRoom/Dummies/InFront")
-
-
 func report() -> void:
 	var raiders := game.get_node("Raiders").get_children()
 	var positions := {}
@@ -336,8 +309,6 @@ func report() -> void:
 		"raiders": positions,
 		# Where this player sees them, as the figures glide after the positions that the host sends.
 		"drawn_at": drawn_at,
-		"shots": shots,
-		"dummy_hurt": dummy().HurtTaken,
 		# Stands inside the Hurt Radius of the cone from the wall.
 		"lit_dummy_hurt": game.get_node("TestRoom/Dummies/Beside").HurtTaken,
 		"stalker": [stalker().position.x, stalker().position.y],
@@ -355,9 +326,7 @@ func report() -> void:
 		"victim_layer": victim().collision_layer,
 		"burning_health": burning().HealthLeft,
 		"hits_shown": hits_shown.keys(),
-		"listener": [listener().position.x, listener().position.y],
 		"listener_state": listener().State,
-		"listener_rules": rules_on(listener()),
 		"listener_heard_at": heard_at(listener()),
 		"switchable_on": switchable().IsOn,
 		"carrying": carrying(),

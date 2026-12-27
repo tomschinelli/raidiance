@@ -1,9 +1,10 @@
 """Plays eight short scripted sessions with several real instances of the game, without windows.
 
-Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, Shots, switching a Light
-Source, two Raiders grabbing a portable one and its carrier leaving, steady Light hurting a Stalker and stopping a wind-up, one circling and Striking someone, one Sensing Shots and walking around what
-was moved into its way, and leaving. Before that, a session that goes from the menu through the Lobby into a Raid, one
-where a Host opens a fake router and runs the Port Check, one where players leave through the Esc menu, one where the
+Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, switching a Light
+Source, two Raiders grabbing a portable one and its carrier leaving, steady Light hurting a Stalker, killing one and
+stopping a wind-up, one circling and Striking someone, one behind a wall that knows of nobody, and leaving. Before
+that, a session that goes from the menu through the Lobby into a Raid, one where a Host opens a fake router and runs
+the Port Check, one where players leave through the Esc menu, one where the
 host brings the Party back to the Lobby, and one where connections break. After it, one where Raiders are Downed and
 revived, and the last standing one leaves, and one where Raids end with a win or a wipe.
 Fails on any wrong outcome and on any error an instance logs.
@@ -42,7 +43,8 @@ PARTS = {
     "walker": "move_left",
     "forger": "",
     "leaver": "",
-    "shooter": "",
+    # Does nothing, but has a place in the joining order.
+    "onlooker": "",
     # Starts beside the switchable Light Source and presses E once.
     "switcher": "",
     # Reaches for the portable Light Source at the same moment as the leaver, who ends up with it and leaves.
@@ -52,21 +54,14 @@ PARTS = {
 LATECOMER = "latecomer"
 # What each part is prompted with on the way; everyone else with nothing.
 PROMPTS = {"switcher": {"Switch"}, "leaver": {"Carry", "Put down"}, "grabber": {"Carry"}}
-# The shooter holds the trigger this long, and fires at once and then three times a second.
-LEAST_SHOTS = 5
 # In pixels, and the same as in the probe.
 STALKER_AT = (640, 100)
-LISTENER_AT = (1000, 640)
 # In seconds, from noticing someone in the middle of the Light.
 REACHES_DARKNESS_WITHIN = 4
 # In pixels, as the figure and its sound glide after where the host has it.
 HEARD_WITHIN = 40
 # In pixels, between where a player sees something move and its way from one of the host's reports to the next.
 OFF_THE_WAY_WITHIN = 5
-# As far as a Stalker wanders from its starting spot, and a bit.
-WANDERS_WITHIN = 4 * 32 + 5
-# Anyone further up has walked around what the host moved into the listener's way just before the Shots.
-CRATE_TOP = 448
 
 
 def start(part, logs, is_slow):
@@ -135,12 +130,12 @@ def problems_in(players):
             expect(seen == set(ids.values()) - {ids["leaver"]},
                    f"{part} does not see exactly the Raiders who stayed")
 
-    problems += problems_with_shots(reports, ids)
     problems += problems_with_stalker(reports)
     problems += problems_with_interrupted(reports)
-    problems += problems_with_listener(reports["host"], ids["shooter"])
+    problems += problems_with_listener(reports["host"])
     problems += problems_with_victim(reports)
     problems += problems_with_burning(reports)
+    problems += problems_with_hits(reports)
     problems += problems_with_carrying(reports, ids)
 
     for part in PARTS:
@@ -165,31 +160,6 @@ def problems_in(players):
         if part not in ("host", "leaver", LATECOMER):
             expect("The host left" in player.lines(),
                    f"{part} was not told that the host left")
-    return problems
-
-
-def problems_with_shots(reports, ids):
-    """Everyone must see the Shots stop where the host's did, and the dummy take what the host gave it."""
-    problems = []
-    decided = reports["host"][-1]["shots"]
-    if len(decided) < LEAST_SHOTS:
-        problems.append(f"the host saw only {len(decided)} Shots")
-    if any(not shot.startswith(ids["shooter"] + "/") for shot in decided):
-        problems.append(f"someone other than the shooter fired: {sorted(decided)}")
-    if not reports["host"][-1]["dummy_hurt"] > 0:
-        problems.append("no Shot hurt the dummy")
-
-    for part in PARTS:
-        if part in ("host", "leaver"):
-            continue
-        seen = reports[part][-1]["shots"]
-        if seen.keys() != decided.keys():
-            problems.append(f"{part} saw other Shots than the host: {sorted(seen)}")
-        elif any(math.dist(seen[shot], decided[shot]) > 1 for shot in decided):
-            problems.append(f"{part} saw Shots stop elsewhere than the host decided")
-        hurt, decided_hurt = reports[part][-1]["dummy_hurt"], reports["host"][-1]["dummy_hurt"]
-        if abs(hurt - decided_hurt) > 0.01:
-            problems.append(f"{part} saw the dummy take {hurt:.2f}, the host {decided_hurt:.2f}")
     return problems
 
 
@@ -272,15 +242,15 @@ def turn_between(from_aim, to_aim):
 
 
 def problems_with_victim(reports):
-    """Three direct Shots kill a Stalker for everyone, a late joiner included, and it stays dead."""
+    """Placed Light kills a Stalker for everyone, a late joiner included, and it stays dead."""
     problems = []
     decided = reports["host"][-1]
     if decided["victim_health"] != 0 or decided["victim_state"] != "dead":
-        problems.append(f"the Shots did not kill the Stalker in their way: {decided['victim_health']} health left")
+        problems.append(f"the Light on it did not kill the Stalker: {decided['victim_health']} health left")
         return problems
     health = [report["victim_health"] for report in reports["host"]]
     if health != sorted(health, reverse=True):
-        problems.append("the health of the Stalker in the way of the Shots went up")
+        problems.append("the health of the Stalker that Light killed went up")
     if decided["victim_layer"] != 0:
         problems.append("the dead Stalker can still be hit")
 
@@ -296,7 +266,7 @@ def problems_with_victim(reports):
 
 
 def problems_with_burning(reports):
-    """Steady Light takes a Stalker's health for everyone, but only a Shot shows as a hit."""
+    """Steady Light takes a Stalker's health for everyone."""
     problems = []
     for part in PARTS:
         if part == "leaver":
@@ -304,9 +274,13 @@ def problems_with_burning(reports):
         seen = reports[part][-1]
         if not 0 < seen["burning_health"] < reports[part][0]["burning_health"]:
             problems.append(f"{part} did not see steady Light hurt the Stalker in it: {seen['burning_health']} health left")
-        if seen["hits_shown"] != ["Victim"]:
-            problems.append(f"{part} saw {seen['hits_shown']} hit, not just the Stalker that Shots hit")
     return problems
+
+
+def problems_with_hits(reports):
+    """Lasting Light does not show as a hit, so nobody sees or hears one."""
+    return [f"{part} saw or heard a hit on {reports[part][-1]['hits_shown']}"
+            for part in PARTS if part != "leaver" and reports[part][-1]["hits_shown"]]
 
 
 def problems_with_carrying(reports, ids):
@@ -355,35 +329,15 @@ def problems_with_carrying(reports, ids):
     return problems
 
 
-def problems_with_listener(reports, shooter):
-    """Walls hide everyone from it, so only the Shots can draw it away from where it wanders."""
+def problems_with_listener(reports):
+    """Walls hide everyone from it, so it only wanders."""
     problems = []
-    before = [report for report in reports if not report["shots"] and report["since_complete"] < 0]
     # Until the host's first physics tick, it has not decided anything yet.
-    if any(report["listener_state"] not in ("", "wandering") for report in before):
-        problems.append("the Stalker behind the wall knew of someone before any Shot")
-    if any(report["listener_heard_at"] for report in before):
-        problems.append("the Stalker behind the wall sounded as if it circled someone before any Shot")
-    searching = [report for report in reports if report["listener_state"] == "Searching"]
-    if not searching:
-        problems.append("the Stalker behind the wall did not Sense the Shots")
-    # The shooter stands still, and the noise comes from them. Beyond the crate it may see others and lose track of them.
-    if any(math.dist(sighting_in(report["listener_rules"]), report["raiders"][shooter]) > 1
-           for report in searching if report["listener"][1] > CRATE_TOP):
-        problems.append("the debug view does not show the Sighting of the Stalker behind the wall at the shooter")
-    furthest = max(math.dist(report["listener"], LISTENER_AT) for report in reports)
-    if furthest <= WANDERS_WITHIN:
-        problems.append(f"the Stalker behind the wall did not go to the Shots, only {furthest:.0f} px from its spot")
-    if not any(report["listener"][1] < CRATE_TOP for report in reports):
-        problems.append("the Stalker behind the wall did not find its way around what was moved into it")
+    if any(report["listener_state"] not in ("", "wandering") for report in reports):
+        problems.append("the Stalker behind the wall knew of someone")
+    if any(report["listener_heard_at"] for report in reports):
+        problems.append("the Stalker behind the wall sounded as if it circled someone")
     return problems
-
-
-def sighting_in(rules):
-    """Where the debug view says it is, or infinitely far away."""
-    prefix = "Sighting at "
-    spots = [line.removeprefix(prefix).split(", ") for line in rules if line.startswith(prefix)]
-    return [float(number) for number in spots[0]] if spots else [math.inf, math.inf]
 
 
 # One after the other, because each session hosts.
