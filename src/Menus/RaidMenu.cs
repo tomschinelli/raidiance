@@ -10,7 +10,7 @@ namespace Raidiance.Menus;
 /// </summary>
 /// <remarks>
 /// <para><see cref="Game"/> has one on each computer. The Raid never stops for it, also when a player is alone.</para>
-/// <para>While it is open, the <see cref="Raiders.Raider"/> of this player does not move or shoot, and
+/// <para>While it is open, the <see cref="Raiders.Raider"/> of this player does not move, and
 /// <see cref="Raiders.Crosshair"/> makes way for the mouse pointer.</para>
 /// <para>It only tells what the player chose, and <see cref="Main"/> does it. The Host first sees a warning,
 /// because the Raid ends for everyone when the Host leaves. Back to lobby also ends the Raid for everyone, but the Party
