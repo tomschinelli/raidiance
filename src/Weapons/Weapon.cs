@@ -27,10 +27,11 @@ public abstract partial class Weapon : Node2D
 
     private LevelOverseer Rules => Game.Of(this).Host!.LevelOverseer;
 
-    public override void _Ready()
+    /// <summary>To be called before it enters the tree.</summary>
+    public void Prepare(ICharacter holder, Rid holderBody)
     {
-        Holder = GetParent<ICharacter>();
-        HolderBody = GetParent<CollisionObject2D>().GetRid();
+        Holder = holder;
+        HolderBody = holderBody;
     }
 
     /// <summary>Called by the host once every physics tick.</summary>

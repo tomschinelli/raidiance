@@ -34,7 +34,6 @@ public partial class Gun : Weapon
 
     public override void _Ready()
     {
-        base._Ready();
         _bang.MaxDistance = Tiles.ToPixels(LoudnessInTiles);
     }
 

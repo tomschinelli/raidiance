@@ -16,14 +16,14 @@ namespace Raidiance.Raiders;
 public sealed class RaiderHost : IRevivable
 {
     private readonly Raider _raider;
-    private readonly Weapon _weapon;
+    private readonly Weapon? _weapon;
     private readonly Game _game;
     private readonly RaiderHealth _health = new();
     private readonly Reviving _reviving = new();
     private readonly LastCheckedInput _input;
     private readonly HandsHost _hands;
 
-    public RaiderHost(Raider raider, Weapon weapon)
+    public RaiderHost(Raider raider, Weapon? weapon)
     {
         _raider = raider;
         _weapon = weapon;
@@ -49,7 +49,7 @@ public sealed class RaiderHost : IRevivable
         _raider.Velocity = _input.Velocity;
         _raider.SlideUnlessStill();
         _raider.Aim = _input.Aim;
-        _weapon.Hold(_input.TriggerHeld && !_raider.Hands.AreFull, seconds);
+        _weapon?.Hold(_input.TriggerHeld && !_raider.Hands.AreFull, seconds);
     }
 
     public void SteerIfAllowed(long senderId, Vector2 move, float aim, bool triggerHeld) =>
