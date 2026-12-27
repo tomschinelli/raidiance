@@ -7,8 +7,8 @@ using Raidiance.Weapons;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// The character of a player, as each computer in the Party has it: the body, the figure, the Weapon and the hands. It
-/// also carries the messages between the player and the Host.
+/// The character of a player, as each computer in the Party has it: the body, the figure, the hands and at most one
+/// Weapon. It also carries the messages between the player and the Host.
 /// </summary>
 /// <remarks>
 /// <para><see cref="RaiderHost"/> decides what happens to the Raider. Only the computer of the Host has it.</para>
@@ -26,12 +26,13 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     [Export] private RaiderFigure _figure = null!;
     [Export] private PackedScene _ownPlayerScene = null!;
-    [Export] private Weapon _weapon = null!;
+    [Export] private PackedScene? _startingWeapon;
 
     // Only on the computer of its player.
     private OwnPlayer? _ownPlayer;
     // Only on the computer of the Host.
     private RaiderHost? _host;
+    private Weapon? _weapon;
     private bool _isDowned;
     private long _revivesPlayerId;
     private uint _layersWhileStanding;
@@ -111,7 +112,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         IUsable.All.Add(this);
         _layersWhileStanding = CollisionLayer;
         _figure.Prepare(GlobalPosition, Aim);
-        _weapon.Fired += _figure.ShowFiring;
+        TakeStartingWeaponIfAny();
         Hands.Changed += ShowPose;
 
         // Both only asked here: once the connection to the host has ended, this computer takes the host's id.
@@ -220,6 +221,21 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     private void ShowRevive(float healthFraction) => _ownPlayer?.ShowRevive(healthFraction);
 
     // --- Helpers ---
+
+    // Every computer makes its own. Messages find it by its path, so the name is the same for every kind.
+    private void TakeStartingWeaponIfAny()
+    {
+        if (_startingWeapon is null)
+        {
+            return;
+        }
+
+        _weapon = _startingWeapon.Instantiate<Weapon>();
+        _weapon.Name = "Weapon";
+        _weapon.Prepare(this, GetRid());
+        _weapon.Fired += _figure.ShowFiring;
+        AddChild(_weapon);
+    }
 
     /// <summary>Only a standing Raider blocks movement and Shots.</summary>
     private void LieDownOrStand()
