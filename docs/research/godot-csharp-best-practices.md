@@ -33,7 +33,7 @@ The docs do not discuss plain C# classes that do not derive from `GodotObject`. 
 
 | What it is | Use |
 |---|---|
-| Rules, counters, decisions; must be testable without a scene | Plain C# class: `Reviving`, `Trigger`, `StalkerMind` |
+| Rules, counters, decisions; must be testable without a scene | Plain C# class: `Reviving`, `RaiderHealth`, `StalkerMind` |
 | Needs a position, drawing, sound, physics, RPCs or per-frame callbacks | Node |
 | Several nodes, or art and values to set in the editor | Scene with a script on its root |
 | One small node drawn by code, made in one place | Node class made with `new`, as `Crosshair` |
@@ -42,8 +42,8 @@ The docs do not discuss plain C# classes that do not derive from `GodotObject`. 
 **Here**
 - `Game` creates the shared rules and `Main` connects the screens. That is the "ancestor mediates" pattern. There are no autoloads, and none are needed.
 - `Game.Of(node)` walks up the tree. That is a hidden dependency: a node that uses it works only inside a `Game`. It fails with a clear message, so it is fine. Prefer to hand things in where a parent creates the node, as `Prepare` does.
-- `Weapon` takes its holder with `GetParent`, which ties it to its place in the tree [S2]. [weapon-setup.md](../architecture/weapon-setup.md) already plans to change that when a second Weapon comes.
-- The docs warn against bullets as children of the shooter, because they move along with it [S2]. `Shot` avoids that with `TopLevel`, which the docs list as the way for a child to ignore its parent's transform [S1]. It still disappears with its Gun, which that same page of ours notes.
+- `Weapon` is told its holder with `Prepare`, so it is not tied to its place in the tree [S2].
+- The docs warn against bullets as children of the shooter, because they move along with it [S2]. A Shot can avoid that with `TopLevel`, which the docs list as the way for a child to ignore its parent's transform [S1]. It would still disappear with its Weapon, which is why [weapon-setup.md](../architecture/weapon-setup.md) puts Shots into the Level.
 
 ## 2. Splitting a large CharacterBody2D script
 
@@ -96,7 +96,7 @@ A missed one shows up as `ObjectDisposedException`. The cure is `+=` in `_EnterT
 
 **Which to use (inference):** a direct call when the caller owns the other object or was given it. A plain C# event from C# to C#; it takes any type, such as `Action<RaidResult>`. A `[Signal]` when the editor, GDScript or `ToSignal` must connect to it.
 
-**Here:** the code follows this. Longer-lived emitters are unsubscribed in `Lobby`, `LightSource`, `RaiderSpawner` and `LineOfSight`. `Raider` subscribes to `_weapon.Fired` with a lambda and never removes it. That is safe while the Gun is its child and dies no later than the Raider. `Weapon.Fired` is the only `[Signal]`; a C# event would do as well, but there is no reason to change it.
+**Here:** the code follows this. Longer-lived emitters are unsubscribed in `Lobby`, `LightSource`, `RaiderSpawner` and `LineOfSight`. `Raider` subscribes to `Hands.Changed` and never removes it. That is safe because the Raider owns its `Hands`, which lives as long as the Raider. The code has no `[Signal]` of its own.
 
 ## 4. Project organization
 
@@ -118,7 +118,7 @@ The basics are in [godot-multiplayer-csharp.md, section 3](godot-multiplayer-csh
 - **Secure design** [S15]: let the server decide what matters, validate RPC arguments, do not trust positions, timers or cooldowns from clients, and limit actions that can be sent often. The docs recommend sending input or intent instead of a position.
 - **Sync modes in use:** all synced properties here use `Always`, also rare ones such as `IsDowned`. That works, because the next update repairs a lost one. `OnChange`, which is reliable [S16], would save traffic, but we have no sign that this matters.
 
-**Here:** the Host owns every node, and input arrives by `AnyPeer` RPCs. `LastCheckedInput` checks sender, finite numbers and speed; `HandsHost.MayUse` checks reach. `Trigger` keeps the fire rate on the Host. That is what the docs ask for. Since no node changes its authority, the first point matters only if that changes.
+**Here:** the Host owns every node, and input arrives by `AnyPeer` RPCs. `LastCheckedInput` checks sender, finite numbers and speed; `HandsHost.MayUse` checks reach. That is what the docs ask for. Since no node changes its authority, the first point matters only if that changes.
 
 ## 6. Custom Resources for tunable values
 
@@ -148,14 +148,14 @@ If a Resource is used, treat it as read-only and keep changing state, such as He
 
 ```csharp
 [GlobalClass]
-public partial class GunNumbers : Resource
+public partial class WeaponNumbers : Resource
 {
     [Export] public float ShotsPerSecond { get; private set; } = 3;
     [Export] public float LoudnessInTiles { get; private set; } = 50;
 }
 ```
 
-**Here:** the plan in [weapon-setup.md](../architecture/weapon-setup.md) agrees with this: first `[Export]` fields in each Weapon's scene, later a Resource for an armory. Rules in plain classes should keep receiving plain numbers, as `Trigger(shotsPerSecond)` does, so that the tests need no Resource.
+**Here:** the plan in [weapon-setup.md](../architecture/weapon-setup.md) agrees with this: first `[Export]` fields in each Weapon's scene, later a Resource for an armory. Rules in plain classes should keep receiving plain numbers, as `StalkerStrike` does with `IStalkerNumbers`, so that the tests need no Resource.
 
 ## 7. Hit detection for melee and thrown objects
 
@@ -204,7 +204,7 @@ private void OnBodyEntered(Node2D body)
 
 Godot's physics is not deterministic with any engine [S22], and combat results belong on the server [S15]. An area on a client also fires its signals, for positions that arrived late **(inference)**. So the Host decides, and clients show what it sends.
 
-**Here:** `StalkerStrike` and `Gun.BurstAt` already work this way, and a client's own copy of a Shot only guesses until the Host answers.
+**Here:** `StalkerStrike` already works this way.
 
 ### Suggested shape for a thrown object
 
@@ -264,7 +264,7 @@ The docs also mark `NavigationAgent2D`, `NavigationServer2D` and `NavigationRegi
 
 ### Timers and animation here
 
-- Rules count seconds in `Tick(float seconds)`: `Reviving`, `Trigger`, `StalkerStrike`. Keep that. The tests can drive it, and it runs in the same tick and order as the rule. A `Timer` node counts in render frames unless `ProcessCallback` is set to physics [S33].
+- Rules count seconds in `Tick(float seconds)`: `Reviving`, `LastCheckedInput`, `StalkerStrike`. Keep that. The tests can drive it, and it runs in the same tick and order as the rule. A `Timer` node counts in render frames unless `ProcessCallback` is set to physics [S33].
 - Do not let an `AnimationPlayer` decide a hit. It updates in the render frame by default, and its method calls are delayed to the end of processing unless set otherwise [S32]. Let the rule decide and the animation follow, as the growl and the wind-up do.
 
 ## Where the sources and our notes or code differ

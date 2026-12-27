@@ -28,8 +28,8 @@ Each rule is a judgement call; anything mechanical belongs in a check instead. *
 
 **First the player's view, then the game's.** What a player does is named after the input action, as `Handle…KeyInput`. It is translated once, and from there on names take the view of the object.
 
-- Bad: `_weapon.Hold(triggerHeld)`, which sounds like holding the Weapon
-- Good: `HandleAttackKeyInput()`, which calls `_weapon.Swing()`
+- Bad: `AskHostToReleaseUseKey()`, which names the key and not what the Raider stops doing
+- Good: `HandleUseKeyInput()`, which calls `AskHostToStopReviving()`
 
 **One word for one idea.** Not the same name for doing something and having it done.
 
@@ -117,10 +117,10 @@ private void UseOnHost(NodePath thing, int usage) =>
 
 **Call down, report up, never sideways.** An owner calls its parts. A part raises an event. The owner connects two parts, all of them together in `_Ready`. A call is the first choice, because one can follow it with Ctrl+click.
 
-- Bad: `GetParent<Raider>().Figure.ShowFiring();`
-- Good: `_weapon.Fired += _figure.ShowFiring;` in the Raider
+- Bad: `Hands` gets the `RaiderFigure` and calls `_figure.ShowPose(RaiderPose.Carrying)`
+- Good: `Hands.Changed += ShowPose;` in the Raider
 
-**Events say what happened**, such as `Fired`. Use Godot's own signals where a node has them, and a C# `event` for ours. An own `[Signal]` needs a benefit, such as being connected in the editor. Whoever listens to something that lives longer also stops listening, in `_ExitTree`.
+**Events say what happened**, such as `Changed`. Use Godot's own signals where a node has them, and a C# `event` for ours. An own `[Signal]` needs a benefit, such as being connected in the editor. Whoever listens to something that lives longer also stops listening, in `_ExitTree`.
 
 ## Scenes and numbers
 

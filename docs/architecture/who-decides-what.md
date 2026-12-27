@@ -21,8 +21,6 @@ The examples follow Anna and Ben, who have both joined a Host. In the pictures, 
 
 What Anna sees on their screen counts, so an attack feels immediate. The Host still keeps the one true grid of each Enemy and decides everything that follows from the attack. The reasons are in [ADR 0004](../adr/0004-attackers-computer-decides-what-an-attack-hits.md).
 
-Today's Gun does not work like this yet: it follows the rule above.
-
 ## Every interaction
 
 "At once" is what a player's own computer shows without waiting for the Host.
@@ -85,13 +83,6 @@ Today's Gun does not work like this yet: it follows the rule above.
 | Hurting the target dummy in the test Room | the Host | how much it was hurt, and when it Senses a noise | nothing |
 
 The grid replaces the Health of Enemies once the fight system is built.
-
-### Attacks today
-
-| Interaction | Who decides | What the others are told | At once |
-| --- | --- | --- | --- |
-| Firing the Gun | the Host, from whether the player holds the trigger | that a Shot was fired, from where and in which direction | nothing |
-| Where a Shot stops, and whom it hurts | the Host | where it stopped | every computer flies its own copy and guesses where it stops, until it is told. See [How Weapons work](weapons.md) |
 
 ### Attacks and an Enemy's grid (planned)
 
