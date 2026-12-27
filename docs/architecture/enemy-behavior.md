@@ -33,7 +33,7 @@ If there is no Darkness it can get to, it does not Circle but goes straight for 
 
 ![Once it has waited long enough, a Stalker goes into the Light to Strike, unless a wall, a Hurt Radius or another Stalker that is Striking keeps it Circling](assets/enemy-behavior-striking.svg)
 
-Once it has Circled for a short, varying while, it Strikes. The time it Chases a Raider close enough to lunge at counts too, so walking on does not keep one safe. That while is shorter if the Raider is in Darkness or looks away. Circling a Raider in a large Light it may be too far away; then it first approaches through the Light, without a sound.
+Once it has Circled for a short, varying while, it Strikes. The time it Chases a Raider close enough to lunge at counts too, so walking on does not keep one safe. That while is shorter if the Raider is in Darkness. Circling a Raider in a large Light it may be too far away; then it first approaches through the Light, without a sound.
 
 It winds up with a growl and stands still for a moment, then lunges to a little past where the Raider stood **when it growled**. So whoever hears the growl can step aside. The first Raider it touches is struck, whoever it was after. A wall stops it, and so does an attack that hurts it, during the wind-up as well. Steady Light that hurts it stops only the wind-up. If it does not lunge after all, the growl breaks off.
 
