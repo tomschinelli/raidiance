@@ -19,8 +19,8 @@ public partial class RaiderFigure : Figure
 
     private static readonly StringName Standing = "legs_stand";
     private static readonly StringName Walking = "legs_walk";
-    private static readonly StringName HoldingWeapon = "hold";
-    private static readonly StringName HoldingWeaponWalking = "walk";
+    private static readonly StringName EmptyHands = "hold";
+    private static readonly StringName EmptyHandsWalking = "walk";
     private static readonly StringName Carrying = "carry";
     private static readonly StringName Lying = "downed";
     private static readonly StringName RevivingSomeone = "revive";
@@ -75,7 +75,7 @@ public partial class RaiderFigure : Figure
         RaiderPose.Downed => Lying,
         RaiderPose.Reviving => RevivingSomeone,
         RaiderPose.Carrying => Carrying,
-        _ => _isWalking ? HoldingWeaponWalking : HoldingWeapon,
+        _ => _isWalking ? EmptyHandsWalking : EmptyHands,
     });
 }
 
@@ -87,7 +87,7 @@ public partial class RaiderFigure : Figure
 /// </remarks>
 public enum RaiderPose
 {
-    HoldingWeapon,
+    EmptyHands,
     Carrying,
     Reviving,
     Downed,
