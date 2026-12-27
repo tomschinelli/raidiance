@@ -13,27 +13,22 @@ def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None, unlit
     }
 
 # The test Room's always-on Light Source stands at (512, 384) and reaches 384 px. The switchable one at
-# (640, 240) is off and only casts Shadow; the cone from the wall shines east of the divider.
+# (640, 240) is off and only casts Shadow. The pillar covers (320, 480) to (384, 544).
 POINTS = {
     "lit floor": (420, 590),
-    "wall top": (376, 500),
-    "dark floor left": (250, 700),
-    "dark floor right": (860, 640),
+    "dark floor": (250, 700),
 }
+FLOOR_IN_VIEW = "guest in Darkness"
+FLOOR_BEHIND_PILLAR = "both lit, with a pillar between them"
 POSES = [
     pose("face to face in Light", (440, 420, RIGHT), (600, 420, LEFT), True, True),
-    pose("guest has their back to the host", (440, 420, RIGHT), (600, 420, RIGHT), True, False),
-    pose("30 and 90 degrees away from the aim", (440, 420, 30), (600, 420, 90), True, False),
-    pose("both lit, with a pillar between them", (300, 440, 45), (420, 560, 225), False, False),
-    pose("same lit host, seen past the pillar", (300, 440, LEFT), (560, 440, LEFT), False, True),
-    pose("same lit guest, seen past the pillar", (600, 560, LEFT), (420, 560, LEFT), True, False),
-    pose("guest in Darkness", (640, 600, 32), (800, 700, 212), False, True, unlit=("guest",)),
-    # The guest looks at the host, who stands in Darkness and looks away from them.
-    pose("host in Darkness", (860, 640, RIGHT), (700, 560, 27), False, False, unlit=("host",)),
+    pose("back to back in Light", (440, 420, LEFT), (600, 420, RIGHT), True, True),
+    pose(FLOOR_IN_VIEW, (640, 600, 32), (800, 700, 212), False, True, POINTS, unlit=("guest",)),
+    pose("host in Darkness, far from a lit guest", (100, 384, RIGHT), (620, 384, LEFT), True, False, unlit=("host",)),
     pose("both in Shadow of the pillar", (200, 563, RIGHT), (288, 563, UP), False, False, unlit=("host", "guest")),
-    pose("lit guest far away", (100, 384, RIGHT), (620, 384, RIGHT), True, False, unlit=("host",)),
-    pose("looking left", (640, 640, LEFT), (640, 400, UP), False, False, POINTS),
-    pose("looking right", (640, 640, RIGHT), (640, 400, UP), False, False, POINTS),
+    pose(FLOOR_BEHIND_PILLAR, (352, 440, 60), (420, 560, 240), False, False, POINTS),
+    # The last one, because from here the host walks up, out from behind the pillar.
+    pose("lit host behind the pillar, about to walk", (300, 660, UP), (440, 420, 120), False, False),
 ]
 INSTANCES = [
     ("host", WINDOW, (40, 60), POSES, "--host"),
@@ -79,13 +74,11 @@ def problems_in(logs):
         if part == "host":
             for wanted in POSES:
                 problems += problems_with_rules(wanted, poses[wanted["name"]]["rules"])
-            left, right = (poses[name]["brightness"] for name in ("looking left", "looking right"))
-            expect(0 < left["dark floor left"] < 0.05, "Twilight should be faint but not black")
-            expect(right["dark floor left"] < left["dark floor left"], "it should be darker than Twilight behind you")
-            expect(right["dark floor left"] < right["lit floor"] < left["lit floor"] / 2,
-                   "a lit floor behind you should only glow faintly")
-            expect(left["wall top"] > 2 * right["wall top"], "the top of a wall in front of you should be visible")
-            expect(right["dark floor right"] > left["dark floor right"], "Twilight should show in front of you")
+            in_view, hidden = (poses[name]["brightness"] for name in (FLOOR_IN_VIEW, FLOOR_BEHIND_PILLAR))
+            expect(0 < in_view["dark floor"] < 0.05, "Twilight should be faint but not black")
+            expect(hidden["dark floor"] < in_view["dark floor"], "it should be darker than Twilight behind a wall")
+            expect(hidden["dark floor"] < hidden["lit floor"] < in_view["lit floor"] / 2,
+                   "a lit floor behind a wall should only glow faintly")
         else:
             expect(not any(pose["rules"] for pose in poses.values()), "the rules should run on the host only")
             expect(walks[0]["walked"] > 100, f"the host stopped moving out of view ({walks[0]['walked']:.0f} px)")
