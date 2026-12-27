@@ -32,7 +32,6 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     private OwnPlayer? _ownPlayer;
     // Only on the computer of the Host.
     private RaiderHost? _host;
-    private Weapon? _weapon;
     private bool _isDowned;
     private long _revivesPlayerId;
     private uint _layersWhileStanding;
@@ -118,7 +117,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         // Both only asked here: once the connection to the host has ended, this computer takes the host's id.
         if (Multiplayer.IsServer())
         {
-            _host = new RaiderHost(this, _weapon);
+            _host = new RaiderHost(this);
         }
 
         if (PlayerId == Multiplayer.GetUniqueId())
@@ -178,14 +177,14 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     // --- Messages ---
 
-    public void AskHostToSteer(Vector2 move, float aim, bool triggerHeld) =>
-        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.SteerOnHost, move, aim, triggerHeld);
+    public void AskHostToSteer(Vector2 move, float aim) =>
+        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.SteerOnHost, move, aim);
 
     // Sent every physics tick, so a lost message is made up for by the next one.
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true,
         TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = PartyConnection.InputChannel)]
-    private void SteerOnHost(Vector2 move, float aim, bool triggerHeld) =>
-        _host?.SteerIfAllowed(Multiplayer.GetRemoteSenderId(), move, aim, triggerHeld);
+    private void SteerOnHost(Vector2 move, float aim) =>
+        _host?.SteerIfAllowed(Multiplayer.GetRemoteSenderId(), move, aim);
 
     /// <summary>The host is told which thing and what for, so that the use key does that and nothing else.</summary>
     public void AskHostToUse(Node thing, Usage usage) =>
@@ -230,10 +229,10 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
             return;
         }
 
-        _weapon = _startingWeapon.Instantiate<Weapon>();
-        _weapon.Name = "Weapon";
-        _weapon.Prepare(this, GetRid());
-        AddChild(_weapon);
+        var weapon = _startingWeapon.Instantiate<Weapon>();
+        weapon.Name = "Weapon";
+        weapon.Prepare(this, GetRid());
+        AddChild(weapon);
     }
 
     /// <summary>Only a standing Raider blocks movement.</summary>

@@ -8,8 +8,7 @@ namespace Raidiance.Weapons;
 /// The base class of all Weapons. A Raider uses a Weapon to attack with Light.
 /// </summary>
 /// <remarks>
-/// <para>The <see cref="Raiders.Raider"/> only tells the Weapon if the player holds attack. Each type of Weapon decides how
-/// it attacks, what limits it and how it sounds. No type exists at this time.</para>
+/// <para>Each type of Weapon decides how it attacks, what limits it and how it sounds. No type exists at this time.</para>
 /// <para>This class has what all types of Weapon can use: the Raider who holds it and the noise that Enemies Sense.</para>
 /// </remarks>
 public abstract partial class Weapon : Node2D
@@ -28,9 +27,6 @@ public abstract partial class Weapon : Node2D
         Holder = holder;
         HolderBody = holderBody;
     }
-
-    /// <summary>Called by the host once every physics tick.</summary>
-    public abstract void Hold(bool triggerHeld, float seconds);
 
     protected void MakeNoiseOnHost(NoiseMade noise)
     {

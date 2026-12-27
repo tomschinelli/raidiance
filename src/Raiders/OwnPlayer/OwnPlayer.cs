@@ -13,8 +13,8 @@ namespace Raidiance.Raiders;
 /// <para>The Raider sends the messages to the Host, because this part is not on the other computers.</para>
 /// <para>It has the camera, <see cref="LineOfSight"/>, <see cref="Crosshair"/>, <see cref="UsePrompt"/>,
 /// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom.</para>
-/// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move or shoot, and does not start to
-/// use anything. A Revive that already began goes on while the player holds the use key.</para>
+/// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move, and does not start to use
+/// anything. A Revive that already began goes on while the player holds the use key.</para>
 /// </remarks>
 public partial class OwnPlayer : Node2D
 {
@@ -23,7 +23,6 @@ public partial class OwnPlayer : Node2D
     private static readonly StringName MoveRight = "move_right";
     private static readonly StringName MoveUp = "move_up";
     private static readonly StringName MoveDown = "move_down";
-    private static readonly StringName FireAction = "fire";
     private static readonly StringName UseAction = "use";
 
     [Export] private Camera2D _camera = null!;
@@ -68,15 +67,14 @@ public partial class OwnPlayer : Node2D
     public float AimAtMouse() => _raider.GlobalPosition.AngleToPoint(GetGlobalMousePosition());
 
     /// <summary>
-    /// For moving, aiming and attacking. The Raider calls it in each physics tick, before the Host moves it.
+    /// For moving and aiming. The Raider calls it in each physics tick, before the Host moves it.
     /// </summary>
     public void HandleInputKeys()
     {
-        // Behind the menu, the Raider stands and holds its fire, but still turns to the mouse.
+        // Behind the menu, the Raider stands, but still turns to the mouse.
         var listens = !_game.IsMenuOpen;
         var move = listens ? Input.GetVector(MoveLeft, MoveRight, MoveUp, MoveDown) : Vector2.Zero;
-        var triggerHeld = listens && Input.IsActionPressed(FireAction);
-        _raider.AskHostToSteer(move, AimAtMouse(), triggerHeld);
+        _raider.AskHostToSteer(move, AimAtMouse());
     }
 
     /// <summary>

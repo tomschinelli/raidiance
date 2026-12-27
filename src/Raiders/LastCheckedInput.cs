@@ -4,8 +4,8 @@ using Raidiance.Shared;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Checks the input that a player sends, and keeps the last one that is valid: movement, aim and trigger. The Host uses it
-/// to move the <see cref="Raider"/>.
+/// Checks the input that a player sends, and keeps the last one that is valid: movement and aim. The Host uses it to
+/// move the <see cref="Raider"/>.
 /// </summary>
 /// <remarks>
 /// <para>The input comes from a different computer, and it can be incorrect or a cheat. Thus, this class accepts input
@@ -19,14 +19,11 @@ public sealed class LastCheckedInput(long playerId, RaiderHealth health, Revivin
     private const float LongestSilence = 0.5f;
 
     private Vector2 _velocity;
-    private bool _triggerHeld;
     private float _silentFor;
 
     public Vector2 Velocity => IsSteered ? _velocity : Vector2.Zero;
 
     public float Aim { get; private set; }
-
-    public bool TriggerHeld => _triggerHeld && IsSteered;
 
     private bool MayAct => !health.IsDowned && !reviving.IsUnderway;
 
@@ -34,7 +31,7 @@ public sealed class LastCheckedInput(long playerId, RaiderHealth health, Revivin
 
     public void Tick(float seconds) => _silentFor += seconds;
 
-    public void KeepIfValid(long senderId, Vector2 move, float aim, bool triggerHeld)
+    public void KeepIfValid(long senderId, Vector2 move, float aim)
     {
         if (!IsOwner(senderId) || !move.IsFinite() || !float.IsFinite(aim))
         {
@@ -43,7 +40,6 @@ public sealed class LastCheckedInput(long playerId, RaiderHealth health, Revivin
 
         _velocity = move.LimitLength() * Tiles.ToPixels(Raider.TilesPerSecond);
         Aim = aim;
-        _triggerHeld = triggerHeld;
         _silentFor = 0;
     }
 
