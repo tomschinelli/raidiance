@@ -49,5 +49,5 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
 
     public override void _Process(double delta) => _figure.GlideTo(GlobalPosition, Aim, (float)delta);
 
-    public void Sense(NoiseMade noise) => Host?.Sense(noise);
+    public void SenseOnHost(NoiseMade noise) => Host?.Sense(noise);
 }

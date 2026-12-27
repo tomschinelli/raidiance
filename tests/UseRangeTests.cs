@@ -89,7 +89,7 @@ public class UseRangeTests
 
         public Usage? Offers => offers;
 
-        public void BeUsedBy(Raider raider)
+        public void BeUsedByOnHost(Raider raider)
         {
         }
     }

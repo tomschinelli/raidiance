@@ -46,7 +46,7 @@ public partial class Gun : Weapon
         }
 
         Rpc(MethodName.Fire, ++_shotsFired, Holder.Centre, Holder.Aim);
-        MakeNoise(new NoiseMade(Holder.Centre, LoudnessInTiles));
+        MakeNoiseOnHost(new NoiseMade(Holder.Centre, LoudnessInTiles));
     }
 
     [Rpc(CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

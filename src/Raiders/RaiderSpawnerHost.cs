@@ -84,7 +84,7 @@ public sealed class RaiderSpawnerHost(RaiderSpawner spawner, Node2D start)
         }
 
         // While everyone still has the Raider, so that what they held stays where they were.
-        raider.LetGoIfHolding();
+        raider.LetGoIfHoldingOnHost();
         raider.QueueFree();
     }
 }

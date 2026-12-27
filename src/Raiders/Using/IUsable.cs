@@ -20,8 +20,8 @@ public interface IUsable
     /// <summary>What the use key would do to it right now, or nothing.</summary>
     Usage? Offers { get; }
 
-    /// <summary>For the host only, once this Raider may use it.</summary>
-    void BeUsedBy(Raider raider);
+    /// <summary>Only once this Raider may use it.</summary>
+    void BeUsedByOnHost(Raider raider);
 }
 
 /// <summary>
@@ -37,6 +37,6 @@ public interface IHoldable : IUsable
     /// <summary>What the use key does to it for the Raider who holds it.</summary>
     Usage OffersItsHolder { get; }
 
-    /// <summary>For the host only, and only through <see cref="HandsHost.LetGoIfHolding"/>: leaves the hands and stays on the spot.</summary>
-    void BeLetGo();
+    /// <summary>Only through <see cref="HandsHost.LetGoIfHolding"/>: leaves the hands and stays on the spot.</summary>
+    void BeLetGoOnHost();
 }

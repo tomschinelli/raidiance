@@ -42,7 +42,7 @@ public sealed class StalkerHost(Stalker stalker) : EnemyHost(stalker)
         GrowlOrStopIfChanged(before, Mind.Activity);
         if (Mind.Struck is Raider struck)
         {
-            struck.TakeStrike(from: _stalker.Centre);
+            struck.TakeStrikeOnHost(from: _stalker.Centre);
         }
 
         _state = Describe(Mind);

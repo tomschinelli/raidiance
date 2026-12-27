@@ -42,7 +42,7 @@ public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
 
     public void Hurt(float amount, ICharacter? attacker) => Rpc(MethodName.ShowHurt, amount);
 
-    public void Sense(NoiseMade noise) => Rpc(MethodName.ShowSensed);
+    public void SenseOnHost(NoiseMade noise) => Rpc(MethodName.ShowSensed);
 
     public override void _Process(double delta)
     {

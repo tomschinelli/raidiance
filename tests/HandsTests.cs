@@ -102,7 +102,7 @@ public class HandsTests
 
         public Usage? Offers => offers;
 
-        public void BeUsedBy(Raider raider) => throw new NotSupportedException();
+        public void BeUsedByOnHost(Raider raider) => throw new NotSupportedException();
     }
 
     /// <summary>Has no other computers to tell, so the hands are empty at once.</summary>
@@ -114,8 +114,8 @@ public class HandsTests
 
         public Usage OffersItsHolder => Usage.PutDown;
 
-        public void BeUsedBy(Raider raider) => throw new NotSupportedException();
+        public void BeUsedByOnHost(Raider raider) => throw new NotSupportedException();
 
-        public void BeLetGo() => hands.Empty();
+        public void BeLetGoOnHost() => hands.Empty();
     }
 }

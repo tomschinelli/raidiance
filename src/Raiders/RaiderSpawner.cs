@@ -40,8 +40,8 @@ public partial class RaiderSpawner : MultiplayerSpawner
         }
     }
 
-    /// <summary>For the host only: everyone else is sent the Raiders.</summary>
-    public void SpawnParty() => _host?.SpawnParty();
+    /// <summary>Everyone else is sent the Raiders.</summary>
+    public void SpawnPartyOnHost() => _host?.SpawnParty();
 
     // --- Helpers ---
 

@@ -73,7 +73,7 @@ public sealed class GameHost
     /// <summary>Only once <see cref="Game.Host"/> is set, because the Raiders may ask for the rules.</summary>
     public void StartRaid(RaiderSpawner raiders)
     {
-        raiders.SpawnParty();
+        raiders.SpawnPartyOnHost();
         _game.AddChild(new SteadyHurt { Name = nameof(SteadyHurt), LevelOverseer = LevelOverseer });
         if (OS.IsDebugBuild())
         {

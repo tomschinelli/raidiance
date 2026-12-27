@@ -80,7 +80,8 @@ public partial class OwnPlayer : Node2D
     }
 
     /// <summary>
-    /// For pressing the use key and letting go of it. The Raider calls it in each frame, because a press shows for only one.
+    /// For pressing the use key and letting go of it. The Raider calls it in each frame, right after
+    /// <see cref="ShowFrame"/> has chosen the thing for the prompt, because the key acts on what the prompt shows.
     /// </summary>
     public void HandleUseKeyInput()
     {
