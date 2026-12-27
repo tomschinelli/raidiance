@@ -8,8 +8,7 @@ namespace Raidiance.Sight;
 /// get damage from Light.
 /// </summary>
 /// <remarks>
-/// <see cref="SteadyHurt"/> gives the damage of Light Sources, and a <see cref="Weapons.Weapon"/> gives the damage of an
-/// attack.
+/// <see cref="SteadyHurt"/> gives the damage of Light Sources.
 /// A Raider does not implement it, because Light never hurts a Raider.
 /// </remarks>
 public interface IHurtable

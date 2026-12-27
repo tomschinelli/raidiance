@@ -220,55 +220,6 @@ public class LevelOverseerTests
     }
 
     [Theory]
-    [InlineData(0, 12)]
-    [InlineData(1, 6)]
-    [InlineData(1.5f, 3)]
-    [InlineData(2, 0)]
-    [InlineData(3, 0)]
-    public void A_burst_hurts_more_the_closer_one_is_to_it(float tilesAway, float hurt)
-    {
-        var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12);
-
-        Assert.Equal(hurt, _levelOverseer.HurtBy(burst, LightAverseAt(tilesAway)), tolerance: 0.001f);
-    }
-
-    [Fact]
-    public void A_burst_does_not_hurt_behind_a_pillar_right_beside_it()
-    {
-        _surroundings.AddWallAt(x: 16);
-        var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12);
-
-        Assert.Equal(0, _levelOverseer.HurtBy(burst, LightAverseAt(tilesAway: 1)));
-    }
-
-    [Fact]
-    public void A_burst_hurts_whoever_it_hit_directly_in_full_even_though_it_stopped_short_of_their_centre()
-    {
-        var hit = LightAverseAt(tilesAway: 1);
-        var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12, DirectHit: hit);
-
-        Assert.Equal(12, _levelOverseer.HurtBy(burst, hit), tolerance: 0.001f);
-        Assert.Equal(6, _levelOverseer.HurtBy(burst, LightAverseAt(tilesAway: 1)), tolerance: 0.001f);
-    }
-
-    [Fact]
-    public void A_burst_that_hit_a_Raider_hurts_no_Raider()
-    {
-        var raider = new TestCharacter { Centre = new Vector2(Tiles.ToPixels(1), 0) };
-        var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12, DirectHit: raider);
-
-        Assert.Equal(0, _levelOverseer.HurtBy(burst, raider));
-    }
-
-    [Fact]
-    public void A_burst_never_hurts_a_Raider()
-    {
-        var burst = new Burst(Vector2.Zero, HurtRadiusInTiles: 2, HurtAtCentre: 12);
-
-        Assert.Equal(0, _levelOverseer.HurtBy(burst, new TestCharacter()));
-    }
-
-    [Theory]
     [InlineData(49, true)]
     [InlineData(50, true)]
     [InlineData(51, false)]
@@ -306,7 +257,4 @@ public class LevelOverseerTests
 
         Assert.False(_levelOverseer.SensesNearby(new TestCharacter(), other, withinTiles: 2));
     }
-
-    private static TestCharacter LightAverseAt(float tilesAway) =>
-        new() { Centre = new Vector2(Tiles.ToPixels(tilesAway), 0), IsLightAverse = true };
 }

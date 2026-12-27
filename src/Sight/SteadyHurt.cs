@@ -6,8 +6,7 @@ namespace Raidiance.Sight;
 /// Gives damage to each Enemy that stands in a Hurt Radius. The damage continues until the Enemy goes out.
 /// </summary>
 /// <remarks>
-/// Only the Host has this node. <see cref="LevelOverseer"/> calculates the damage. Light never hurts Raiders. For the
-/// damage of a Shot, see <see cref="Burst"/>.
+/// Only the Host has this node. <see cref="LevelOverseer"/> calculates the damage. Light never hurts Raiders.
 /// </remarks>
 public partial class SteadyHurt : Node
 {

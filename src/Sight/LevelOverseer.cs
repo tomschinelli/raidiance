@@ -19,7 +19,7 @@ public sealed class LevelOverseer(ISurroundings surroundings)
 {
     public bool IsExposed(Vector2 spot) => surroundings.LightSources.Any(light => Reaches(light, spot));
 
-    /// <summary>The same without the brief Light from Shots, which Enemies ignore when they pick where to go.</summary>
+    /// <summary>The same without the brief Light of a Weapon, which Enemies ignore when they pick where to go.</summary>
     public bool IsInLastingLight(Vector2 spot) =>
         surroundings.LightSources.Any(light => !light.IsBrief && Reaches(light, spot));
 
@@ -44,12 +44,6 @@ public sealed class LevelOverseer(ISurroundings surroundings)
     /// <summary>How strongly Light hurts whoever this is, which is nothing at all for a Raider.</summary>
     public float HurtTo(ICharacter character) =>
         character.IsLightAverse ? HurtAt(character.Centre) : 0;
-
-    /// <summary>How much a burst hurts whoever this is, all at once. Whoever it hit directly takes all of it.</summary>
-    public float HurtBy(Burst burst, ICharacter character) =>
-        !character.IsLightAverse ? 0
-        : ReferenceEquals(character, burst.DirectHit) ? burst.HurtAtCentre
-        : FallOff(burst.Centre, burst.HurtRadiusInTiles, burst.HurtAtCentre, character.Centre);
 
     /// <summary>
     /// The one place that decides who Senses a noise. For now it carries through walls as a plain distance;

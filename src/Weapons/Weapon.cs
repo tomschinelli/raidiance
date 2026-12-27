@@ -8,17 +8,12 @@ namespace Raidiance.Weapons;
 /// The base class of all Weapons. A Raider uses a Weapon to attack with Light.
 /// </summary>
 /// <remarks>
-/// <para>The <see cref="Raiders.Raider"/> only tells the Weapon if the player holds the trigger. Each type of Weapon, such
-/// as <see cref="Gun"/>, decides how it fires, what limits it and how it sounds.</para>
-/// <para>This class has what all types of Weapon can use: the Raider who holds it, the damage of a <see cref="Burst"/>
-/// and the noise that Enemies Sense.</para>
+/// <para>The <see cref="Raiders.Raider"/> only tells the Weapon if the player holds attack. Each type of Weapon decides how
+/// it attacks, what limits it and how it sounds. No type exists at this time.</para>
+/// <para>This class has what all types of Weapon can use: the Raider who holds it and the noise that Enemies Sense.</para>
 /// </remarks>
 public abstract partial class Weapon : Node2D
 {
-    /// <summary>For everyone, whenever it fires, so that the Raider can show it.</summary>
-    [Signal]
-    public delegate void FiredEventHandler();
-
     /// <summary>The Raider who attacks with it.</summary>
     protected ICharacter Holder { get; private set; } = null!;
 
@@ -36,15 +31,6 @@ public abstract partial class Weapon : Node2D
 
     /// <summary>Called by the host once every physics tick.</summary>
     public abstract void Hold(bool triggerHeld, float seconds);
-
-    /// <summary>For the host only: hurts everyone whom the burst reaches, as an attack by the holder.</summary>
-    protected void HurtWith(Burst burst)
-    {
-        foreach (var (hurtable, amount) in IHurtable.HurtAmong(Characters(), character => Rules.HurtBy(burst, character)))
-        {
-            hurtable.Hurt(amount, Holder);
-        }
-    }
 
     protected void MakeNoiseOnHost(NoiseMade noise)
     {

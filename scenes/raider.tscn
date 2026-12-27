@@ -4,7 +4,6 @@
 [ext_resource type="Material" path="res://src/Sight/Picture/character.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/own_player.tscn" id="3"]
 [ext_resource type="SpriteFrames" path="res://art/raider/raider.tres" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/gun.tscn" id="7"]
 [ext_resource type="Script" path="res://src/Raiders/RaiderFigure.cs" id="8"]
 
 [sub_resource type="CircleShape2D" id="body"]
@@ -31,13 +30,12 @@ properties/5/spawn = true
 properties/5/replication_mode = 1
 
 [node name="Raider" type="CharacterBody2D" node_paths=PackedStringArray("_figure")]
-collision_layer = 18
+collision_layer = 2
 collision_mask = 35
 motion_mode = 1
 script = ExtResource("1")
 _figure = NodePath("Figure")
 _ownPlayerScene = ExtResource("3")
-_startingWeapon = ExtResource("7")
 
 [node name="Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("body")

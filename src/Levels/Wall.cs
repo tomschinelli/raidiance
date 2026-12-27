@@ -6,7 +6,7 @@ using Raidiance.Shared;
 namespace Raidiance.Levels;
 
 /// <summary>
-/// One wall in a Room. It is the part that blocks characters, Shots, Light and Line of Sight.
+/// One wall in a Room. It is the part that blocks characters, Light and Line of Sight.
 /// </summary>
 /// <remarks>
 /// Its position is its top left corner. This class does not draw the wall. <see cref="Walls"/> does that.
