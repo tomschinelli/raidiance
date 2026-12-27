@@ -2,7 +2,7 @@
 loses the connection, and then the host does. Whoever is left plays a second Raid, whose host closes the game, and then
 a third one without them.
 
-The one who loses the connection first walks and attacks at that moment, and their Raider must not go on for long.
+The one who loses the connection first walks at that moment, and their Raider must not go on for long.
 
 A lost connection is a game that stands still: nothing comes from it any more, and it says no goodbye. When it goes on,
 it finds that nobody answers it either, just as after a cut cable.
@@ -53,7 +53,6 @@ def problems_in(players):
     lost_raider = host["lost raider"]
     expect(lost_raider["walked_before"] > 5, "the lost Raider never walked, so it shows nothing about stopping")
     expect(lost_raider["walked"] < 0.5, f"the lost Raider walked on for {lost_raider['walked']:.0f} px")
-    expect(lost_raider["attacks"] == 0, f"the lost Raider attacked {lost_raider['attacks']} more times")
     for part, lost in (("cut", cut["lost"]), ("stayer", stayer["host gone"])):
         expect(lost["message"] == "Connection lost", f"the {part} was not told that the connection is lost: {lost['message']}")
     for part in (cut, stayer):

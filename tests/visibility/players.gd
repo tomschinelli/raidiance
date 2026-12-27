@@ -2,9 +2,6 @@ extends "part.gd"
 # The host and the guest take up each pose and look at each other.
 
 const WALK_SECONDS := 1.0
-# Long enough before a picture is taken for the Shot to be fired, short enough for its Light to last.
-const FIRE_BEFORE_PICTURE := 0.05
-const HOLD_TRIGGER := 0.1
 
 var players_done := 0
 
@@ -36,8 +33,6 @@ func everyone(step: Callable) -> void:
 func take_pose(index: int) -> void:
 	var pose: Dictionary = poses[index][instance]
 	aim = Vector2.from_angle(deg_to_rad(pose.aim))
-	if pose.get("fires", false):
-		get_tree().create_timer(SETTLE_SECONDS - FIRE_BEFORE_PICTURE).timeout.connect(fire_once)
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 
 	var shows := await how_much_other_shows()
@@ -49,12 +44,6 @@ func take_pose(index: int) -> void:
 		"rules": what_rules_say(),
 	})
 	done.rpc_id(1)
-
-
-func fire_once() -> void:
-	Input.action_press("fire")
-	await get_tree().create_timer(HOLD_TRIGGER).timeout
-	Input.action_release("fire")
 
 
 # The guest looks away while the host walks, then turns around and must see them at once.

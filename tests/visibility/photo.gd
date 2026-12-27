@@ -1,7 +1,7 @@
 extends "part.gd"
 # Saves a picture of one spot, for --shoot.
 
-const HOLD_TRIGGER := 0.1
+const HOLD_PRESS := 0.1
 # In pixels of the window, which a close-up enlarges to four times their size.
 const CLOSE_UP := Vector2i(320, 180)
 
@@ -29,7 +29,7 @@ func play() -> void:
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	if pose.press:
 		press(pose.press, true)
-		await get_tree().create_timer(HOLD_TRIGGER).timeout
+		await get_tree().create_timer(HOLD_PRESS).timeout
 		press(pose.press, false)
 		await get_tree().create_timer(SETTLE_SECONDS).timeout
 	if pose.downed:

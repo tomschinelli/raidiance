@@ -86,11 +86,6 @@ func click(path: String) -> void:
 		mouse.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
 		mouse.pressed = pressed
 		mouse.position = at
-		# The game asks Input whether the trigger is held, which events in this screen do not reach.
-		if pressed:
-			Input.action_press("fire")
-		else:
-			Input.action_release("fire")
 		screen.push_input(mouse)
 		await frames(5)
 

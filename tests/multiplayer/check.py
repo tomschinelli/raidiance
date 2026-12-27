@@ -1,16 +1,15 @@
 """Plays eight short scripted sessions with several real instances of the game, without windows.
 
-Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, switching a Light
-Source, two Raiders grabbing a portable one and its carrier leaving, steady Light hurting a Stalker, killing one and
-stopping a wind-up, one circling and Striking someone, one behind a wall that knows of nobody, and leaving. Before
-that, a session that goes from the menu through the Lobby into a Raid, one where a Host opens a fake router and runs
-the Port Check, one where players leave through the Esc menu, one where the
-host brings the Party back to the Lobby, and one where connections break. After it, one where Raiders are Downed and
-revived, and the last standing one leaves, and one where Raids end with a win or a wipe.
-Fails on any wrong outcome and on any error an instance logs.
+Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, switching a Light Source, two
+Raiders grabbing a portable one and its carrier leaving, steady Light hurting a Stalker, killing one and stopping a
+wind-up, one circling and Striking someone, one behind a wall that knows of nobody, and leaving. Before that, a
+session that goes from the menu through the Lobby into a Raid, one where a Host opens a fake router and runs the
+Port Check, one where players leave through the Esc menu, one where the host brings the Party back to the Lobby, and
+one where connections break. After it, one where Raiders are Downed and revived, and the last standing one leaves,
+and one where Raids end with a win or a wipe. Fails on any wrong outcome and on any error an instance logs.
 
-With --only SESSION it plays just that session, or several: --only leave back. "raid" is the one in this file; each other
-one has its own file, such as leave.py.
+With --only SESSION it plays just that session, or several: --only leave back. "raid" is the one in this file; each
+other one has its own file, such as leave.py.
 """
 
 import argparse

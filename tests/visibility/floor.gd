@@ -1,5 +1,5 @@
 extends "part.gd"
-# For the parts that compare the rules with the picture at many spots of the floor.
+# For comparing the rules with the picture at many spots of the floor.
 
 const SECOND_PLAYER := 999
 
@@ -29,7 +29,7 @@ func lay_even_floor() -> void:
 
 
 # Everywhere on the floor that no wall or Light Source is drawn over.
-func open_spots(spacing: int, within := Rect2(-1e9, -1e9, 2e9, 2e9)) -> Array[Vector2]:
+func open_spots(spacing: int) -> Array[Vector2]:
 	var room := game.get_node("TestRoom")
 	var taken: Array[Rect2] = []
 	for wall in room.get_node("Walls").get_children():
@@ -42,6 +42,6 @@ func open_spots(spacing: int, within := Rect2(-1e9, -1e9, 2e9, 2e9)) -> Array[Ve
 	for x in range(0, size.x, spacing):
 		for y in range(0, size.y, spacing):
 			var spot := Vector2(x, y)
-			if within.has_point(spot) and not taken.any(func(area: Rect2) -> bool: return area.has_point(spot)):
+			if not taken.any(func(area: Rect2) -> bool: return area.has_point(spot)):
 				spots.append(spot)
 	return spots
