@@ -15,11 +15,20 @@ var aim := Vector2.RIGHT
 
 
 func _ready() -> void:
+	unplug_sticks()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	main.child_entered_tree.connect(prepare)
 	get_tree().create_timer(GIVE_UP_AFTER).timeout.connect(get_tree().quit)
 	show_game(main)
 	play()
+
+
+# A stick at rest still reports small movements, and Godot then releases what a part holds down with action_press.
+func unplug_sticks() -> void:
+	for action in InputMap.get_actions():
+		for event in InputMap.action_get_events(action):
+			if event is InputEventJoypadMotion:
+				InputMap.action_erase_event(action, event)
 
 
 func play() -> void:
