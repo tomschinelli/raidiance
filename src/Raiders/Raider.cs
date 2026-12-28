@@ -273,10 +273,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         Weapon.Name = "Weapon";
         Weapon.Prepare(this, GetRid());
         Weapon.AttackStarted += AskHostToPassOnAttack;
-        Weapon.AttackStarted += ShowAttackOnFigureIfAllowed;
         Weapon.EnemyTouched += AskHostToPassOnContact;
-        Weapon.EnemyTouched += ShowContactOnFigure;
-        Weapon.AttackEnded += _figure.EndSwingIfAny;
         _figure.PutInHands(Weapon);
     }
 
@@ -285,27 +282,14 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         if (_ownPlayer is null)
         {
             Weapon?.ShowAttack(variant);
-            ShowAttackOnFigureIfAllowed(variant);
         }
     }
-
-    private void ShowAttackOnFigureIfAllowed(int variant)
-    {
-        // The message can come late, and would make a Downed Raider stand.
-        if (CanAttack)
-        {
-            _figure.ShowSwing((SwingSide)variant);
-        }
-    }
-
-    private void ShowContactOnFigure(IAttackable enemy) => _figure.StopSwing();
 
     private void ShowContactIfOfAnotherPlayer(NodePath path)
     {
         if (_ownPlayer is null && IAttackable.Find(this, path) is { } enemy)
         {
             Weapon?.ShowContact(enemy);
-            ShowContactOnFigure(enemy);
         }
     }
 
