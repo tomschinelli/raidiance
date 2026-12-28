@@ -88,7 +88,7 @@ public partial class Sword : Weapon, ISwingNumbers
         if (_nextSwing.StartIfClicked((float)delta) is { } side)
         {
             _isOwnSwing = true;
-            ReportAttackReady((int)side);
+            ReportAttackStart((int)side);
         }
     }
 

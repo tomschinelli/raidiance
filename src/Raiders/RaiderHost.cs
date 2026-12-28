@@ -78,7 +78,7 @@ public sealed class RaiderHost : IRevivable
     /// <summary>
     /// The Raider of this player attacks, and everyone else has to see it. How fast someone attacks is not checked.
     /// </summary>
-    /// <param name="variant">The number from <see cref="Weapon.AttackReady"/>.</param>
+    /// <param name="variant">The number from <see cref="Weapon.AttackStarted"/>.</param>
     public void PassOnAttackIfAllowed(long senderId, int variant)
     {
         // Their computer may not have known yet that they cannot attack.
