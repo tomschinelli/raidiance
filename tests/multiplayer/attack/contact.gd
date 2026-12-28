@@ -26,20 +26,30 @@ func play_host() -> void:
 	raider_of("onlooker").position = guest.position + Vector2.from_angle(1.0) * NEXT_TO
 	raider_of("host").position = enemy_of("host").position - Vector2(NEXT_TO, 0)
 
+	await until_all_in_their_places()
 	await swing_at_enemy_and_past_it()
 	await until_three_swings_of("guest")
 	stalker.position = stalker_was_at
 
 
 func play_guest() -> void:
-	await until("the onlooker to be next to the guest", func() -> bool: return is_next_to("guest", "onlooker"))
+	await until_all_in_their_places()
 	await swing_at_enemy_and_past_it()
 
 
 func play_onlooker() -> void:
+	await until_all_in_their_places()
 	await until_three_swings_of("host")
 	await until_three_swings_of("guest")
 	note("health", raider_of("me").HealthFraction)
+
+
+# On every screen, because the blade is drawn from where the Raider is drawn.
+func until_all_in_their_places() -> void:
+	await until("everybody to be in their places", func() -> bool:
+		return is_next_to(raider_of("host"), enemy_of("host")) and is_next_to(raider_of("guest"), enemy_of("guest")) \
+				and is_next_to(raider_of("guest"), raider_of("onlooker")))
+	await until_everyone("see everybody in their places")
 
 
 func until_three_swings_of(part: String) -> void:
@@ -49,8 +59,6 @@ func until_three_swings_of(part: String) -> void:
 
 # The first one stops. The other two are aimed away and go through.
 func swing_at_enemy_and_past_it() -> void:
-	await until("their own Raider to be next to the Enemy", func() -> bool:
-		return raider_of("me").ShownPosition.distance_to(enemy_of(probe.part).ShownPosition) < NEXT_TO + 1)
 	await aim("aim_right")
 	await swing()
 	await aim("aim_left")
@@ -64,8 +72,8 @@ func enemy_of(part: String) -> Node2D:
 	return probe.game.get_node(DUMMY if part == "host" else STALKER)
 
 
-func is_next_to(one: String, other: String) -> bool:
-	return raider_of(one).ShownPosition.distance_to(raider_of(other).ShownPosition) < NEXT_TO + 1
+func is_next_to(one: Node2D, other: Node2D) -> bool:
+	return one.ShownPosition.distance_to(other.ShownPosition) < NEXT_TO + 1
 
 
 # From the line that the blade is drawn along to the middle of the Enemy.

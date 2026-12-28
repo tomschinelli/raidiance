@@ -22,6 +22,7 @@ func swing_twice(press: Callable) -> void:
 	await seconds(HOLDS_FOR)
 	press.call(false)
 	await frames(1)
+	await until_all_saw_own_swing("end")
 	press.call(true)
 	await frames(1)
 	press.call(false)

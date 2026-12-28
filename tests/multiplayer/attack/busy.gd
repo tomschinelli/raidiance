@@ -12,8 +12,11 @@ const REVIVER_FROM_GUEST := Vector2(40, 0)
 const PORTABLE_IN_REACH := Vector2(0, 30)
 # Any Enemy: what the contacts that nobody may see claim to have touched.
 const DUMMY := "TestRoom/Dummies/InFront"
+# What each of them tells the others.
+const TRIED := "try to attack in a state in which nobody attacks"
 
-var looked_at := {}
+# For each part, whether this player saw them busy in the last frame.
+var was_busy := {}
 
 
 func play_host() -> void:
@@ -23,7 +26,7 @@ func play_host() -> void:
 	raider_of("onlooker").position = raider_of("guest").position + REVIVER_FROM_GUEST
 	slow_down_swings()
 
-	await until("the guest to Swing", func() -> bool: return not swings_of("guest").is_empty())
+	await until_all_told("see Swing 1 of the guest begin")
 	while not raider_of("guest").IsDowned:
 		raider_of("guest").TakeStrikeOnHost(Vector2.ZERO)
 
@@ -51,6 +54,8 @@ func play_onlooker() -> void:
 	slow_down_swings()
 	await until("the guest to be Downed", func() -> bool: return raider_of("guest").IsDowned)
 	await swing_for_all_to_see()
+	# Reviving ends the state of the guest.
+	await until("the guest to be done with it", probe.has_told.bind("guest", TRIED))
 	Input.action_press("use")
 	await until("the Revive to begin", func() -> bool: return raider_of("me").RevivesPlayerId != 0)
 	await try_to_attack()
@@ -59,24 +64,29 @@ func play_onlooker() -> void:
 	await attack_again()
 
 
-# Else the others could hear of the state in the same frame as of the Swing, and never draw it.
+# Only its begin, because the state has to end it.
 func swing_for_all_to_see() -> void:
 	await click()
-	await seconds(0.3)
+	await until("their own Swing to show", func() -> bool: return not swings_of("me").is_empty())
+	await until_all_saw_own_swing("begin")
 
 
 # The Swing from before is over at once, a click does nothing, and the Host refuses one that arrives anyway.
 func try_to_attack() -> void:
 	note("cut_short", sword_of("me").ShownSide == "")
 	await click()
-	# So that the others know of the state when what the Host passes on would arrive.
 	await seconds(NOTHING_MAY_START_FOR)
+	# So that the others know of the state when what the Host passes on would arrive.
+	await until_all_told(state_seen(probe.part, true))
 	raider_of("me").rpc_id(1, "PassOnAttackOnHost", 0)
 	raider_of("me").rpc_id(1, "PassOnContactOnHost", dummy())
 	await seconds(NOTHING_MAY_START_FOR)
+	probe.tell(TRIED)
 
 
 func attack_again() -> void:
+	# Else the Swing could reach the others before the end of the state, and look like one that is refused.
+	await until_all_told(state_seen(probe.part, false))
 	await seconds(NOTHING_MAY_START_FOR)
 	await swing()
 	for part in probe.PARTS:
@@ -93,13 +103,20 @@ func slow_down_swings() -> void:
 # whatever the Host passes on anyway shows up here.
 func look_for_swings_of_the_busy() -> void:
 	for part: String in probe.PARTS:
+		var changed: bool = is_busy(part) != was_busy.get(part, false)
+		was_busy[part] = is_busy(part)
+		if changed:
+			probe.tell(state_seen(part, is_busy(part)))
 		if part == probe.part or not is_busy(part):
 			continue
-		if not looked_at.has(part):
-			looked_at[part] = true
+		if changed:
 			sword_of(part).visible = true
 		if sword_of(part).ShownSide != "":
 			note("refused_but_seen_of_" + part, true)
+
+
+func state_seen(part: String, busy: bool) -> String:
+	return "see the %s %s" % [part, "busy" if busy else "free again"]
 
 
 func is_busy(part: String) -> bool:

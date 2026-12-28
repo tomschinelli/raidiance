@@ -7,8 +7,10 @@ ready when a step begins. It ends as soon as everyone is done, so let it wait fo
 time, and let the three do independent things at once. step.gd has what every step can use:
 
 - until() waits for a condition. Name what it waits for, because a step that gives up reports that for each player.
-- swing() is the way to Swing: it waits until the Swing is over and the next click counts. The bare click() is only for
-  a step that tests the click itself.
+- until_everyone() waits until all three have got there. Use it before one player acts on what the others must have
+  seen, because on a slow PC they see it late, or two things in the same frame.
+- swing() is the way to Swing: it waits until everyone saw the Swing end and the next click counts. The bare click() is
+  only for a step that tests the click itself.
 """
 
 import time

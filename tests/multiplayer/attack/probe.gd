@@ -27,6 +27,8 @@ var doing := "still joining"
 var showed := {}
 var since_begin := 0.0
 var gave_up := false
+# For each thing that players told the others, who did.
+var told := {}
 # For the host.
 var parts_done := 0
 
@@ -125,6 +127,20 @@ func done() -> void:
 	parts_done += 1
 
 
+# Guests have no connection to each other. On the same channel as done(), so that the host passes it on before the step
+# ends.
+@rpc("any_peer", "call_local", "reliable", INPUT_CHANNEL)
+func pass_on(who: String, what: String) -> void:
+	hear.rpc(who, what)
+
+
+@rpc("authority", "call_local", "reliable")
+func hear(who: String, what: String) -> void:
+	if not told.has(what):
+		told[what] = {}
+	told[what][who] = true
+
+
 @rpc("authority", "call_local", "reliable")
 func finish() -> void:
 	# An attack can arrive in the same frame as this.
@@ -153,9 +169,30 @@ func leave() -> void:
 func watch() -> void:
 	for each in PARTS:
 		var side := side_shown(each)
-		if side != "" and side != showed.get(each, ""):
+		var before: String = showed.get(each, "")
+		if side != "" and side != before:
 			swings[each].append(side)
+			tell(swing_seen(each, "begin"))
+		elif side == "" and before != "":
+			tell(swing_seen(each, "end"))
 		showed[each] = side
+
+
+# In the words that the others wait for. begin_or_end is "begin" or "end".
+func swing_seen(who: String, begin_or_end: String) -> String:
+	return "see Swing %d of the %s %s" % [swings[who].size(), who, begin_or_end]
+
+
+func tell(what: String) -> void:
+	pass_on.rpc_id(1, part, in_step(what))
+
+
+func has_told(who: String, what: String) -> bool:
+	return told.get(in_step(what), {}).has(who)
+
+
+func in_step(what: String) -> String:
+	return "%s: %s" % [step.name, what]
 
 
 func raider_of(who: String) -> Node2D:
