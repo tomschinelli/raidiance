@@ -78,7 +78,8 @@ public sealed class RaiderHost : IRevivable
     /// <param name="variant">The number from <see cref="Weapon.AttackStarted"/>.</param>
     public void PassOnAttackIfAllowed(long senderId, int variant)
     {
-        if (_input.IsOwner(senderId))
+        // Their computer may not have known yet that they cannot attack.
+        if (_input.IsOwner(senderId) && _raider.CanAttack)
         {
             _raider.Weapon?.MakeAttackNoiseOnHost();
             _raider.HostTellsToShowAttack(variant);
@@ -88,8 +89,9 @@ public sealed class RaiderHost : IRevivable
     /// <summary>The attack of this player touched an Enemy, which their computer decides.</summary>
     public void PassOnContactIfAllowed(long senderId, NodePath enemy)
     {
-        // It may have died while the message was under way.
-        if (_input.IsOwner(senderId) && IAttackable.Find(_raider, enemy) is not null)
+        // It may have died while the message was under way, and their computer may not have known yet that they
+        // cannot attack.
+        if (_input.IsOwner(senderId) && _raider.CanAttack && IAttackable.Find(_raider, enemy) is not null)
         {
             _raider.HostTellsToShowContact(enemy);
         }

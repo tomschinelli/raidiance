@@ -95,6 +95,9 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// <summary>What it attacks with, which every computer has.</summary>
     public Weapon? Weapon { get; private set; }
 
+    /// <summary>Not with Full Hands, while Reviving or while Downed, which every computer knows.</summary>
+    public bool CanAttack => Pose is RaiderPose.FreeHands;
+
     /// <summary>Where this computer draws it, which can be a little off from where the host has it.</summary>
     public Vector2 ShownPosition => _figure.ShownPosition;
 
@@ -294,11 +297,13 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _ownPlayer?.ShowDowned(IsDowned);
     }
 
-    private void ShowPose() => _figure.ShowPose(this switch
+    private RaiderPose Pose => this switch
     {
         { IsDowned: true } => RaiderPose.Downed,
         { RevivesPlayerId: not 0 } => RaiderPose.Reviving,
         { Hands.AreFull: true } => RaiderPose.Carrying,
         _ => RaiderPose.FreeHands,
-    });
+    };
+
+    private void ShowPose() => _figure.ShowPose(Pose);
 }

@@ -85,6 +85,12 @@ public partial class Sword : Weapon, ISwingNumbers
 
     public override void ShowContact(IAttackable enemy)
     {
+        // Hidden, so its Raider cannot attack any more, and the message is too late.
+        if (!Visible)
+        {
+            return;
+        }
+
         // The message can come a little late, when the blade already went through here.
         _swing ??= new Swing(_shownSide, this, GlobalRotation);
         _swing.StopAt(enemy, GlobalPosition);
@@ -95,6 +101,19 @@ public partial class Sword : Weapon, ISwingNumbers
 
     public override void MakeAttackNoiseOnHost() =>
         MakeNoiseOnHost(new NoiseMade(Holder.Centre, NoiseLoudnessInTiles));
+
+    public override void EndAttackIfAny()
+    {
+        if (_swing is null)
+        {
+            return;
+        }
+
+        // Nothing is left of a blade that was pulled out of an Enemy.
+        _blade.GoOutIn(_swing.StoppedBy is null ? LightSecondsAfterSwing : 0);
+        _crescent.FadeOut();
+        _swing = null;
+    }
 
     // --- Helpers ---
 
@@ -128,20 +147,12 @@ public partial class Sword : Weapon, ISwingNumbers
         PlaceBlade();
         if (_swing.IsOver)
         {
-            EndSwing();
+            EndAttackIfAny();
         }
     }
 
     private void ShineUntilAfter(float restOfSwingSeconds) =>
         _light.ShineFor(restOfSwingSeconds + LightSecondsAfterSwing, LightReachInTiles, Holder);
-
-    private void EndSwing()
-    {
-        // Nothing is left of a blade that was pulled out of an Enemy.
-        _blade.GoOutIn(_swing!.StoppedBy is null ? LightSecondsAfterSwing : 0);
-        _crescent.FadeOut();
-        _swing = null;
-    }
 
     // The blade starts at the hilt, which stays in the hand. Its tip goes around the middle of the Raider.
     private void PlaceBlade()

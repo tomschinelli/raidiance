@@ -11,7 +11,7 @@ The Sword is the only kind of Weapon. One click is one Swing that everyone sees 
 - **A Raider has at most one Weapon.** The place for it may be empty, but nobody can let go of a Weapon yet.
 - **The Raider's scene names the starting Weapon**, and `raider.tscn` names `sword.tscn`. Each computer makes the Weapon itself, together with the Raider. Its node is always called `Weapon`, because messages find their node by its path.
 - **A Weapon is told who holds it**, instead of taking its parent node. It gets the Raider and their body, so that an attack can ignore that body.
-- **The Weapon is a picture of its own** on top of the upper body, which has empty hands in its own pictures. It turns with the upper body and is as hidden in Darkness as its Raider. It is not drawn while the Raider has Full Hands, Revives someone or is Downed.
+- **The Weapon is a picture of its own** on top of the upper body, which has empty hands in its own pictures. It turns with the upper body and is as hidden in Darkness as its Raider. It is not drawn while the Raider has Full Hands, Revives someone or is Downed. They cannot attack then, and an attack under way ends.
 - **A kind of Weapon is a class and a scene**, such as `Sword` and `sword.tscn`. Its numbers stand on the top node of that scene, so that they can be tuned in Godot.
 
 What all Weapons share is in `src/Weapons`: `Weapon` has the holder, the way an attack and its contact go to the others, and the noise that Enemies Sense, and `WeaponLight` is the brief Light.
@@ -21,7 +21,7 @@ What all Weapons share is in `src/Weapons`: `Weapon` has the holder, the way an 
 1. **The player clicks.** Their computer hands the click to its Weapon, unless the player cannot attack now.
 2. **The Weapon decides when the attack starts**, by its own rules, and shows it at once. For the Sword, these rules are how fast it can Swing, the early click and the side.
 3. **The Weapon reports the start with one number**, which only its own kind understands. For the Sword it is the side, and a Staff or a Hammer can send its Mode. The Raider sends the number to the Host.
-4. **The Host passes it on to everyone**, but only if it comes from the player whose Raider it is. It does not check how fast someone attacks. For each attack that it passes on, the Host makes the noise that Enemies Sense.
+4. **The Host passes it on to everyone**, but only if it comes from the player whose Raider it is and that Raider can attack. It does not check how fast someone attacks. For each attack that it passes on, the Host makes the noise that Enemies Sense.
 5. **Everyone else's Weapon shows the same attack** from that number. The attacker's own computer ignores it, because it has already shown the attack.
 
 ### How a contact reaches everyone
