@@ -5,12 +5,13 @@ using Raidiance.Enemies;
 using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
+using Raidiance.Weapons;
 
 namespace Raidiance;
 
 /// <summary>
 /// The debug view for developers. It draws the results of <see cref="LevelOverseer"/> on the screen of the Host, such
-/// as who sees whom.
+/// as who sees whom. It also draws how far a Swing of each Raider reaches.
 /// </summary>
 /// <remarks>
 /// Push F3 to show or hide it. It is only in debug builds.
@@ -29,6 +30,7 @@ public partial class LevelOverseerView : CanvasLayer
     private static readonly Color Seeing = Colors.LimeGreen;
     private static readonly Color Hurting = Colors.Red;
     private static readonly Color Sighting = Colors.Magenta;
+    private static readonly Color SwingReach = Colors.Cyan;
 
     private Node2D _drawing = null!;
 
@@ -114,6 +116,11 @@ public partial class LevelOverseerView : CanvasLayer
             DrawSighting(enemy);
         }
 
+        if (character is Raider { Weapon: Sword sword } raider)
+        {
+            DrawSwingReach(raider, sword);
+        }
+
         foreach (var seen in SeenBy(character))
         {
             // Starts beside the viewer, so that two who see each other get two lines.
@@ -127,6 +134,10 @@ public partial class LevelOverseerView : CanvasLayer
 
     private void DrawFieldOfView(ICharacter character) => _drawing.DrawSpreadOutline(character.Centre,
         new Spread(character.Aim, character.FieldOfViewInDegrees), Tiles.ToPixels(FieldOfViewRadiusInTiles), Seeing);
+
+    /// <summary>The blade touches what has its edge within this.</summary>
+    private void DrawSwingReach(Raider raider, Sword sword) => _drawing.DrawSpreadOutline(raider.Centre,
+        new Spread(raider.Aim, sword.WidthInDegrees), Tiles.ToPixels(sword.ReachInTiles), SwingReach);
 
     /// <summary>A dashed line, so that it does not pass for seeing them.</summary>
     private void DrawSighting(Enemy enemy)

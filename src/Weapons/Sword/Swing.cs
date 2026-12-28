@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Raidiance.Shared;
+using Raidiance.Sight;
 
 namespace Raidiance.Weapons;
 
@@ -49,7 +50,8 @@ public sealed class Swing(SwingSide side, ISwingNumbers numbers, float aim)
     /// <summary>For each frame. Returns the Enemy if the blade touches one now, which stops it.</summary>
     /// <param name="middle">Of the Raider, which the blade goes around.</param>
     /// <param name="enemies">Those that can stop it.</param>
-    public IAttackable? ContinueUntilContact(float seconds, Vector2 middle, float aim, IEnumerable<IAttackable> enemies)
+    public IAttackable? ContinueUntilContact(float seconds, Vector2 middle, float aim, IEnumerable<IAttackable> enemies,
+        ISurroundings surroundings)
     {
         if (StoppedBy is not null)
         {
@@ -59,7 +61,7 @@ public sealed class Swing(SwingSide side, ISwingNumbers numbers, float aim)
 
         var from = BladeDirection;
         var turn = TurnTo(aim, seconds);
-        var sweep = new BladeSweep(middle, from, turn, Tiles.ToPixels(numbers.ReachInTiles));
+        var sweep = new BladeSweep(middle, from, turn, Tiles.ToPixels(numbers.ReachInTiles), surroundings);
         var enemy = sweep.FirstTouched(enemies);
         if (enemy is not null)
         {

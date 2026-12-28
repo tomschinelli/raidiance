@@ -1,7 +1,6 @@
 using System;
 using Godot;
 using Raidiance.Enemies;
-using Raidiance.Levels;
 using Raidiance.Raiders;
 using Raidiance.Sight;
 
@@ -30,9 +29,8 @@ public sealed class GameHost
     public GameHost(Game game, bool stalkersTakeTurns)
     {
         _game = game;
-        var surroundings = new LevelSurroundings(game);
-        LevelOverseer = new LevelOverseer(surroundings);
-        Paths = new Paths(surroundings);
+        LevelOverseer = new LevelOverseer(game.Surroundings);
+        Paths = new Paths(game.Surroundings);
         StalkerStrikeTurns = new StalkerStrikeTurns(stalkersTakeTurns);
     }
 

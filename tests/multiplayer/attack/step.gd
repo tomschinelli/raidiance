@@ -3,6 +3,9 @@ extends Node
 
 # The probe that plays the step.
 var probe: Node
+# For each part, the name of each Enemy at which this player saw the blade stop.
+var stops := {"host": [], "guest": [], "onlooker": []}
+var showed_stops := {}
 
 
 func play_host() -> void:
@@ -24,6 +27,13 @@ func click() -> void:
 	Input.action_press("attack")
 	await frames(1)
 	Input.action_release("attack")
+
+
+# The Raider keeps facing that way after it.
+func aim(direction: String) -> void:
+	Input.action_press(direction)
+	await frames(2)
+	Input.action_release(direction)
 
 
 func press_escape() -> void:
@@ -52,6 +62,18 @@ func is_swinging(part: String) -> bool:
 # The side of each Swing since the step began, the one under way included.
 func swings_of(part: String) -> Array:
 	return probe.swings[probe.part if part == "me" else part]
+
+
+# To be called in each frame. Adds to stops, and returns the parts whose blade this player sees stop from now on.
+func watch_stops() -> Array:
+	var newly := []
+	for part: String in stops:
+		var enemy: String = sword_of(part).ShownContact
+		if enemy != "" and enemy != showed_stops.get(part, ""):
+			stops[part].append(enemy)
+			newly.append(part)
+		showed_stops[part] = enemy
+	return newly
 
 
 # For the .py file of the step, which gets it as report["notes"][what].

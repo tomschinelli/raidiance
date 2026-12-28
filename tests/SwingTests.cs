@@ -19,6 +19,8 @@ public class SwingTests
         PullOutSeconds = 0.25f,
     };
 
+    private readonly TestSurroundings _surroundings = new();
+
     [Theory]
     [InlineData(SwingSide.Right, 50)]
     [InlineData(SwingSide.Left, -50)]
@@ -55,7 +57,7 @@ public class SwingTests
     {
         var (first, second) = (EnemyAt(degrees: 30), EnemyAt(degrees: -30));
 
-        var touched = SwingFrom(SwingSide.Right).ContinueUntilContact(5, Vector2.Zero, Aim, [second, first]);
+        var touched = SwingFrom(SwingSide.Right).ContinueUntilContact(5, Vector2.Zero, Aim, [second, first], _surroundings);
 
         Assert.Same(first, touched);
     }
@@ -95,7 +97,7 @@ public class SwingTests
         var enemy = EnemyAt(degrees: 90);
 
         // The blade was on one side of the Enemy, and in the next frame it is on the other.
-        var touched = swing.ContinueUntilContact(Frame, Vector2.Zero, aim: Mathf.DegToRad(80), [enemy]);
+        var touched = swing.ContinueUntilContact(Frame, Vector2.Zero, aim: Mathf.DegToRad(80), [enemy], _surroundings);
 
         Assert.Same(enemy, touched);
     }
@@ -139,6 +141,38 @@ public class SwingTests
         Assert.Null(WhatTouches(swing, enemies));
     }
 
+    [Fact]
+    public void An_Enemy_behind_a_wall_is_not_touched()
+    {
+        _surroundings.AddBox(0.7f, -2, 0.2f, 4);
+
+        var touched = WhatTouches(SwingFrom(SwingSide.Right), EnemyAt(degrees: 0));
+
+        Assert.Null(touched);
+    }
+
+    [Fact]
+    public void The_blade_goes_on_through_a_wall_and_stops_at_an_Enemy_that_is_not_behind_it()
+    {
+        // Small, so that it is only between the Raider and the Enemy that the blade comes to first.
+        _surroundings.AddBox(0.7f, 0.2f, 0.2f, 0.4f);
+        var (behindTheWall, beside) = (EnemyAt(degrees: 30), EnemyAt(degrees: -30));
+
+        var touched = WhatTouches(SwingFrom(SwingSide.Right), behindTheWall, beside);
+
+        Assert.Same(beside, touched);
+    }
+
+    [Fact]
+    public void An_Enemy_in_front_of_a_wall_still_stops_the_blade()
+    {
+        _surroundings.AddBox(1.7f, -2, 0.2f, 4);
+
+        var touched = WhatTouches(SwingFrom(SwingSide.Right), EnemyAt(degrees: 0, awayInTiles: 1.5f));
+
+        Assert.NotNull(touched);
+    }
+
     // The news of the contact can come before that of the aim, or before the blade is that far.
     [Theory]
     [InlineData(SwingSide.Right, 0)]
@@ -164,14 +198,14 @@ public class SwingTests
         BodyRadius = radiusInTiles * Shared.Tiles.PixelsPerTile,
     };
 
-    private static void Continue(Swing swing, float seconds, float aim = Aim) =>
-        swing.ContinueUntilContact(seconds, Vector2.Zero, aim, []);
+    private void Continue(Swing swing, float seconds, float aim = Aim) =>
+        swing.ContinueUntilContact(seconds, Vector2.Zero, aim, [], _surroundings);
 
-    private static IAttackable? WhatTouches(Swing swing, params IAttackable[] enemies)
+    private IAttackable? WhatTouches(Swing swing, params IAttackable[] enemies)
     {
         while (!swing.IsOver)
         {
-            if (swing.ContinueUntilContact(Frame, Vector2.Zero, Aim, enemies) is { } enemy)
+            if (swing.ContinueUntilContact(Frame, Vector2.Zero, Aim, enemies, _surroundings) is { } enemy)
             {
                 return enemy;
             }
