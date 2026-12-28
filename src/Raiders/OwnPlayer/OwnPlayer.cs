@@ -15,7 +15,7 @@ namespace Raidiance.Raiders;
 /// <para>It has the camera, <see cref="LineOfSight"/>, <see cref="Crosshair"/>, <see cref="UsePrompt"/>,
 /// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom,
 /// <see cref="Aiming"/> decides if the mouse or the stick aims, and <see cref="DeviceUsedLast"/> decides which button the
-/// prompt shows.</para>
+/// prompt shows, and if a Strike makes a controller vibrate.</para>
 /// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move, and does not start to use
 /// anything. A Revive that already began goes on while the player holds the use key.</para>
 /// </remarks>
@@ -39,6 +39,9 @@ public partial class OwnPlayer : Node2D
     /// <summary>How far in front of the Raider the crosshair stays while the stick aims.</summary>
     [ExportGroup("Controller")]
     [Export] public float CrosshairDistanceInTiles { get; private set; } = 4;
+    /// <summary>How strongly the controller vibrates when a Strike hits, from 0 to 1.</summary>
+    [Export] public float StrikeVibrationStrength { get; private set; } = 1;
+    [Export] public float StrikeVibrationSeconds { get; private set; } = 0.25f;
 
     private Game _game = null!;
     private Raider _raider = null!;
@@ -177,6 +180,7 @@ public partial class OwnPlayer : Node2D
     {
         _health.Set(healthFraction);
         _healthHud.Flash(towards);
+        VibrateIfController(StrikeVibrationStrength, StrikeVibrationSeconds);
     }
 
     public void ShowRevive(float healthFraction) => _health.Set(healthFraction);
@@ -189,6 +193,15 @@ public partial class OwnPlayer : Node2D
         {
             _aiming.ForgetStick();
             _deviceUsedLast.ForgetControllerIfUnplugged((int)device);
+        }
+    }
+
+    private void VibrateIfController(float strength, float seconds)
+    {
+        if (_deviceUsedLast.Controller is { } device)
+        {
+            // Both motors of the controller, so that it is as strong as it can be.
+            Input.StartJoyVibration(device, weakMagnitude: strength, strongMagnitude: strength, duration: seconds);
         }
     }
 
