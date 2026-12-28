@@ -5,8 +5,8 @@ using Raidiance.Shared;
 namespace Raidiance.Menus;
 
 /// <summary>
-/// The small menu over the Raid, which the Esc key opens and closes. It has the buttons Resume and Leave.
-/// The Host also has the button Back to lobby.
+/// The small menu over the Raid, which the Esc key or Options on the controller opens and closes. It has the buttons
+/// Resume and Leave. The Host also has the button Back to lobby.
 /// </summary>
 /// <remarks>
 /// <para><see cref="Game"/> has one on each computer. The Raid never stops for it, also when a player is alone.</para>
@@ -15,10 +15,13 @@ namespace Raidiance.Menus;
 /// <para>It only tells what the player chose, and <see cref="Main"/> does it. The Host first sees a warning,
 /// because the Raid ends for everyone when the Host leaves. Back to lobby also ends the Raid for everyone, but the Party
 /// stays together.</para>
+/// <para>Circle only closes it, so that Circle never opens it in the middle of a fight. <see cref="MenuFocus"/> gives
+/// Resume the focus, so that pressing Cross twice does not end the Raid.</para>
 /// </remarks>
 public partial class RaidMenu : CanvasLayer
 {
-    private static readonly StringName ToggleAction = "ui_cancel";
+    private static readonly StringName ToggleAction = "raid_menu";
+    private static readonly StringName CloseAction = "raid_menu_close";
 
     [Export] private Button _resume = null!;
     [Export] private Button _backToLobby = null!;
@@ -46,7 +49,8 @@ public partial class RaidMenu : CanvasLayer
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event.IsActionPressed(ToggleAction))
+        var closes = IsOpen && @event.IsActionPressed(CloseAction);
+        if (@event.IsActionPressed(ToggleAction) || closes)
         {
             Visible = !Visible;
             Warn(false);
