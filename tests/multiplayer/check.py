@@ -38,8 +38,8 @@ import router
 from player import PROJECT, SLOW_FRAMES_PER_SECOND, Player, before_host_left, wait_until
 from game_port import free_port  # from tests/, which player puts on the path
 
-# More of them take turns, so that a slow PC does not cause random failures.
-MOST_SESSIONS_AT_ONCE = 3
+# More of them take turns, so that the PC stays usable and does not cause random failures.
+MOST_SESSIONS_AT_ONCE = 2
 
 PROBE = "res://tests/multiplayer/probe.tscn"
 TIMEOUT_SECONDS = 45
