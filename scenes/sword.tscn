@@ -1,27 +1,38 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cui7pdr4uvd0r"]
 
-[ext_resource type="Script" path="res://src/Weapons/Sword/Sword.cs" id="1"]
-[ext_resource type="Texture2D" path="res://art/sword/gen_sword.png" id="2"]
-[ext_resource type="Script" path="res://src/Weapons/Sword/Blade.cs" id="3"]
-[ext_resource type="Script" path="res://src/Weapons/Sword/Crescent.cs" id="4"]
-[ext_resource type="Shader" path="res://src/Weapons/Sword/crescent.gdshader" id="5"]
-[ext_resource type="AudioStream" path="res://sounds/gen_swing.wav" id="6"]
-[ext_resource type="Script" path="res://src/Weapons/WeaponLight.cs" id="7"]
+[ext_resource type="Script" uid="uid://4xl7u1xmumc3" path="res://src/Weapons/Sword/Sword.cs" id="1"]
+[ext_resource type="Texture2D" uid="uid://dpvbe345ixpwr" path="res://art/sword/gen_sword.png" id="2"]
+[ext_resource type="Script" uid="uid://bp1wq0y1nwwcm" path="res://src/Weapons/Sword/Blade.cs" id="3"]
+[ext_resource type="Script" uid="uid://tg0aysyi8lxk" path="res://src/Weapons/Sword/Crescent.cs" id="4"]
+[ext_resource type="Shader" uid="uid://cpyll1g02jja6" path="res://src/Weapons/Sword/crescent.gdshader" id="5"]
+[ext_resource type="Script" uid="uid://7nv60wvbcgga" path="res://src/Weapons/WeaponLight.cs" id="7"]
 [ext_resource type="Texture2D" path="res://scenes/light_falloff.tres" id="8"]
-
-[sub_resource type="CanvasItemMaterial" id="light"]
-light_mode = 1
+[ext_resource type="AudioStream" uid="uid://d3u65iwhjcvhy" path="res://sounds/swing.wav" id="8_ml5hy"]
 
 [sub_resource type="ShaderMaterial" id="crescent"]
 resource_local_to_scene = true
 shader = ExtResource("5")
+shader_parameter/edge_colour = Color(0.95, 0.92, 1, 1)
+shader_parameter/bright_colour = Color(0.7, 0.61, 1, 0.95)
+shader_parameter/violet_colour = Color(0.48, 0.34, 0.95, 0.85)
+shader_parameter/deep_colour = Color(0.29, 0.18, 0.66, 0.65)
+shader_parameter/thinnest = 2.0
+shader_parameter/thickest = 26.0
+shader_parameter/leading_edge = 4.0
+shader_parameter/reach = 64.0
+shader_parameter/width = 2.27
+shader_parameter/swept = 0.0
+shader_parameter/freshness = 1.0
+
+[sub_resource type="CanvasItemMaterial" id="light"]
+light_mode = 1
 
 [sub_resource type="AudioStreamRandomizer" id="swing"]
 random_pitch = 1.1
 streams_count = 1
-stream_0/stream = ExtResource("6")
+stream_0/stream = ExtResource("8_ml5hy")
 
-[node name="Sword" type="Node2D" node_paths=PackedStringArray("_blade", "_crescent", "_sound", "_light")]
+[node name="Sword" type="Node2D" unique_id=1910240135 node_paths=PackedStringArray("_blade", "_crescent", "_sound", "_light")]
 use_parent_material = true
 script = ExtResource("1")
 _blade = NodePath("Blade")
@@ -29,32 +40,31 @@ _crescent = NodePath("Crescent")
 _sound = NodePath("Sound")
 _light = NodePath("Light")
 
-[node name="Light" type="PointLight2D" parent="."]
+[node name="Light" type="PointLight2D" parent="." unique_id=1629467624]
 color = Color(0.62, 0.35, 1, 1)
 energy = 1.1
 shadow_enabled = true
-shadow_color = Color(0, 0, 0, 0)
 shadow_filter = 1
 shadow_filter_smooth = 1.5
 texture = ExtResource("8")
 script = ExtResource("7")
 
-[node name="Hilt" type="Sprite2D" parent="."]
+[node name="Hilt" type="Sprite2D" parent="." unique_id=61723505]
 use_parent_material = true
 texture = ExtResource("2")
 
-[node name="Crescent" type="Node2D" parent="."]
+[node name="Crescent" type="Node2D" parent="." unique_id=1479856505]
 top_level = true
 material = SubResource("crescent")
 script = ExtResource("4")
 
-[node name="Blade" type="Node2D" parent="."]
+[node name="Blade" type="Node2D" parent="." unique_id=202791506]
 z_index = 1
 material = SubResource("light")
 position = Vector2(17, 14.5)
 script = ExtResource("3")
 
-[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+[node name="Sound" type="AudioStreamPlayer2D" parent="." unique_id=2125873305]
 stream = SubResource("swing")
 volume_db = -6.0
 panning_strength = 2.0
