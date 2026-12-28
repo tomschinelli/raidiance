@@ -21,7 +21,7 @@ The state of a Raider whose health has run out; they cannot act until another Ra
 _Avoid_: Dead, knocked out, incapacitated
 
 **Revive**:
-What a Raider does to bring back a Downed Raider within their Use Range: they hold E for about 3 seconds, and can neither move nor attack meanwhile. Letting go or being hurt cancels it and loses all progress. A ring that only these two see fills as it goes. The Downed Raider then stands up with about a third of their Health. There is no limit on it, and no one can revive themselves.
+What a Raider does to bring back a Downed Raider within their Use Range: they hold E, or Cross on a controller, for about 3 seconds, and can neither move nor attack meanwhile. Letting go or being hurt cancels it and loses all progress. A ring that only these two see fills as it goes. The Downed Raider then stands up with about a third of their Health. There is no limit on it, and no one can revive themselves.
 _Avoid_: Resurrect, heal, rescue
 
 **Host**:
@@ -35,11 +35,11 @@ _Avoid_: Port test, port scan
 ## Using
 
 **Usable**:
-Anything a Raider can act on with E when it is within their Use Range, such as a switchable Light Source. Only the one thing E would act on shows a prompt: a small "E" with the name of its Usage, visible in Darkness too.
+Anything a Raider can act on with E, or Cross on a controller, when it is within their Use Range, such as a switchable Light Source. Only the one thing they would act on shows a prompt: the button, a small "E" or the symbol for Cross by the device used last, with the name of its Usage, visible in Darkness too.
 _Avoid_: Interactable, interactive object, trigger
 
 **Usage**:
-What E does to a Usable, named on its prompt: Revive, Switch, Take a Weapon, Carry and Put down, and later Drag. With several Usables in range, E prefers the Usage that comes first in this list, then the nearest. A Usable can offer nothing, as an always-on Light Source does. A Raider whose hands are full can only let go of what they hold, and its prompt goes away after a few seconds.
+What E or Cross does to a Usable, named on its prompt: Revive, Switch, Take a Weapon, Carry and Put down, and later Drag. With several Usables in range, E or Cross prefers the Usage that comes first in this list, then the nearest. A Usable can offer nothing, as an always-on Light Source does. A Raider whose hands are full can only let go of what they hold, and its prompt goes away after a few seconds.
 _Avoid_: Action, interaction, verb
 
 **Full Hands**:
@@ -47,7 +47,7 @@ The state of a Raider who holds something with both hands, such as a portable Li
 _Avoid_: Encumbered, busy, occupied
 
 **Use Range**:
-How close a Raider must be to a Usable to act on it with E, about one and a half tiles. It is not how far a Light Source's Light reaches.
+How close a Raider must be to a Usable to act on it with E or Cross, about one and a half tiles. It is not how far a Light Source's Light reaches.
 _Avoid_: Reach, interaction radius
 
 ## Structure

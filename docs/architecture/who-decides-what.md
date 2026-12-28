@@ -55,11 +55,11 @@ What Anna sees on their screen counts, so an attack feels immediate. The Host st
 | --- | --- | --- | --- |
 | Moving | the Host, from the direction that the player presses, or how far they tilt the left stick. Without input for a moment, the Raider stands still | position and speed, all the time | nothing: one's own Raider waits for the Host too. See [How Raiders move together](raider-movement.md) |
 | Aiming | the player, through the Host | the aim, all the time | one's own Raider turns with the mouse or the right stick |
-| What E would act on | the player's computer: it picks the thing and shows the prompt | the Host: which thing, and what E should do to it | the prompt |
-| Using it | the Host: only if the Raider is close enough and E still does what the prompt said | the result, see the next rows | nothing |
+| What E or Cross would act on | the player's computer: it picks the thing and shows the prompt | the Host: which thing, and what to do to it | the prompt |
+| Using it | the Host: only if the Raider is close enough and using it still does what the prompt said | the result, see the next rows | nothing |
 | Switching a Light Source | the Host | whether it is on | nothing |
 | Carrying a portable Light Source and putting it down | the Host, who also makes a Raider let go when they are Downed or leave | who carries it, or where it lies | nothing |
-| Reviving | the Host, who counts the time and cancels it when E is let go or the Raider is hurt | who revives whom and how far it is, all the time. Only these two players see the ring | nothing |
+| Reviving | the Host, who counts the time and cancels it when E or Cross is let go or the Raider is hurt | who revives whom and how far it is, all the time. Only these two players see the ring | nothing |
 | Health | the Host | only the player whose Raider it is: how much is left after a Strike and after a Revive, and where the Strike came from | the Health that comes back by itself |
 | Being Downed | the Host | that the Raider is Downed, all the time | nothing |
 
