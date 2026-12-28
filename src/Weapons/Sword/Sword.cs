@@ -1,5 +1,6 @@
 using Godot;
 using Raidiance.Shared;
+using Raidiance.Sight;
 
 namespace Raidiance.Weapons;
 
@@ -10,11 +11,13 @@ namespace Raidiance.Weapons;
 /// <remarks>
 /// <para><see cref="NextSwing"/> decides when a Swing starts and from which side. The Swing itself knows where the blade
 /// is.</para>
-/// <para>A Swing only shows at this time. It touches nothing and makes no Light and no noise.</para>
+/// <para>A Swing touches nothing at this time. It exposes its Raider with a <see cref="WeaponLight"/>, and Enemies can
+/// Sense it.</para>
 /// </remarks>
 public partial class Sword : Weapon
 {
     [Export] private Line2D _blade = null!;
+    [Export] private WeaponLight _light = null!;
 
     [ExportGroup("Swing")]
     [Export] public float SecondsBetweenSwings { get; private set; } = 0.5f;
@@ -25,6 +28,14 @@ public partial class Sword : Weapon
     /// <summary>From the middle of the Raider.</summary>
     [Export] public float ReachInTiles { get; private set; } = 2;
     [Export] public float WidthInDegrees { get; private set; } = 130;
+
+    [ExportGroup("Light")]
+    [Export] public float LightReachInTiles { get; private set; } = 2.5f;
+    /// <summary>How long the Light stays on after the blade is at the end of its way.</summary>
+    [Export] public float LightSecondsAfterSwing { get; private set; } = 0.3f;
+
+    [ExportGroup("Noise")]
+    [Export] public float NoiseLoudnessInTiles { get; private set; } = 12;
 
     private NextSwing _nextSwing = null!;
     // Only while one is under way.
@@ -58,6 +69,9 @@ public partial class Sword : Weapon
 
     public override void ShowAttack(int variant) => ShowSwing((SwingSide)variant);
 
+    public override void MakeAttackNoiseOnHost() =>
+        MakeNoiseOnHost(new NoiseMade(Holder.Centre, NoiseLoudnessInTiles));
+
     // --- Helpers ---
 
     /// <summary>Starts all that one sees of a Swing, on every computer.</summary>
@@ -66,6 +80,7 @@ public partial class Sword : Weapon
         _swing = new Swing(side, SwingSeconds, WidthInDegrees);
         _blade.Show();
         PlaceBlade(_swing.BladeAngle);
+        _light.ShineFor(SwingSeconds + LightSecondsAfterSwing, LightReachInTiles, Holder);
     }
 
     private void ContinueSwingIfAny(float seconds)

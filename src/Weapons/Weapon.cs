@@ -49,6 +49,9 @@ public abstract partial class Weapon : Node2D
     /// <param name="variant">The number from <see cref="AttackStarted"/>.</param>
     public abstract void ShowAttack(int variant);
 
+    /// <summary>The Host accepted an attack with it, so Enemies can Sense it now.</summary>
+    public abstract void MakeAttackNoiseOnHost();
+
     protected void ReportAttack(int variant) => AttackStarted?.Invoke(variant);
 
     protected void MakeNoiseOnHost(NoiseMade noise)

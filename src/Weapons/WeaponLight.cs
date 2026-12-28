@@ -8,37 +8,46 @@ namespace Raidiance.Weapons;
 /// The short Light of a Weapon. It shows characters, but it does not hurt them.
 /// </summary>
 /// <remarks>
-/// It looks the same as the Light of a <see cref="Levels.LightSource"/>. It stops suddenly and does not fade, so that
-/// the picture agrees with the rules.
+/// <para>It looks the same as the Light of a <see cref="Levels.LightSource"/>. It stops suddenly and does not fade, so
+/// that the picture agrees with the rules.</para>
+/// <para>It goes out by itself when its time is over, and at once when the Weapon is not visible.</para>
 /// </remarks>
 public partial class WeaponLight : PointLight2D, ILightSource
 {
     private float _secondsLeft;
+    // Only known once it has shone.
+    private ICharacter _holder = null!;
 
-    [Export] public float ReachInTiles { get; private set; } = 1;
+    public float ReachInTiles { get; private set; }
 
     public float HurtRadiusInTiles => 0;
 
     public float HurtPerSecondAtCentre => 0;
 
-    public Vector2 Centre => GlobalPosition;
+    /// <summary>For the rules it is where the Host has the holder, not where a computer draws them.</summary>
+    public Vector2 Centre => _holder.Centre;
 
     public bool IsBrief => true;
 
     public bool IsShining => _secondsLeft > 0;
 
-    public override void _Ready()
+    public override void _Ready() => GoOut();
+
+    /// <summary>A hidden Light is not drawn, so it must not count for the rules either.</summary>
+    public override void _Notification(int what)
     {
-        TextureScale = 2 * Tiles.ToPixels(ReachInTiles) / Texture.GetWidth();
-        GoOut();
+        if (what == CanvasItem.NotificationVisibilityChanged && IsShining && !IsVisibleInTree())
+        {
+            GoOut();
+        }
     }
 
-    /// <summary>Until told otherwise.</summary>
-    public void Shine() => ShineFor(float.PositiveInfinity);
-
     /// <summary>Starts over if it already shines.</summary>
-    public void ShineFor(float seconds)
+    public void ShineFor(float seconds, float reachInTiles, ICharacter holder)
     {
+        _holder = holder;
+        ReachInTiles = reachInTiles;
+        TextureScale = 2 * Tiles.ToPixels(reachInTiles) / Texture.GetWidth();
         _secondsLeft = seconds;
         Enabled = true;
         ILightSource.AllOn.Add(this);
@@ -46,7 +55,7 @@ public partial class WeaponLight : PointLight2D, ILightSource
 
     public override void _Process(double delta)
     {
-        if (!IsShining || float.IsPositiveInfinity(_secondsLeft))
+        if (!IsShining)
         {
             return;
         }

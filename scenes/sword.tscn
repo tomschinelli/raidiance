@@ -2,11 +2,24 @@
 
 [ext_resource type="Script" path="res://src/Weapons/Sword/Sword.cs" id="1"]
 [ext_resource type="Texture2D" path="res://art/sword/gen_sword.png" id="2"]
+[ext_resource type="Script" path="res://src/Weapons/WeaponLight.cs" id="3"]
+[ext_resource type="Texture2D" path="res://scenes/light_falloff.tres" id="4"]
 
-[node name="Sword" type="Node2D" node_paths=PackedStringArray("_blade")]
+[node name="Sword" type="Node2D" node_paths=PackedStringArray("_blade", "_light")]
 use_parent_material = true
 script = ExtResource("1")
 _blade = NodePath("Blade")
+_light = NodePath("Light")
+
+[node name="Light" type="PointLight2D" parent="."]
+color = Color(0.62, 0.35, 1, 1)
+energy = 1.1
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0)
+shadow_filter = 1
+shadow_filter_smooth = 1.5
+texture = ExtResource("4")
+script = ExtResource("3")
 
 [node name="Blade" type="Line2D" parent="."]
 visible = false
