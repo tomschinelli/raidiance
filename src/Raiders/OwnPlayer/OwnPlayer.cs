@@ -11,7 +11,8 @@ namespace Raidiance.Raiders;
 /// <remarks>
 /// <para>Each computer makes one, for the Raider of its own player. The Raiders of the other players do not have this
 /// part.</para>
-/// <para>The Raider sends the messages to the Host, because this part is not on the other computers.</para>
+/// <para><see cref="RaiderNetworkGateway"/> sends what the player wants to the Host, and brings the news that only this
+/// player gets, such as a Strike.</para>
 /// <para>It has the camera, <see cref="LineOfSight"/>, <see cref="Crosshair"/>, <see cref="UsePrompt"/>,
 /// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom,
 /// <see cref="Aiming"/> decides if the mouse or the stick aims, and <see cref="DeviceUsedLast"/> decides which button the
@@ -46,6 +47,7 @@ public partial class OwnPlayer : Node2D
 
     private Game _game = null!;
     private Raider _raider = null!;
+    private RaiderNetworkGateway _network = null!;
     // The host has the correct one. This one runs by the same rules between the messages of the host.
     private readonly RaiderHealth _health = new();
     // The dead zone stands in the Input Map of the project, next to the one for walking.
@@ -86,6 +88,8 @@ public partial class OwnPlayer : Node2D
         AddChild(_downedNotice);
         // Sounds fade with distance in the Level, which the camera's zoom would change.
         _ears.MakeCurrent();
+        _network.StrikeArrived += ShowStrike;
+        _network.ReviveArrived += ShowRevive;
         Input.JoyConnectionChanged += ForgetControllerIfUnplugged;
     }
 
@@ -112,7 +116,11 @@ public partial class OwnPlayer : Node2D
     }
 
     /// <summary>To be called before it enters the tree.</summary>
-    public void Prepare(Raider raider) => _raider = raider;
+    public void Prepare(Raider raider, RaiderNetworkGateway network)
+    {
+        _raider = raider;
+        _network = network;
+    }
 
     /// <summary>
     /// For the mouse and the right stick. The Raider calls it in each frame, before it asks for <see cref="Aim"/>.
@@ -132,7 +140,7 @@ public partial class OwnPlayer : Node2D
         // Behind the menu, the Raider stands, but still turns to where the player aims.
         var listens = !_game.IsMenuOpen;
         var move = listens ? Input.GetVector(MoveLeft, MoveRight, MoveUp, MoveDown) : Vector2.Zero;
-        _raider.AskHostToSteer(move, Aim);
+        _network.AskHostToSteer(move, Aim);
     }
 
     /// <summary>
@@ -146,17 +154,17 @@ public partial class OwnPlayer : Node2D
         var isHeld = Input.IsActionPressed(UseAction);
         if (isReleased && isHeld)
         {
-            _raider.AskHostToStopReviving();
+            _network.AskHostToStopReviving();
         }
 
         if (Input.IsActionJustPressed(UseAction) && _thingToUse is Node thing && _usage is { } usage)
         {
-            _raider.AskHostToUse(thing, usage);
+            _network.AskHostToUse(thing, usage);
         }
 
         if (isReleased && !isHeld)
         {
-            _raider.AskHostToStopReviving();
+            _network.AskHostToStopReviving();
         }
     }
 
@@ -194,17 +202,17 @@ public partial class OwnPlayer : Node2D
         _downedNotice.Visible = isDowned;
     }
 
+    // --- Helpers ---
+
     /// <summary>A Strike came from this direction, seen from the Raider.</summary>
-    public void ShowStrike(float healthFraction, Vector2 towards)
+    private void ShowStrike(float healthFraction, Vector2 towards)
     {
         _health.Set(healthFraction);
         _healthHud.Flash(towards);
         VibrateIfController(StrikeVibrationStrength, StrikeVibrationSeconds);
     }
 
-    public void ShowRevive(float healthFraction) => _health.Set(healthFraction);
-
-    // --- Helpers ---
+    private void ShowRevive(float healthFraction) => _health.Set(healthFraction);
 
     private void ForgetControllerIfUnplugged(long device, bool isConnected)
     {

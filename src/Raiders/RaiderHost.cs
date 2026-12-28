@@ -9,22 +9,25 @@ namespace Raidiance.Raiders;
 /// and decides if they can do what their player wants.
 /// </summary>
 /// <remarks>
-/// <para>The Host has one for each Raider in the Party. The Raider sends the results to the players.</para>
+/// <para>The Host has one for each Raider in the Party. <see cref="RaiderNetworkGateway"/> holds it, gives it what their
+/// player wants, and sends the results to the players.</para>
 /// <para><see cref="LastCheckedInput"/> has what the player wants, <see cref="HandsHost"/> does what the use key does,
 /// and <see cref="Reviving"/> brings back a Downed Raider.</para>
 /// </remarks>
 public sealed class RaiderHost : IRevivable
 {
     private readonly Raider _raider;
+    private readonly RaiderNetworkGateway _network;
     private readonly Game _game;
     private readonly RaiderHealth _health = new();
     private readonly Reviving _reviving = new();
     private readonly LastCheckedInput _input;
     private readonly HandsHost _hands;
 
-    public RaiderHost(Raider raider)
+    public RaiderHost(Raider raider, RaiderNetworkGateway network)
     {
         _raider = raider;
+        _network = network;
         _game = Game.Of(raider);
         _input = new LastCheckedInput(raider.PlayerId, _health, _reviving);
         _hands = new HandsHost(raider.Hands);
@@ -82,7 +85,7 @@ public sealed class RaiderHost : IRevivable
         if (_input.IsOwner(senderId) && _raider.CanAttack)
         {
             _raider.Weapon?.MakeAttackNoiseOnHost();
-            _raider.HostTellsToShowAttack(variant);
+            _network.HostTellsToShowAttack(variant);
         }
     }
 
@@ -93,7 +96,7 @@ public sealed class RaiderHost : IRevivable
         // cannot attack.
         if (_input.IsOwner(senderId) && _raider.CanAttack && IAttackable.Find(_raider, enemy) is not null)
         {
-            _raider.HostTellsToShowContact(enemy);
+            _network.HostTellsToShowContact(enemy);
         }
     }
 
@@ -115,14 +118,14 @@ public sealed class RaiderHost : IRevivable
             LetGoIfHolding();
         }
 
-        _raider.HostTellsToShowStrike(_health.Fraction, from - _raider.GlobalPosition);
+        _network.HostTellsToShowStrike(_health.Fraction, from - _raider.GlobalPosition);
     }
 
     public void StandUp()
     {
         _health.StandUp();
         _raider.IsDowned = false;
-        _raider.HostTellsToShowRevive(_health.Fraction);
+        _network.HostTellsToShowRevive(_health.Fraction);
     }
 
     // --- Helpers ---
