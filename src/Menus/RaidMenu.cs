@@ -49,8 +49,8 @@ public partial class RaidMenu : CanvasLayer
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        var closes = IsOpen && @event.IsActionPressed(CloseAction);
-        if (@event.IsActionPressed(ToggleAction) || closes)
+        var isCircleClosingIt = IsOpen && @event.IsActionPressed(CloseAction);
+        if (@event.IsActionPressed(ToggleAction) || isCircleClosingIt)
         {
             Visible = !Visible;
             Warn(false);
