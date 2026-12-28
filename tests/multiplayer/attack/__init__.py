@@ -4,12 +4,16 @@ swings.gd says what each of them does in it, and swings.py says what must be tru
 To add a step, add such a pair and its name to STEPS. A step does not rely on the ones before it, and leaves nothing
 behind: no full hands, no one Downed, no open menu. The probe puts everyone back in their places, and every Sword is
 ready when a step begins. It ends as soon as everyone is done, so let it wait for what happens and not for a fixed
-time, and let the three do independent things at once. step.gd has what every step can use.
+time, and let the three do independent things at once. step.gd has what every step can use:
+
+- until() waits for a condition. Name what it waits for, because a step that gives up reports that for each player.
+- swing() is the way to Swing: it waits until the Swing is over and the next click counts. The bare click() is only for
+  a step that tests the click itself.
 """
 
 import time
 
-from player import Player, wait_until, wait_until_all_stop
+from player import Player, wait_until
 
 from . import busy, contact, look, sensed, swings, walls
 
@@ -24,7 +28,7 @@ STEPS = [
 
 PROBE = "res://tests/multiplayer/attack/probe.tscn"
 TIMEOUT_SECONDS = 60
-# For joining, and then for each step. Before the timeout, so that a part says in which step it is stuck.
+# For joining, and then for each step. Before the timeout, so that each part says what it waited for.
 GIVE_UP_AFTER_SECONDS = 15
 PARTS = ["host", "guest", "onlooker"]
 
@@ -46,18 +50,29 @@ def play(logs, players, is_slow, port):
         raise RuntimeError("the host stopped early; is another game using its port?")
     start("guest", "--join", "127.0.0.1")
     start("onlooker", "--join", "127.0.0.1")
-    wait_until_all_stop(players, deadline)
+    # Whoever gave up stays, so that nobody loses the connection before everyone has reported.
+    wait_until(lambda: all(player.process.poll() is not None or last_step(player) == "gave up"
+                           for player in players.values()),
+               "everyone to stop or to give up", deadline)
+
+
+def last_step(player):
+    reports = player.reports()
+    return reports[-1]["step"] if reports else None
 
 
 def problems_in(players):
     problems = [problem for player in players.values() for problem in player.problems_with_errors()]
     reports = {part: {report["step"]: report for report in player.reports()} for part, player in players.items()}
-    for part, seen in reports.items():
-        if "gave up" in seen:
-            problems.append(f"{part} gave up in the step \"{seen['gave up']['during']}\"")
+    gave_up = {part: seen["gave up"] for part, seen in reports.items() if "gave up" in seen}
+    problems += [f"{part} gave up in the step \"{report['during']}\": {report['doing']}"
+                 for part, report in gave_up.items()]
     for step in STEPS:
         name = name_of(step)
         seen = {part: reports[part][name] for part in PARTS if name in reports[part]}
+        if len(seen) < len(PARTS) and gave_up:
+            # Neither this step nor one after it has anything to judge.
+            break
         if len(seen) < len(PARTS):
             problems.append(f"{name}: only {list(seen)} got to the end of it")
         else:

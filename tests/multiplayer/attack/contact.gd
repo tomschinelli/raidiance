@@ -2,8 +2,6 @@ extends "res://tests/multiplayer/attack/step.gd"
 
 # From the middle of a Raider to the middle of whatever is next to them. Within the reach of a Swing.
 const NEXT_TO := 45.0
-# Once the blade is gone.
-const UNTIL_CLICK_COUNTS := 0.25
 
 const DUMMY := "TestRoom/Dummies/InFront"
 const STALKER := "TestRoom/Stalkers/SouthEast"
@@ -29,32 +27,35 @@ func play_host() -> void:
 	raider_of("host").position = enemy_of("host").position - Vector2(NEXT_TO, 0)
 
 	await swing_at_enemy_and_past_it()
-	await until(func() -> bool: return swings_of("guest").size() == 3 and not is_swinging("guest"))
+	await until_three_swings_of("guest")
 	stalker.position = stalker_was_at
 
 
 func play_guest() -> void:
-	await until(func() -> bool: return is_next_to("guest", "onlooker"))
+	await until("the onlooker to be next to the guest", func() -> bool: return is_next_to("guest", "onlooker"))
 	await swing_at_enemy_and_past_it()
 
 
 func play_onlooker() -> void:
-	await until(func() -> bool: return ["host", "guest"].all(func(other: String) -> bool:
-		return swings_of(other).size() == 3 and not is_swinging(other)))
+	await until_three_swings_of("host")
+	await until_three_swings_of("guest")
 	note("health", raider_of("me").HealthFraction)
+
+
+func until_three_swings_of(part: String) -> void:
+	await until("the third Swing of the %s to end" % part, func() -> bool:
+		return swings_of(part).size() == 3 and not is_swinging(part))
 
 
 # The first one stops. The other two are aimed away and go through.
 func swing_at_enemy_and_past_it() -> void:
-	await until(func() -> bool:
+	await until("their own Raider to be next to the Enemy", func() -> bool:
 		return raider_of("me").ShownPosition.distance_to(enemy_of(probe.part).ShownPosition) < NEXT_TO + 1)
 	await aim("aim_right")
-	await click()
-	for number in 2:
-		await until(func() -> bool: return not is_swinging("me"))
-		await seconds(UNTIL_CLICK_COUNTS)
-		await aim("aim_left")
-		await click()
+	await swing()
+	await aim("aim_left")
+	await swing()
+	await swing()
 
 
 # --- What they see ---

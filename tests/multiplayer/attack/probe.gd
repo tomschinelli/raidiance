@@ -9,6 +9,9 @@ const PLACES := {"host": Vector2(500, 560), "guest": Vector2(620, 560), "onlooke
 # passes both on in one other channel, so the attack also comes before the end of the step.
 const INPUT_CHANNEL := 1
 const SECONDS_BETWEEN_STEPS := 0.5
+# What a player can be doing, besides waiting for a condition of the step.
+const DONE := "done, and waiting for the others"
+const BETWEEN_WAITS := "not waiting for a condition"
 
 var part := OS.get_environment("PROBE_PART")
 var screen: SubViewport
@@ -18,9 +21,12 @@ var ids := {}
 var step: Node
 var swings := {}
 var notes := {}
+# What this player does now, for the report when a step gives up.
+var doing := "still joining"
 
 var showed := {}
 var since_begin := 0.0
+var gave_up := false
 # For the host.
 var parts_done := 0
 
@@ -36,14 +42,16 @@ func _ready() -> void:
 	if part == "host":
 		lead()
 	else:
-		multiplayer.connected_to_server.connect(func() -> void: introduce.rpc_id(1, part))
+		multiplayer.connected_to_server.connect(func() -> void:
+			introduce.rpc_id(1, part)
+			doing = DONE)
 
 
 func _process(delta: float) -> void:
 	if step != null:
 		watch()
 	since_begin += delta
-	if since_begin > float(OS.get_environment("PROBE_GIVE_UP_AFTER")):
+	if not gave_up and since_begin > float(OS.get_environment("PROBE_GIVE_UP_AFTER")):
 		give_up()
 
 
@@ -52,14 +60,14 @@ func _process(delta: float) -> void:
 func lead() -> void:
 	introduce(part)
 	print("PROBE ", JSON.stringify({"step": "hosting"}))
-	while ids.size() < PARTS.size() or game.get_node("Raiders").get_child_count() < PARTS.size():
-		await get_tree().process_frame
+	doing = DONE
+	await until(func() -> bool:
+		return ids.size() == PARTS.size() and game.get_node("Raiders").get_child_count() == PARTS.size())
 	for next in OS.get_environment("PROBE_STEPS").split(" "):
 		parts_done = 0
 		tidy_up()
 		begin.rpc(next, ids)
-		while parts_done < PARTS.size():
-			await get_tree().process_frame
+		await until(func() -> bool: return parts_done == PARTS.size())
 		finish.rpc()
 		# So that every Sword is ready again.
 		await get_tree().create_timer(SECONDS_BETWEEN_STEPS).timeout
@@ -68,6 +76,12 @@ func lead() -> void:
 	while not multiplayer.get_peers().is_empty():
 		await get_tree().process_frame
 	get_tree().quit()
+
+
+# Does not go on once a player gave up, so that nobody begins another step before the check has everyone's report.
+func until(condition: Callable) -> void:
+	while gave_up or not condition.call():
+		await get_tree().process_frame
 
 
 # Stalkers stand still, or they could Down someone. A step that needs one wakes it with set_physics_process(true).
@@ -89,6 +103,7 @@ func introduce(who: String) -> void:
 func begin(next: String, everyone: Dictionary) -> void:
 	ids = everyone
 	since_begin = 0.0
+	doing = BETWEEN_WAITS
 	notes = {}
 	for each in PARTS:
 		swings[each] = []
@@ -99,6 +114,7 @@ func begin(next: String, everyone: Dictionary) -> void:
 	# So that what a step does first counts in the frame that follows, like all it does later.
 	await get_tree().process_frame
 	await step.call("play_" + part)
+	doing = DONE
 	done.rpc_id(1)
 
 
@@ -113,6 +129,16 @@ func finish() -> void:
 	watch()
 	print("PROBE ", JSON.stringify({"step": step.name, "swings": swings, "notes": notes}))
 	step.free()
+
+
+# Everyone stays in the Raid after it, because whoever leaves could cut off the report of someone else. The check stops
+# them all.
+@rpc("authority", "call_local", "reliable")
+func report_giving_up() -> void:
+	if gave_up:
+		return
+	gave_up = true
+	print("PROBE ", JSON.stringify({"step": "gave up", "during": step.name if step != null else "joining", "doing": doing}))
 
 
 @rpc("authority", "reliable")
@@ -145,5 +171,8 @@ func side_shown(who: String) -> String:
 
 
 func give_up() -> void:
-	print("PROBE ", JSON.stringify({"step": "gave up", "during": step.name if step != null else "joining"}))
-	get_tree().quit()
+	# The host began to count first, so it usually gives up first and makes the others report too.
+	if part == "host":
+		report_giving_up.rpc()
+	else:
+		report_giving_up()

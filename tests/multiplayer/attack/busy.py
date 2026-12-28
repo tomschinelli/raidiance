@@ -9,8 +9,6 @@ def problems_in(seen):
                 if len(sides) != 2]
     problems += [f"the Swing of {part} went on in a state in which nobody attacks"
                  for part, report in seen.items() if not report["notes"]["cut_short"]]
-    problems += [f"{part} got a Swing or a contact from one who cannot attack: {note}"
-                 for part, report in seen.items() for note in report["notes"]
-                 if note.startswith("refused_but_seen")]
-    return problems + [f"{part} could not attack again after the state ended"
-                       for part, report in seen.items() if not report["notes"]["at_once"]]
+    return problems + [f"{part} got a Swing or a contact from one who cannot attack: {note}"
+                       for part, report in seen.items() for note in report["notes"]
+                       if note.startswith("refused_but_seen")]

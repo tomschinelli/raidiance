@@ -2,6 +2,8 @@ extends Node
 # What every step of the session can use. A step extends it and says what each part does. It ends once all three are done.
 
 const MenuPlayer := preload("res://tests/multiplayer/menu_player.gd")
+# Once the blade is gone.
+const UNTIL_CLICK_COUNTS := 0.25
 
 # The probe that plays the step.
 var probe: Node
@@ -24,7 +26,18 @@ func play_onlooker() -> void:
 
 # --- What a player does ---
 
-# As short as a click can be. The own Swing shows after it, if there is one.
+# The way to Swing. The Swing is over after it, and the next click counts.
+func swing() -> void:
+	var before := swings_of("me").size()
+	await click()
+	# A click that is a little early starts its Swing later, so wait for that and not only for no Swing.
+	await until("their own Swing to show and end", func() -> bool:
+		return swings_of("me").size() > before and not is_swinging("me"))
+	await seconds(UNTIL_CLICK_COUNTS)
+
+
+# Only for a step that tests the click itself: one that is held, refused, or cut off by a state. As short as a click can
+# be. The own Swing shows after it, if there is one.
 func click() -> void:
 	Input.action_press("attack")
 	await frames(1)
@@ -80,9 +93,13 @@ func note(what: String, value: Variant) -> void:
 
 # --- Waiting ---
 
-func until(condition: Callable) -> void:
+# What it waits for completes the sentence "waiting for ...", in the report of a step that gives up.
+func until(what: String, condition: Callable) -> void:
 	while not condition.call():
+		# In each frame, because a step can wait for two things at once.
+		probe.doing = "waiting for " + what
 		await frames(1)
+	probe.doing = probe.BETWEEN_WAITS
 
 
 func seconds(time: float) -> void:

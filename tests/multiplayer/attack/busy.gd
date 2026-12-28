@@ -23,16 +23,16 @@ func play_host() -> void:
 	raider_of("onlooker").position = raider_of("guest").position + REVIVER_FROM_GUEST
 	slow_down_swings()
 
-	await until(func() -> bool: return not swings_of("guest").is_empty())
+	await until("the guest to Swing", func() -> bool: return not swings_of("guest").is_empty())
 	while not raider_of("guest").IsDowned:
 		raider_of("guest").TakeStrikeOnHost(Vector2.ZERO)
 
 	await swing_for_all_to_see()
 	await press_use()
-	await until(func() -> bool: return not sword_of("me").visible)
+	await until("Full Hands to hide the Sword", func() -> bool: return not sword_of("me").visible)
 	await try_to_attack()
 	await press_use()
-	await until(func() -> bool: return sword_of("me").visible)
+	await until("the Sword to show again", func() -> bool: return sword_of("me").visible)
 	await attack_again()
 	# For everyone, so that the next step finds it where it was.
 	portable.rpc("MoveToGround", portable_was_at)
@@ -41,20 +41,20 @@ func play_host() -> void:
 func play_guest() -> void:
 	slow_down_swings()
 	await swing_for_all_to_see()
-	await until(func() -> bool: return raider_of("me").IsDowned)
+	await until("being Downed", func() -> bool: return raider_of("me").IsDowned)
 	await try_to_attack()
-	await until(func() -> bool: return not raider_of("me").IsDowned)
+	await until("being revived", func() -> bool: return not raider_of("me").IsDowned)
 	await attack_again()
 
 
 func play_onlooker() -> void:
 	slow_down_swings()
-	await until(func() -> bool: return raider_of("guest").IsDowned)
+	await until("the guest to be Downed", func() -> bool: return raider_of("guest").IsDowned)
 	await swing_for_all_to_see()
 	Input.action_press("use")
-	await until(func() -> bool: return raider_of("me").RevivesPlayerId != 0)
+	await until("the Revive to begin", func() -> bool: return raider_of("me").RevivesPlayerId != 0)
 	await try_to_attack()
-	await until(func() -> bool: return not raider_of("guest").IsDowned)
+	await until("the guest to be revived", func() -> bool: return not raider_of("guest").IsDowned)
 	Input.action_release("use")
 	await attack_again()
 
@@ -78,9 +78,7 @@ func try_to_attack() -> void:
 
 func attack_again() -> void:
 	await seconds(NOTHING_MAY_START_FOR)
-	await click()
-	note("at_once", is_swinging("me"))
-	await until(func() -> bool: return not is_swinging("me"))
+	await swing()
 	for part in probe.PARTS:
 		sword_of(part).set("SwingSeconds", 0.2)
 
