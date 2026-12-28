@@ -4,7 +4,8 @@ using Raidiance.Shared;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Draws the small crosshair at the mouse, where the player aims. The player also sees it in Darkness.
+/// Draws the small crosshair where the player aims: at the mouse, or in front of the Raider while the stick aims. The
+/// player also sees it in Darkness.
 /// </summary>
 /// <remarks>
 /// It does not show if an attack hits. <see cref="OwnPlayer"/> adds it only for the player at this computer. While the
@@ -19,6 +20,7 @@ public partial class Crosshair : CanvasLayer
     private static readonly Color Dim = new(1, 1, 1, 0.35f);
 
     private readonly Node2D _drawing = new();
+    private Vector2? _spot;
 
     public override void _Ready()
     {
@@ -38,8 +40,12 @@ public partial class Crosshair : CanvasLayer
             MakeWayForPointer(isMenuOpen);
         }
 
-        _drawing.Position = _drawing.GetViewport().GetMousePosition();
+        var viewport = GetViewport();
+        _drawing.Position = _spot is { } spot ? viewport.GetCanvasTransform() * spot : viewport.GetMousePosition();
     }
+
+    /// <param name="spot">Where in the Level it shows, or nothing to show it at the mouse.</param>
+    public void PointAt(Vector2? spot) => _spot = spot;
 
     private void MakeWayForPointer(bool makesWay)
     {

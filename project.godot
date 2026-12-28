@@ -49,7 +49,8 @@ move_left={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":0,"axis_value":-1.0,"script":null)
+]
 }
 move_right={
 "deadzone": 0.2,
@@ -70,7 +71,8 @@ move_right={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":0,"axis_value":1.0,"script":null)
+]
 }
 move_up={
 "deadzone": 0.2,
@@ -91,7 +93,8 @@ move_up={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":1,"axis_value":-1.0,"script":null)
+]
 }
 move_down={
 "deadzone": 0.2,
@@ -112,10 +115,31 @@ move_down={
 "location": 0,
 "echo": false,
 "script": null
-)]
+), Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":1,"axis_value":1.0,"script":null)
+]
+}
+aim_left={
+"deadzone": 0.35,
+"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":2,"axis_value":-1.0,"script":null)
+]
+}
+aim_right={
+"deadzone": 0.35,
+"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":2,"axis_value":1.0,"script":null)
+]
+}
+aim_up={
+"deadzone": 0.35,
+"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":3,"axis_value":-1.0,"script":null)
+]
+}
+aim_down={
+"deadzone": 0.35,
+"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":3,"axis_value":1.0,"script":null)
+]
 }
 attack={
-"deadzone": 0.2,
+"deadzone": 0.5,
 "events": [Object(InputEventMouseButton,
 "resource_local_to_scene": false,
 "resource_name": "",
@@ -134,7 +158,8 @@ attack={
 "pressed": false,
 "double_click": false,
 "script": null
-)]
+), Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":5,"axis_value":1.0,"script":null)
+]
 }
 use={
 "deadzone": 0.2,
