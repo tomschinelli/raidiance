@@ -8,11 +8,12 @@ import socket
 VARIABLE = "RAIDIANCE_PORT"
 # Below the ports that Windows and Linux give to clients, or a joining game could take it first.
 PORTS = range(20000, 30000)
+# Each port comes up once, so that sessions which start at the same moment never get the same one.
+_untried = iter(random.sample(PORTS, len(PORTS)))
 
 
 def free_port():
-    while True:
-        port = random.choice(PORTS)
+    for port in _untried:
         # As the game takes it: on all addresses, of both kinds.
         with socket.socket(socket.AF_INET6, socket.SOCK_DGRAM) as probe:
             probe.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
