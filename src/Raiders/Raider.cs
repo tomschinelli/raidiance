@@ -36,6 +36,9 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     private long _revivesPlayerId;
     private uint _layersWhileStanding;
 
+    // --- Copied by the Synchronizer ---
+    // The node in raider.tscn sends these from the Host to everyone, all the time, together with Position and Velocity.
+
     /// <summary>The direction it faces according to the host, in radians.</summary>
     [Export] public float Aim { get; set; }
 
@@ -77,6 +80,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     /// <summary>How far it is with that according to the host, from 0 to 1.</summary>
     [Export] public float ReviveProgress { get; set; }
+
+    // --- Not copied ---
 
     /// <summary>The player whose Raider it is.</summary>
     public long PlayerId { get; private set; }
