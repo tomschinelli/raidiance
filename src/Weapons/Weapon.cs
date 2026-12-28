@@ -27,6 +27,9 @@ public abstract partial class Weapon : Node2D
     /// <summary>Only on the computer of the player who attacks: the attack touched this Enemy.</summary>
     public event Action<IAttackable>? EnemyTouched;
 
+    /// <summary>On every computer: the attack that it shows is over.</summary>
+    public event Action? AttackEnded;
+
     /// <summary>The Raider who attacks with it.</summary>
     protected ICharacter Holder { get; private set; } = null!;
 
@@ -64,6 +67,8 @@ public abstract partial class Weapon : Node2D
     protected void ReportAttack(int variant) => AttackStarted?.Invoke(variant);
 
     protected void ReportContact(IAttackable enemy) => EnemyTouched?.Invoke(enemy);
+
+    protected void ReportAttackEnd() => AttackEnded?.Invoke();
 
     protected void MakeNoiseOnHost(NoiseMade noise)
     {
