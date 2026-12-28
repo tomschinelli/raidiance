@@ -13,8 +13,9 @@ namespace Raidiance.Raiders;
 /// part.</para>
 /// <para>The Raider sends the messages to the Host, because this part is not on the other computers.</para>
 /// <para>It has the camera, <see cref="LineOfSight"/>, <see cref="Crosshair"/>, <see cref="UsePrompt"/>,
-/// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom, and
-/// <see cref="Aiming"/> decides if the mouse or the stick aims.</para>
+/// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom,
+/// <see cref="Aiming"/> decides if the mouse or the stick aims, and <see cref="DeviceUsedLast"/> decides which button the
+/// prompt shows.</para>
 /// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move, and does not start to use
 /// anything. A Revive that already began goes on while the player holds the use key.</para>
 /// </remarks>
@@ -45,6 +46,8 @@ public partial class OwnPlayer : Node2D
     private readonly RaiderHealth _health = new();
     // The dead zone stands in the Input Map of the project, next to the one for walking.
     private readonly Aiming _aiming = new(InputMap.ActionGetDeadzone(AimLeft));
+    private readonly DeviceUsedLast _deviceUsedLast =
+        new(InputMap.ActionGetDeadzone(MoveLeft), InputMap.ActionGetDeadzone(AimLeft));
     private Crosshair _crosshair = null!;
     private UsePrompt _usePrompt = null!;
     private HealthHud _healthHud = null!;
@@ -77,10 +80,30 @@ public partial class OwnPlayer : Node2D
         AddChild(_downedNotice);
         // Sounds fade with distance in the Level, which the camera's zoom would change.
         _ears.MakeCurrent();
-        Input.JoyConnectionChanged += AimWithMouseIfUnplugged;
+        Input.JoyConnectionChanged += ForgetControllerIfUnplugged;
     }
 
-    public override void _ExitTree() => Input.JoyConnectionChanged -= AimWithMouseIfUnplugged;
+    public override void _ExitTree() => Input.JoyConnectionChanged -= ForgetControllerIfUnplugged;
+
+    // Sees every event before the menu can take it. An action without a device is none of these.
+    public override void _Input(InputEvent @event)
+    {
+        switch (@event)
+        {
+            case InputEventJoypadButton { Pressed: true }:
+                _deviceUsedLast.UseController(@event.Device);
+                break;
+            case InputEventJoypadMotion motion:
+                _deviceUsedLast.UseControllerIfTilted(motion.Device, motion.Axis, motion.AxisValue);
+                break;
+            case InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true }:
+                _deviceUsedLast.UseMouseAndKeyboard();
+                break;
+            case InputEventMouseMotion motion:
+                _deviceUsedLast.UseMouseAndKeyboardIfMouseMoved(motion.Relative);
+                break;
+        }
+    }
 
     /// <summary>To be called before it enters the tree.</summary>
     public void Prepare(Raider raider) => _raider = raider;
@@ -160,11 +183,12 @@ public partial class OwnPlayer : Node2D
 
     // --- Helpers ---
 
-    private void AimWithMouseIfUnplugged(long device, bool isConnected)
+    private void ForgetControllerIfUnplugged(long device, bool isConnected)
     {
         if (!isConnected)
         {
             _aiming.ForgetStick();
+            _deviceUsedLast.ForgetControllerIfUnplugged((int)device);
         }
     }
 
@@ -205,6 +229,7 @@ public partial class OwnPlayer : Node2D
 
     private void ShowUsePrompt()
     {
+        _usePrompt.ShowButtonOf(isController: _deviceUsedLast.Controller is not null);
         if (IsReviving && !_raider.IsDowned)
         {
             // Also when the player of the Downed Raider just left, until the Host ends the Revive.

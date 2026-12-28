@@ -4,8 +4,9 @@ using Raidiance.Shared;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Shows a small "E" and a word, such as "Switch", adjacent to the Usable that the player can use. The player also sees
-/// it in Darkness. While the player revives a Downed Raider, a ring fills around the "E".
+/// Shows a button and a word, such as "Switch", adjacent to the Usable that the player can use. The button is a small
+/// "E", or the PlayStation symbol for Cross while the player uses a controller. The player also sees it in Darkness.
+/// While the player revives a Downed Raider, a ring fills around the button.
 /// </summary>
 /// <remarks>
 /// <see cref="Hands"/> selects the Usable and the word. <see cref="OwnPlayer"/> adds this prompt only for the player at this
@@ -17,6 +18,9 @@ public partial class UsePrompt : CanvasLayer
     private const int KeySize = 12;
     private const int Gap = 3;
     private const float Border = 1.5f;
+    // The arms of the cross, from the middle of its round button.
+    private const float CrossReach = 2.5f;
+    private const int CirclePoints = 32;
     // Clear of the corners of the key.
     private const float RingRadius = 11;
     private const float RingWidth = 2.5f;
@@ -39,6 +43,7 @@ public partial class UsePrompt : CanvasLayer
     };
 
     private Usage? _shown;
+    private bool _showsController;
 
     /// <summary>The word the prompt shows now, empty when it is hidden.</summary>
     public string Word => _shown switch
@@ -75,6 +80,16 @@ public partial class UsePrompt : CanvasLayer
         }
     }
 
+    /// <summary>Shows Cross for a controller, and "E" for the keyboard.</summary>
+    public void ShowButtonOf(bool isController)
+    {
+        if (isController != _showsController)
+        {
+            _showsController = isController;
+            _drawing.QueueRedraw();
+        }
+    }
+
     private void DrawPrompt()
     {
         if (_shown is null)
@@ -87,6 +102,21 @@ public partial class UsePrompt : CanvasLayer
         var top = -KeySize / 2;
         var gap = _shown is Usage.Revive ? GapForRing : Gap;
         _drawing.DrawRect(new Rect2(0, top, KeySize + gap + wordWidth + Gap, KeySize), Backing);
+        if (_showsController)
+        {
+            DrawCrossButton();
+        }
+        else
+        {
+            DrawEKey(font);
+        }
+
+        _drawing.DrawString(font, new Vector2(KeySize + gap, Baseline), Word, fontSize: FontSize, modulate: Writing);
+    }
+
+    private void DrawEKey(Font font)
+    {
+        var top = -KeySize / 2;
         // Thicker than a pixel, or a window that shrinks its content by a fraction can drop a side.
         _drawing.DrawRect(new Rect2(0, top, KeySize, Border), Writing);
         _drawing.DrawRect(new Rect2(0, top + KeySize - Border, KeySize, Border), Writing);
@@ -96,6 +126,15 @@ public partial class UsePrompt : CanvasLayer
         var letterWidth = font.GetStringSize("E", fontSize: FontSize).X;
         _drawing.DrawString(font, new Vector2(Mathf.Round((KeySize - letterWidth) / 2), Baseline), "E",
             fontSize: FontSize, modulate: Writing);
-        _drawing.DrawString(font, new Vector2(KeySize + gap, Baseline), Word, fontSize: FontSize, modulate: Writing);
+    }
+
+    private void DrawCrossButton()
+    {
+        var middle = new Vector2(KeySize / 2f, 0);
+        _drawing.DrawArc(middle, (KeySize - Border) / 2, 0, Mathf.Tau, CirclePoints, Writing, Border, antialiased: true);
+        foreach (var arm in new[] { new Vector2(CrossReach, CrossReach), new Vector2(CrossReach, -CrossReach) })
+        {
+            _drawing.DrawLine(middle - arm, middle + arm, Writing, Border, antialiased: true);
+        }
     }
 }
