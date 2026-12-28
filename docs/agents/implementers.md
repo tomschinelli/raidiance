@@ -23,7 +23,7 @@ For every agent that builds one ticket of a group, while others may build the ne
 
 ## Checks
 
-Run every check that your change can affect, also a slow one.
+Run the checks that `CLAUDE.md` names for your change, of the multiplayer check only the sessions that cover it. Skip none because it takes long. At most two multiplayer checks run at the same time on a PC, those of other agents too.
 
 1. **Build once**: `dotnet build`.
 2. **Then overlap** what does not depend on each other, in one tool call: `dotnet test`, `dotnet format raidiance.sln --verify-no-changes` and one game check, such as `python tests/multiplayer/check.py --only attack`. More games at once make their timing unreliable.
