@@ -23,7 +23,7 @@ public abstract partial class Weapon : Node2D
     /// Only on the computer of the player who attacks: an attack starts now, for <see cref="ShowAttack"/> to show. The
     /// number tells which one, and only the type of Weapon knows its meaning, such as the side of a <see cref="Swing"/>.
     /// </summary>
-    public event Action<int>? AttackReady;
+    public event Action<int>? AttackStarted;
 
     /// <summary>Only on the computer of the player who attacks: the attack touched this Enemy.</summary>
     public event Action<IAttackable>? EnemyTouched;
@@ -61,7 +61,7 @@ public abstract partial class Weapon : Node2D
     public abstract void ForgetWaitingAttack();
 
     /// <summary>Shows an attack, on every computer.</summary>
-    /// <param name="variant">The number from <see cref="AttackReady"/>.</param>
+    /// <param name="variant">The number from <see cref="AttackStarted"/>.</param>
     public abstract void ShowAttack(int variant);
 
     /// <summary>The Host accepted an attack with it, so Enemies can Sense it now.</summary>
@@ -73,7 +73,7 @@ public abstract partial class Weapon : Node2D
     /// <summary>For when the holder cannot attack any more: an attack under way ends at once.</summary>
     public abstract void EndAttackIfAny();
 
-    protected void ReportAttackReady(int variant) => AttackReady?.Invoke(variant);
+    protected void ReportAttackStart(int variant) => AttackStarted?.Invoke(variant);
 
     protected void ReportContact(IAttackable enemy) => EnemyTouched?.Invoke(enemy);
 

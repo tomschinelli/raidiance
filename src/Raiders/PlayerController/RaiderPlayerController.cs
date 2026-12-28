@@ -142,7 +142,7 @@ public partial class RaiderPlayerController : Node2D
     {
         if (_raider.Weapon is { } weapon)
         {
-            weapon.AttackReady += ShowAttackToAll;
+            weapon.AttackStarted += ShowAttackToAll;
             weapon.EnemyTouched += ShowContactToAll;
         }
     }

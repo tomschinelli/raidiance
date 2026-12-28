@@ -171,7 +171,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     public void StayVisibleInDarkness() => _figure.Material = null;
 
     /// <summary>It attacks, whoever's Raider it is.</summary>
-    /// <param name="variant">The number from <see cref="Weapon.AttackReady"/>.</param>
+    /// <param name="variant">The number from <see cref="Weapon.AttackStarted"/>.</param>
     public void ShowAttack(int variant) => Weapon?.ShowAttack(variant);
 
     /// <summary>Its attack touched this Enemy, whoever's Raider it is.</summary>
