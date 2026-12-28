@@ -25,10 +25,8 @@ public partial class RaiderFigure : Figure
     private static readonly StringName EmptyHands = "hold";
     private static readonly StringName EmptyHandsWalking = "walk";
     private static readonly StringName Carrying = "carry";
-
-    private static readonly StringName
-        SwordSwinging = "sword_swing"; // with sword prefix, because other swings will come
-
+    // With the Weapon in its name, because others will come.
+    private static readonly StringName SwordSwinging = "sword_swing";
     private static readonly StringName Lying = "downed";
     private static readonly StringName RevivingSomeone = "revive";
 
@@ -39,14 +37,15 @@ public partial class RaiderFigure : Figure
     private RaiderPose _pose;
     private bool _isWalking;
     private float _shownLegsDirection;
-    private bool _isSwingStopped;
+    private SwingSide _swingSide;
+    // Where the hand with the Sword is between two Swings. The next one starts there.
+    private SwingSide _restingSide = SwingSide.Right;
 
     /// <summary>Before its first frame: where it starts and which way it faces.</summary>
     public void Prepare(Vector2 position, float aim)
     {
         ShowAt(position, aim);
         _shownLegsDirection = aim;
-        _upperBody.AnimationFinished += OnAnimationFinished;
     }
 
     public void PutInHands(Weapon weapon)
@@ -72,14 +71,24 @@ public partial class RaiderFigure : Figure
 
     public void ShowSwing(SwingSide side)
     {
-        _isSwingStopped = false;
-        _upperBody.FlipV = side is SwingSide.Left;
+        _swingSide = side;
+        _restingSide = side is SwingSide.Right ? SwingSide.Left : SwingSide.Right;
         ShowPose(RaiderPose.SwordSwinging);
     }
 
+    /// <summary>An Enemy stopped the blade. The arms stay there until the Swing ends, and then go back.</summary>
     public void StopSwing()
     {
-        _isSwingStopped = true;
+        _restingSide = _swingSide;
+        _upperBody.Pause();
+    }
+
+    public void EndSwingIfAny()
+    {
+        if (_pose is RaiderPose.SwordSwinging)
+        {
+            ShowPose(RaiderPose.FreeHands);
+        }
     }
 
     /// <summary>For each frame, once it is in its place: turns the legs, and shows if it walks or stands.</summary>
@@ -89,7 +98,11 @@ public partial class RaiderFigure : Figure
         _shownLegsDirection = Smoothing.Angle(_shownLegsDirection, Legs.Direction(velocity, ShownAim), seconds);
         _legs.GlobalRotation = _shownLegsDirection;
         _legs.Play(_isWalking ? Walking : Standing);
-        PlayPose();
+        // To play it again would move the arms on while an Enemy stops the blade.
+        if (_pose is not RaiderPose.SwordSwinging)
+        {
+            PlayPose();
+        }
     }
 
     protected override void Face(float aim)
@@ -103,36 +116,34 @@ public partial class RaiderFigure : Figure
 
     // --- Helpers ---
 
-    private void PlayPose() => _upperBody.Play(_pose switch
+    private void PlayPose()
     {
-        RaiderPose.Downed => Lying,
-        RaiderPose.Reviving => RevivingSomeone,
-        RaiderPose.Carrying => Carrying,
-        RaiderPose.SwordSwinging => SwordSwinging,
-        _ => _isWalking ? EmptyHandsWalking : EmptyHands,
-    });
-
-    private void OnAnimationFinished()
-    {
-        if (_pose is RaiderPose.SwordSwinging)
+        // The pictures have the hand with the Sword on the right.
+        _upperBody.FlipV = SwordSide is SwingSide.Left;
+        _upperBody.Play(_pose switch
         {
-            _pose = RaiderPose.FreeHands;
-
-            if (!_isSwingStopped)
-            {
-                _upperBody.FlipV = !_upperBody.FlipV;
-            }
-        }
-
-        PlayPose();
+            RaiderPose.Downed => Lying,
+            RaiderPose.Reviving => RevivingSomeone,
+            RaiderPose.Carrying => Carrying,
+            RaiderPose.SwordSwinging => SwordSwinging,
+            _ => _isWalking ? EmptyHandsWalking : EmptyHands,
+        });
     }
+
+    private SwingSide SwordSide => _pose switch
+    {
+        RaiderPose.SwordSwinging => _swingSide,
+        RaiderPose.FreeHands => _restingSide,
+        _ => SwingSide.Right,
+    };
 }
 
 /// <summary>
 /// What the players see a Raider do. A Raider has one pose at a time.
 /// </summary>
 /// <remarks>
-/// <see cref="Raider"/> selects the pose, and <see cref="RaiderFigure"/> shows it.
+/// <see cref="Raider"/> selects the pose, and <see cref="RaiderFigure"/> shows it. Only the figure uses
+/// <see cref="SwordSwinging"/>: for the Raider, the hands are free during a <see cref="Swing"/>.
 /// </remarks>
 public enum RaiderPose
 {

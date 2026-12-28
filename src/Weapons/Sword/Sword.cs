@@ -114,7 +114,9 @@ public partial class Sword : Weapon, ISwingNumbers
         // Nothing is left of a blade that was pulled out of an Enemy.
         _blade.GoOutIn(_swing.StoppedBy is null ? LightSecondsAfterSwing : 0);
         _crescent.FadeOut();
+        PlaceHiltForNextSwing(_swing);
         _swing = null;
+        ReportAttackEnd();
     }
 
     // --- Helpers ---
@@ -171,13 +173,9 @@ public partial class Sword : Weapon, ISwingNumbers
         // The Sword turns with the Raider, but the blade does not while an Enemy stops it.
         var direction = Vector2.FromAngle(_swing!.BladeDirection - GlobalRotation);
         var tip = direction * Tiles.ToPixels(ReachInTiles);
-        var hand = direction * HandDistance;
-
         _blade.Position = direction * BladeStartDistance;
         _blade.ReachTo(tip.Lerp(_blade.Position, _swing.PulledOut));
-
-        _hilt.Rotation = _blade.Rotation;
-        _hilt.Position = hand;
+        PlaceHilt(direction);
 
         // It stays where the blade stopped while the blade comes out.
         if (_swing.PulledOut > 0)
@@ -188,5 +186,18 @@ public partial class Sword : Weapon, ISwingNumbers
         {
             _crescent.FollowBlade(GlobalPosition, _swing.BladeDirection, _swing.SweptAngle);
         }
+    }
+
+    // On the other side, or back where it came from if an Enemy stopped the blade.
+    private void PlaceHiltForNextSwing(Swing swing)
+    {
+        var startAngle = swing.BladeAngle - swing.SweptAngle;
+        PlaceHilt(Vector2.FromAngle(swing.StoppedBy is null ? -startAngle : startAngle));
+    }
+
+    private void PlaceHilt(Vector2 direction)
+    {
+        _hilt.Rotation = direction.Angle();
+        _hilt.Position = direction * HandDistance;
     }
 }
