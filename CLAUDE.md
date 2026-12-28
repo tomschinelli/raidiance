@@ -24,7 +24,7 @@ Read the folders that your ticket needs:
 - `src/Levels`: the Room: walls, floor, tiles and Light Sources.
 - `src/Raiders`: a Raider's controls, movement, Health and spawning. `OwnPlayer` has what exists only for the player at this computer, such as the input, the camera and the displays, and `Using` has what E does.
 - `src/Enemies`: what all Enemies share, such as the body and Health, and the ways of moving that any Enemy could use. `Stalker` has the Stalker and how it decides what to do, and `Pathfinding` has how an Enemy finds its way.
-- `src/Weapons`: what all Weapons share and the brief Light they make. `Sword` has the only kind of Weapon so far, which cannot attack yet.
+- `src/Weapons`: what all Weapons share and the brief Light they make. `Sword` has the only kind of Weapon so far.
 - `src/Connecting`: hosting and joining, the names in the Party, launch options. `Internet` has opening the router and the Port Check.
 - `src/Menus`: the main menu, the Lobby and the Raid's Esc menu.
 - `src/Raid`: a Raid from its start to its Raid Result (`Game`). `src/Main.cs` switches between the menus and the Raid.

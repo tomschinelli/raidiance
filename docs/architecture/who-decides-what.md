@@ -90,10 +90,10 @@ These rows come from [What the computers of a Party send each other about an Ene
 
 | Interaction | Who decides | What the others are told | At once |
 | --- | --- | --- | --- |
-| Attacking | the attacker's computer. The Host only passes on an attack that comes from the player whose Raider it is | that the attack starts, and for a Swing from which side. They replay it. See [How Weapons are set up](weapon-setup.md) | the attack |
-| Which Enemy it touches | the attacker's computer, by where its player sees the Enemy. The Host only passes on a contact with an Enemy that is still alive | which Enemy it is. They stop the blade there, without judging anything | the blade stops |
+| Attacking | the attacker's computer. The Host only passes on an attack that comes from the player whose Raider it is, and that Raider can attack | that the attack starts, and for a Swing from which side. They replay it. See [How Weapons are set up](weapon-setup.md) | the attack |
+| Which Enemy it touches | the attacker's computer, by where its player sees the Enemy. The Host only passes on a contact with an Enemy that is still alive, and only if it comes from the player whose Raider it is, and that Raider can attack | which Enemy it is. They stop the blade there, without judging anything | the blade stops |
 | **Planned:** which Section it hits, and whether it Bounces Off, fills cells or is a Critical Strike | the attacker's computer, by what its player sees | the Host: the Section, the Mode and the result, in the same message as the contact. Everyone else: only the contact and its result | the result, with flash and sound, and the cells it filled |
-| **Planned:** refusing an attack that makes no sense any more, such as on a dead Enemy | the Host | nothing | the attacker saw a hit that does nothing, and the cells open again soon |
+| **Planned:** refusing a contact with an Enemy much too far away, or one that does not fit the grid | the Host | nothing | the attacker saw a hit that does nothing, and the cells open again soon |
 | **Planned:** which cells Light reveals, which are filled, and whether an Enemy Regenerates | the Host, who keeps the one true grid | the whole grid of an Enemy whenever it changes | only the cells that one's own attack filled |
 | **Planned:** throwing an Enemy, breaking off its Strike, and its death | the Host | the same as for everything an Enemy does | nothing |
 | **Planned:** a Strike and a Critical Strike at the same moment | the Host: a Strike that has landed there stays | the Health of the Raider, as above | the attacker may have seen the Strike stop in time |
