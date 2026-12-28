@@ -8,7 +8,8 @@ namespace Raidiance.Weapons;
 /// The base class of all Weapons. A Raider uses a Weapon to attack with Light.
 /// </summary>
 /// <remarks>
-/// <para>Each type of Weapon decides how it attacks, what limits it and how it sounds. No type exists at this time.</para>
+/// <para>Each type of Weapon decides how it attacks, what limits it and how it sounds. At this time, <see cref="Sword"/>
+/// is the only type.</para>
 /// <para>This class has what all types of Weapon can use: the Raider who holds it and the noise that Enemies Sense.</para>
 /// </remarks>
 public abstract partial class Weapon : Node2D

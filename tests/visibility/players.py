@@ -1,4 +1,4 @@
-"""What two players see of each other, and that the host's rules agree."""
+"""What two players see of each other and of the Swords at rest, and that the host's rules agree."""
 
 from instances import CLEARLY_VISIBLE, DOWN, INVISIBLE, LEFT, RIGHT, UP, WINDOW, read_log
 
@@ -66,10 +66,18 @@ def problems_in(logs):
 
         for wanted in POSES:
             shows = poses[wanted["name"]]["other_shows"]
+            sword_shows = poses[wanted["name"]]["other_sword_shows"]
+            own_sword_shows = poses[wanted["name"]]["own_sword_shows"]
+            expect(own_sword_shows > INVISIBLE,
+                   f"{part} cannot make out their own Sword: {wanted['name']} ({own_sword_shows:.3f})")
             if wanted["expected"][part]:
                 expect(shows > CLEARLY_VISIBLE, f"{part} cannot see the other: {wanted['name']} ({shows:.3f})")
+                expect(sword_shows > CLEARLY_VISIBLE,
+                       f"{part} cannot see the other's Sword: {wanted['name']} ({sword_shows:.3f})")
             else:
                 expect(shows < INVISIBLE, f"{part} sees the other: {wanted['name']} ({shows:.3f})")
+                expect(sword_shows < INVISIBLE,
+                       f"{part} sees the other's Sword: {wanted['name']} ({sword_shows:.3f})")
 
         if part == "host":
             for wanted in POSES:

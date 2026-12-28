@@ -214,6 +214,11 @@ func shows_ring(raider: Node, hud: String) -> bool:
 	return shows != null and shows.visible and shows.find_child("Ring", true, false).is_visible_in_tree()
 
 
+func shows_sword(raider: Node) -> bool:
+	var sword: Node = raider.find_child("Weapon", true, false)
+	return sword != null and sword.is_visible_in_tree()
+
+
 # Whether this player reads that they are Downed, on whichever Raider it hangs.
 func reads_downed(raider: Node) -> bool:
 	var notice: CanvasLayer = raider.get_node_or_null("OwnPlayer/DownedNotice")
@@ -229,6 +234,7 @@ func report(raiders: Array[Node]) -> void:
 			"aim": raider.Aim,
 			"downed": raider.IsDowned,
 			"pose": raider.get_node("Figure/UpperBody").animation,
+			"shows_sword": shows_sword(raider),
 			"layer": raider.collision_layer,
 			"reads_downed": reads_downed(raider),
 			"prompt": prompt.Word if prompt else "",

@@ -233,7 +233,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         var weapon = _startingWeapon.Instantiate<Weapon>();
         weapon.Name = "Weapon";
         weapon.Prepare(this, GetRid());
-        AddChild(weapon);
+        _figure.PutInHands(weapon);
     }
 
     /// <summary>Only a standing Raider blocks movement.</summary>
@@ -249,6 +249,6 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         { IsDowned: true } => RaiderPose.Downed,
         { RevivesPlayerId: not 0 } => RaiderPose.Reviving,
         { Hands.AreFull: true } => RaiderPose.Carrying,
-        _ => RaiderPose.EmptyHands,
+        _ => RaiderPose.FreeHands,
     });
 }

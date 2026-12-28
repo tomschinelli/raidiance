@@ -29,6 +29,8 @@ CANCELLED_BEFORE = 0.6
 # Whoever is this far from where both stood is not stuck there.
 WALKED_OFF = 28
 LOOKING_DOWN = math.pi / 2
+# What the upper body shows while a Raider stands and walks with nothing else to do.
+WITH_A_SWORD = {"hold", "walk"}
 # Godot gives this one to every host.
 HOST_ID = "1"
 
@@ -101,8 +103,16 @@ def problems_in(players):
         poses = {report["raiders"][ids[WALKER]]["pose"] for report in reports[part] if ids[WALKER] in report["raiders"]}
         expect({"hold", "walk"} <= poses, f"{part} does not see the walker stand and walk, but {sorted(poses)}")
 
-    return (problems + problems_with_reviving(everything, ids) + problems_with_wiping_out(everything)
-            + problems_with_party_list(everything))
+    return (problems + problems_with_swords(everything) + problems_with_reviving(everything, ids)
+            + problems_with_wiping_out(everything) + problems_with_party_list(everything))
+
+
+def problems_with_swords(reports):
+    """Everyone sees a Sword on every Raider, but not while they carry something, revive someone or are Downed."""
+    wrong = {f"{part} sees {'a' if raider['shows_sword'] else 'no'} Sword on a Raider in the pose {raider['pose']}"
+             for part, seen in reports.items() for report in seen for raider in report["raiders"].values()
+             if raider["shows_sword"] != (raider["pose"] in WITH_A_SWORD)}
+    return sorted(wrong)
 
 
 def problems_with_party_list(reports):
