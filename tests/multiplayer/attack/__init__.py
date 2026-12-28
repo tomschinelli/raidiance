@@ -11,10 +11,11 @@ import time
 
 from player import Player, wait_until, wait_until_all_stop
 
-from . import contact, sensed, swings
+from . import contact, look, sensed, swings
 
 STEPS = [
     swings,
+    look,
     sensed,
     contact,
 ]

@@ -171,7 +171,7 @@ Something a Raider attacks with by making Banelight, such as a sword for Swings,
 _Avoid_: Light gun, blaster
 
 **Swing**:
-One attack with a sword, one for each click. The blade is made of Banelight and exists only while its Raider attacks, so a sword at rest exposes no one. It stops at the first Enemy it touches. Only a Critical Strike cuts through, and can then hit the next Enemy too. The next Swing comes from the other side if this one went through, and from the same side if it was stopped. A wall protects whoever is behind it, and other Raiders neither block a Swing nor are hurt by it.
+One attack with a sword, one for each click. The blade is made of Banelight and exists only while its Raider attacks, so a sword at rest exposes no one. It leaves a crescent of light in the air, which soon fades. The blade stops at the first Enemy it touches. Only a Critical Strike cuts through, and can then hit the next Enemy too. The next Swing comes from the other side if this one went through, and from the same side if it was stopped. A wall protects whoever is behind it, and other Raiders neither block a Swing nor are hurt by it.
 _Avoid_: Slash, hit, Strike (that is what Enemies and the Boss do)
 
 **Shot**:
