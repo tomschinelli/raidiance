@@ -192,7 +192,7 @@ public partial class OwnPlayer : Node2D
         if (!isConnected)
         {
             _aiming.ForgetStick();
-            _deviceUsedLast.ForgetControllerIfUnplugged((int)device);
+            _deviceUsedLast.ForgetControllerIfUsedLast((int)device);
         }
     }
 
@@ -215,7 +215,8 @@ public partial class OwnPlayer : Node2D
     private void ShowCrosshair()
     {
         var distance = Tiles.ToPixels(CrosshairDistanceInTiles);
-        _crosshair.PointAt(_raider.ShownPosition + _aiming.StickDirection * distance);
+        Vector2? spotIfStickAims = _raider.ShownPosition + _aiming.StickDirection * distance;
+        _crosshair.PointAt(spotIfStickAims);
     }
 
     private void ChooseThingToUse()

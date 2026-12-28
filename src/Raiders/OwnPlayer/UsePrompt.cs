@@ -16,6 +16,8 @@ public partial class UsePrompt : CanvasLayer
 {
     private const int FontSize = 10;
     private const int KeySize = 12;
+    // From the middle of the line up to the upper side of the key.
+    private const int KeyTop = -KeySize / 2;
     private const int Gap = 3;
     private const float Border = 1.5f;
     // The arms of the cross, from the middle of its round button.
@@ -99,9 +101,8 @@ public partial class UsePrompt : CanvasLayer
 
         var font = ThemeDB.FallbackFont;
         var wordWidth = Mathf.Ceil(font.GetStringSize(Word, fontSize: FontSize).X);
-        var top = -KeySize / 2;
         var gap = _shown is Usage.Revive ? GapForRing : Gap;
-        _drawing.DrawRect(new Rect2(0, top, KeySize + gap + wordWidth + Gap, KeySize), Backing);
+        _drawing.DrawRect(new Rect2(0, KeyTop, KeySize + gap + wordWidth + Gap, KeySize), Backing);
         if (_showsController)
         {
             DrawCrossButton();
@@ -116,12 +117,11 @@ public partial class UsePrompt : CanvasLayer
 
     private void DrawEKey(Font font)
     {
-        var top = -KeySize / 2;
         // Thicker than a pixel, or a window that shrinks its content by a fraction can drop a side.
-        _drawing.DrawRect(new Rect2(0, top, KeySize, Border), Writing);
-        _drawing.DrawRect(new Rect2(0, top + KeySize - Border, KeySize, Border), Writing);
-        _drawing.DrawRect(new Rect2(0, top, Border, KeySize), Writing);
-        _drawing.DrawRect(new Rect2(KeySize - Border, top, Border, KeySize), Writing);
+        _drawing.DrawRect(new Rect2(0, KeyTop, KeySize, Border), Writing);
+        _drawing.DrawRect(new Rect2(0, KeyTop + KeySize - Border, KeySize, Border), Writing);
+        _drawing.DrawRect(new Rect2(0, KeyTop, Border, KeySize), Writing);
+        _drawing.DrawRect(new Rect2(KeySize - Border, KeyTop, Border, KeySize), Writing);
 
         var letterWidth = font.GetStringSize("E", fontSize: FontSize).X;
         _drawing.DrawString(font, new Vector2(Mathf.Round((KeySize - letterWidth) / 2), Baseline), "E",

@@ -74,7 +74,7 @@ public class DeviceUsedLastTests
     {
         _device.UseController(1);
 
-        _device.ForgetControllerIfUnplugged(1);
+        _device.ForgetControllerIfUsedLast(1);
 
         Assert.Null(_device.Controller);
     }
@@ -84,7 +84,7 @@ public class DeviceUsedLastTests
     {
         _device.UseController(1);
 
-        _device.ForgetControllerIfUnplugged(0);
+        _device.ForgetControllerIfUsedLast(0);
 
         Assert.Equal(1, _device.Controller);
     }

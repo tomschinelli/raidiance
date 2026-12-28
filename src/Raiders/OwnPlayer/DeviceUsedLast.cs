@@ -28,7 +28,6 @@ public sealed class DeviceUsedLast(float walkDeadZone, float aimDeadZone)
         }
     }
 
-    /// <summary>For a key or a click.</summary>
     public void UseMouseAndKeyboard() => Controller = null;
 
     public void UseMouseAndKeyboardIfMouseMoved(Vector2 movement)
@@ -40,7 +39,8 @@ public sealed class DeviceUsedLast(float walkDeadZone, float aimDeadZone)
         }
     }
 
-    public void ForgetControllerIfUnplugged(int device)
+    /// <summary>For a controller that is unplugged.</summary>
+    public void ForgetControllerIfUsedLast(int device)
     {
         if (device == Controller)
         {
