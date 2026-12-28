@@ -11,6 +11,8 @@ Each rule is a judgement call; anything mechanical belongs in a check instead. *
 - Bad: `SendInput()` reads the keys and sends them. `chosen`
 - Good: `HandleInputKeys()`, which calls `AskHostToSteer(...)`. `thingToUse`
 
+**A new technical part takes Godot's word, else Unreal's, else our own**, and never a word that gives one thing two names or misleads. [Technical names](docs/architecture/technical-names.md) has the words and on which computer they run.
+
 **`…If…` for a method that may do nothing.** `May…` only asks whether something is allowed.
 
 - Bad: `Retreat(self, seconds)`, which returns `null` if there is no reason to
