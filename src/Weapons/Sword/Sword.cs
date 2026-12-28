@@ -57,6 +57,7 @@ public partial class Sword : Weapon, ISwingNumbers
     private SwingSide _shownSide;
     // Where the Sword is between two Swings. The next one starts there.
     private SwingSide _restingSide = SwingSide.Right;
+    // Never false again: only the player at this computer clicks, so the Swings of one Sword are all theirs or none.
     // The others wait for the message about the contact, and judge nothing.
     private bool _isOwnSwing;
 
@@ -86,9 +87,8 @@ public partial class Sword : Weapon, ISwingNumbers
         ContinueSwingIfAny((float)delta);
         if (_nextSwing.StartIfClicked((float)delta) is { } side)
         {
-            ReportAttackReady((int)side);
-            // The report has made ShowAttack start the Swing.
             _isOwnSwing = true;
+            ReportAttackReady((int)side);
         }
     }
 
@@ -137,7 +137,6 @@ public partial class Sword : Weapon, ISwingNumbers
     {
         _swing = new Swing(side, this, GlobalRotation);
         _shownSide = side;
-        _isOwnSwing = false;
         _blade.Shine();
         PlaceBlade();
         _sound.Play();
