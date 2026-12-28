@@ -1,10 +1,10 @@
-"""What two players see of each other and of the Swords at rest, and that the host's rules agree."""
+"""What two players see of each other, of the Swords at rest and of one who attacks in Darkness, and that the host's rules agree."""
 
 from instances import CLEARLY_VISIBLE, DOWN, INVISIBLE, LEFT, RIGHT, UP, WINDOW, read_log
 
 
-def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None, unlit=()):
-    return {
+def pose(name, host, guest, host_sees_guest, guest_sees_host, points=None, unlit=(), attacker=None):
+    return ({"attacker": attacker} if attacker else {}) | {
         "name": name,
         "host": {"at": host[:2], "aim": host[2], "points": points or {}},
         "guest": {"at": guest[:2], "aim": guest[2]},
@@ -20,10 +20,13 @@ POINTS = {
 }
 FLOOR_IN_VIEW = "guest in Darkness"
 FLOOR_BEHIND_PILLAR = "both lit, with a pillar between them"
+ATTACKS = "guest attacks in Darkness"
 POSES = [
     pose("face to face in Light", (440, 420, RIGHT), (600, 420, LEFT), True, True),
     pose("back to back in Light", (440, 420, LEFT), (600, 420, RIGHT), True, True),
     pose(FLOOR_IN_VIEW, (640, 600, 32), (800, 700, 212), False, True, POINTS, unlit=("guest",)),
+    # The same spots. "unlit" and what the host sees are for while the Light of the Swing is on.
+    pose(ATTACKS, (640, 600, 32), (800, 700, 212), True, True, attacker="guest"),
     pose("host in Darkness, far from a lit guest", (100, 384, RIGHT), (620, 384, LEFT), True, False, unlit=("host",)),
     pose("both in Shadow of the pillar", (200, 563, RIGHT), (288, 563, UP), False, False, unlit=("host", "guest")),
     pose(FLOOR_BEHIND_PILLAR, (352, 440, 60), (420, 560, 240), False, False, POINTS),
@@ -48,6 +51,17 @@ def problems_with_rules(wanted, rules):
     return problems or ([] if rules else ["the host has no rules"])
 
 
+def problems_with_attack(part, wanted, seen):
+    problems = []
+    if seen["other_shows"] <= CLEARLY_VISIBLE:
+        problems.append(f"{part} cannot see the other: {wanted['name']} ({seen['other_shows']:.3f})")
+    # Only the guest attacks, so the host is still to be seen afterwards.
+    afterwards = seen["other_shows_afterwards"]
+    if part == "host" and afterwards >= INVISIBLE:
+        problems.append(f"{part} still sees the other after the attack ({afterwards:.3f})")
+    return problems
+
+
 def problems_in(logs):
     problems = []
 
@@ -65,6 +79,9 @@ def problems_in(logs):
             continue
 
         for wanted in POSES:
+            if "attacker" in wanted:
+                problems += problems_with_attack(part, wanted, poses[wanted["name"]])
+                continue
             shows = poses[wanted["name"]]["other_shows"]
             sword_shows = poses[wanted["name"]]["other_sword_shows"]
             own_sword_shows = poses[wanted["name"]]["own_sword_shows"]
@@ -80,6 +97,9 @@ def problems_in(logs):
                        f"{part} sees the other's Sword: {wanted['name']} ({sword_shows:.3f})")
 
         if part == "host":
+            after = poses[ATTACKS]["rules_afterwards"]
+            problems += problems_with_rules(
+                {"name": "after the attack", "unlit": ("guest",), "expected": {"host": False, "guest": True}}, after)
             for wanted in POSES:
                 problems += problems_with_rules(wanted, poses[wanted["name"]]["rules"])
             in_view, hidden = (poses[name]["brightness"] for name in (FLOOR_IN_VIEW, FLOOR_BEHIND_PILLAR))

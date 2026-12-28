@@ -21,7 +21,7 @@ What all Weapons share is in `src/Weapons`: `Weapon` has the holder, the way an 
 1. **The player clicks.** Their computer hands the click to its Weapon, unless the player cannot attack now.
 2. **The Weapon decides when the attack starts**, by its own rules, and shows it at once. For the Sword, these rules are how fast it can Swing, the early click and the side.
 3. **The Weapon reports the start with one number**, which only its own kind understands. For the Sword it is the side, and a Staff or a Hammer can send its Mode. The Raider sends the number to the Host.
-4. **The Host passes it on to everyone**, but only if it comes from the player whose Raider it is. It does not check how fast someone attacks.
+4. **The Host passes it on to everyone**, but only if it comes from the player whose Raider it is. It does not check how fast someone attacks. For each attack that it passes on, the Host makes the noise that Enemies Sense.
 5. **Everyone else's Weapon shows the same attack** from that number. The attacker's own computer ignores it, because it has already shown the attack.
 
 The messages belong to the Raider and are the same for every kind of Weapon.

@@ -79,6 +79,7 @@ public sealed class RaiderHost : IRevivable
     {
         if (_input.IsOwner(senderId))
         {
+            _raider.Weapon?.MakeAttackNoiseOnHost();
             _raider.HostTellsToShowAttack(variant);
         }
     }

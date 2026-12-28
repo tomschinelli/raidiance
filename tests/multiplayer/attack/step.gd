@@ -68,6 +68,8 @@ func until(condition: Callable) -> void:
 
 func seconds(time: float) -> void:
 	await get_tree().create_timer(time).timeout
+	# A timer ends after the game has had its frame, so a click right now would be lost.
+	await frames(1)
 
 
 func frames(count: int) -> void:

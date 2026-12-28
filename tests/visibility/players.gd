@@ -5,6 +5,8 @@ const WALK_SECONDS := 1.0
 # From the middle of a Raider who aims to the right: the front of the hilt and its outline. The metal alone is as dark
 # as the floor in Darkness.
 const HILT := Rect2i(9, 9, 10, 10)
+# Past the whole Light of a Swing, which is out half a second after the click.
+const AFTER_THE_SWING_SECONDS := 1.0
 
 var players_done := 0
 
@@ -20,7 +22,8 @@ func direct() -> void:
 	for index in poses.size():
 		raider_of("host").position = to_vector(poses[index].host.at)
 		raider_of("guest").position = to_vector(poses[index].guest.at)
-		await everyone(take_pose.bind(index))
+		var take: Callable = take_attack_pose if poses[index].has("attacker") else take_pose
+		await everyone(take.bind(index))
 	await everyone(watch_walk)
 	everyone(leave)
 
@@ -47,6 +50,33 @@ func take_pose(index: int) -> void:
 		"own_sword_shows": await how_much_sword_shows(instance, poses[index]),
 		"brightness": brightness_at(pose.get("points", {}), picture),
 		"rules": what_rules_say(),
+	})
+	done.rpc_id(1)
+
+
+# One of the two clicks, and both look while the Light of the Swing is on and again once it is out.
+@rpc("authority", "call_local", "reliable")
+func take_attack_pose(index: int) -> void:
+	var pose: Dictionary = poses[index]
+	aim = Vector2.from_angle(deg_to_rad(pose[instance].aim))
+	await get_tree().create_timer(SETTLE_SECONDS).timeout
+
+	if instance == pose.attacker:
+		press("attack", true)
+		await get_tree().process_frame
+		press("attack", false)
+	var sword: Node = raider_of(pose.attacker).find_child("Weapon", true, false)
+	while sword.ShownSide == "":
+		await get_tree().process_frame
+	var rules := what_rules_say()
+	var shows := await how_much_body_shows()
+	await get_tree().create_timer(AFTER_THE_SWING_SECONDS).timeout
+	report({
+		"pose": pose.name,
+		"other_shows": shows,
+		"other_shows_afterwards": await how_much_body_shows(),
+		"rules": rules,
+		"rules_afterwards": what_rules_say(),
 	})
 	done.rpc_id(1)
 
@@ -115,3 +145,16 @@ func how_much_sword_shows(player: String, pose: Dictionary) -> float:
 
 func how_much_other_shows() -> float:
 	return await how_much_shows(other_figure())
+
+
+# Without hiding the Weapon, whose Light would go out with it.
+func how_much_body_shows() -> float:
+	var figure := other_figure()
+	var pictures := [figure.get_node("Legs"), figure.get_node("UpperBody")]
+	var with_body := await screenshot()
+	for picture in pictures:
+		picture.self_modulate.a = 0.0
+	var without_body := await screenshot()
+	for picture in pictures:
+		picture.self_modulate.a = 1.0
+	return difference(color_at(with_body, figure.global_position), color_at(without_body, figure.global_position))
