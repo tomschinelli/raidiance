@@ -28,12 +28,12 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     [Export] private RaiderFigure _figure = null!;
     [Export] private PackedScene? _startingWeapon;
 
+    /// <summary>It got Downed, or stood up again.</summary>
+    public event Action? DownedChanged;
+
     private bool _isDowned;
     private long _revivesPlayerId;
     private uint _layersWhileStanding;
-
-    /// <summary>It got Downed, or stood up again.</summary>
-    public event Action? DownedChanged;
 
     // --- Copied by the Synchronizer ---
     // The node in raider.tscn sends these from the Host to everyone, all the time, together with Position and Velocity.
