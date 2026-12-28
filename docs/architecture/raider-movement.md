@@ -11,7 +11,7 @@ The examples follow one Raider, Anna's, in a Party where Ben has also joined.
 - **Blue is a wish.** Anna's computer sends a direction and an aim, never a position.
 - **Orange is the result.** Everyone gets it, Anna included, so all computers agree on who stands where and who bumped into whom.
 - **The figure is not the body.** The body jumps to each update as it arrives. Ben sees a figure that glides after it, which hides uneven arrival.
-- **Anna's own aim skips the trip** and follows the mouse at once. Everyone else sees the aim the Host's computer sent.
+- **Anna's own aim skips the trip** and follows their mouse or right stick at once. Everyone else sees the aim the Host's computer sent.
 
 The Host plays too. For their own Raider, the same steps all happen on one computer.
 
