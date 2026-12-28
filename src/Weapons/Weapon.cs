@@ -13,8 +13,8 @@ namespace Raidiance.Weapons;
 /// is the only type.</para>
 /// <para>This class has what all types of Weapon can use: the Raider who holds it, the way that an attack goes to the
 /// other computers, and the noise that Enemies Sense.</para>
-/// <para>The computer of the player who attacks starts the attack and shows it at once. The other computers only show it
-/// again. <c>docs/architecture/weapon-setup.md</c> has the steps.</para>
+/// <para>The computer of the player who attacks starts the attack, decides which Enemy it touches, and shows both at
+/// once. The other computers only show it again. <c>docs/architecture/weapon-setup.md</c> has the steps.</para>
 /// </remarks>
 public abstract partial class Weapon : Node2D
 {
@@ -23,6 +23,9 @@ public abstract partial class Weapon : Node2D
     /// one, and only the type of Weapon knows its meaning, such as the side of a <see cref="Swing"/>.
     /// </summary>
     public event Action<int>? AttackStarted;
+
+    /// <summary>Only on the computer of the player who attacks: the attack touched this Enemy.</summary>
+    public event Action<IAttackable>? EnemyTouched;
 
     /// <summary>The Raider who attacks with it.</summary>
     protected ICharacter Holder { get; private set; } = null!;
@@ -52,7 +55,12 @@ public abstract partial class Weapon : Node2D
     /// <summary>The Host accepted an attack with it, so Enemies can Sense it now.</summary>
     public abstract void MakeAttackNoiseOnHost();
 
+    /// <summary>Shows that the attack of a player at another computer touched this Enemy.</summary>
+    public abstract void ShowContact(IAttackable enemy);
+
     protected void ReportAttack(int variant) => AttackStarted?.Invoke(variant);
+
+    protected void ReportContact(IAttackable enemy) => EnemyTouched?.Invoke(enemy);
 
     protected void MakeNoiseOnHost(NoiseMade noise)
     {

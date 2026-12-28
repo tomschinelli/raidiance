@@ -231,6 +231,28 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         }
     }
 
+    /// <summary>The attack has already touched it on the computer of its player.</summary>
+    public void AskHostToPassOnContact(IAttackable enemy) =>
+        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.PassOnContactOnHost, ((Node)enemy).GetPath());
+
+    // On the same channel as the attack, so that it arrives after it.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
+        TransferChannel = PartyConnection.InputChannel)]
+    private void PassOnContactOnHost(NodePath enemy) =>
+        _host?.PassOnContactIfAllowed(Multiplayer.GetRemoteSenderId(), enemy);
+
+    public void HostTellsToShowContact(NodePath enemy) => Rpc(MethodName.ShowContact, enemy);
+
+    // The player who attacks has seen it already.
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ShowContact(NodePath path)
+    {
+        if (_ownPlayer is null && IAttackable.Find(this, path) is { } enemy)
+        {
+            Weapon?.ShowContact(enemy);
+        }
+    }
+
     /// <summary>Only its owner is told, because no one else may know its health.</summary>
     public void HostTellsToShowStrike(float healthFraction, Vector2 towards) =>
         RpcId(PlayerId, MethodName.ShowStrike, healthFraction, towards);
@@ -260,6 +282,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         Weapon.Name = "Weapon";
         Weapon.Prepare(this, GetRid());
         Weapon.AttackStarted += AskHostToPassOnAttack;
+        Weapon.EnemyTouched += AskHostToPassOnContact;
         _figure.PutInHands(Weapon);
     }
 

@@ -69,6 +69,23 @@ public class NextSwingTests
         Assert.Equal([SwingSide.Right, SwingSide.Left, SwingSide.Right, SwingSide.Left], swings);
     }
 
+    [Fact]
+    public void After_a_Swing_that_was_stopped_the_next_one_comes_from_the_same_side()
+    {
+        var sides = new List<SwingSide>();
+        foreach (var isStopped in new[] { true, true, false, true, false })
+        {
+            _next.Click();
+            sides.Add(SwingsIn(1.05f).Single());
+            if (isStopped)
+            {
+                _next.ComeFromSameSide();
+            }
+        }
+
+        Assert.Equal([SwingSide.Right, SwingSide.Right, SwingSide.Right, SwingSide.Left, SwingSide.Left], sides);
+    }
+
     private void SwingOnce()
     {
         _next.Click();

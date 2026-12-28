@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Linq;
 using Godot;
 using Raidiance.Sight;
+using Raidiance.Weapons;
 
 namespace Raidiance.Levels;
 
@@ -11,7 +12,7 @@ namespace Raidiance.Levels;
 /// <remarks>
 /// It shows the damage that it gets to all players. It also shows when it Senses a noise.
 /// </remarks>
-public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
+public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing, IAttackable
 {
     private const float ShowSensedSeconds = 0.5f;
     private const int FontSize = 10;
@@ -19,6 +20,7 @@ public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
     private static readonly Vector2 Beside = new(16, -12);
 
     [Export] private Label _label = null!;
+    [Export] private CollisionShape2D _body = null!;
 
     private float _lastHurt;
     private float _sensedFor;
@@ -26,6 +28,10 @@ public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
     public float HurtTaken { get; private set; }
 
     public Vector2 Centre => GlobalPosition;
+
+    public Vector2 ShownPosition => GlobalPosition;
+
+    public float BodyRadius => ((CircleShape2D)_body.Shape).Radius;
 
     public float Aim => 0;
 
@@ -36,6 +42,7 @@ public partial class TargetDummy : StaticBody2D, ICharacter, IHurtable, ISensing
     public override void _Ready()
     {
         ICharacter.All.Add(this);
+        IAttackable.All.Add(this);
         _label.AddThemeFontSizeOverride("font_size", FontSize);
         ShowTaken();
     }

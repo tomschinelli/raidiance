@@ -6,7 +6,7 @@ How the Sword, the Staff and the Hammer will fight is in [the fight system](figh
 
 ## Today: everyone has a Sword
 
-The Sword is the only kind of Weapon. One click is one Swing that everyone sees, but it touches nothing yet.
+The Sword is the only kind of Weapon. One click is one Swing that everyone sees. It stops at the first Enemy it touches, but does nothing else to it yet.
 
 - **A Raider has at most one Weapon.** The place for it may be empty, but nobody can let go of a Weapon yet.
 - **The Raider's scene names the starting Weapon**, and `raider.tscn` names `sword.tscn`. Each computer makes the Weapon itself, together with the Raider. Its node is always called `Weapon`, because messages find their node by its path.
@@ -14,7 +14,7 @@ The Sword is the only kind of Weapon. One click is one Swing that everyone sees,
 - **The Weapon is a picture of its own** on top of the upper body, which has empty hands in its own pictures. It turns with the upper body and is as hidden in Darkness as its Raider. It is not drawn while the Raider has Full Hands, Revives someone or is Downed.
 - **A kind of Weapon is a class and a scene**, such as `Sword` and `sword.tscn`. Its numbers stand on the top node of that scene, so that they can be tuned in Godot.
 
-What all Weapons share is in `src/Weapons`: `Weapon` has the holder, the way an attack goes to the others, and the noise that Enemies Sense, and `WeaponLight` is the brief Light.
+What all Weapons share is in `src/Weapons`: `Weapon` has the holder, the way an attack and its contact go to the others, and the noise that Enemies Sense, and `WeaponLight` is the brief Light.
 
 ### How an attack reaches everyone
 
@@ -24,7 +24,13 @@ What all Weapons share is in `src/Weapons`: `Weapon` has the holder, the way an 
 4. **The Host passes it on to everyone**, but only if it comes from the player whose Raider it is. It does not check how fast someone attacks. For each attack that it passes on, the Host makes the noise that Enemies Sense.
 5. **Everyone else's Weapon shows the same attack** from that number. The attacker's own computer ignores it, because it has already shown the attack.
 
-The messages belong to the Raider and are the same for every kind of Weapon.
+### How a contact reaches everyone
+
+1. **The attacker's computer decides which Enemy the attack touches**, by where its player sees the Enemies. What an attack can touch is an `IAttackable`: an Enemy or a target dummy, never a Raider. The blade stops at once.
+2. **It tells the Host which Enemy it is.** The Host passes that on to everyone, unless the Enemy is dead or gone.
+3. **Everyone else's Weapon stops at that Enemy**, wherever its own blade is at that moment. It judges nothing.
+
+These messages belong to the Raider and are the same for every kind of Weapon.
 
 ## Proposal: a list, and numbers in scenes
 

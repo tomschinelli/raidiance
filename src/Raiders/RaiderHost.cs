@@ -1,5 +1,6 @@
 using Godot;
 using Raidiance.Shared;
+using Raidiance.Weapons;
 
 namespace Raidiance.Raiders;
 
@@ -74,13 +75,23 @@ public sealed class RaiderHost : IRevivable
     /// <summary>
     /// The Raider of this player attacks, and everyone else has to see it. How fast someone attacks is not checked.
     /// </summary>
-    /// <param name="variant">The number from <see cref="Weapons.Weapon.AttackStarted"/>.</param>
+    /// <param name="variant">The number from <see cref="Weapon.AttackStarted"/>.</param>
     public void PassOnAttackIfAllowed(long senderId, int variant)
     {
         if (_input.IsOwner(senderId))
         {
             _raider.Weapon?.MakeAttackNoiseOnHost();
             _raider.HostTellsToShowAttack(variant);
+        }
+    }
+
+    /// <summary>The attack of this player touched an Enemy, which their computer decides.</summary>
+    public void PassOnContactIfAllowed(long senderId, NodePath enemy)
+    {
+        // It may have died while the message was under way.
+        if (_input.IsOwner(senderId) && IAttackable.Find(_raider, enemy) is not null)
+        {
+            _raider.HostTellsToShowContact(enemy);
         }
     }
 

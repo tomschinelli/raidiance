@@ -19,7 +19,7 @@ The examples follow Anna and Ben, who have both joined a Host. In the pictures, 
 
 ![Anna's computer decides what the attack hits and shows it at once; the Host enters the result into the grid, decides what follows, and tells every computer](assets/who-decides-what-attack.svg)
 
-What Anna sees on their screen counts, so an attack feels immediate. The Host still keeps the one true grid of each Enemy and decides everything that follows from the attack. The reasons are in [ADR 0004](../adr/0004-attackers-computer-decides-what-an-attack-hits.md). So far an attack only starts and is replayed; what it hits is planned.
+What Anna sees on their screen counts, so an attack feels immediate. The Host still keeps the one true grid of each Enemy and decides everything that follows from the attack. The reasons are in [ADR 0004](../adr/0004-attackers-computer-decides-what-an-attack-hits.md). So far an attack only stops at the Enemy it touches; what it does to that Enemy is planned.
 
 ## Every interaction
 
@@ -91,7 +91,8 @@ These rows come from [What the computers of a Party send each other about an Ene
 | Interaction | Who decides | What the others are told | At once |
 | --- | --- | --- | --- |
 | Attacking | the attacker's computer. The Host only passes on an attack that comes from the player whose Raider it is | that the attack starts, and for a Swing from which side. They replay it. See [How Weapons are set up](weapon-setup.md) | the attack |
-| **Planned:** which Enemy and Section it hits, and whether it Bounces Off, fills cells or is a Critical Strike | the attacker's computer, by what its player sees | the Host: each contact with the Enemy, the Section, the Mode and the result. Everyone else: only the contact and its result | the result, with flash and sound, and the cells it filled |
+| Which Enemy it touches | the attacker's computer, by where its player sees the Enemy. The Host only passes on a contact with an Enemy that is still alive | which Enemy it is. They stop the blade there, without judging anything | the blade stops |
+| **Planned:** which Section it hits, and whether it Bounces Off, fills cells or is a Critical Strike | the attacker's computer, by what its player sees | the Host: the Section, the Mode and the result, in the same message as the contact. Everyone else: only the contact and its result | the result, with flash and sound, and the cells it filled |
 | **Planned:** refusing an attack that makes no sense any more, such as on a dead Enemy | the Host | nothing | the attacker saw a hit that does nothing, and the cells open again soon |
 | **Planned:** which cells Light reveals, which are filled, and whether an Enemy Regenerates | the Host, who keeps the one true grid | the whole grid of an Enemy whenever it changes | only the cells that one's own attack filled |
 | **Planned:** throwing an Enemy, breaking off its Strike, and its death | the Host | the same as for everything an Enemy does | nothing |
