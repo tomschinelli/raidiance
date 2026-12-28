@@ -1,8 +1,8 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://b8hnkxkq5pvi7"]
 
-[ext_resource type="Texture2D" path="res://art/walls/walls.png" id="1_3dekm"]
-[ext_resource type="Texture2D" path="res://art/floor/floor.png" id="2_rcwvq"]
-[ext_resource type="Texture2D" path="res://art/walls/walls_front.png" id="3_front"]
+[ext_resource type="Texture2D" uid="uid://cu6ro7skpcnkg" path="res://art/walls/walls.png" id="1_3dekm"]
+[ext_resource type="Texture2D" uid="uid://dqn68pimwxv84" path="res://art/floor/floor.png" id="2_rcwvq"]
+[ext_resource type="Texture2D" uid="uid://uedcqqxjfx70" path="res://art/walls/walls_front.png" id="3_front"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gmyeu"]
 resource_name = "walls"
