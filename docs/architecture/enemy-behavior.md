@@ -2,7 +2,7 @@
 
 This page is a picture of the code in `src/Enemies`, not a specification. It is derived from the code and never the other way round: where the two differ, the code is right and this page is out of date. Distances, speeds and times are left out on purpose. The ones to tune are in the Inspector, on the top node of `scenes/stalker.tscn`; the others are constants in the code.
 
-The Stalker is the only kind of Enemy so far. The Sword cannot attack yet, so for now no attack reaches a Stalker.
+The Stalker is the only kind of Enemy so far. A Swing touches nothing yet, so for now no attack reaches a Stalker.
 
 ## What a Stalker is doing
 

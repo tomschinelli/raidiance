@@ -71,6 +71,18 @@ public sealed class RaiderHost : IRevivable
         }
     }
 
+    /// <summary>
+    /// The Raider of this player attacks, and everyone else has to see it. How fast someone attacks is not checked.
+    /// </summary>
+    /// <param name="variant">The number from <see cref="Weapons.Weapon.AttackStarted"/>.</param>
+    public void PassOnAttackIfAllowed(long senderId, int variant)
+    {
+        if (_input.IsOwner(senderId))
+        {
+            _raider.HostTellsToShowAttack(variant);
+        }
+    }
+
     public void LetGoIfHolding() => _hands.LetGoIfHolding();
 
     /// <summary>An Enemy's Strike hit the Raider, from where the Enemy stood.</summary>

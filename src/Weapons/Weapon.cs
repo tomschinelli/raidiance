@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using Raidiance.Sight;
@@ -10,10 +11,19 @@ namespace Raidiance.Weapons;
 /// <remarks>
 /// <para>Each type of Weapon decides how it attacks, what limits it and how it sounds. At this time, <see cref="Sword"/>
 /// is the only type.</para>
-/// <para>This class has what all types of Weapon can use: the Raider who holds it and the noise that Enemies Sense.</para>
+/// <para>This class has what all types of Weapon can use: the Raider who holds it, the way that an attack goes to the
+/// other computers, and the noise that Enemies Sense.</para>
+/// <para>The computer of the player who attacks starts the attack and shows it at once. The other computers only show it
+/// again. <c>docs/architecture/weapon-setup.md</c> has the steps.</para>
 /// </remarks>
 public abstract partial class Weapon : Node2D
 {
+    /// <summary>
+    /// Only on the computer of the player who attacks: an attack started. The number tells the other computers which
+    /// one, and only the type of Weapon knows its meaning, such as the side of a <see cref="Swing"/>.
+    /// </summary>
+    public event Action<int>? AttackStarted;
+
     /// <summary>The Raider who attacks with it.</summary>
     protected ICharacter Holder { get; private set; } = null!;
 
@@ -28,6 +38,18 @@ public abstract partial class Weapon : Node2D
         Holder = holder;
         HolderBody = holderBody;
     }
+
+    /// <summary>The player at this computer attacks: now, or in a moment if this Weapon is not ready yet.</summary>
+    public abstract void Click();
+
+    /// <summary>The player at this computer cannot attack now. A click that still waits does not count later.</summary>
+    public abstract void ForgetClick();
+
+    /// <summary>Shows an attack that a player at another computer started.</summary>
+    /// <param name="variant">The number from <see cref="AttackStarted"/>.</param>
+    public abstract void ShowAttack(int variant);
+
+    protected void ReportAttack(int variant) => AttackStarted?.Invoke(variant);
 
     protected void MakeNoiseOnHost(NoiseMade noise)
     {
