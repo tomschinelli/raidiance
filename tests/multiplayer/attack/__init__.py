@@ -67,6 +67,8 @@ def problems_in(players):
     gave_up = {part: seen["gave up"] for part, seen in reports.items() if "gave up" in seen}
     problems += [f"{part} gave up in the step \"{report['during']}\": {report['doing']}"
                  for part, report in gave_up.items()]
+    if gave_up:
+        problems += [f"{part} stopped without a word" for part in PARTS if part not in gave_up]
     for step in STEPS:
         name = name_of(step)
         seen = {part: reports[part][name] for part in PARTS if name in reports[part]}

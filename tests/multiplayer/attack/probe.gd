@@ -45,6 +45,8 @@ func _ready() -> void:
 		multiplayer.connected_to_server.connect(func() -> void:
 			introduce.rpc_id(1, part)
 			doing = DONE)
+		# The game stops when it cannot reach the host.
+		multiplayer.connection_failed.connect(report_giving_up)
 
 
 func _process(delta: float) -> void:
