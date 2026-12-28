@@ -92,6 +92,9 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// <summary>What it holds, which everyone knows.</summary>
     public Hands Hands { get; } = new();
 
+    /// <summary>What it attacks with, which every computer has.</summary>
+    public Weapon? Weapon { get; private set; }
+
     /// <summary>Where this computer draws it, which can be a little off from where the host has it.</summary>
     public Vector2 ShownPosition => _figure.ShownPosition;
 
@@ -154,6 +157,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         Hands.Tick((float)delta);
         _ownPlayer?.ShowFrame((float)delta);
         _ownPlayer?.HandleUseKeyInput();
+        _ownPlayer?.HandleAttackKeyInput();
     }
 
     // The same for everyone, because messages find their Raider by its path.
@@ -205,6 +209,28 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         TransferChannel = PartyConnection.InputChannel)]
     private void StopRevivingOnHost() => _host?.StopRevivingIfAllowed(Multiplayer.GetRemoteSenderId());
 
+    /// <summary>The attack has already started on the computer of its player, who does not wait for an answer.</summary>
+    /// <param name="variant">The number from <see cref="Weapon.AttackStarted"/>.</param>
+    public void AskHostToPassOnAttack(int variant) =>
+        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.PassOnAttackOnHost, variant);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
+        TransferChannel = PartyConnection.InputChannel)]
+    private void PassOnAttackOnHost(int variant) =>
+        _host?.PassOnAttackIfAllowed(Multiplayer.GetRemoteSenderId(), variant);
+
+    public void HostTellsToShowAttack(int variant) => Rpc(MethodName.ShowAttack, variant);
+
+    // The player who attacks has seen it already.
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ShowAttack(int variant)
+    {
+        if (_ownPlayer is null)
+        {
+            Weapon?.ShowAttack(variant);
+        }
+    }
+
     /// <summary>Only its owner is told, because no one else may know its health.</summary>
     public void HostTellsToShowStrike(float healthFraction, Vector2 towards) =>
         RpcId(PlayerId, MethodName.ShowStrike, healthFraction, towards);
@@ -230,10 +256,11 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
             return;
         }
 
-        var weapon = _startingWeapon.Instantiate<Weapon>();
-        weapon.Name = "Weapon";
-        weapon.Prepare(this, GetRid());
-        _figure.PutInHands(weapon);
+        Weapon = _startingWeapon.Instantiate<Weapon>();
+        Weapon.Name = "Weapon";
+        Weapon.Prepare(this, GetRid());
+        Weapon.AttackStarted += AskHostToPassOnAttack;
+        _figure.PutInHands(Weapon);
     }
 
     /// <summary>Only a standing Raider blocks movement.</summary>

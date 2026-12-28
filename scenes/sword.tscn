@@ -3,9 +3,19 @@
 [ext_resource type="Script" path="res://src/Weapons/Sword/Sword.cs" id="1"]
 [ext_resource type="Texture2D" path="res://art/sword/gen_sword.png" id="2"]
 
-[node name="Sword" type="Node2D"]
+[node name="Sword" type="Node2D" node_paths=PackedStringArray("_blade")]
 use_parent_material = true
 script = ExtResource("1")
+_blade = NodePath("Blade")
+
+[node name="Blade" type="Line2D" parent="."]
+visible = false
+use_parent_material = true
+points = PackedVector2Array(17, 14.5, 64, 0)
+width = 5.0
+default_color = Color(0.62, 0.35, 1, 1)
+begin_cap_mode = 2
+end_cap_mode = 2
 
 [node name="Hilt" type="Sprite2D" parent="."]
 use_parent_material = true

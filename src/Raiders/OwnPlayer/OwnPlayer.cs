@@ -16,8 +16,8 @@ namespace Raidiance.Raiders;
 /// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom,
 /// <see cref="Aiming"/> decides if the mouse or the stick aims, and <see cref="DeviceUsedLast"/> decides which button the
 /// prompt shows, and if a Strike makes a controller vibrate.</para>
-/// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move, and does not start to use
-/// anything. A Revive that already began goes on while the player holds the use key.</para>
+/// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move, does not attack, and does
+/// not start to use anything. A Revive that already began goes on while the player holds the use key.</para>
 /// </remarks>
 public partial class OwnPlayer : Node2D
 {
@@ -31,6 +31,7 @@ public partial class OwnPlayer : Node2D
     private static readonly StringName AimUp = "aim_up";
     private static readonly StringName AimDown = "aim_down";
     private static readonly StringName UseAction = "use";
+    private static readonly StringName AttackAction = "attack";
 
     [Export] private Camera2D _camera = null!;
     [Export] private AudioListener2D _ears = null!;
@@ -69,6 +70,8 @@ public partial class OwnPlayer : Node2D
         _aiming.StickDirection?.Angle() ?? _raider.GlobalPosition.AngleToPoint(GetGlobalMousePosition());
 
     private bool IsReviving => _raider.RevivesPlayerId != 0;
+
+    private bool MayAttack => !_game.IsMenuOpen;
 
     public override void _Ready()
     {
@@ -154,6 +157,22 @@ public partial class OwnPlayer : Node2D
         if (isReleased && !isHeld)
         {
             _raider.AskHostToStopReviving();
+        }
+    }
+
+    /// <summary>
+    /// For the attack key, which counts when it goes down. The Raider calls it in each frame, before its Weapon
+    /// continues.
+    /// </summary>
+    public void HandleAttackKeyInput()
+    {
+        if (!MayAttack)
+        {
+            _raider.Weapon?.ForgetClick();
+        }
+        else if (Input.IsActionJustPressed(AttackAction))
+        {
+            _raider.Weapon?.Click();
         }
     }
 
