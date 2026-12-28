@@ -13,7 +13,7 @@ namespace Raidiance.Raiders;
 /// animations.</para>
 /// <para><see cref="Legs"/> calculates the direction of the legs.</para>
 /// <para>The <see cref="Weapon"/> is on top of the upper body and turns with it. While the hands do something else, it is
-/// not visible and its attack ends.</para>
+/// not visible.</para>
 /// </remarks>
 public partial class RaiderFigure : Figure
 {
@@ -59,10 +59,6 @@ public partial class RaiderFigure : Figure
         if (_weapon is not null)
         {
             _weapon.Visible = pose is RaiderPose.FreeHands;
-            if (!_weapon.Visible)
-            {
-                _weapon.EndAttackIfAny();
-            }
         }
 
         PlayPose();

@@ -8,8 +8,8 @@ namespace Raidiance.Weapons;
 /// The short Light of a Weapon. It shows characters, but it does not hurt them.
 /// </summary>
 /// <remarks>
-/// <para>It looks the same as the Light of a <see cref="Levels.LightSource"/>. It stops suddenly and does not fade, so
-/// that the picture agrees with the rules.</para>
+/// <para>It is violet, so it does not look like the Light of a <see cref="Levels.LightSource"/>. It stops suddenly and
+/// does not fade, so that the picture agrees with the rules.</para>
 /// <para>It goes out by itself when its time is over, and at once when the Weapon is not visible.</para>
 /// </remarks>
 public partial class WeaponLight : PointLight2D, ILightSource

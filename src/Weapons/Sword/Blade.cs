@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace Raidiance.Weapons;
@@ -15,15 +16,12 @@ public partial class Blade : Node2D
     private const float GrowSeconds = 0.05f;
     private const float ShrinkSeconds = 0.1f;
 
-    // From the outside to the middle: how many pixels to each side of the middle, and the colour. The dark rim keeps the
-    // blade apart from the crescent behind it.
-    private static readonly (int Pixels, Color Colour)[] Layers =
-    [
-        (3, new Color(0.09f, 0.04f, 0.26f, 0.8f)),
-        (2, new Color(0.48f, 0.34f, 0.95f)),
-        (1, new Color(0.7f, 0.61f, 1)),
-        (0, new Color(0.95f, 0.92f, 1)),
-    ];
+    // From the outside to the middle. The dark rim keeps the blade apart from the crescent behind it.
+    [ExportGroup("Colours")]
+    [Export] private Color _rimColour = new(0.09f, 0.04f, 0.26f, 0.8f);
+    [Export] private Color _outerColour = new(0.48f, 0.34f, 0.95f);
+    [Export] private Color _innerColour = new(0.7f, 0.61f, 1);
+    [Export] private Color _middleColour = new(0.95f, 0.92f, 1);
 
     private float _secondsShone;
     private float _secondsLeft;
@@ -51,7 +49,9 @@ public partial class Blade : Node2D
     {
         var shownShare = Mathf.Clamp(Mathf.Min(_secondsShone / GrowSeconds, _secondsLeft / ShrinkSeconds), 0, 1);
         var shownLength = Mathf.Round(Length * shownShare);
-        foreach (var (pixels, colour) in Layers)
+        // Each with how many pixels it reaches to each side of the middle.
+        ReadOnlySpan<(int, Color)> layers = [(3, _rimColour), (2, _outerColour), (1, _innerColour), (0, _middleColour)];
+        foreach (var (pixels, colour) in layers)
         {
             // An outer layer is shorter than the one inside it, which makes the tip pointed.
             var layerLength = Mathf.Max(shownLength - 3 * pixels, 0);

@@ -66,12 +66,17 @@ func press_escape() -> void:
 
 
 func press_key(code: Key) -> void:
+	press_key_on(screen, code)
+
+
+# Also for what is no menu player, such as a step of attack.
+static func press_key_on(window: SubViewport, code: Key) -> void:
 	for pressed in [true, false]:
 		var key := InputEventKey.new()
 		key.keycode = code
 		key.physical_keycode = code
 		key.pressed = pressed
-		screen.push_input(key)
+		window.push_input(key)
 
 
 # Moves the mouse onto the button and clicks it, once it is there.

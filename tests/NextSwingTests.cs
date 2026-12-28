@@ -12,7 +12,7 @@ public class NextSwingTests
     [Fact]
     public void One_click_makes_one_Swing_at_once()
     {
-        _next.Click();
+        _next.ClickIfNotTooEarly();
 
         Assert.NotNull(_next.StartIfClicked(Frame));
         Assert.Empty(SwingsIn(3));
@@ -32,7 +32,7 @@ public class NextSwingTests
         SwingOnce();
         Assert.Empty(SwingsIn(0.8f));
 
-        _next.Click();
+        _next.ClickIfNotTooEarly();
 
         Assert.Empty(SwingsIn(0.15f));
         Assert.Single(SwingsIn(0.1f));
@@ -44,7 +44,7 @@ public class NextSwingTests
         SwingOnce();
         Assert.Empty(SwingsIn(0.6f));
 
-        _next.Click();
+        _next.ClickIfNotTooEarly();
 
         Assert.Empty(SwingsIn(3));
     }
@@ -54,7 +54,7 @@ public class NextSwingTests
     {
         SwingOnce();
         Assert.Empty(SwingsIn(0.8f));
-        _next.Click();
+        _next.ClickIfNotTooEarly();
 
         _next.ForgetClick();
 
@@ -75,7 +75,7 @@ public class NextSwingTests
         var sides = new List<SwingSide>();
         foreach (var isStopped in new[] { true, true, false, true, false })
         {
-            _next.Click();
+            _next.ClickIfNotTooEarly();
             sides.Add(SwingsIn(1.05f).Single());
             if (isStopped)
             {
@@ -88,7 +88,7 @@ public class NextSwingTests
 
     private void SwingOnce()
     {
-        _next.Click();
+        _next.ClickIfNotTooEarly();
         Assert.NotNull(_next.StartIfClicked(Frame));
     }
 
@@ -99,7 +99,7 @@ public class NextSwingTests
         {
             if (clicksInEveryFrame)
             {
-                _next.Click();
+                _next.ClickIfNotTooEarly();
             }
 
             if (_next.StartIfClicked(Frame) is { } side)

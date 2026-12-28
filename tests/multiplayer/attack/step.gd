@@ -1,6 +1,8 @@
 extends Node
 # What every step of the session can use. A step extends it and says what each part does. It ends once all three are done.
 
+const MenuPlayer := preload("res://tests/multiplayer/menu_player.gd")
+
 # The probe that plays the step.
 var probe: Node
 # For each part, the name of each Enemy at which this player saw the blade stop.
@@ -37,12 +39,7 @@ func aim(direction: String) -> void:
 
 
 func press_escape() -> void:
-	for is_pressed in [true, false]:
-		var key := InputEventKey.new()
-		key.keycode = KEY_ESCAPE
-		key.physical_keycode = KEY_ESCAPE
-		key.pressed = is_pressed
-		probe.screen.push_input(key)
+	MenuPlayer.press_key_on(probe.screen, KEY_ESCAPE)
 
 
 # --- What they see. A part is "host", "guest", "onlooker" or "me" ---

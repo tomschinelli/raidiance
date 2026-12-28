@@ -77,9 +77,9 @@ public partial class Sword : Weapon, ISwingNumbers
         }
     }
 
-    public override void Click() => _nextSwing.Click();
+    public override void AttackWhenReady() => _nextSwing.ClickIfNotTooEarly();
 
-    public override void ForgetClick() => _nextSwing.ForgetClick();
+    public override void ForgetWaitingAttack() => _nextSwing.ForgetClick();
 
     public override void ShowAttack(int variant) => ShowSwing((SwingSide)variant);
 
@@ -94,9 +94,7 @@ public partial class Sword : Weapon, ISwingNumbers
         // The message can come a little late, when the blade already went through here.
         _swing ??= new Swing(_shownSide, this, GlobalRotation);
         _swing.StopAt(enemy, GlobalPosition);
-        _blade.Shine();
-        PlaceBlade();
-        ShineUntilAfter(StopSeconds + PullOutSeconds);
+        ShowStop();
     }
 
     public override void MakeAttackNoiseOnHost() =>
@@ -140,7 +138,7 @@ public partial class Sword : Weapon, ISwingNumbers
         var surroundings = Game.Of(this).Surroundings;
         if (_swing.ContinueUntilContact(seconds, GlobalPosition, GlobalRotation, enemies, surroundings) is { } enemy)
         {
-            ShineUntilAfter(StopSeconds + PullOutSeconds);
+            ShowStop();
             _nextSwing.ComeFromSameSide();
             ReportContact(enemy);
         }
@@ -150,6 +148,14 @@ public partial class Sword : Weapon, ISwingNumbers
         {
             EndAttackIfAny();
         }
+    }
+
+    /// <summary>Starts all that one sees of the stop of a Swing at an Enemy, on every computer.</summary>
+    private void ShowStop()
+    {
+        _blade.Shine();
+        PlaceBlade();
+        ShineUntilAfter(StopSeconds + PullOutSeconds);
     }
 
     private void ShineUntilAfter(float restOfSwingSeconds) =>

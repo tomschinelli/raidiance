@@ -43,10 +43,10 @@ public abstract partial class Weapon : Node2D
     }
 
     /// <summary>The player at this computer attacks: now, or in a moment if this Weapon is not ready yet.</summary>
-    public abstract void Click();
+    public abstract void AttackWhenReady();
 
-    /// <summary>The player at this computer cannot attack now. A click that still waits does not count later.</summary>
-    public abstract void ForgetClick();
+    /// <summary>The player at this computer cannot attack now. An attack that still waits does not happen later.</summary>
+    public abstract void ForgetWaitingAttack();
 
     /// <summary>Shows an attack that a player at another computer started.</summary>
     /// <param name="variant">The number from <see cref="AttackStarted"/>.</param>
