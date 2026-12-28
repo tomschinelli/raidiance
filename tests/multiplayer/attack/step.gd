@@ -2,6 +2,8 @@ extends Node
 # What every step of the session can use. A step extends it and says what each part does. It ends once all three are done.
 
 const MenuPlayer := preload("res://tests/multiplayer/menu_player.gd")
+# Once the blade is gone.
+const UNTIL_CLICK_COUNTS := 0.25
 
 # The probe that plays the step.
 var probe: Node
@@ -24,7 +26,18 @@ func play_onlooker() -> void:
 
 # --- What a player does ---
 
-# As short as a click can be. The own Swing shows after it, if there is one.
+# The way to Swing. The Swing is over for everyone after it, and the next click counts.
+func swing() -> void:
+	var before := swings_of("me").size()
+	await click()
+	# A click that is a little early starts its Swing later, so wait for that and not only for no Swing.
+	await until("their own Swing to show", func() -> bool: return swings_of("me").size() > before)
+	await until_all_saw_own_swing("end")
+	await seconds(UNTIL_CLICK_COUNTS)
+
+
+# Only for a step that tests the click itself: one that is held, refused, or cut off by a state. As short as a click can
+# be. The own Swing shows after it, if there is one.
 func click() -> void:
 	Input.action_press("attack")
 	await frames(1)
@@ -80,9 +93,31 @@ func note(what: String, value: Variant) -> void:
 
 # --- Waiting ---
 
-func until(condition: Callable) -> void:
+# What it waits for completes the sentence "waiting for ...", in the report of a step that gives up.
+func until(what: String, condition: Callable) -> void:
 	while not condition.call():
+		# In each frame, because a step can wait for two things at once.
+		probe.doing = "waiting for " + what
 		await frames(1)
+	probe.doing = probe.BETWEEN_WAITS
+
+
+# Goes on once all three have got here, each with what they see on their own screen. What one player does can reach
+# another one late, or two things at once. All three call it with the same words, which complete "everyone to ...".
+func until_everyone(what: String) -> void:
+	probe.tell(what)
+	await until_all_told(what)
+
+
+# For the last Swing of this player. Else the next one, or a state that ends it, could reach the others in the same
+# frame, and they would never draw it.
+func until_all_saw_own_swing(begin_or_end: String) -> void:
+	await until_all_told(probe.swing_seen(probe.part, begin_or_end))
+
+
+func until_all_told(what: String) -> void:
+	await until("everyone to " + what, func() -> bool:
+		return probe.PARTS.all(func(part: String) -> bool: return probe.has_told(part, what)))
 
 
 func seconds(time: float) -> void:

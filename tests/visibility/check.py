@@ -9,7 +9,8 @@ company, a Raider reads the other on the Party List, in a light colour, and noth
 Each part has a script here for the poses and the verdict, such as sweep.py, and one that plays it in the game, such as
 sweep.gd. What the parts share is in instances.py and part.gd. floor.py and floor.gd compare the rules with the floor.
 
-Needs a screen and a graphics card.
+Needs a screen and a graphics card. Only one of these checks runs on a PC at a time, also with --shoot and from
+another worktree: a second one says so, waits, and then runs.
 Fails on any wrong picture and on any error an instance logs.
 
 With --only PART it checks just that part, for trying things out; run all of them before you are done.
@@ -19,6 +20,11 @@ With --shoot X,Y it only photographs one spot instead: one Raider stands at X,Y 
 --stalker X,Y,DEGREES stands a Stalker there, facing that way (0 is right, 90 down), for the Raider to look at,
 and --health SHARE hurts it until that share is left, such as 0.4. --close-up enlarges the Stalker, or else the Raider.
 --downed makes the Raider Downed, after the action, while another stands out of sight, so that the Raid goes on.
+--debug-view shows the F3 view from the start.
+
+To photograph a movement, add --times SECONDS,SECONDS,... to --press, such as --press attack --times 0,0.05,0.1.
+The key is held for a tenth of a second. Each picture is the first one drawn at or after its time after the key
+press, and its file name ends in that time, such as swing-0.05s.png for --out swing.png.
 """
 
 import argparse
@@ -37,6 +43,7 @@ import scaled
 import stalker
 import sweep
 from instances import PROJECT, WINDOW, read_log, run_together
+from turn import wait_for_turn
 
 # One after the other, because each part hosts.
 PARTS = {
@@ -53,17 +60,21 @@ PARTS = {
 
 def shoot(logs, pose, out):
     out = Path(out or logs.with_name(f"{logs.name}.png")).resolve()
-    out.unlink(missing_ok=True)
+    # One picture for each time, or else one of the settled game.
+    pictures = [out.with_name(f"{out.stem}-{time:g}s{out.suffix}") for time in pose["times"]] or [out]
+    for picture in pictures:
+        picture.unlink(missing_ok=True)
+    pose = pose | {"pictures": [str(picture) for picture in pictures]}
     try:
-        run_together(logs, "photo", [("photographer", WINDOW, (40, 60), [pose | {"out": str(out)}], "--host")])
+        run_together(logs, "photo", [("photographer", WINDOW, (40, 60), [pose], "--host")])
     except subprocess.TimeoutExpired:
         pass
     _, problems = read_log(logs, "photographer")
-    if problems or not out.exists():
+    if problems or not all(picture.exists() for picture in pictures):
         print("FAILED", *problems, f"Logs: {logs}", sep="\n- ")
         return 1
     shutil.rmtree(logs)
-    print(out)
+    print(*pictures, sep="\n")
     return 0
 
 
@@ -75,6 +86,10 @@ def numbers(count):
         return values
     parse.__name__ = f"list of {count} numbers"
     return parse
+
+
+def seconds(text):
+    return sorted({float(number) for number in text.split(",")})
 
 
 def share(text):
@@ -89,13 +104,19 @@ def main():
     parser.add_argument("--only", metavar="PART", choices=PARTS, help=", ".join(PARTS))
     parser.add_argument("--shoot", metavar="X,Y", type=numbers(2))
     parser.add_argument("--press", metavar="ACTION", default="")
+    parser.add_argument("--times", metavar="SECONDS,...", type=seconds, default=[])
+    parser.add_argument("--debug-view", action="store_true")
     parser.add_argument("--stalker", metavar="X,Y,DEGREES", type=numbers(3))
     parser.add_argument("--health", metavar="SHARE", type=share, default=1)
     parser.add_argument("--close-up", action="store_true")
     parser.add_argument("--downed", action="store_true")
     parser.add_argument("--out", metavar="PATH")
     arguments = parser.parse_args()
+    if arguments.times and (not arguments.press or arguments.downed):
+        parser.error("--times goes with --press, and not with --downed")
 
+    # Held until the process ends.
+    turn = wait_for_turn()
     subprocess.run(["dotnet", "build", "--verbosity", "quiet", "-nologo"], cwd=PROJECT, check=True)
     # A fresh clone has none of the art imported yet, and running the game does not import it.
     subprocess.run([shutil.which("godot"), "--headless", "--path", str(PROJECT), "--import"],
@@ -104,7 +125,7 @@ def main():
     if arguments.shoot:
         pose = {"at": arguments.shoot, "press": arguments.press, "stalker": arguments.stalker,
                 "health": arguments.health, "close_up": arguments.close_up,
-                "downed": arguments.downed}
+                "downed": arguments.downed, "times": arguments.times, "debug_view": arguments.debug_view}
         return shoot(logs, pose, arguments.out)
     parts = {arguments.only: PARTS[arguments.only]} if arguments.only else PARTS
     try:

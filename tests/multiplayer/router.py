@@ -23,11 +23,11 @@ SAID = [
 CALLS = ["open", "close", "open", "close", "open", "close", "open", "open", "close"]
 
 
-def play(logs, players, is_slow):
+def play(logs, players, is_slow, port):
     own_folder = logs / f"{HOST}-files"
     own_folder.mkdir()
     # Where Godot remembers the name, on Windows and on Linux: not that of whoever runs this.
-    players[HOST] = Player(HOST, logs, is_slow, PROBE,
+    players[HOST] = Player(HOST, logs, is_slow, port, PROBE,
                            environment={"APPDATA": str(own_folder), "XDG_DATA_HOME": str(own_folder)})
     wait_until(lambda: players[HOST].process.poll() is not None, f"{HOST} to stop", time.monotonic() + TIMEOUT_SECONDS)
 
@@ -55,7 +55,7 @@ def problems_in(players):
     if raids != [1, 1]:
         problems.append(f"two Raids did not start with the Host alone, the first while the Port Check ran: {raids}")
 
-    wanted = [f"ROUTER {call} 7000 {moment}" for call in CALLS for moment in ("begins", "ends")]
+    wanted = [f"ROUTER {call} {host.port} {moment}" for call in CALLS for moment in ("begins", "ends")]
     calls = [line for line in host.lines() if line.startswith("ROUTER ")]
     if calls != wanted:
         problems.append(f"the router was not called one after the other, or not closed: {calls}")

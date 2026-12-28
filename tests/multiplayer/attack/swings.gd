@@ -22,6 +22,7 @@ func swing_twice(press: Callable) -> void:
 	await seconds(HOLDS_FOR)
 	press.call(false)
 	await frames(1)
+	await until_all_saw_own_swing("end")
 	press.call(true)
 	await frames(1)
 	press.call(false)
@@ -38,17 +39,14 @@ func play_onlooker() -> void:
 	press_left_mouse_button(false)
 	await seconds(NOTHING_MAY_START_FOR)
 
-	await until(others_are_done)
+	for other in ["host", "guest"]:
+		await until("the second Swing of the %s to end" % other, func() -> bool:
+			return swings_of(other).size() == 2 and not is_swinging(other))
 	# Nobody attacks for someone else.
 	for other in ["host", "guest"]:
 		raider_of(other).rpc_id(1, "PassOnAttackOnHost", 0)
 	await click()
 	note("at_once", is_swinging("me"))
-
-
-func others_are_done() -> bool:
-	return ["host", "guest"].all(func(other: String) -> bool:
-		return swings_of(other).size() == 2 and not is_swinging(other))
 
 
 func press_left_mouse_button(is_pressed: bool) -> void:

@@ -14,7 +14,8 @@ namespace Raidiance.Connecting;
 /// </remarks>
 public static class DirectConnection
 {
-    public const int UdpPort = 7000;
+    /// <summary>The port of the game: the one the Host takes, and the one a joining player knocks at.</summary>
+    public static int UdpPort { get; } = ChosenUdpPort();
 
     // The most ENet can handle. The Party itself has no cap.
     private const int MostClients = 4095;
@@ -77,6 +78,18 @@ public static class DirectConnection
         }
     }
 
+    private static int ChosenUdpPort()
+    {
+        var value = System.Environment.GetEnvironmentVariable(UdpPortVariable.Name);
+        if (UdpPortVariable.Read(value) is { } port)
+        {
+            return port;
+        }
+
+        GD.PushError($"{UdpPortVariable.Name} is no port: \"{value}\". The game uses {UdpPortVariable.UsualPort}.");
+        return UdpPortVariable.UsualPort;
+    }
+
     private static bool PortIsFree()
     {
         try
@@ -124,4 +137,25 @@ public static class DirectConnection
 
     private static void GiveUpQuickly(ENetPacketPeer peer) =>
         peer.SetTimeout(TimeoutFactor, ShortestConnectingPatience, LongestConnectingPatience);
+}
+
+/// <summary>
+/// The environment variable that gives the game another UDP port than the usual one. Only the checks set it, so that
+/// several of them can run on one PC.
+/// </summary>
+public static class UdpPortVariable
+{
+    public const string Name = "RAIDIANCE_PORT";
+    public const int UsualPort = 7000;
+
+    /// <summary>The port that this value of the variable chooses, or nothing if the value is no port.</summary>
+    public static int? Read(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return UsualPort;
+        }
+
+        return ushort.TryParse(value, out var port) && port > 0 ? port : null;
+    }
 }

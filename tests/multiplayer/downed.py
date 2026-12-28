@@ -35,11 +35,11 @@ WITH_A_SWORD = {"hold", "walk"}
 HOST_ID = "1"
 
 
-def play(logs, players, is_slow):
+def play(logs, players, is_slow, port):
     deadline = time.monotonic() + TIMEOUT_SECONDS
 
     def start(part):
-        players[part] = Player(part, logs, is_slow, PROBE, ["--host"] if part == HOST else ["--join", "127.0.0.1"])
+        players[part] = Player(part, logs, is_slow, port, PROBE, ["--host"] if part == HOST else ["--join", "127.0.0.1"])
 
     for count, part in enumerate(PARTS, start=1):
         start(part)

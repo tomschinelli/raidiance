@@ -24,11 +24,11 @@ NEWCOMER = ("newcomer", "Dora")
 LAUNCHED = {"launched_host": ["--host"], "launched_guest": ["--join", "127.0.0.1"]}
 
 
-def play(logs, players, is_slow):
+def play(logs, players, is_slow, port):
     deadline = time.monotonic() + TIMEOUT_SECONDS
 
     def start(part, options=()):
-        return start_from_menu("back", part, logs, is_slow, PROBE, GIVE_UP_AFTER_SECONDS, options)
+        return start_from_menu("back", part, logs, is_slow, port, PROBE, GIVE_UP_AFTER_SECONDS, options)
 
     for part, options in LAUNCHED.items():
         players[part] = start(part, options)

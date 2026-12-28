@@ -1,13 +1,16 @@
-"""Plays nine short scripted sessions with several real instances of the game, without windows.
+"""Plays nine short scripted sessions, each with several real instances of the game, without windows.
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, switching a Light Source, two
 Raiders grabbing a portable one and its carrier leaving, steady Light hurting a Stalker, killing one and stopping a
-wind-up, one circling and Striking someone, one behind a wall that knows of nobody, and leaving. Before that, a
-session that goes from the menu through the Lobby into a Raid, one where a Host opens a fake router and runs the
-Port Check, one where players leave through the Esc menu, one where the host brings the Party back to the Lobby, and
-one where connections break. After it, one where Raiders are Downed and revived, and the last standing one leaves,
-one where Raids end with a win or a wipe, and one where players attack. Fails on any wrong outcome and on any error an
-instance logs.
+wind-up, one circling and Striking someone, one behind a wall that knows of nobody, and leaving. Other sessions: one
+that goes from the menu through the Lobby into a Raid, one where a Host opens a fake router and runs the Port Check,
+one where players leave through the Esc menu, one where the host brings the Party back to the Lobby, one where
+connections break, one where Raiders are Downed and revived, and the last standing one leaves, one where Raids end with
+a win or a wipe, and one where players attack. Fails on any wrong outcome and on any error an instance logs.
+
+Several sessions run at the same time. Each gets a free UDP port and a folder for its logs of its own, so that neither
+the others, nor another check, nor a hosted Raid disturb it. The result lists them in the order of SESSIONS, and each
+problem starts with the name of its session.
 
 With --only SESSION it plays just that session, or several: --only leave back. "raid" is the one in this file; each
 other one has its own file, such as leave.py, and attack has a folder.
@@ -21,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import attack
@@ -32,6 +36,10 @@ import lobby
 import lost
 import router
 from player import PROJECT, SLOW_FRAMES_PER_SECOND, Player, before_host_left, wait_until
+from game_port import free_port  # from tests/, which player puts on the path
+
+# More of them take turns, so that the PC stays usable and does not cause random failures.
+MOST_SESSIONS_AT_ONCE = 2
 
 PROBE = "res://tests/multiplayer/probe.tscn"
 TIMEOUT_SECONDS = 45
@@ -65,18 +73,18 @@ HEARD_WITHIN = 40
 OFF_THE_WAY_WITHIN = 5
 
 
-def start(part, logs, is_slow):
+def start(part, logs, is_slow, port):
     options = ["--host"] if part == "host" else ["--join", "127.0.0.1"]
-    return Player(part, logs, is_slow, PROBE, options, {
+    return Player(part, logs, is_slow, port, PROBE, options, {
         "PROBE_KEYS": PARTS.get(part, ""),
         "PROBE_PARTY_SIZE": str(len(PARTS)),
     })
 
 
-def play(logs, players, is_slow):
+def play(logs, players, is_slow, port):
     deadline = time.monotonic() + TIMEOUT_SECONDS
     for count, part in enumerate(PARTS, start=1):
-        players[part] = start(part, logs, is_slow)
+        players[part] = start(part, logs, is_slow, port)
         host = players["host"]
         wait_until(
             lambda: any(len(report["raiders"]) == count for report in host.reports())
@@ -86,7 +94,7 @@ def play(logs, players, is_slow):
             raise RuntimeError("the host stopped early; is another game using its port?")
     wait_until(lambda: any(report["switchable_on"] for report in players["host"].reports()),
                "the host to switch the Light Source on", deadline)
-    players[LATECOMER] = start(LATECOMER, logs, is_slow)
+    players[LATECOMER] = start(LATECOMER, logs, is_slow, port)
     for player in players.values():
         wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
 
@@ -341,7 +349,7 @@ def problems_with_listener(reports):
     return problems
 
 
-# One after the other, because each session hosts.
+# They start in this order, and several run at the same time, so a session shares nothing with the others.
 SESSIONS = {
     "lobby": (lobby.play, lobby.problems_in),
     "router": (router.play, router.problems_in),
@@ -382,11 +390,11 @@ def main():
 
 def passes(sessions, keeps_logs, is_slow):
     logs = Path(tempfile.mkdtemp(prefix="raidiance-multiplayer-"))
-    problems, counts = [], []
-    for name, (play_session, find_problems) in sessions.items():
-        found, count = problems_after(play_session, find_problems, logs, is_slow)
-        problems += found
-        counts.append(f"{name} ({count})")
+    with ThreadPoolExecutor(MOST_SESSIONS_AT_ONCE) as pool:
+        # In the order of the sessions, whichever ends first.
+        results = list(pool.map(lambda name: problems_after(*sessions[name], logs / name, is_slow), sessions))
+    problems = [f"{name}: {problem}" for name, (found, _) in zip(sessions, results) for problem in found]
+    counts = [f"{name} ({count})" for name, (_, count) in zip(sessions, results)]
 
     pace = f" at {SLOW_FRAMES_PER_SECOND} frames per second" if is_slow else ""
     if problems:
@@ -403,9 +411,10 @@ def passes(sessions, keeps_logs, is_slow):
 
 def problems_after(play_session, find_problems, logs, is_slow):
     """What went wrong in a session, and how many instances played it."""
+    logs.mkdir()
     players = {}
     try:
-        play_session(logs, players, is_slow)
+        play_session(logs, players, is_slow, free_port())
         return find_problems(players), len(players)
     except (TimeoutError, RuntimeError) as error:
         return [str(error)], len(players)

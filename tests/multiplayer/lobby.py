@@ -36,13 +36,13 @@ REFUSED_FOR_RAID = "A Raid is running, try again when it is over"
 OUT_OF_REACH = "Could not reach the host"
 # Only tools/export.py gives a build a version of its own.
 VERSION = "Version dev"
-PORT_IN_USE = "Could not host: UDP port 7000 is in use"
+PORT_IN_USE = "Could not host: UDP port {} is in use"
 
 
-def start(part, name, address, logs, is_slow):
+def start(part, name, address, logs, is_slow, port):
     own_folder = logs / f"{part}-files"
     own_folder.mkdir()
-    return Player(part, logs, is_slow, PROBE, environment={
+    return Player(part, logs, is_slow, port, PROBE, environment={
         "PROBE_NAME": name,
         "PROBE_ADDRESS": address,
         "PROBE_WRONG_ADDRESS": NO_ADDRESS,
@@ -57,19 +57,19 @@ def start(part, name, address, logs, is_slow):
     })
 
 
-def play(logs, players, is_slow):
+def play(logs, players, is_slow, port):
     deadline = time.monotonic() + TIMEOUT_SECONDS
     for count, (part, name) in enumerate(NAMES.items(), start=1):
-        players[part] = start(part, name, ADDRESS, logs, is_slow)
+        players[part] = start(part, name, ADDRESS, logs, is_slow, port)
         host = players["lobby_host"]
         wait_until(lambda: any(len(report["names"]) == count for report in host.reports())
                    or host.process.poll() is not None, f"{part} to appear in the Lobby", deadline)
         if host.process.poll() is not None:
             raise RuntimeError("the host stopped early; is another game using its port?")
-    players[STRAGGLER] = start(STRAGGLER, "Finn", ADDRESS, logs, is_slow)
+    players[STRAGGLER] = start(STRAGGLER, "Finn", ADDRESS, logs, is_slow, port)
     wait_until(lambda: any(report["screen"] == "Game" for report in host.reports()), "the Raid to start", deadline)
-    players[LATECOMER] = start(LATECOMER, "Dora", ADDRESS, logs, is_slow)
-    players[UNREACHABLE] = start(UNREACHABLE, "Emil", NOBODY_HOME, logs, is_slow)
+    players[LATECOMER] = start(LATECOMER, "Dora", ADDRESS, logs, is_slow, port)
+    players[UNREACHABLE] = start(UNREACHABLE, "Emil", NOBODY_HOME, logs, is_slow, port)
     for player in players.values():
         wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
 
@@ -98,7 +98,7 @@ def problems_in(players):
                 expect(messages[:1] == [REFUSED_FOR_START], f"{part} was not refused for the Raid: {messages[:1]}")
             elif part == LATECOMER:
                 expect(messages[0] == REFUSED_FOR_RAID, f"{part} was not refused for the Raid: {messages[:1]}")
-                expect(messages[1].startswith(PORT_IN_USE), f"{part} did not see that the port is in use: {messages[1:2]}")
+                expect(messages[1].startswith(PORT_IN_USE.format(player.port)), f"{part} did not see that the port is in use: {messages[1:2]}")
                 expect(messages[-1] == REFUSED_FOR_RAID, f"{part} could not join again after hosting failed: {messages[-1:]}")
             else:
                 expect(messages[:1] == [OUT_OF_REACH], f"{part} was not told that nobody has its first address: {messages[:1]}")

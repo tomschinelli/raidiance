@@ -4,9 +4,16 @@ Do this check in every `/retro` of a session that implemented a ticket or a grou
 
 ## Measure
 
-1. Run `python tools/usage.py [session]`. It shows the share, cost, peak context and model of each agent and of each command in the main session.
+1. Run `python tools/usage.py [session]`. It shows the share, cost, peak context, context at the first edit and model of each agent and of each command in the main session.
 2. Read the text of each ticket that the session implemented.
 3. For each ticket with a **peak above 150k**, or with much more cost than the other tickets, find what filled the context. Name the jobs that the agent did, also those that the ticket does not name, such as "make the path search faster".
+
+**1st edit** is the size of the context when the agent first edited or wrote a file. It shows how much the agent read before its work began. The difference to the peak is the context that the work added.
+
+- A large number shows much reading before the work. A smaller ticket does not always decrease it.
+- The number is empty for a part that edited no file.
+- The script does not see an edit through the shell. Then the number is too large, or it is empty.
+- A file outside the repo also counts, such as a note in the scratchpad. Then the number can be too small.
 
 The script and the tickets are usually sufficient. Read a part of an agent's log only to explain a large ticket.
 
