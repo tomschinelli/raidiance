@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/Menus/RaidMenu.cs" id="1"]
+[ext_resource type="Script" path="res://src/Menus/MenuFocus.cs" id="2"]
 
 [node name="RaidMenu" type="CanvasLayer" node_paths=PackedStringArray("_resume", "_backToLobby", "_leave", "_warning", "_endRaid")]
 script = ExtResource("1")
@@ -44,3 +45,7 @@ horizontal_alignment = 1
 [node name="EndRaid" type="Button" parent="Middle/Rows"]
 visible = false
 text = "Leave and end the Raid"
+
+[node name="MenuFocus" type="Node" parent="." node_paths=PackedStringArray("_buttonsInOrder")]
+script = ExtResource("2")
+_buttonsInOrder = [NodePath("../Middle/Rows/Resume"), NodePath("../Middle/Rows/BackToLobby"), NodePath("../Middle/Rows/Leave"), NodePath("../Middle/Rows/EndRaid")]
