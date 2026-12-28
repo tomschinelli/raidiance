@@ -1,6 +1,7 @@
 using Godot;
 using Raidiance.Shared;
 using Raidiance.Sight;
+using Raidiance.Weapons;
 
 namespace Raidiance.Enemies;
 
@@ -13,9 +14,10 @@ namespace Raidiance.Enemies;
 /// <para><see cref="EnemyHost"/> decides what the Enemy does and moves the body. Only the computer of the Host has it.
 /// </para>
 /// </remarks>
-public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
+public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing, IAttackable
 {
     [Export] private Figure _figure = null!;
+    [Export] private CollisionShape2D _body = null!;
 
     [Export] public float FieldOfViewInDegrees { get; private set; } = 120;
 
@@ -26,6 +28,10 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
     [Export] public float Aim { get; set; }
 
     public Vector2 Centre => GlobalPosition;
+
+    public Vector2 ShownPosition => _figure.ShownPosition;
+
+    public float BodyRadius => ((CircleShape2D)_body.Shape).Radius;
 
     public bool IsLightAverse => true;
 
@@ -41,6 +47,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing
     public override void _Ready()
     {
         ICharacter.All.Add(this);
+        IAttackable.All.Add(this);
         Aim = GlobalRotation;
         _figure.ShowAt(GlobalPosition, Aim);
     }

@@ -10,11 +10,11 @@ namespace Raidiance.Weapons;
 /// </summary>
 /// <remarks>
 /// <para><see cref="NextSwing"/> decides when a Swing starts and from which side. The Swing itself knows where the blade
-/// is.</para>
-/// <para>A Swing touches nothing at this time. It exposes its Raider with a <see cref="WeaponLight"/>, and Enemies can
-/// Sense it.</para>
+/// is, and which Enemy stops it.</para>
+/// <para>At this time, a Swing does nothing to the Enemy that stops it. It exposes its Raider with a
+/// <see cref="WeaponLight"/>, and Enemies can Sense it.</para>
 /// </remarks>
-public partial class Sword : Weapon
+public partial class Sword : Weapon, ISwingNumbers
 {
     [Export] private Line2D _blade = null!;
     [Export] private WeaponLight _light = null!;
@@ -28,10 +28,12 @@ public partial class Sword : Weapon
     /// <summary>From the middle of the Raider.</summary>
     [Export] public float ReachInTiles { get; private set; } = 2;
     [Export] public float WidthInDegrees { get; private set; } = 130;
+    [Export] public float StopSeconds { get; private set; } = 0.1f;
+    [Export] public float PullOutSeconds { get; private set; } = 0.1f;
 
     [ExportGroup("Light")]
     [Export] public float LightReachInTiles { get; private set; } = 2.5f;
-    /// <summary>How long the Light stays on after the blade is at the end of its way.</summary>
+    /// <summary>How long the Light stays on after the blade is gone, at the end of its way or out of an Enemy.</summary>
     [Export] public float LightSecondsAfterSwing { get; private set; } = 0.3f;
 
     [ExportGroup("Noise")]
@@ -40,11 +42,17 @@ public partial class Sword : Weapon
     private NextSwing _nextSwing = null!;
     // Only while one is under way.
     private Swing? _swing;
+    private SwingSide _shownSide;
+    // The others wait for the message about the contact, and judge nothing.
+    private bool _isOwnSwing;
 
     /// <summary>
     /// Public for the checks: the side of the Swing that this computer shows now, or an empty text if it shows none.
     /// </summary>
     public string ShownSide => _swing?.Side.ToString() ?? "";
+
+    /// <summary>Public for the checks: the name of the Enemy that stops the shown Swing, or an empty text.</summary>
+    public string ShownContact => (_swing?.StoppedBy as Node)?.Name ?? "";
 
     public override void _Ready()
     {
@@ -59,6 +67,7 @@ public partial class Sword : Weapon
         if (_nextSwing.StartIfClicked((float)delta) is { } side)
         {
             ShowSwing(side);
+            _isOwnSwing = true;
             ReportAttack((int)side);
         }
     }
@@ -69,6 +78,16 @@ public partial class Sword : Weapon
 
     public override void ShowAttack(int variant) => ShowSwing((SwingSide)variant);
 
+    public override void ShowContact(IAttackable enemy)
+    {
+        // The message can come a little late, when the blade already went through here.
+        _swing ??= new Swing(_shownSide, this, GlobalRotation);
+        _swing.StopAt(enemy, GlobalPosition);
+        _blade.Show();
+        PlaceBlade();
+        ShineUntilAfter(StopSeconds + PullOutSeconds);
+    }
+
     public override void MakeAttackNoiseOnHost() =>
         MakeNoiseOnHost(new NoiseMade(Holder.Centre, NoiseLoudnessInTiles));
 
@@ -77,10 +96,12 @@ public partial class Sword : Weapon
     /// <summary>Starts all that one sees of a Swing, on every computer.</summary>
     private void ShowSwing(SwingSide side)
     {
-        _swing = new Swing(side, SwingSeconds, WidthInDegrees);
+        _swing = new Swing(side, this, GlobalRotation);
+        _shownSide = side;
+        _isOwnSwing = false;
         _blade.Show();
-        PlaceBlade(_swing.BladeAngle);
-        _light.ShineFor(SwingSeconds + LightSecondsAfterSwing, LightReachInTiles, Holder);
+        PlaceBlade();
+        ShineUntilAfter(SwingSeconds);
     }
 
     private void ContinueSwingIfAny(float seconds)
@@ -90,13 +111,23 @@ public partial class Sword : Weapon
             return;
         }
 
-        _swing.Continue(seconds);
-        PlaceBlade(_swing.BladeAngle);
+        var enemies = _isOwnSwing ? IAttackable.All.Members(GetTree()) : [];
+        if (_swing.ContinueUntilContact(seconds, GlobalPosition, GlobalRotation, enemies) is { } enemy)
+        {
+            ShineUntilAfter(StopSeconds + PullOutSeconds);
+            _nextSwing.ComeFromSameSide();
+            ReportContact(enemy);
+        }
+
+        PlaceBlade();
         if (_swing.IsOver)
         {
             EndSwing();
         }
     }
+
+    private void ShineUntilAfter(float restOfSwingSeconds) =>
+        _light.ShineFor(restOfSwingSeconds + LightSecondsAfterSwing, LightReachInTiles, Holder);
 
     private void EndSwing()
     {
@@ -105,6 +136,11 @@ public partial class Sword : Weapon
     }
 
     // The blade starts at the hilt, which stays in the hand. Its tip goes around the middle of the Raider.
-    private void PlaceBlade(float angle) =>
-        _blade.SetPointPosition(1, Vector2.FromAngle(angle) * Tiles.ToPixels(ReachInTiles));
+    private void PlaceBlade()
+    {
+        var hilt = _blade.GetPointPosition(0);
+        // The Sword turns with the Raider, but the blade does not while an Enemy stops it.
+        var tip = Vector2.FromAngle(_swing!.BladeDirection - GlobalRotation) * Tiles.ToPixels(ReachInTiles);
+        _blade.SetPointPosition(1, tip.Lerp(hilt, _swing.PulledOut));
+    }
 }
