@@ -19,6 +19,7 @@ PRICES = {
     "sonnet": (2, 2.5, 4, 0.1, 10),
     "haiku": (0.1, 0.125, 0.2, 0.01, 0.5),
 }
+EDITING_TOOLS = {"Edit", "Write", "NotebookEdit"}
 NOT_WORK = {"clear", "compact", "context", "cost", "effort", "model", "usage"}
 
 
@@ -30,11 +31,13 @@ def main():
     total = sum(row["cost"] for row in rows) or 1
 
     print(f"Session {log.stem}\n")
-    print(f"{'share':>5} {'cost':>6} {'peak':>5} {'calls':>5}  {'model':<7} part")
+    print(f"{'share':>5} {'cost':>6} {'peak':>5} {'1st edit':>8} {'calls':>5}  {'model':<7} part")
     for row in rows:
-        print(f"{row['cost'] / total:>5.0%} {row['cost']:>6.2f} {row['peak'] // 1000:>4}k {row['calls']:>5}"
+        first_edit = f"{row['first_edit'] // 1000}k" if row["first_edit"] is not None else ""
+        print(f"{row['cost'] / total:>5.0%} {row['cost']:>6.2f} {row['peak'] // 1000:>4}k {first_edit:>8} {row['calls']:>5}"
               f"  {'+'.join(sorted(row['models'])):<7} {row['part']}")
     print("\npeak: the most tokens in the context at once. cost: API prices in dollars, to compare parts.")
+    print("1st edit: the context at the first call that edits or writes a file. An edit through the shell is not seen.")
 
 
 def find_log(session):
@@ -50,6 +53,7 @@ def usage_by_part(path, is_agent):
     """An agent is one part; the main session is one part for each command the user started."""
     part = agent_name(path) if is_agent else "main: no command"
     calls = {}
+    editing_calls = set()
     for entry in entries(path):
         message = entry.get("message")
         if not isinstance(message, dict):
@@ -61,9 +65,11 @@ def usage_by_part(path, is_agent):
         # A reply is logged once per content block, each time with the usage so far.
         if entry.get("type") == "assistant" and message.get("usage"):
             calls[message["id"]] = (part, message["model"], message["usage"])
+            if any(block.get("type") == "tool_use" and block["name"] in EDITING_TOOLS for block in message["content"]):
+                editing_calls.add(message["id"])
 
-    rows = defaultdict(lambda: {"cost": 0, "peak": 0, "calls": 0, "models": set()})
-    for part, model, usage in calls.values():
+    rows = defaultdict(lambda: {"cost": 0, "peak": 0, "first_edit": None, "calls": 0, "models": set()})
+    for call_id, (part, model, usage) in calls.items():
         family = next((name for name in PRICES if name in model), None)
         if model == "<synthetic>":
             continue
@@ -73,7 +79,10 @@ def usage_by_part(path, is_agent):
         tokens = (usage["input_tokens"], written - written_1h, written_1h, read, usage["output_tokens"])
         row = rows[part]
         row["cost"] += sum(n * price for n, price in zip(tokens, PRICES[family or "opus"])) / 1e6
-        row["peak"] = max(row["peak"], usage["input_tokens"] + written + read)
+        context = usage["input_tokens"] + written + read
+        row["peak"] = max(row["peak"], context)
+        if row["first_edit"] is None and call_id in editing_calls:
+            row["first_edit"] = context
         row["calls"] += 1
         row["models"].add(family or f"{model} (priced as opus)")
     return [{"part": part, **row} for part, row in rows.items()]
