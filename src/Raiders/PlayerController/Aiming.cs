@@ -3,12 +3,12 @@ using Godot;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Decides what aims for the player at this computer: the mouse, or the right stick of a controller. The mouse aims
+/// Decides what aims for the player at this computer: the mouse, or the right stick of a joypad. The mouse aims
 /// first. The stick takes the aim when the player tilts it, and the mouse takes it back when it moves.
 /// </summary>
 /// <remarks>
 /// <see cref="RaiderPlayerController"/> tells it about the mouse and the stick in each frame, and turns the
-/// Raider and the <see cref="Crosshair"/>. Other buttons of the controller do not change what aims.
+/// Raider and the <see cref="Crosshair"/>. Other buttons of the joypad do not change what aims.
 /// </remarks>
 /// <param name="stickDeadZone">How far the player must tilt the stick, from 0 to 1.</param>
 public sealed class Aiming(float stickDeadZone)
@@ -39,6 +39,6 @@ public sealed class Aiming(float stickDeadZone)
         }
     }
 
-    /// <summary>For when the controller is unplugged.</summary>
+    /// <summary>For when the joypad is unplugged.</summary>
     public void ForgetStick() => StickDirection = null;
 }

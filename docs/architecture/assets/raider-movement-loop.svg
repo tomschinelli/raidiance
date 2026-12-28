@@ -14,7 +14,7 @@
 <rect x="730" y="20" width="250" height="460" rx="12" fill="#f1f3f5"/>
 <text x="855" y="52" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="600">Ben’s computer</text>
 <rect x="40" y="90" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
-<text x="145" y="116" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Keys, mouse, controller</text>
+<text x="145" y="116" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Keys, mouse, joypad</text>
 <text x="145" y="136" text-anchor="middle" fill="#52606d" font-size="13">what Anna wants to do</text>
 <rect x="395" y="90" width="210" height="60" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.5"/>
 <text x="500" y="116" text-anchor="middle" fill="#1f2933" font-size="15" font-weight="600">Check the input</text>

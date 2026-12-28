@@ -21,7 +21,7 @@ The state of a Raider whose health has run out; they cannot act until another Ra
 _Avoid_: Dead, knocked out, incapacitated
 
 **Revive**:
-What a Raider does to bring back a Downed Raider within their Use Range: they hold E, or Cross on a controller, for about 3 seconds, and can neither move nor attack meanwhile. Letting go or being hurt cancels it and loses all progress. A ring that only these two see fills as it goes. The Downed Raider then stands up with about a third of their Health. There is no limit on it, and no one can revive themselves.
+What a Raider does to bring back a Downed Raider within their Use Range: they hold E, or Cross on a joypad, for about 3 seconds, and can neither move nor attack meanwhile. Letting go or being hurt cancels it and loses all progress. A ring that only these two see fills as it goes. The Downed Raider then stands up with about a third of their Health. There is no limit on it, and no one can revive themselves.
 _Avoid_: Resurrect, heal, rescue
 
 **Host**:
@@ -35,7 +35,7 @@ _Avoid_: Port test, port scan
 ## Using
 
 **Usable**:
-Anything a Raider can act on with E, or Cross on a controller, when it is within their Use Range, such as a switchable Light Source. Only the one thing they would act on shows a prompt: the button, a small "E" or the symbol for Cross by the device used last, with the name of its Usage, visible in Darkness too.
+Anything a Raider can act on with E, or Cross on a joypad, when it is within their Use Range, such as a switchable Light Source. Only the one thing they would act on shows a prompt: the button, a small "E" or the symbol for Cross by the device used last, with the name of its Usage, visible in Darkness too.
 _Avoid_: Interactable, interactive object, trigger
 
 **Usage**:

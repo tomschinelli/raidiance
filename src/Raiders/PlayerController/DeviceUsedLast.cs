@@ -3,11 +3,11 @@ using Godot;
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// Knows which device the player at this computer used last: mouse and keyboard, or a controller. The prompts show the
-/// buttons of that device, and only a controller used last vibrates. It is mouse and keyboard at first.
+/// Knows which device the player at this computer used last: mouse and keyboard, or a joypad. The prompts show the
+/// buttons of that device, and only a joypad used last vibrates. It is mouse and keyboard at first.
 /// </summary>
 /// <remarks>
-/// This is not <see cref="Aiming"/>: a button of the controller changes the prompts, but does not turn the Raider.
+/// This is not <see cref="Aiming"/>: a button of the joypad changes the prompts, but does not turn the Raider.
 /// <see cref="RaiderPlayerController"/> tells it only what a real device does. An input action without a
 /// device changes nothing.
 /// </remarks>
@@ -15,21 +15,21 @@ namespace Raidiance.Raiders;
 /// <param name="aimDeadZone">The same for the right stick.</param>
 public sealed class DeviceUsedLast(float walkDeadZone, float aimDeadZone)
 {
-    /// <summary>The device number of the controller, or nothing while it is mouse and keyboard.</summary>
-    public int? Controller { get; private set; }
+    /// <summary>The device number of the joypad, or nothing while it is mouse and keyboard.</summary>
+    public int? Joypad { get; private set; }
 
-    public void UseController(int device) => Controller = device;
+    public void UseJoypad(int device) => Joypad = device;
 
-    public void UseControllerIfTilted(int device, JoyAxis axis, float value)
+    public void UseJoypadIfTilted(int device, JoyAxis axis, float value)
     {
         var deadZone = axis is JoyAxis.RightX or JoyAxis.RightY ? aimDeadZone : walkDeadZone;
         if (Mathf.Abs(value) > deadZone)
         {
-            UseController(device);
+            UseJoypad(device);
         }
     }
 
-    public void UseMouseAndKeyboard() => Controller = null;
+    public void UseMouseAndKeyboard() => Joypad = null;
 
     public void UseMouseAndKeyboardIfMouseMoved(Vector2 movement)
     {
@@ -40,10 +40,10 @@ public sealed class DeviceUsedLast(float walkDeadZone, float aimDeadZone)
         }
     }
 
-    /// <summary>For a controller that is unplugged.</summary>
-    public void ForgetControllerIfUsedLast(int device)
+    /// <summary>For a joypad that is unplugged.</summary>
+    public void ForgetJoypadIfUsedLast(int device)
     {
-        if (device == Controller)
+        if (device == Joypad)
         {
             UseMouseAndKeyboard();
         }

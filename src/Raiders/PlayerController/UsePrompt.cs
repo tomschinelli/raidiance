@@ -5,7 +5,7 @@ namespace Raidiance.Raiders;
 
 /// <summary>
 /// Shows a button and a word, such as "Switch", adjacent to the Usable that the player can use. The button is a small
-/// "E", or the PlayStation symbol for Cross while the player uses a controller. The player also sees it in Darkness.
+/// "E", or the PlayStation symbol for Cross while the player uses a joypad. The player also sees it in Darkness.
 /// While the player revives a Downed Raider, a ring fills around the button.
 /// </summary>
 /// <remarks>
@@ -45,7 +45,7 @@ public partial class UsePrompt : CanvasLayer
     };
 
     private Usage? _shown;
-    private bool _showsController;
+    private bool _showsJoypad;
 
     /// <summary>The word the prompt shows now, empty when it is hidden.</summary>
     public string Word => _shown switch
@@ -82,12 +82,12 @@ public partial class UsePrompt : CanvasLayer
         }
     }
 
-    /// <summary>Shows Cross for a controller, and "E" for the keyboard.</summary>
-    public void ShowButtonOf(bool isController)
+    /// <summary>Shows Cross for a joypad, and "E" for the keyboard.</summary>
+    public void ShowButtonOf(bool isJoypad)
     {
-        if (isController != _showsController)
+        if (isJoypad != _showsJoypad)
         {
-            _showsController = isController;
+            _showsJoypad = isJoypad;
             _drawing.QueueRedraw();
         }
     }
@@ -103,7 +103,7 @@ public partial class UsePrompt : CanvasLayer
         var wordWidth = Mathf.Ceil(font.GetStringSize(Word, fontSize: FontSize).X);
         var gap = _shown is Usage.Revive ? GapForRing : Gap;
         _drawing.DrawRect(new Rect2(0, KeyTop, KeySize + gap + wordWidth + Gap, KeySize), Backing);
-        if (_showsController)
+        if (_showsJoypad)
         {
             DrawCrossButton();
         }

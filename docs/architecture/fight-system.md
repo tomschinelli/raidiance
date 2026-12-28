@@ -155,9 +155,9 @@ Two **practice dummies** take the place of the target dummies: one has the grid 
 
 ## Controls
 
-A controller works at any moment next to mouse and keyboard, without a setting. The mouse or the right stick aims, whichever moved last. The prompts show the button of the device used last. A Strike that hits one's Raider makes the controller vibrate, strong and short, if it is the device used last. It also vibrates while one Focuses and on a Critical Strike. There is no aim assist, but the Staff may get some while it is built.
+A joypad works at any moment next to mouse and keyboard, without a setting. The mouse or the right stick aims, whichever moved last. The prompts show the button of the device used last. A Strike that hits one's Raider makes the joypad vibrate, strong and short, if it is the device used last. It also vibrates while one Focuses and on a Critical Strike. There is no aim assist, but the Staff may get some while it is built.
 
-| | Keyboard and mouse | PS5 controller |
+| | Keyboard and mouse | PS5 joypad |
 | --- | --- | --- |
 | Move | WASD | left stick |
 | Aim | mouse | right stick |
@@ -169,7 +169,7 @@ A controller works at any moment next to mouse and keyboard, without a setting. 
 | Take or swap a Weapon, and every other Usage | E | Cross |
 | Let go of the Weapon | R | Triangle |
 
-More: [how to play with a controller](https://github.com/tomschinelli/raidiance/issues/176).
+More: [how to play with a joypad](https://github.com/tomschinelli/raidiance/issues/176).
 
 ## Who decides
 
