@@ -4,7 +4,7 @@ namespace Raidiance.Raiders;
 
 /// <summary>
 /// Knows which device the player at this computer used last: mouse and keyboard, or a controller. The prompts show the
-/// buttons of that device. It is mouse and keyboard at first.
+/// buttons of that device, and only a controller used last vibrates. It is mouse and keyboard at first.
 /// </summary>
 /// <remarks>
 /// This is not <see cref="Aiming"/>: a button of the controller changes the prompts, but does not turn the Raider.
