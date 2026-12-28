@@ -101,8 +101,8 @@ public partial class RaiderPlayerController : Node2D
     {
         HandleAimInput();
         _raider.ShowAimingAtOnce(Aim, (float)delta);
+        ChooseThingToUse();
         ShowDisplays();
-        // After the displays, because the use key acts on what the prompt shows.
         HandleUseKeyInput();
         HandleAttackKeyInput();
     }
@@ -183,13 +183,34 @@ public partial class RaiderPlayerController : Node2D
         _aiming.FollowStickIfTilted(Input.GetVector(AimLeft, AimRight, AimUp, AimDown, deadzone: 0));
     }
 
+    private void ChooseThingToUse()
+    {
+        (_thingToUse, _usage) = (null, null);
+        if (_raider.IsDowned)
+        {
+            return;
+        }
+
+        if (IsReviving)
+        {
+            // Another Downed Raider may be nearer, but the ring belongs to this one. The host may already have cancelled
+            // this, so it has to hear of a new press.
+            _thingToUse = _raider.GetParent().GetNodeOrNull<Raider>(Raider.NameFor(_raider.RevivesPlayerId));
+            _usage = Usage.Revive;
+        }
+        else if (!_game.IsMenuOpen)
+        {
+            _thingToUse = _raider.Hands.WhatUseKeyActsOn(_raider.GlobalPosition, IUsable.All.Members(GetTree()));
+            _usage = _raider.Hands.WhatUseKeyDoesTo(_thingToUse);
+        }
+    }
+
     /// <summary>All that this player sees around the Raider, once the figure is in its place.</summary>
     private void ShowDisplays()
     {
         ApplyZoom();
         ShowCrosshair();
         _lineOfSight.LookFrom(_raider.ShownPosition);
-        ChooseThingToUse();
         ShowUsePrompt();
         _downedNotice.ReviveProgress = ProgressOfWhoeverRevivesIt();
     }
@@ -269,28 +290,6 @@ public partial class RaiderPlayerController : Node2D
         var distance = Tiles.ToPixels(CrosshairDistanceInTiles);
         Vector2? spotIfStickAims = _raider.ShownPosition + _aiming.StickDirection * distance;
         _crosshair.PointAt(spotIfStickAims);
-    }
-
-    private void ChooseThingToUse()
-    {
-        (_thingToUse, _usage) = (null, null);
-        if (_raider.IsDowned)
-        {
-            return;
-        }
-
-        if (IsReviving)
-        {
-            // Another Downed Raider may be nearer, but the ring belongs to this one. The host may already have cancelled
-            // this, so it has to hear of a new press.
-            _thingToUse = _raider.GetParent().GetNodeOrNull<Raider>(Raider.NameFor(_raider.RevivesPlayerId));
-            _usage = Usage.Revive;
-        }
-        else if (!_game.IsMenuOpen)
-        {
-            _thingToUse = _raider.Hands.WhatUseKeyActsOn(_raider.GlobalPosition, IUsable.All.Members(GetTree()));
-            _usage = _raider.Hands.WhatUseKeyDoesTo(_thingToUse);
-        }
     }
 
     private void ShowUsePrompt()
