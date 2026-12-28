@@ -6,7 +6,7 @@ How the Sword, the Staff and the Hammer will fight is in [the fight system](figh
 
 ## Today: everyone has a Sword
 
-The Sword is the only kind of Weapon. One click is one Swing that everyone sees. It stops at the first Enemy it touches, but does nothing else to it yet.
+The Sword is the only kind of Weapon. One click is one Swing that everyone sees and hears. It stops at the first Enemy it touches, but does nothing else to it yet.
 
 - **A Raider has at most one Weapon.** The place for it may be empty, but nobody can let go of a Weapon yet.
 - **The Raider's scene names the starting Weapon**, and `raider.tscn` names `sword.tscn`. Each computer makes the Weapon itself, together with the Raider. Its node is always called `Weapon`, because messages find their node by its path.

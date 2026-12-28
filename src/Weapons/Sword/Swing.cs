@@ -39,6 +39,9 @@ public sealed class Swing(SwingSide side, ISwingNumbers numbers, float aim)
     /// <summary>Where the blade points now, in radians. All that shows the blade goes by this.</summary>
     public float BladeDirection => Aim + BladeAngle;
 
+    /// <summary>How far the blade has come, in radians. Less than zero if it goes to the left.</summary>
+    public float SweptAngle => BladeAngle - StartAngle(side, numbers);
+
     /// <summary>How far the blade is pulled out of the Enemy that stopped it, from 0 to 1.</summary>
     public float PulledOut =>
         Mathf.Clamp((_secondsSinceContact - numbers.StopSeconds) / numbers.PullOutSeconds, 0, 1);

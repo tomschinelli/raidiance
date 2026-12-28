@@ -13,10 +13,13 @@ namespace Raidiance.Weapons;
 /// is, and which Enemy stops it.</para>
 /// <para>At this time, a Swing does nothing to the Enemy that stops it. It exposes its Raider with a
 /// <see cref="WeaponLight"/>, and Enemies can Sense it.</para>
+/// <para>What one sees of a Swing is the <see cref="Blade"/> and its <see cref="Crescent"/>.</para>
 /// </remarks>
 public partial class Sword : Weapon, ISwingNumbers
 {
-    [Export] private Line2D _blade = null!;
+    [Export] private Blade _blade = null!;
+    [Export] private Crescent _crescent = null!;
+    [Export] private AudioStreamPlayer2D _sound = null!;
     [Export] private WeaponLight _light = null!;
 
     [ExportGroup("Swing")]
@@ -33,8 +36,10 @@ public partial class Sword : Weapon, ISwingNumbers
 
     [ExportGroup("Light")]
     [Export] public float LightReachInTiles { get; private set; } = 2.5f;
-    /// <summary>How long the Light stays on after the blade is gone, at the end of its way or out of an Enemy.</summary>
+    /// <summary>How long the Light stays on after the end of the Swing. A blade that went through shines as long.</summary>
     [Export] public float LightSecondsAfterSwing { get; private set; } = 0.3f;
+    /// <summary>How long the crescent hangs in the air, while it fades.</summary>
+    [Export] public float CrescentFadeSeconds { get; private set; } = 0.34f;
 
     [ExportGroup("Noise")]
     [Export] public float NoiseLoudnessInTiles { get; private set; } = 12;
@@ -57,7 +62,7 @@ public partial class Sword : Weapon, ISwingNumbers
     public override void _Ready()
     {
         _nextSwing = new NextSwing(SecondsBetweenSwings, EarlyClickSeconds);
-        _blade.Hide();
+        _crescent.Prepare(Tiles.ToPixels(ReachInTiles), Mathf.DegToRad(WidthInDegrees), CrescentFadeSeconds);
     }
 
     // The Raider hands on the click earlier in the same frame, so a Swing starts without delay.
@@ -83,7 +88,7 @@ public partial class Sword : Weapon, ISwingNumbers
         // The message can come a little late, when the blade already went through here.
         _swing ??= new Swing(_shownSide, this, GlobalRotation);
         _swing.StopAt(enemy, GlobalPosition);
-        _blade.Show();
+        _blade.Shine();
         PlaceBlade();
         ShineUntilAfter(StopSeconds + PullOutSeconds);
     }
@@ -93,14 +98,15 @@ public partial class Sword : Weapon, ISwingNumbers
 
     // --- Helpers ---
 
-    /// <summary>Starts all that one sees of a Swing, on every computer.</summary>
+    /// <summary>Starts all that one sees and hears of a Swing, on every computer.</summary>
     private void ShowSwing(SwingSide side)
     {
         _swing = new Swing(side, this, GlobalRotation);
         _shownSide = side;
         _isOwnSwing = false;
-        _blade.Show();
+        _blade.Shine();
         PlaceBlade();
+        _sound.Play();
         ShineUntilAfter(SwingSeconds);
     }
 
@@ -131,16 +137,26 @@ public partial class Sword : Weapon, ISwingNumbers
 
     private void EndSwing()
     {
+        // Nothing is left of a blade that was pulled out of an Enemy.
+        _blade.GoOutIn(_swing!.StoppedBy is null ? LightSecondsAfterSwing : 0);
+        _crescent.FadeOut();
         _swing = null;
-        _blade.Hide();
     }
 
     // The blade starts at the hilt, which stays in the hand. Its tip goes around the middle of the Raider.
     private void PlaceBlade()
     {
-        var hilt = _blade.GetPointPosition(0);
         // The Sword turns with the Raider, but the blade does not while an Enemy stops it.
         var tip = Vector2.FromAngle(_swing!.BladeDirection - GlobalRotation) * Tiles.ToPixels(ReachInTiles);
-        _blade.SetPointPosition(1, tip.Lerp(hilt, _swing.PulledOut));
+        _blade.ReachTo(tip.Lerp(_blade.Position, _swing.PulledOut));
+        // It stays where the blade stopped while the blade comes out.
+        if (_swing.PulledOut > 0)
+        {
+            _crescent.FadeOut();
+        }
+        else
+        {
+            _crescent.FollowBlade(GlobalPosition, _swing.BladeDirection, _swing.SweptAngle);
+        }
     }
 }

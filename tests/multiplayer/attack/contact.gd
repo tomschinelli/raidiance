@@ -82,8 +82,8 @@ func is_next_to(one: String, other: String) -> bool:
 
 # From the line that the blade is drawn along to the middle of the Enemy.
 func pixels_from_blade_to_enemy(part: String) -> float:
-	var blade: Line2D = sword_of(part).get_node("Blade")
-	var hilt := blade.to_global(blade.get_point_position(0))
-	var tip := blade.to_global(blade.get_point_position(1))
+	var blade: Node2D = sword_of(part).get_node("Blade")
+	var hilt := blade.global_position
+	var tip := blade.to_global(Vector2(blade.Length, 0))
 	var enemy: Vector2 = enemy_of(part).ShownPosition
 	return Geometry2D.get_closest_point_to_segment(enemy, hilt, tip).distance_to(enemy)
