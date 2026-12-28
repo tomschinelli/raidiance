@@ -21,6 +21,8 @@ public partial class Sword : Weapon, ISwingNumbers
     private const float HandDistance = 19;
     private const float BladeStartDistance = 29;
 
+    private static readonly StringName SwingAnimation = "sword_swing";
+
     [Export] private Blade _blade = null!;
     [Export] private Sprite2D _hilt = null!;
     [Export] private Crescent _crescent = null!;
@@ -53,6 +55,8 @@ public partial class Sword : Weapon, ISwingNumbers
     // Only while one is under way.
     private Swing? _swing;
     private SwingSide _shownSide;
+    // Where the Sword is between two Swings. The next one starts there.
+    private SwingSide _restingSide = SwingSide.Right;
     // The others wait for the message about the contact, and judge nothing.
     private bool _isOwnSwing;
 
@@ -63,6 +67,12 @@ public partial class Sword : Weapon, ISwingNumbers
 
     /// <summary>Public for the checks: the name of the Enemy that stops the shown Swing, or an empty text.</summary>
     public string ShownContact => (_swing?.StoppedBy as Node)?.Name ?? "";
+
+    public override StringName? AttackAnimation => _swing is null ? null : SwingAnimation;
+
+    public override bool IsAttackStopped => _swing?.StoppedBy is not null;
+
+    public override bool IsOnTheLeft => (_swing?.Side ?? _restingSide) is SwingSide.Left;
 
     public override void _Ready()
     {
@@ -115,9 +125,8 @@ public partial class Sword : Weapon, ISwingNumbers
         // Nothing is left of a blade that was pulled out of an Enemy.
         _blade.GoOutIn(_swing.StoppedBy is null ? LightSecondsAfterSwing : 0);
         _crescent.FadeOut();
-        PlaceHiltForNextSwing(_swing);
+        RestForNextSwing(_swing);
         _swing = null;
-        ReportAttackEnd();
     }
 
     // --- Helpers ---
@@ -190,9 +199,11 @@ public partial class Sword : Weapon, ISwingNumbers
     }
 
     // On the other side, or back where it came from if an Enemy stopped the blade.
-    private void PlaceHiltForNextSwing(Swing swing)
+    private void RestForNextSwing(Swing swing)
     {
+        var otherSide = swing.Side is SwingSide.Right ? SwingSide.Left : SwingSide.Right;
         var startAngle = swing.BladeAngle - swing.SweptAngle;
+        _restingSide = swing.StoppedBy is null ? otherSide : swing.Side;
         PlaceHilt(Vector2.FromAngle(swing.StoppedBy is null ? -startAngle : startAngle));
     }
 

@@ -20,15 +20,23 @@ public abstract partial class Weapon : Node2D
 {
     /// <summary>
     /// Only on the computer of the player who attacks: an attack started. The number tells the other computers which
-    /// one. Its meaning depends on the type of Weapon, such as the side of a <see cref="Swing"/>.
+    /// one, and only the type of Weapon knows its meaning, such as the side of a <see cref="Swing"/>.
     /// </summary>
     public event Action<int>? AttackStarted;
 
     /// <summary>Only on the computer of the player who attacks: the attack touched this Enemy.</summary>
     public event Action<IAttackable>? EnemyTouched;
 
-    /// <summary>On every computer: the attack that it shows is over.</summary>
-    public event Action? AttackEnded;
+    /// <summary>
+    /// The animation of the upper body for the attack that this computer shows now, or nothing if there is none.
+    /// </summary>
+    public virtual StringName? AttackAnimation => null;
+
+    /// <summary>Whether the arms hold still in the attack, such as while an Enemy stops a blade.</summary>
+    public virtual bool IsAttackStopped => false;
+
+    /// <summary>Whether the Raider has it on their left, so that the arms are mirrored.</summary>
+    public virtual bool IsOnTheLeft => false;
 
     /// <summary>The Raider who attacks with it.</summary>
     protected ICharacter Holder { get; private set; } = null!;
@@ -67,8 +75,6 @@ public abstract partial class Weapon : Node2D
     protected void ReportAttack(int variant) => AttackStarted?.Invoke(variant);
 
     protected void ReportContact(IAttackable enemy) => EnemyTouched?.Invoke(enemy);
-
-    protected void ReportAttackEnd() => AttackEnded?.Invoke();
 
     protected void MakeNoiseOnHost(NoiseMade noise)
     {
