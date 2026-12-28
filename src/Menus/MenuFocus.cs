@@ -4,7 +4,7 @@ using Godot;
 namespace Raidiance.Menus;
 
 /// <summary>
-/// Makes sure that a player can use a menu with the controller. While the menu shows, one of its buttons always has
+/// Makes sure that a player can use a menu with the joypad. While the menu shows, one of its buttons always has
 /// the focus, so Cross has a button to press.
 /// </summary>
 /// <remarks>

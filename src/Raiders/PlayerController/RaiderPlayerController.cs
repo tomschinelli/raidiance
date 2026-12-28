@@ -17,7 +17,7 @@ namespace Raidiance.Raiders;
 /// <para>It has the camera, <see cref="LineOfSight"/>, <see cref="Crosshair"/>, <see cref="UsePrompt"/>,
 /// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom,
 /// <see cref="Aiming"/> decides if the mouse or the stick aims, and <see cref="DeviceUsedLast"/> decides which button the
-/// prompt shows, and if a Strike makes a controller vibrate.</para>
+/// prompt shows, and if a Strike makes a joypad vibrate.</para>
 /// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move, does not attack, and does
 /// not start to use anything. A Revive that already began goes on while the player holds the use key.</para>
 /// </remarks>
@@ -40,9 +40,9 @@ public partial class RaiderPlayerController : Node2D
     [Export] private LineOfSight _lineOfSight = null!;
 
     /// <summary>How far in front of the Raider the crosshair stays while the stick aims.</summary>
-    [ExportGroup("Controller")]
+    [ExportGroup("Joypad")]
     [Export] public float CrosshairDistanceInTiles { get; private set; } = 4;
-    /// <summary>How strongly the controller vibrates when a Strike hits, from 0 to 1.</summary>
+    /// <summary>How strongly the joypad vibrates when a Strike hits, from 0 to 1.</summary>
     [Export] public float StrikeVibrationStrength { get; private set; } = 1;
     [Export] public float StrikeVibrationSeconds { get; private set; } = 0.25f;
 
@@ -92,7 +92,7 @@ public partial class RaiderPlayerController : Node2D
         _raider.Ready += ListenToWeaponIfAny;
         _raider.StayVisibleInDarkness();
         ShowDownedOrStanding();
-        Input.JoyConnectionChanged += ForgetControllerIfUnplugged;
+        Input.JoyConnectionChanged += ForgetJoypadIfUnplugged;
     }
 
     public override void _PhysicsProcess(double delta) => HandleInputKeys();
@@ -107,7 +107,7 @@ public partial class RaiderPlayerController : Node2D
         HandleAttackKeyInput();
     }
 
-    public override void _ExitTree() => Input.JoyConnectionChanged -= ForgetControllerIfUnplugged;
+    public override void _ExitTree() => Input.JoyConnectionChanged -= ForgetJoypadIfUnplugged;
 
     // Sees every event before the menu can take it. An action without a device is none of these.
     public override void _Input(InputEvent @event)
@@ -115,10 +115,10 @@ public partial class RaiderPlayerController : Node2D
         switch (@event)
         {
             case InputEventJoypadButton { Pressed: true }:
-                _deviceUsedLast.UseController(@event.Device);
+                _deviceUsedLast.UseJoypad(@event.Device);
                 break;
             case InputEventJoypadMotion motion:
-                _deviceUsedLast.UseControllerIfTilted(motion.Device, motion.Axis, motion.AxisValue);
+                _deviceUsedLast.UseJoypadIfTilted(motion.Device, motion.Axis, motion.AxisValue);
                 break;
             case InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true }:
                 _deviceUsedLast.UseMouseAndKeyboard();
@@ -234,25 +234,25 @@ public partial class RaiderPlayerController : Node2D
     {
         _raider.ShownHealth.Set(healthFraction);
         _healthHud.Flash(towards);
-        VibrateIfController(StrikeVibrationStrength, StrikeVibrationSeconds);
+        VibrateIfJoypad(StrikeVibrationStrength, StrikeVibrationSeconds);
     }
 
     private void ShowRevive(float healthFraction) => _raider.ShownHealth.Set(healthFraction);
 
-    private void ForgetControllerIfUnplugged(long device, bool isConnected)
+    private void ForgetJoypadIfUnplugged(long device, bool isConnected)
     {
         if (!isConnected)
         {
             _aiming.ForgetStick();
-            _deviceUsedLast.ForgetControllerIfUsedLast((int)device);
+            _deviceUsedLast.ForgetJoypadIfUsedLast((int)device);
         }
     }
 
-    private void VibrateIfController(float strength, float seconds)
+    private void VibrateIfJoypad(float strength, float seconds)
     {
-        if (_deviceUsedLast.Controller is { } device)
+        if (_deviceUsedLast.Joypad is { } device)
         {
-            // Both motors of the controller, so that it is as strong as it can be.
+            // Both motors of the joypad, so that it is as strong as it can be.
             Input.StartJoyVibration(device, weakMagnitude: strength, strongMagnitude: strength, duration: seconds);
         }
     }
@@ -295,7 +295,7 @@ public partial class RaiderPlayerController : Node2D
 
     private void ShowUsePrompt()
     {
-        _usePrompt.ShowButtonOf(isController: _deviceUsedLast.Controller is not null);
+        _usePrompt.ShowButtonOf(isJoypad: _deviceUsedLast.Joypad is not null);
         if (IsReviving && !_raider.IsDowned)
         {
             // Also when the player of the Downed Raider just left, until the Host ends the Revive.

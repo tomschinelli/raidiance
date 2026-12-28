@@ -64,7 +64,7 @@ public class AimingTests
     }
 
     [Fact]
-    public void The_mouse_aims_after_the_controller_is_unplugged()
+    public void The_mouse_aims_after_the_joypad_is_unplugged()
     {
         _aiming.FollowStickIfTilted(Vector2.Left);
 

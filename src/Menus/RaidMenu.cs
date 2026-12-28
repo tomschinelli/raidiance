@@ -5,7 +5,7 @@ using Raidiance.Shared;
 namespace Raidiance.Menus;
 
 /// <summary>
-/// The small menu over the Raid, which the Esc key or Options on the controller opens and closes. It has the buttons
+/// The small menu over the Raid, which the Esc key or Options on the joypad opens and closes. It has the buttons
 /// Resume and Leave. The Host also has the button Back to lobby.
 /// </summary>
 /// <remarks>
