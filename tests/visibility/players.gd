@@ -2,6 +2,9 @@ extends "part.gd"
 # The host and the guest take up each pose and look at each other.
 
 const WALK_SECONDS := 1.0
+# From the middle of a Raider who aims to the right: the front of the hilt and its outline. The metal alone is as dark
+# as the floor in Darkness.
+const HILT := Rect2i(9, 9, 10, 10)
 
 var players_done := 0
 
@@ -40,6 +43,8 @@ func take_pose(index: int) -> void:
 	report({
 		"pose": poses[index].name,
 		"other_shows": shows,
+		"other_sword_shows": await how_much_sword_shows("guest" if instance == "host" else "host", poses[index]),
+		"own_sword_shows": await how_much_sword_shows(instance, poses[index]),
 		"brightness": brightness_at(pose.get("points", {}), picture),
 		"rules": what_rules_say(),
 	})
@@ -94,6 +99,18 @@ func what_rules_say() -> Dictionary:
 		"host": view.Describe(raider_of("host")).split("\n"),
 		"guest": view.Describe(raider_of("guest")).split("\n"),
 	}
+
+
+func how_much_sword_shows(player: String, pose: Dictionary) -> float:
+	var raider := raider_of(player)
+	var sword: Node2D = raider.find_child("Weapon", true, false)
+	if sword == null:
+		return 0.0
+	var spots := []
+	for x in range(HILT.position.x, HILT.end.x):
+		for y in range(HILT.position.y, HILT.end.y):
+			spots.append(raider.get_node("Figure").global_position + Vector2(x, y).rotated(deg_to_rad(pose[player].aim)))
+	return await how_much_shows_at(spots, sword)
 
 
 func how_much_other_shows() -> float:

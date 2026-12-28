@@ -1,5 +1,6 @@
 using Godot;
 using Raidiance.Shared;
+using Raidiance.Weapons;
 
 namespace Raidiance.Raiders;
 
@@ -11,6 +12,8 @@ namespace Raidiance.Raiders;
 /// <para><see cref="Raider"/> tells it where to go and which <see cref="RaiderPose"/> to show. The figure selects the
 /// animations.</para>
 /// <para><see cref="Legs"/> calculates the direction of the legs.</para>
+/// <para>The <see cref="Weapon"/> is on top of the upper body and turns with it. It is not visible while the hands do
+/// something else.</para>
 /// </remarks>
 public partial class RaiderFigure : Figure
 {
@@ -28,6 +31,7 @@ public partial class RaiderFigure : Figure
     [Export] private AnimatedSprite2D _legs = null!;
     [Export] private AnimatedSprite2D _upperBody = null!;
 
+    private Weapon? _weapon;
     private RaiderPose _pose;
     private bool _isWalking;
     private float _shownLegsDirection;
@@ -39,6 +43,12 @@ public partial class RaiderFigure : Figure
         _shownLegsDirection = aim;
     }
 
+    public void PutInHands(Weapon weapon)
+    {
+        _weapon = weapon;
+        _upperBody.AddChild(weapon);
+    }
+
     public void ShowPose(RaiderPose pose)
     {
         _pose = pose;
@@ -46,6 +56,11 @@ public partial class RaiderFigure : Figure
         // The picture of one who lies there has its own legs.
         _legs.Visible = !isDowned;
         ZIndex = isDowned ? OnTheFloor : 0;
+        if (_weapon is not null)
+        {
+            _weapon.Visible = pose is RaiderPose.FreeHands;
+        }
+
         PlayPose();
     }
 
@@ -87,7 +102,7 @@ public partial class RaiderFigure : Figure
 /// </remarks>
 public enum RaiderPose
 {
-    EmptyHands,
+    FreeHands,
     Carrying,
     Reviving,
     Downed,

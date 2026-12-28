@@ -24,13 +24,13 @@ Read the folders that your ticket needs:
 - `src/Levels`: the Room: walls, floor, tiles and Light Sources.
 - `src/Raiders`: a Raider's controls, movement, Health and spawning. `OwnPlayer` has what exists only for the player at this computer, such as the input, the camera and the displays, and `Using` has what E does.
 - `src/Enemies`: what all Enemies share, such as the body and Health, and the ways of moving that any Enemy could use. `Stalker` has the Stalker and how it decides what to do, and `Pathfinding` has how an Enemy finds its way.
-- `src/Weapons`: what all Weapons share and the brief Light they make. There is no kind of Weapon yet.
+- `src/Weapons`: what all Weapons share and the brief Light they make. `Sword` has the only kind of Weapon so far, which cannot attack yet.
 - `src/Connecting`: hosting and joining, the names in the Party, launch options. `Internet` has opening the router and the Port Check.
 - `src/Menus`: the main menu, the Lobby and the Raid's Esc menu.
 - `src/Raid`: a Raid from its start to its Raid Result (`Game`). `src/Main.cs` switches between the menus and the Raid.
 - **A fight** spans four of these: attacks in `src/Weapons`, how much Light hurts in `src/Sight`, how Enemies take it and Strike in `src/Enemies`, a Raider's Health in `src/Raiders`.
 - **Subfolders** in `src/Sight`, `src/Enemies`, `src/Raiders`, `src/Weapons` and `src/Connecting` only sort the files: their types keep the namespace of the folder above. So does `src/Raid`, whose types are in `Raidiance`.
-- **Folders to come**, each made with its first class: `src/Enemies/Grid` for the grid of an Enemy with its Sections and Patterns, `src/Raiders/Lantern` for the Lantern, and `src/Weapons/Sword`, `Staff` (with its Shot) and `Hammer`. `src/Weapons` itself keeps what all Weapons share. An Elder Stalker is a scene with other numbers, not a folder.
+- **Folders to come**, each made with its first class: `src/Enemies/Grid` for the grid of an Enemy with its Sections and Patterns, `src/Raiders/Lantern` for the Lantern, and `src/Weapons/Staff` (with its Shot) and `Hammer`. `src/Weapons` itself keeps what all Weapons share. An Elder Stalker is a scene with other numbers, not a folder.
 - `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
 - `tests/`: the rule tests; `tests/multiplayer` and `tests/visibility` hold the two checks that run the game.
 
