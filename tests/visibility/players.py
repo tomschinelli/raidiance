@@ -31,7 +31,8 @@ POSES = [
     pose("both in Shadow of the pillar", (200, 563, RIGHT), (288, 563, UP), False, False, unlit=("host", "guest")),
     pose(FLOOR_BEHIND_PILLAR, (352, 440, 60), (420, 560, 240), False, False, POINTS),
     # The last one, because from here the host walks up, out from behind the pillar.
-    pose("lit host behind the pillar, about to walk", (300, 660, UP), (440, 420, 120), False, False),
+    # The guest aims to the left, so that their hilt does not stick out past the corner of the pillar.
+    pose("lit host behind the pillar, about to walk", (300, 660, UP), (440, 420, LEFT), False, False),
 ]
 INSTANCES = [
     ("host", WINDOW, (40, 60), POSES, "--host"),
