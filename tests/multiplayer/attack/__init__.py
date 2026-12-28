@@ -11,13 +11,14 @@ import time
 
 from player import Player, wait_until, wait_until_all_stop
 
-from . import contact, look, sensed, swings
+from . import busy, contact, look, sensed, swings
 
 STEPS = [
     swings,
     look,
     sensed,
     contact,
+    busy,
 ]
 
 PROBE = "res://tests/multiplayer/attack/probe.tscn"

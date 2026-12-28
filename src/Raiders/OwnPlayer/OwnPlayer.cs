@@ -71,7 +71,7 @@ public partial class OwnPlayer : Node2D
 
     private bool IsReviving => _raider.RevivesPlayerId != 0;
 
-    private bool MayAttack => !_game.IsMenuOpen;
+    private bool MayAttack => !_game.IsMenuOpen && _raider.CanAttack;
 
     public override void _Ready()
     {

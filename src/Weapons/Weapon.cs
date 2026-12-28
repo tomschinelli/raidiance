@@ -58,6 +58,9 @@ public abstract partial class Weapon : Node2D
     /// <summary>Shows that the attack of a player at another computer touched this Enemy.</summary>
     public abstract void ShowContact(IAttackable enemy);
 
+    /// <summary>For when the holder cannot attack any more: an attack under way ends at once.</summary>
+    public abstract void EndAttackIfAny();
+
     protected void ReportAttack(int variant) => AttackStarted?.Invoke(variant);
 
     protected void ReportContact(IAttackable enemy) => EnemyTouched?.Invoke(enemy);
