@@ -27,6 +27,7 @@ project/assembly_name="raidiance"
 [gui]
 
 common/auto_focus_strategy=1
+common/show_focus_state_on_pointer_event=2
 
 [input]
 
