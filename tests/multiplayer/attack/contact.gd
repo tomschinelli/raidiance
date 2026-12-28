@@ -8,20 +8,13 @@ const UNTIL_CLICK_COUNTS := 0.25
 const DUMMY := "TestRoom/Dummies/InFront"
 const STALKER := "TestRoom/Stalkers/SouthEast"
 
-# For each part, the name of each Enemy at which this player saw the blade stop, and how far from the middle of that
-# Enemy the blade was drawn.
-var stops := {"host": [], "guest": [], "onlooker": []}
+# How far from the middle of the Enemy the blade was drawn, each time this player saw one stop.
 var pixels_beside := []
-var showed := {}
 
 
 func _process(_delta: float) -> void:
-	for part: String in stops:
-		var enemy: String = sword_of(part).ShownContact
-		if enemy != "" and enemy != showed.get(part, ""):
-			stops[part].append(enemy)
-			pixels_beside.append(pixels_from_blade_to_enemy(part))
-		showed[part] = enemy
+	for part: String in watch_stops():
+		pixels_beside.append(pixels_from_blade_to_enemy(part))
 	note("stops", stops)
 	note("pixels_beside", pixels_beside)
 
@@ -62,12 +55,6 @@ func swing_at_enemy_and_past_it() -> void:
 		await seconds(UNTIL_CLICK_COUNTS)
 		await aim("aim_left")
 		await click()
-
-
-func aim(direction: String) -> void:
-	Input.action_press(direction)
-	await frames(2)
-	Input.action_release(direction)
 
 
 # --- What they see ---

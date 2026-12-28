@@ -137,7 +137,8 @@ public partial class Sword : Weapon, ISwingNumbers
         }
 
         var enemies = _isOwnSwing ? IAttackable.All.Members(GetTree()) : [];
-        if (_swing.ContinueUntilContact(seconds, GlobalPosition, GlobalRotation, enemies) is { } enemy)
+        var surroundings = Game.Of(this).Surroundings;
+        if (_swing.ContinueUntilContact(seconds, GlobalPosition, GlobalRotation, enemies, surroundings) is { } enemy)
         {
             ShineUntilAfter(StopSeconds + PullOutSeconds);
             _nextSwing.ComeFromSameSide();

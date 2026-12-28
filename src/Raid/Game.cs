@@ -1,8 +1,10 @@
 using System;
 using System.Linq;
 using Godot;
+using Raidiance.Levels;
 using Raidiance.Menus;
 using Raidiance.Raiders;
+using Raidiance.Sight;
 
 namespace Raidiance;
 
@@ -47,6 +49,12 @@ public partial class Game : Node
     public GameHost? Host { get; private set; }
 
     /// <summary>
+    /// What is in the Level, which every computer has. A Swing asks it for the walls. The rules on Light and sight are
+    /// the Host's.
+    /// </summary>
+    public ISurroundings Surroundings { get; private set; } = null!;
+
+    /// <summary>
     /// How many Raiders the Party had when the Raid started. Everyone has the same number, and it stays the same when
     /// Raiders leave.
     /// </summary>
@@ -67,6 +75,7 @@ public partial class Game : Node
         _menu.BackToLobbyChosen += () => BackToLobbyChosen?.Invoke();
         AddChild(_resultNotice);
         AddChild(new PartyList(_nameOf) { Name = nameof(PartyList) });
+        Surroundings = new LevelSurroundings(this);
 
         // Only asked here: once the connection to the host has ended, this computer takes the host's id.
         if (Multiplayer.IsServer())
