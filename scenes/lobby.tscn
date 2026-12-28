@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/Menus/Lobby.cs" id="1"]
+[ext_resource type="Script" path="res://src/Menus/MenuFocus.cs" id="2"]
 
 [node name="Lobby" type="CanvasLayer" node_paths=PackedStringArray("_message", "_names", "_forHost", "_address", "_copy", "_forInternet", "_internetAddress", "_copyInternet", "_routerQuestion", "_routerYes", "_routerNo", "_routerStatus", "_start", "_waiting", "_leave")]
 script = ExtResource("1")
@@ -100,3 +101,7 @@ text = "Start the Raid"
 
 [node name="Leave" type="Button" parent="Middle/Rows"]
 text = "Leave"
+
+[node name="MenuFocus" type="Node" parent="." node_paths=PackedStringArray("_buttonsInOrder")]
+script = ExtResource("2")
+_buttonsInOrder = [NodePath("../Middle/Rows/Start"), NodePath("../Middle/Rows/ForHost/Copy"), NodePath("../Middle/Rows/ForInternet/Copy"), NodePath("../Middle/Rows/RouterQuestion/Buttons/No"), NodePath("../Middle/Rows/RouterQuestion/Buttons/Yes"), NodePath("../Middle/Rows/Leave")]
