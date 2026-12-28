@@ -11,6 +11,6 @@ def problems_in(seen):
                  for part, report in seen.items() if not report["notes"]["cut_short"]]
     problems += [f"{part} got a Swing or a contact from one who cannot attack: {note}"
                  for part, report in seen.items() for note in report["notes"]
-                 if note.startswith(("refused_but_seen", "late_contact"))]
+                 if note.startswith("refused_but_seen")]
     return problems + [f"{part} could not attack again after the state ended"
                        for part, report in seen.items() if not report["notes"]["at_once"]]

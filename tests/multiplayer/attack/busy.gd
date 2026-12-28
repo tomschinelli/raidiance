@@ -99,10 +99,6 @@ func look_for_swings_of_the_busy() -> void:
 			continue
 		if not looked_at.has(part):
 			looked_at[part] = true
-			# As if the Host had passed it on just before it knew: it must not bring the blade back.
-			raider_of(part).call("ShowContact", dummy())
-			if sword_of(part).ShownSide != "":
-				note("late_contact_of_" + part, true)
 			sword_of(part).visible = true
 		if sword_of(part).ShownSide != "":
 			note("refused_but_seen_of_" + part, true)

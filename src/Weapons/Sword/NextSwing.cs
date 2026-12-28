@@ -15,7 +15,7 @@ public sealed class NextSwing(float secondsBetweenSwings, float earlyClickSecond
     private SwingSide _lastSide;
     private SwingSide _side = SwingSide.Right;
 
-    public void Click() => _isClicked = _isClicked || _secondsUntilReady <= earlyClickSeconds;
+    public void ClickIfNotTooEarly() => _isClicked = _isClicked || _secondsUntilReady <= earlyClickSeconds;
 
     /// <summary>For when the player cannot attack any more, so that an early click does not count later.</summary>
     public void ForgetClick() => _isClicked = false;

@@ -226,13 +226,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     // The player who attacks has seen it already.
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ShowAttack(int variant)
-    {
-        if (_ownPlayer is null)
-        {
-            Weapon?.ShowAttack(variant);
-        }
-    }
+    private void ShowAttack(int variant) => ShowAttackIfOfAnotherPlayer(variant);
 
     /// <summary>The attack has already touched it on the computer of its player.</summary>
     public void AskHostToPassOnContact(IAttackable enemy) =>
@@ -248,13 +242,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     // The player who attacks has seen it already.
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ShowContact(NodePath path)
-    {
-        if (_ownPlayer is null && IAttackable.Find(this, path) is { } enemy)
-        {
-            Weapon?.ShowContact(enemy);
-        }
-    }
+    private void ShowContact(NodePath enemy) => ShowContactIfOfAnotherPlayer(enemy);
 
     /// <summary>Only its owner is told, because no one else may know its health.</summary>
     public void HostTellsToShowStrike(float healthFraction, Vector2 towards) =>
@@ -289,6 +277,22 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _figure.PutInHands(Weapon);
     }
 
+    private void ShowAttackIfOfAnotherPlayer(int variant)
+    {
+        if (_ownPlayer is null)
+        {
+            Weapon?.ShowAttack(variant);
+        }
+    }
+
+    private void ShowContactIfOfAnotherPlayer(NodePath path)
+    {
+        if (_ownPlayer is null && IAttackable.Find(this, path) is { } enemy)
+        {
+            Weapon?.ShowContact(enemy);
+        }
+    }
+
     /// <summary>Only a standing Raider blocks movement.</summary>
     private void LieDownOrStand()
     {
@@ -305,5 +309,13 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _ => RaiderPose.FreeHands,
     };
 
-    private void ShowPose() => _figure.ShowPose(Pose);
+    private void ShowPose()
+    {
+        _figure.ShowPose(Pose);
+        // Only now that the figure has hidden the Weapon, so that nothing of the attack shows.
+        if (!CanAttack)
+        {
+            Weapon?.EndAttackIfAny();
+        }
+    }
 }

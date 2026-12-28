@@ -22,7 +22,7 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
 {
     public const float MaxHealth = 30;
 
-    // Reaches from the edge of the largest Light to its middle, but far less far than the noise of a Weapon.
+    // Reaches from the edge of the largest Light to its middle, and farther than the noise of a Weapon.
     private const float HeardWithinInTiles = 20;
 
     // So that it does not break off with a click.

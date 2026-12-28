@@ -168,11 +168,11 @@ public partial class OwnPlayer : Node2D
     {
         if (!MayAttack)
         {
-            _raider.Weapon?.ForgetClick();
+            _raider.Weapon?.ForgetWaitingAttack();
         }
         else if (Input.IsActionJustPressed(AttackAction))
         {
-            _raider.Weapon?.Click();
+            _raider.Weapon?.AttackWhenReady();
         }
     }
 
