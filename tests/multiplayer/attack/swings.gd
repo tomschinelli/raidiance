@@ -44,7 +44,7 @@ func play_onlooker() -> void:
 			return swings_of(other).size() == 2 and not is_swinging(other))
 	# Nobody attacks for someone else.
 	for other in ["host", "guest"]:
-		raider_of(other).rpc_id(1, "PassOnAttackOnHost", 0)
+		gateway_of(other).rpc_id(1, "PassOnAttackOnHost", 0)
 	await click()
 	note("at_once", is_swinging("me"))
 

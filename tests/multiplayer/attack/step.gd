@@ -61,6 +61,11 @@ func raider_of(part: String) -> Node2D:
 	return probe.raider_of(part)
 
 
+# For a step that sends a message itself, as a cheating or late computer would.
+func gateway_of(part: String) -> Node:
+	return raider_of(part).get_node("NetworkGateway")
+
+
 func sword_of(part: String) -> Node2D:
 	return probe.sword_of(part)
 

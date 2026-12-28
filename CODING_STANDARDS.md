@@ -57,11 +57,11 @@ A new idea that a player or the rules would name gets a `GLOSSARY.md` entry in t
 if (Multiplayer.IsServer()) { _health.Tick(seconds); TickReviving(seconds); ... }
 
 // Good: asked once, when the Raider is made
-private OwnPlayer? _ownPlayer;    // only on the computer of its player
-private RaiderHost? _host;        // only on the Host
+private OwnPlayer? _ownPlayer;                   // in Raider: only on the computer of its player
+public RaiderHost? Host { get; private set; }    // in RaiderNetworkGateway: only on the Host
 
 _ownPlayer?.HandleInputKeys();
-_host?.MoveAndAct(seconds);
+_network.Host?.MoveAndAct(seconds);
 ```
 
 **A method that only works on the Host, in a class that every computer has, ends in `OnHost`.** Otherwise a reader has to follow the whole chain of calls to find out where it runs.
@@ -70,6 +70,8 @@ _host?.MoveAndAct(seconds);
 - Good: `BeUsedByOnHost(raider)`
 
 **A message is a pair**: the method that sends, and directly below it the one that receives. `RpcId` and `MethodName` appear nowhere else. The receiver is one line that passes on or shows, and decides nothing.
+
+**The messages of a Raider are in `RaiderNetworkGateway`**, a child node of the Raider that every computer has. It holds the `RaiderHost`, and what arrives for a player is an event, such as `StrikeArrived`. Other things keep their messages in their own class, unless these crowd out the rest of it.
 
 | Direction | Sender | Receiver |
 | --- | --- | --- |
@@ -82,7 +84,7 @@ public void AskHostToUse(Node thing, Usage usage) =>
 
 [Rpc(MultiplayerApi.RpcMode.AnyPeer, ...)]
 private void UseOnHost(NodePath thing, int usage) =>
-    _host?.UseIfAllowed(Multiplayer.GetRemoteSenderId(), thing, (Usage)usage);
+    Host?.UseIfAllowed(Multiplayer.GetRemoteSenderId(), thing, (Usage)usage);
 ```
 
 ## Classes and files

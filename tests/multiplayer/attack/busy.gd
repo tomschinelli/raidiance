@@ -78,8 +78,8 @@ func try_to_attack() -> void:
 	await seconds(NOTHING_MAY_START_FOR)
 	# So that the others know of the state when what the Host passes on would arrive.
 	await until_all_told(state_seen(probe.part, true))
-	raider_of("me").rpc_id(1, "PassOnAttackOnHost", 0)
-	raider_of("me").rpc_id(1, "PassOnContactOnHost", dummy())
+	gateway_of("me").rpc_id(1, "PassOnAttackOnHost", 0)
+	gateway_of("me").rpc_id(1, "PassOnContactOnHost", dummy())
 	await seconds(NOTHING_MAY_START_FOR)
 	probe.tell(TRIED)
 

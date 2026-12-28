@@ -1,5 +1,4 @@
 using Godot;
-using Raidiance.Connecting;
 using Raidiance.Shared;
 using Raidiance.Sight;
 using Raidiance.Weapons;
@@ -8,10 +7,11 @@ namespace Raidiance.Raiders;
 
 /// <summary>
 /// The character of a player, as each computer in the Party has it: the body, the figure, the hands and at most one
-/// Weapon. It also carries the messages between the player and the Host.
+/// Weapon.
 /// </summary>
 /// <remarks>
 /// <para><see cref="RaiderHost"/> decides what happens to the Raider. Only the computer of the Host has it.</para>
+/// <para><see cref="RaiderNetworkGateway"/> carries the messages between the player and the Host.</para>
 /// <para><see cref="OwnPlayer"/> has the input, the camera and the displays. Only the computer of the player has it.
 /// </para>
 /// <para>A Downed Raider lies on the floor and blocks nothing. They are a Usable, because another Raider can revive
@@ -25,13 +25,12 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     public static readonly Group<Raider> All = new("raiders");
 
     [Export] private RaiderFigure _figure = null!;
+    [Export] private RaiderNetworkGateway _network = null!;
     [Export] private PackedScene _ownPlayerScene = null!;
     [Export] private PackedScene? _startingWeapon;
 
     // Only on the computer of its player.
     private OwnPlayer? _ownPlayer;
-    // Only on the computer of the Host.
-    private RaiderHost? _host;
     private bool _isDowned;
     private long _revivesPlayerId;
     private uint _layersWhileStanding;
@@ -113,7 +112,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     /// Its health as a share of full. Only the host and the player who owns it know it, so that no one sees
     /// another's health. For everyone else it is always full.
     /// </summary>
-    public float HealthFraction => _host?.HealthFraction ?? _ownPlayer?.HealthFraction ?? 1;
+    public float HealthFraction => _network.Host?.HealthFraction ?? _ownPlayer?.HealthFraction ?? 1;
 
     public override void _Ready()
     {
@@ -124,19 +123,16 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _figure.Prepare(GlobalPosition, Aim);
         TakeStartingWeaponIfAny();
         Hands.Changed += ShowPose;
+        _network.AttackArrived += ShowAttackIfOfAnotherPlayer;
+        _network.ContactArrived += ShowContactIfOfAnotherPlayer;
 
-        // Both only asked here: once the connection to the host has ended, this computer takes the host's id.
-        if (Multiplayer.IsServer())
-        {
-            _host = new RaiderHost(this);
-        }
-
+        // Only asked here: once the connection to the host has ended, this computer takes the host's id.
         if (PlayerId == Multiplayer.GetUniqueId())
         {
             // Players can always make out their own Raider, even in Darkness.
             _figure.Material = null;
             _ownPlayer = _ownPlayerScene.Instantiate<OwnPlayer>();
-            _ownPlayer.Prepare(this);
+            _ownPlayer.Prepare(this, _network);
             AddChild(_ownPlayer);
         }
 
@@ -145,8 +141,9 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     public override void _PhysicsProcess(double delta)
     {
+        // The input first, or the Host's own Raider reacts one tick late.
         _ownPlayer?.HandleInputKeys();
-        _host?.MoveAndAct((float)delta);
+        _network.Host?.MoveAndAct((float)delta);
     }
 
     public override void _Process(double delta)
@@ -180,89 +177,13 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     }
 
     /// <summary>An Enemy's Strike hit it, from where the Enemy stood.</summary>
-    public void TakeStrikeOnHost(Vector2 from) => _host?.TakeStrikeIfPossible(from);
+    public void TakeStrikeOnHost(Vector2 from) => _network.Host?.TakeStrikeIfPossible(from);
 
     /// <summary>The other Raider begins to revive this one.</summary>
-    public void BeUsedByOnHost(Raider other) => other._host?.StartReviving(_host!);
+    public void BeUsedByOnHost(Raider other) => other._network.Host?.StartReviving(_network.Host!);
 
     /// <summary>What it holds stays on the spot.</summary>
-    public void LetGoIfHoldingOnHost() => _host?.LetGoIfHolding();
-
-    // --- Messages ---
-
-    public void AskHostToSteer(Vector2 move, float aim) =>
-        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.SteerOnHost, move, aim);
-
-    // Sent every physics tick, so a lost message is made up for by the next one.
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true,
-        TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = PartyConnection.InputChannel)]
-    private void SteerOnHost(Vector2 move, float aim) =>
-        _host?.SteerIfAllowed(Multiplayer.GetRemoteSenderId(), move, aim);
-
-    /// <summary>The host is told which thing and what for, so that the use key does that and nothing else.</summary>
-    public void AskHostToUse(Node thing, Usage usage) =>
-        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.UseOnHost, thing.GetPath(), (int)usage);
-
-    // The host's own press of the use key arrives here too, with the host's id as the sender.
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
-        TransferChannel = PartyConnection.InputChannel)]
-    private void UseOnHost(NodePath thing, int usage) =>
-        _host?.UseIfAllowed(Multiplayer.GetRemoteSenderId(), thing, (Usage)usage);
-
-    public void AskHostToStopReviving() =>
-        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.StopRevivingOnHost);
-
-    // Reliable like the press, so that the two arrive in the order in which the player did them.
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
-        TransferChannel = PartyConnection.InputChannel)]
-    private void StopRevivingOnHost() => _host?.StopRevivingIfAllowed(Multiplayer.GetRemoteSenderId());
-
-    /// <summary>The attack has already started on the computer of its player, who does not wait for an answer.</summary>
-    /// <param name="variant">The number from <see cref="Weapon.AttackStarted"/>.</param>
-    public void AskHostToPassOnAttack(int variant) =>
-        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.PassOnAttackOnHost, variant);
-
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
-        TransferChannel = PartyConnection.InputChannel)]
-    private void PassOnAttackOnHost(int variant) =>
-        _host?.PassOnAttackIfAllowed(Multiplayer.GetRemoteSenderId(), variant);
-
-    public void HostTellsToShowAttack(int variant) => Rpc(MethodName.ShowAttack, variant);
-
-    // The player who attacks has seen it already.
-    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ShowAttack(int variant) => ShowAttackIfOfAnotherPlayer(variant);
-
-    /// <summary>The attack has already touched it on the computer of its player.</summary>
-    public void AskHostToPassOnContact(IAttackable enemy) =>
-        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.PassOnContactOnHost, ((Node)enemy).GetPath());
-
-    // On the same channel as the attack, so that it arrives after it.
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable,
-        TransferChannel = PartyConnection.InputChannel)]
-    private void PassOnContactOnHost(NodePath enemy) =>
-        _host?.PassOnContactIfAllowed(Multiplayer.GetRemoteSenderId(), enemy);
-
-    public void HostTellsToShowContact(NodePath enemy) => Rpc(MethodName.ShowContact, enemy);
-
-    // The player who attacks has seen it already.
-    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ShowContact(NodePath enemy) => ShowContactIfOfAnotherPlayer(enemy);
-
-    /// <summary>Only its owner is told, because no one else may know its health.</summary>
-    public void HostTellsToShowStrike(float healthFraction, Vector2 towards) =>
-        RpcId(PlayerId, MethodName.ShowStrike, healthFraction, towards);
-
-    // The host's own Raider is "sent" it too, which is why it is local as well.
-    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ShowStrike(float healthFraction, Vector2 towards) => _ownPlayer?.ShowStrike(healthFraction, towards);
-
-    /// <summary>Only its owner is told, like a Strike.</summary>
-    public void HostTellsToShowRevive(float healthFraction) =>
-        RpcId(PlayerId, MethodName.ShowRevive, healthFraction);
-
-    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ShowRevive(float healthFraction) => _ownPlayer?.ShowRevive(healthFraction);
+    public void LetGoIfHoldingOnHost() => _network.Host?.LetGoIfHolding();
 
     // --- Helpers ---
 
@@ -277,8 +198,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         Weapon = _startingWeapon.Instantiate<Weapon>();
         Weapon.Name = "Weapon";
         Weapon.Prepare(this, GetRid());
-        Weapon.AttackStarted += AskHostToPassOnAttack;
-        Weapon.EnemyTouched += AskHostToPassOnContact;
+        Weapon.AttackStarted += _network.AskHostToPassOnAttack;
+        Weapon.EnemyTouched += _network.AskHostToPassOnContact;
         _figure.PutInHands(Weapon);
     }
 

@@ -6,6 +6,7 @@
 [ext_resource type="SpriteFrames" uid="uid://cvf5kiw3lsp3x" path="res://art/raider/gen_raider.tres" id="4"]
 [ext_resource type="PackedScene" uid="uid://cui7pdr4uvd0r" path="res://scenes/sword.tscn" id="5"]
 [ext_resource type="Script" uid="uid://bhxw8cxi7s8v" path="res://src/Raiders/RaiderFigure.cs" id="8"]
+[ext_resource type="Script" uid="uid://b5lgub2i4u1kg" path="res://src/Raiders/RaiderNetworkGateway.cs" id="9"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 14.0
@@ -30,12 +31,13 @@ properties/5/path = NodePath(".:ReviveProgress")
 properties/5/spawn = true
 properties/5/replication_mode = 1
 
-[node name="Raider" type="CharacterBody2D" unique_id=1777941630 node_paths=PackedStringArray("_figure")]
+[node name="Raider" type="CharacterBody2D" unique_id=1777941630 node_paths=PackedStringArray("_figure", "_network")]
 collision_layer = 2
 collision_mask = 35
 motion_mode = 1
 script = ExtResource("1")
 _figure = NodePath("Figure")
+_network = NodePath("NetworkGateway")
 _ownPlayerScene = ExtResource("3")
 _startingWeapon = ExtResource("5")
 
@@ -61,3 +63,7 @@ animation = &"hold"
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="." unique_id=524644410]
 replication_interval = 0.016
 replication_config = SubResource("replication")
+
+[node name="NetworkGateway" type="Node" parent="." node_paths=PackedStringArray("_raider")]
+script = ExtResource("9")
+_raider = NodePath("..")
