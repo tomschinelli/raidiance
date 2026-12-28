@@ -48,7 +48,7 @@ Each computer has one `Raider` object for each Raider in the Party. Which parts 
 | I am the Host | `StalkerAiController` | no | yes |
 | I have joined | none | no | no |
 
-An object gets controllers if somebody steers it. It gets a gateway only if its messages crowd out the rest of its class. The messages of a Stalker are few, so they stay in `Stalker`.
+An object gets a controller if somebody steers it. It gets a gateway only if its messages crowd out the rest of its class. The messages of a Stalker are few, so they stay in `Stalker`.
 
 ## Gateway or Synchronizer
 
