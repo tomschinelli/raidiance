@@ -25,6 +25,10 @@ public partial class RaiderFigure : Figure
     private static readonly StringName EmptyHands = "hold";
     private static readonly StringName EmptyHandsWalking = "walk";
     private static readonly StringName Carrying = "carry";
+
+    private static readonly StringName
+        SwordSwinging = "sword_swing"; // with sword prefix, because other swings will come
+
     private static readonly StringName Lying = "downed";
     private static readonly StringName RevivingSomeone = "revive";
 
@@ -35,12 +39,14 @@ public partial class RaiderFigure : Figure
     private RaiderPose _pose;
     private bool _isWalking;
     private float _shownLegsDirection;
+    private bool _isSwingStopped;
 
     /// <summary>Before its first frame: where it starts and which way it faces.</summary>
     public void Prepare(Vector2 position, float aim)
     {
         ShowAt(position, aim);
         _shownLegsDirection = aim;
+        _upperBody.AnimationFinished += OnAnimationFinished;
     }
 
     public void PutInHands(Weapon weapon)
@@ -58,10 +64,22 @@ public partial class RaiderFigure : Figure
         ZIndex = isDowned ? OnTheFloor : 0;
         if (_weapon is not null)
         {
-            _weapon.Visible = pose is RaiderPose.FreeHands;
+            _weapon.Visible = pose is RaiderPose.FreeHands or RaiderPose.SwordSwinging;
         }
 
         PlayPose();
+    }
+
+    public void ShowSwing(SwingSide side)
+    {
+        _isSwingStopped = false;
+        _upperBody.FlipV = side is SwingSide.Left;
+        ShowPose(RaiderPose.SwordSwinging);
+    }
+
+    public void StopSwing()
+    {
+        _isSwingStopped = true;
     }
 
     /// <summary>For each frame, once it is in its place: turns the legs, and shows if it walks or stands.</summary>
@@ -90,8 +108,24 @@ public partial class RaiderFigure : Figure
         RaiderPose.Downed => Lying,
         RaiderPose.Reviving => RevivingSomeone,
         RaiderPose.Carrying => Carrying,
+        RaiderPose.SwordSwinging => SwordSwinging,
         _ => _isWalking ? EmptyHandsWalking : EmptyHands,
     });
+
+    private void OnAnimationFinished()
+    {
+        if (_pose is RaiderPose.SwordSwinging)
+        {
+            _pose = RaiderPose.FreeHands;
+
+            if (!_isSwingStopped)
+            {
+                _upperBody.FlipV = !_upperBody.FlipV;
+            }
+        }
+
+        PlayPose();
+    }
 }
 
 /// <summary>
@@ -106,6 +140,7 @@ public enum RaiderPose
     Carrying,
     Reviving,
     Downed,
+    SwordSwinging,
 }
 
 /// <summary>

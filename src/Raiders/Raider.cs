@@ -273,7 +273,9 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         Weapon.Name = "Weapon";
         Weapon.Prepare(this, GetRid());
         Weapon.AttackStarted += AskHostToPassOnAttack;
+        Weapon.AttackStarted += ShowAttackOnFigure;
         Weapon.EnemyTouched += AskHostToPassOnContact;
+        Weapon.EnemyTouched += ShowContactOnFigure;
         _figure.PutInHands(Weapon);
     }
 
@@ -282,7 +284,18 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         if (_ownPlayer is null)
         {
             Weapon?.ShowAttack(variant);
+            ShowAttackOnFigure(variant);
         }
+    }
+
+    private void ShowAttackOnFigure(int variant)
+    {
+        _figure.ShowSwing((SwingSide)variant);
+    }
+
+    private void ShowContactOnFigure(IAttackable enemy)
+    {
+        _figure.StopSwing();
     }
 
     private void ShowContactIfOfAnotherPlayer(NodePath path)
@@ -290,6 +303,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         if (_ownPlayer is null && IAttackable.Find(this, path) is { } enemy)
         {
             Weapon?.ShowContact(enemy);
+            ShowContactOnFigure(enemy);
         }
     }
 

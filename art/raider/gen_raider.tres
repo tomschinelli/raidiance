@@ -214,7 +214,7 @@ animations = [{
 "texture": SubResource("frame_27")
 }],
 "loop": 0,
-"name": &"swing",
+"name": &"sword_swing",
 "speed": 10.0
 }, {
 "frames": [{
