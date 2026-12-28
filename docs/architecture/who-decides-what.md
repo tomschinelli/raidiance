@@ -53,8 +53,8 @@ What Anna sees on their screen counts, so an attack feels immediate. The Host st
 
 | Interaction | Who decides | What the others are told | At once |
 | --- | --- | --- | --- |
-| Moving | the Host, from the direction that the player presses. Without input for a moment, the Raider stands still | position and speed, all the time | nothing: one's own Raider waits for the Host too. See [How Raiders move together](raider-movement.md) |
-| Aiming | the player, through the Host | the aim, all the time | one's own Raider turns with the mouse |
+| Moving | the Host, from the direction that the player presses, or how far they tilt the left stick. Without input for a moment, the Raider stands still | position and speed, all the time | nothing: one's own Raider waits for the Host too. See [How Raiders move together](raider-movement.md) |
+| Aiming | the player, through the Host | the aim, all the time | one's own Raider turns with the mouse or the right stick |
 | What E would act on | the player's computer: it picks the thing and shows the prompt | the Host: which thing, and what E should do to it | the prompt |
 | Using it | the Host: only if the Raider is close enough and E still does what the prompt said | the result, see the next rows | nothing |
 | Switching a Light Source | the Host | whether it is on | nothing |
