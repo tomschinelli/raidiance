@@ -31,6 +31,7 @@ const INTERRUPT_AFTER := 0.15
 const LEAVE_AT := 4.0
 const HOST_LEAVES_AT := 8.0
 const GIVE_UP_AFTER := 40.0
+const BEFORE_THE_CONTROLLERS := -2
 
 var part := OS.get_environment("PROBE_PART")
 var keys := OS.get_environment("PROBE_KEYS")
@@ -59,6 +60,8 @@ var killing_light: Node2D
 
 
 func _ready() -> void:
+	# A real key press comes before anything runs in a frame, also before the controllers of the Raiders.
+	process_priority = BEFORE_THE_CONTROLLERS
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	main.child_entered_tree.connect(prepare)
 	play_in_own_screen(main)
@@ -245,7 +248,7 @@ func remove_light(light: Node2D) -> void:
 
 
 func prompt() -> String:
-	var own: Node = game.get_node_or_null("Raiders/%s/OwnPlayer/UsePrompt" % multiplayer.get_unique_id())
+	var own: Node = game.get_node_or_null("Raiders/%s/PlayerController/UsePrompt" % multiplayer.get_unique_id())
 	return own.Word if own else ""
 
 

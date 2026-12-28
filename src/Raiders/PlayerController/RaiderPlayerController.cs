@@ -1,16 +1,17 @@
 using Godot;
 using Raidiance.Shared;
 using Raidiance.Sight;
+using Raidiance.Weapons;
 
 namespace Raidiance.Raiders;
 
 /// <summary>
-/// The part of a <see cref="Raider"/> that is only for the player at this computer. It reads what the player presses,
-/// shows what only this player sees, and hears the sounds from where the Raider is.
+/// Steers the <see cref="Raider"/> of the player at this computer. It reads what the player presses, shows what only
+/// this player sees, and hears the sounds from where the Raider is.
 /// </summary>
 /// <remarks>
-/// <para>Each computer makes one, for the Raider of its own player. The Raiders of the other players do not have this
-/// part.</para>
+/// <para>Each computer has one, for the Raider of its own player. The Raider of each other player has a
+/// <see cref="RaiderRemoteController"/> instead. <see cref="RaiderSpawner"/> makes the choice.</para>
 /// <para><see cref="RaiderNetworkGateway"/> sends what the player wants to the Host, and brings the news that only this
 /// player gets, such as a Strike.</para>
 /// <para>It has the camera, <see cref="LineOfSight"/>, <see cref="Crosshair"/>, <see cref="UsePrompt"/>,
@@ -20,7 +21,7 @@ namespace Raidiance.Raiders;
 /// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move, does not attack, and does
 /// not start to use anything. A Revive that already began goes on while the player holds the use key.</para>
 /// </remarks>
-public partial class OwnPlayer : Node2D
+public partial class RaiderPlayerController : Node2D
 {
     // Kept, because a new one for every question in every tick is a lot of work for the garbage collector.
     private static readonly StringName MoveLeft = "move_left";
@@ -48,8 +49,6 @@ public partial class OwnPlayer : Node2D
     private Game _game = null!;
     private Raider _raider = null!;
     private RaiderNetworkGateway _network = null!;
-    // The host has the correct one. This one runs by the same rules between the messages of the host.
-    private readonly RaiderHealth _health = new();
     // The dead zone stands in the Input Map of the project, next to the one for walking.
     private readonly Aiming _aiming = new(InputMap.ActionGetDeadzone(AimLeft));
     private readonly DeviceUsedLast _deviceUsedLast =
@@ -63,12 +62,10 @@ public partial class OwnPlayer : Node2D
     private IUsable? _thingToUse;
     private Usage? _usage;
 
-    public float HealthFraction => _health.Fraction;
-
     /// <summary>
     /// Which way its player aims, in radians. The Host gets this direction, and this computer draws the Raider with it.
     /// </summary>
-    public float Aim =>
+    private float Aim =>
         _aiming.StickDirection?.Angle() ?? _raider.GlobalPosition.AngleToPoint(GetGlobalMousePosition());
 
     private bool IsReviving => _raider.RevivesPlayerId != 0;
@@ -82,7 +79,7 @@ public partial class OwnPlayer : Node2D
         AddChild(_crosshair);
         _usePrompt = new UsePrompt { Name = nameof(UsePrompt) };
         AddChild(_usePrompt);
-        _healthHud = new HealthHud(_health) { Name = nameof(HealthHud) };
+        _healthHud = new HealthHud(_raider.ShownHealth) { Name = nameof(HealthHud) };
         AddChild(_healthHud);
         _downedNotice = new DownedNotice { Name = nameof(DownedNotice) };
         AddChild(_downedNotice);
@@ -90,7 +87,24 @@ public partial class OwnPlayer : Node2D
         _ears.MakeCurrent();
         _network.StrikeArrived += ShowStrike;
         _network.ReviveArrived += ShowRevive;
+        _raider.DownedChanged += ShowDownedOrStanding;
+        // The Raider is ready after its children, and has no Weapon before that.
+        _raider.Ready += ListenToWeaponIfAny;
+        _raider.StayVisibleInDarkness();
+        ShowDownedOrStanding();
         Input.JoyConnectionChanged += ForgetControllerIfUnplugged;
+    }
+
+    public override void _PhysicsProcess(double delta) => HandleInputKeys();
+
+    public override void _Process(double delta)
+    {
+        HandleAimInput();
+        _raider.ShowAimingAtOnce(Aim, (float)delta);
+        ShowDisplays();
+        // After the displays, because the use key acts on what the prompt shows.
+        HandleUseKeyInput();
+        HandleAttackKeyInput();
     }
 
     public override void _ExitTree() => Input.JoyConnectionChanged -= ForgetControllerIfUnplugged;
@@ -116,26 +130,44 @@ public partial class OwnPlayer : Node2D
     }
 
     /// <summary>To be called before it enters the tree.</summary>
-    public void Prepare(Raider raider, RaiderNetworkGateway network)
+    public void Prepare(Raider raider)
     {
         _raider = raider;
-        _network = network;
+        _network = raider.Network;
     }
 
-    /// <summary>
-    /// For the mouse and the right stick. The Raider calls it in each frame, before it asks for <see cref="Aim"/>.
-    /// </summary>
-    public void HandleAimInput()
+    // --- Helpers ---
+
+    private void ListenToWeaponIfAny()
     {
-        _aiming.FollowMouseIfMoved(GetViewport().GetMousePosition());
-        // Without a dead zone here, because the rule has its own.
-        _aiming.FollowStickIfTilted(Input.GetVector(AimLeft, AimRight, AimUp, AimDown, deadzone: 0));
+        if (_raider.Weapon is { } weapon)
+        {
+            weapon.AttackReady += ShowAttackToAll;
+            weapon.EnemyTouched += ShowContactToAll;
+        }
     }
 
-    /// <summary>
-    /// For moving, and for telling the Host the aim. The Raider calls it in each physics tick, before the Host moves it.
-    /// </summary>
-    public void HandleInputKeys()
+    // This player sees both at once, and does not wait for the Host.
+    private void ShowAttackToAll(int variant)
+    {
+        _raider.ShowAttack(variant);
+        _network.AskHostToPassOnAttack(variant);
+    }
+
+    private void ShowContactToAll(IAttackable enemy)
+    {
+        _raider.ShowContact(enemy);
+        _network.AskHostToPassOnContact(enemy);
+    }
+
+    private void ShowDownedOrStanding()
+    {
+        _lineOfSight.WashOut(_raider.IsDowned);
+        _downedNotice.Visible = _raider.IsDowned;
+    }
+
+    /// <summary>For moving, and for telling the Host the aim.</summary>
+    private void HandleInputKeys()
     {
         // Behind the menu, the Raider stands, but still turns to where the player aims.
         var listens = !_game.IsMenuOpen;
@@ -143,11 +175,27 @@ public partial class OwnPlayer : Node2D
         _network.AskHostToSteer(move, Aim);
     }
 
-    /// <summary>
-    /// For pressing the use key and letting go of it. The Raider calls it in each frame, right after
-    /// <see cref="ShowFrame"/> has chosen the thing for the prompt, because the key acts on what the prompt shows.
-    /// </summary>
-    public void HandleUseKeyInput()
+    /// <summary>For the mouse and the right stick, before anything asks for <see cref="Aim"/>.</summary>
+    private void HandleAimInput()
+    {
+        _aiming.FollowMouseIfMoved(GetViewport().GetMousePosition());
+        // Without a dead zone here, because the rule has its own.
+        _aiming.FollowStickIfTilted(Input.GetVector(AimLeft, AimRight, AimUp, AimDown, deadzone: 0));
+    }
+
+    /// <summary>All that this player sees around the Raider, once the figure is in its place.</summary>
+    private void ShowDisplays()
+    {
+        ApplyZoom();
+        ShowCrosshair();
+        _lineOfSight.LookFrom(_raider.ShownPosition);
+        ChooseThingToUse();
+        ShowUsePrompt();
+        _downedNotice.ReviveProgress = ProgressOfWhoeverRevivesIt();
+    }
+
+    /// <summary>For pressing the use key and letting go of it.</summary>
+    private void HandleUseKeyInput()
     {
         // Both can happen within one frame, and then whether the use key is held now tells which came last.
         var isReleased = Input.IsActionJustReleased(UseAction);
@@ -168,11 +216,8 @@ public partial class OwnPlayer : Node2D
         }
     }
 
-    /// <summary>
-    /// For the attack key, which counts when it goes down. The Raider calls it in each frame, before its Weapon
-    /// continues.
-    /// </summary>
-    public void HandleAttackKeyInput()
+    /// <summary>For the attack key, which counts when it goes down.</summary>
+    private void HandleAttackKeyInput()
     {
         if (!MayAttack)
         {
@@ -184,35 +229,15 @@ public partial class OwnPlayer : Node2D
         }
     }
 
-    /// <summary>For the Raider to call in each frame, once it has moved its figure.</summary>
-    public void ShowFrame(float seconds)
-    {
-        _health.Tick(seconds);
-        ApplyZoom();
-        ShowCrosshair();
-        _lineOfSight.LookFrom(_raider.ShownPosition);
-        ChooseThingToUse();
-        ShowUsePrompt();
-        _downedNotice.ReviveProgress = ProgressOfWhoeverRevivesIt();
-    }
-
-    public void ShowDowned(bool isDowned)
-    {
-        _lineOfSight.WashOut(isDowned);
-        _downedNotice.Visible = isDowned;
-    }
-
-    // --- Helpers ---
-
     /// <summary>A Strike came from this direction, seen from the Raider.</summary>
     private void ShowStrike(float healthFraction, Vector2 towards)
     {
-        _health.Set(healthFraction);
+        _raider.ShownHealth.Set(healthFraction);
         _healthHud.Flash(towards);
         VibrateIfController(StrikeVibrationStrength, StrikeVibrationSeconds);
     }
 
-    private void ShowRevive(float healthFraction) => _health.Set(healthFraction);
+    private void ShowRevive(float healthFraction) => _raider.ShownHealth.Set(healthFraction);
 
     private void ForgetControllerIfUnplugged(long device, bool isConnected)
     {

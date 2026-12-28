@@ -13,16 +13,17 @@ namespace Raidiance.Weapons;
 /// is the only type.</para>
 /// <para>This class has what all types of Weapon can use: the Raider who holds it, the way that an attack goes to the
 /// other computers, and the noise that Enemies Sense.</para>
-/// <para>The computer of the player who attacks starts the attack, decides which Enemy it touches, and shows both at
-/// once. The other computers only show it again. <c>docs/architecture/weapon-setup.md</c> has the steps.</para>
+/// <para>On the computer of the player who attacks, the Weapon decides when an attack starts and which Enemy it touches.
+/// It only reports both. On every computer, <see cref="ShowAttack"/> and <see cref="ShowContact"/> show them.
+/// <c>docs/architecture/weapon-setup.md</c> has the steps.</para>
 /// </remarks>
 public abstract partial class Weapon : Node2D
 {
     /// <summary>
-    /// Only on the computer of the player who attacks: an attack started. The number tells the other computers which
-    /// one, and only the type of Weapon knows its meaning, such as the side of a <see cref="Swing"/>.
+    /// Only on the computer of the player who attacks: an attack starts now, for <see cref="ShowAttack"/> to show. The
+    /// number tells which one, and only the type of Weapon knows its meaning, such as the side of a <see cref="Swing"/>.
     /// </summary>
-    public event Action<int>? AttackStarted;
+    public event Action<int>? AttackReady;
 
     /// <summary>Only on the computer of the player who attacks: the attack touched this Enemy.</summary>
     public event Action<IAttackable>? EnemyTouched;
@@ -59,20 +60,20 @@ public abstract partial class Weapon : Node2D
     /// <summary>The player at this computer cannot attack now. An attack that still waits does not happen later.</summary>
     public abstract void ForgetWaitingAttack();
 
-    /// <summary>Shows an attack that a player at another computer started.</summary>
-    /// <param name="variant">The number from <see cref="AttackStarted"/>.</param>
+    /// <summary>Shows an attack, on every computer.</summary>
+    /// <param name="variant">The number from <see cref="AttackReady"/>.</param>
     public abstract void ShowAttack(int variant);
 
     /// <summary>The Host accepted an attack with it, so Enemies can Sense it now.</summary>
     public abstract void MakeAttackNoiseOnHost();
 
-    /// <summary>Shows that the attack of a player at another computer touched this Enemy.</summary>
+    /// <summary>Shows that the attack touched this Enemy, on every computer.</summary>
     public abstract void ShowContact(IAttackable enemy);
 
     /// <summary>For when the holder cannot attack any more: an attack under way ends at once.</summary>
     public abstract void EndAttackIfAny();
 
-    protected void ReportAttack(int variant) => AttackStarted?.Invoke(variant);
+    protected void ReportAttackReady(int variant) => AttackReady?.Invoke(variant);
 
     protected void ReportContact(IAttackable enemy) => EnemyTouched?.Invoke(enemy);
 

@@ -128,7 +128,7 @@ func screenshot() -> Image:
 
 
 func screenshot_without_cover(raider: Node2D) -> Image:
-	var cover: CanvasItem = raider.get_node("OwnPlayer/LineOfSight/Screen/Cover")
+	var cover: CanvasItem = raider.get_node("PlayerController/LineOfSight/Screen/Cover")
 	cover.hide()
 	var picture := await screenshot()
 	cover.show()

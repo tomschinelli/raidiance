@@ -43,6 +43,7 @@ const PARTY_SIZE := 3
 const NAMES := {"downed_carrier": "Carrier", "downed_walker": "Walker"}
 # One more than it takes, because the last must do nothing.
 const STRIKES := 4
+const BEFORE_THE_CONTROLLERS := -2
 
 var part := OS.get_environment("PROBE_PART")
 var game: Node
@@ -59,6 +60,8 @@ var used := 0
 
 
 func _ready() -> void:
+	# A real key press comes before anything runs in a frame, also before the controllers of the Raiders.
+	process_priority = BEFORE_THE_CONTROLLERS
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	main.child_entered_tree.connect(prepare)
 	# The main window only listens to the real mouse; this one can be told where the mouse is.
@@ -210,7 +213,7 @@ func portable() -> Node:
 
 # Whether this player sees a ring that fills, there on the screen.
 func shows_ring(raider: Node, hud: String) -> bool:
-	var shows: Node = raider.get_node_or_null("OwnPlayer/" + hud)
+	var shows: Node = raider.get_node_or_null("PlayerController/" + hud)
 	return shows != null and shows.visible and shows.find_child("Ring", true, false).is_visible_in_tree()
 
 
@@ -221,14 +224,14 @@ func shows_sword(raider: Node) -> bool:
 
 # Whether this player reads that they are Downed, on whichever Raider it hangs.
 func reads_downed(raider: Node) -> bool:
-	var notice: CanvasLayer = raider.get_node_or_null("OwnPlayer/DownedNotice")
+	var notice: CanvasLayer = raider.get_node_or_null("PlayerController/DownedNotice")
 	return notice != null and notice.visible
 
 
 func report(raiders: Array[Node]) -> void:
 	var seen := {}
 	for raider in raiders:
-		var prompt: Node = raider.get_node_or_null("OwnPlayer/UsePrompt")
+		var prompt: Node = raider.get_node_or_null("PlayerController/UsePrompt")
 		seen[raider.name] = {
 			"at": [raider.position.x, raider.position.y],
 			"aim": raider.Aim,

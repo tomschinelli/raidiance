@@ -33,7 +33,7 @@ public partial class PartyList : CanvasLayer
     // What each row says. Kept, because new words in every frame are work for the garbage collector.
     private readonly List<(string Name, bool IsDowned)> _written = [];
 
-    private long _ownPlayerId;
+    private long _idOfPlayerHere;
 
     public PartyList(Func<long, string> nameOf) => _nameOf = nameOf;
 
@@ -41,7 +41,7 @@ public partial class PartyList : CanvasLayer
     {
         Layer = ScreenLayers.AboveTheCover;
         // Kept from the start: once the connection has ended, this computer takes the id of the Host.
-        _ownPlayerId = Multiplayer.GetUniqueId();
+        _idOfPlayerHere = Multiplayer.GetUniqueId();
         AddChild(_rows);
     }
 
@@ -51,7 +51,7 @@ public partial class PartyList : CanvasLayer
         var count = 0;
         for (var index = 0; index < raiders.Count; index++)
         {
-            if (raiders[index].PlayerId != _ownPlayerId)
+            if (raiders[index].PlayerId != _idOfPlayerHere)
             {
                 Write(count++, raiders[index]);
             }

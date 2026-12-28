@@ -7,8 +7,8 @@ namespace Raidiance.Raiders;
 /// first. The stick takes the aim when the player tilts it, and the mouse takes it back when it moves.
 /// </summary>
 /// <remarks>
-/// <see cref="OwnPlayer"/> tells it about the mouse and the stick in each frame, and turns the Raider and the
-/// <see cref="Crosshair"/>. Other buttons of the controller do not change what aims.
+/// <see cref="RaiderPlayerController"/> tells it about the mouse and the stick in each frame, and turns the
+/// Raider and the <see cref="Crosshair"/>. Other buttons of the controller do not change what aims.
 /// </remarks>
 /// <param name="stickDeadZone">How far the player must tilt the stick, from 0 to 1.</param>
 public sealed class Aiming(float stickDeadZone)

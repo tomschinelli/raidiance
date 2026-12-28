@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://dvxmqgkkwses6" path="res://src/Raiders/Raider.cs" id="1"]
 [ext_resource type="Material" path="res://src/Sight/Picture/character.tres" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/own_player.tscn" id="3"]
 [ext_resource type="SpriteFrames" uid="uid://cvf5kiw3lsp3x" path="res://art/raider/gen_raider.tres" id="4"]
 [ext_resource type="PackedScene" uid="uid://cui7pdr4uvd0r" path="res://scenes/sword.tscn" id="5"]
 [ext_resource type="Script" uid="uid://bhxw8cxi7s8v" path="res://src/Raiders/RaiderFigure.cs" id="8"]
@@ -31,14 +30,13 @@ properties/5/path = NodePath(".:ReviveProgress")
 properties/5/spawn = true
 properties/5/replication_mode = 1
 
-[node name="Raider" type="CharacterBody2D" unique_id=1777941630 node_paths=PackedStringArray("_figure", "_network")]
+[node name="Raider" type="CharacterBody2D" unique_id=1777941630 node_paths=PackedStringArray("_figure", "Network")]
 collision_layer = 2
 collision_mask = 35
 motion_mode = 1
 script = ExtResource("1")
 _figure = NodePath("Figure")
-_network = NodePath("NetworkGateway")
-_ownPlayerScene = ExtResource("3")
+Network = NodePath("NetworkGateway")
 _startingWeapon = ExtResource("5")
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=2024036227]
