@@ -27,7 +27,7 @@ What all Weapons share is in `src/Weapons`: `Weapon` has the holder, the way an 
 ### How a contact reaches everyone
 
 1. **The attacker's computer decides which Enemy the attack touches**, by where its player sees the Enemies. What an attack can touch is an `IAttackable`: an Enemy or a target dummy, never a Raider. The blade stops at once.
-2. **It tells the Host which Enemy it is.** The Host passes that on to everyone, unless the Enemy is dead or gone.
+2. **It tells the Host which Enemy it is.** The Host passes that on to everyone, unless the Raider cannot attack or the Enemy is dead or gone.
 3. **Everyone else's Weapon stops at that Enemy**, wherever its own blade is at that moment. It judges nothing.
 
 These messages belong to the Raider and are the same for every kind of Weapon.
