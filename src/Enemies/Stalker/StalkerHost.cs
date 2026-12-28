@@ -1,55 +1,33 @@
-using System;
-using System.Collections.Generic;
 using Godot;
-using Raidiance.Raiders;
 using Raidiance.Sight;
 
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// The part of a <see cref="Stalker"/> that is only on the computer of the Host. It decides what the Stalker does,
-/// Senses noises, counts its Health and hits Raiders.
+/// The part of a <see cref="Stalker"/> that is only on the computer of the Host. It does what the Stalker wants, lets its
+/// Strikes hit Raiders, and counts its Health until it dies.
 /// </summary>
 /// <remarks>
-/// <para><see cref="StalkerMind"/> has the rules of its behavior. This class gives them what happens in the Level, and
-/// has the Stalker tell the result to all players.</para>
+/// <para><see cref="StalkerAiController"/> decides what the Stalker wants.</para>
 /// <para>See <see cref="EnemyHost"/> for the movement that all Enemies have.</para>
 /// </remarks>
-public sealed class StalkerHost(Stalker stalker) : EnemyHost(stalker)
+public sealed class StalkerHost(Stalker stalker, StalkerAiController controller) : EnemyHost(stalker)
 {
     private readonly Stalker _stalker = stalker;
-    private readonly Vector2 _startingSpot = stalker.Centre;
     private readonly EnemyHealth _health = new(stalker.HealthLeft);
-    private StalkerMind? _mind;
-    // Kept as text, because a Raider who leaves may be gone before the next decision.
-    private string _state = "";
-    // Remembered, because Godot makes a new object with a finalizer each time it is asked for a name.
-    private (ICharacter? Raider, string Name) _noticed = (null, "");
 
-    public override string State => _health.IsDead ? "dead" : _state;
+    public override string State => _health.IsDead ? "dead" : controller.State;
 
-    public override Vector2? Sighting => _mind?.Sighting;
+    public override Vector2? Sighting => controller.Sighting;
 
-    // Made when first needed, because the Level is ready before the Game has its rules.
-    private StalkerMind Mind => _mind ??= new StalkerMind(
-        Rules.LevelOverseer, Rules.Paths, _startingSpot, Random.Shared, Rules.StalkerStrikeTurns, numbers: _stalker);
-
-    protected override Intent Decide(IReadOnlyCollection<Raider> raiders, float seconds)
+    public override void MoveAndAct(float seconds)
     {
-        var before = Mind.Activity;
-        var intent = Mind.Decide(_stalker, raiders, seconds);
-        _stalker.IsCircling = Mind.Activity is StalkerActivity.Circling;
-        GrowlOrStopIfChanged(before, Mind.Activity);
-        if (Mind.Struck is Raider struck)
-        {
-            struck.TakeStrikeOnHost(from: _stalker.Centre);
-        }
-
-        _state = Describe(Mind);
-        return intent;
+        var intent = controller.Decide(seconds);
+        controller.Struck?.TakeStrikeOnHost(from: _stalker.Centre);
+        Move(intent, seconds);
     }
 
-    public override void Sense(NoiseMade noise) => _mind?.Sense(noise);
+    public override void Sense(NoiseMade noise) => controller.Sense(noise);
 
     /// <summary>
     /// Every attack by a Raider staggers it, and that Raider becomes the one it goes for. Steady Light takes health and
@@ -66,55 +44,17 @@ public sealed class StalkerHost(Stalker stalker) : EnemyHost(stalker)
         _stalker.HealthLeft = _health.Current;
         if (attacker is not null)
         {
-            Mind.Stagger(_stalker, attacker);
+            controller.Stagger(attacker);
         }
 
         if (_health.IsDead)
         {
-            Mind.Leave();
+            controller.Leave();
             _stalker.HostTellsToDie();
         }
         else if (attacker is not null)
         {
             _stalker.HostTellsToShowHit();
         }
-    }
-
-    // --- Helpers ---
-
-    private void GrowlOrStopIfChanged(StalkerActivity before, StalkerActivity now)
-    {
-        if (now is StalkerActivity.WindingUp && before is not StalkerActivity.WindingUp)
-        {
-            _stalker.HostTellsToGrowl();
-        }
-        else if (before is StalkerActivity.WindingUp && now is not (StalkerActivity.WindingUp or StalkerActivity.Lunging))
-        {
-            _stalker.HostTellsToStopGrowling();
-        }
-    }
-
-    // The checks that run the game read these words.
-    private string Describe(StalkerMind mind) => mind.Activity switch
-    {
-        StalkerActivity.Staggered => "staggered",
-        StalkerActivity.Retreating => "retreating",
-        StalkerActivity.WindingUp => "winding up",
-        StalkerActivity.Lunging => "lunging",
-        StalkerActivity.Approaching => $"approaching {NameOf(mind.Noticed!)}",
-        StalkerActivity.Circling => $"circling {NameOf(mind.Noticed!)}",
-        StalkerActivity.Chasing => $"chasing {NameOf(mind.Noticed!)}",
-        StalkerActivity.Searching => "Searching",
-        _ => "wandering",
-    };
-
-    private string NameOf(ICharacter raider)
-    {
-        if (raider != _noticed.Raider)
-        {
-            _noticed = (raider, ((Node)raider).Name.ToString());
-        }
-
-        return _noticed.Name;
     }
 }

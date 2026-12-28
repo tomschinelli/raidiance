@@ -50,7 +50,7 @@ A new idea that a player or the rules would name gets a `GLOSSARY.md` entry in t
 
 ## Which computer runs it
 
-**Code that only the Host runs lives in a `…Host` class**, a plain C# class in a file of its own, next to the class it belongs to. It exists only on the Host, as `OwnPlayer` exists only on the computer of its player. The object on the Host and the one on a player's computer are two different objects, and the class shows it. This holds for one short method too. A rule class that only the Host makes, such as `StalkerMind`, needs no other name.
+**Code that only the Host runs lives in a `…Host` class**, a plain C# class in a file of its own, next to the class it belongs to. It exists only on the Host, as `OwnPlayer` exists only on the computer of its player. The object on the Host and the one on a player's computer are two different objects, and the class shows it. This holds for one short method too. A rule class that only the Host makes, such as `StalkerMind`, needs no other name, and neither does the AI controller of an Enemy.
 
 ```csharp
 // Bad

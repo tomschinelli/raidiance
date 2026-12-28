@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
 
@@ -12,8 +11,9 @@ namespace Raidiance.Enemies;
 /// from other Enemies.
 /// </summary>
 /// <remarks>
-/// This class does not know what the Enemy wants to do. Each type of Enemy has its own class for that, such as
-/// <see cref="StalkerHost"/>, which tells it with an <see cref="Intent"/>.
+/// This class does not know what the Enemy wants to do. Each type of Enemy has a controller for that, such as
+/// <see cref="StalkerAiController"/>, which tells it with an <see cref="Intent"/>. A class such as
+/// <see cref="StalkerHost"/> adds what only that type of Enemy does.
 /// </remarks>
 public abstract class EnemyHost
 {
@@ -33,21 +33,17 @@ public abstract class EnemyHost
 
     protected Game Game { get; }
 
-    // Not kept, because the Level is ready before the Game has its rules.
-    protected GameHost Rules => Game.Host!;
-
     /// <summary>For the Enemy to call in each physics tick.</summary>
-    public void DecideAndMove(float seconds)
+    public abstract void MoveAndAct(float seconds);
+
+    public abstract void Sense(NoiseMade noise);
+
+    protected void Move(Intent intent, float seconds)
     {
-        var intent = Decide(Raider.All.Members(_enemy.GetTree()), seconds);
         _enemy.Aim = intent.Aim;
         _enemy.Velocity = intent.Velocity + PushFromOthers(intent.Velocity, seconds);
         _enemy.SlideUnlessStill();
     }
-
-    public abstract void Sense(NoiseMade noise);
-
-    protected abstract Intent Decide(IReadOnlyCollection<Raider> raiders, float seconds);
 
     // --- Helpers ---
 
@@ -55,8 +51,9 @@ public abstract class EnemyHost
     private Vector2 PushFromOthers(Vector2 velocity, float seconds)
     {
         var push = Crowding.PushApart(_enemy.Centre, OtherEnemies().Select(enemy => enemy.Centre));
+        var next = _enemy.Centre + (velocity + push) * seconds;
         var isIntoHurtRadius = !push.IsZeroApprox()
-            && Rules.LevelOverseer.IsStepIntoHurtRadius(_enemy.Centre, _enemy.Centre + (velocity + push) * seconds);
+            && Game.Host!.LevelOverseer.IsStepIntoHurtRadius(_enemy.Centre, next);
         return isIntoHurtRadius ? Vector2.Zero : push;
     }
 
