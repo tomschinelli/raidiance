@@ -50,18 +50,16 @@ A new idea that a player or the rules would name gets a `GLOSSARY.md` entry in t
 
 ## Which computer runs it
 
-**Code that only the Host runs lives in a `…Host` class**, a plain C# class in a file of its own, next to the class it belongs to. It exists only on the Host, as `OwnPlayer` exists only on the computer of its player. The object on the Host and the one on a player's computer are two different objects, and the class shows it. This holds for one short method too. A rule class that only the Host makes, such as `StalkerMind`, needs no other name, and neither does the AI controller of an Enemy.
+**Code that only the Host runs lives in a `…Host` class**, a plain C# class in a file of its own, next to the class it belongs to. It exists only on the Host, as `RaiderPlayerController` exists only on the computer of its player. The object on the Host and the one on a player's computer are two different objects, and the class shows it. This holds for one short method too. A rule class that only the Host makes, such as `StalkerMind`, needs no other name, and neither does the AI controller of an Enemy.
 
 ```csharp
 // Bad
 if (Multiplayer.IsServer()) { _health.Tick(seconds); TickReviving(seconds); ... }
 
 // Good: asked once, when the Raider is made
-private OwnPlayer? _ownPlayer;                   // in Raider: only on the computer of its player
 public RaiderHost? Host { get; private set; }    // in RaiderNetworkGateway: only on the Host
 
-_ownPlayer?.HandleInputKeys();
-_network.Host?.MoveAndAct(seconds);
+Network.Host?.MoveAndAct(seconds);
 ```
 
 **A method that only works on the Host, in a class that every computer has, ends in `OnHost`.** Otherwise a reader has to follow the whole chain of calls to find out where it runs.
@@ -71,7 +69,7 @@ _network.Host?.MoveAndAct(seconds);
 
 **A message is a pair**: the method that sends, and directly below it the one that receives. `RpcId` and `MethodName` appear nowhere else. The receiver is one line that passes on or shows, and decides nothing.
 
-**The messages of a Raider are in `RaiderNetworkGateway`**, a child node of the Raider that every computer has. It holds the `RaiderHost`, and what arrives for a player is an event, such as `StrikeArrived`. Other things keep their messages in their own class, unless these crowd out the rest of it.
+**The messages of a Raider are in `RaiderNetworkGateway`**, a child node of the Raider that every computer has. It holds the `RaiderHost`, and what arrives for a player is an event, such as `StrikeArrived`. Only a controller of the Raider listens, and calls the Raider. Other things keep their messages in their own class, unless these crowd out the rest of it.
 
 | Direction | Sender | Receiver |
 | --- | --- | --- |

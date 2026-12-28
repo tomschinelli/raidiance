@@ -80,15 +80,15 @@ public partial class Sword : Weapon, ISwingNumbers
         _crescent.Prepare(Tiles.ToPixels(ReachInTiles), Mathf.DegToRad(WidthInDegrees), CrescentFadeSeconds);
     }
 
-    // The Raider hands on the click earlier in the same frame, so a Swing starts without delay.
+    // The controller hands on the click earlier in the same frame, so a Swing starts without delay.
     public override void _Process(double delta)
     {
         ContinueSwingIfAny((float)delta);
         if (_nextSwing.StartIfClicked((float)delta) is { } side)
         {
-            ShowSwing(side);
+            ReportAttackReady((int)side);
+            // The report has made ShowAttack start the Swing.
             _isOwnSwing = true;
-            ReportAttack((int)side);
         }
     }
 
@@ -108,6 +108,7 @@ public partial class Sword : Weapon, ISwingNumbers
 
         // The message can come a little late, when the blade already went through here.
         _swing ??= new Swing(_shownSide, this, GlobalRotation);
+        // Changes nothing for the attacker, whose own Swing has stopped there already.
         _swing.StopAt(enemy, GlobalPosition);
         ShowStop();
     }
@@ -154,7 +155,6 @@ public partial class Sword : Weapon, ISwingNumbers
         var surroundings = Game.Of(this).Surroundings;
         if (_swing.ContinueUntilContact(seconds, GlobalPosition, GlobalRotation, enemies, surroundings) is { } enemy)
         {
-            ShowStop();
             _nextSwing.ComeFromSameSide();
             ReportContact(enemy);
         }

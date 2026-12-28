@@ -7,11 +7,16 @@ namespace Raidiance.Raiders;
 /// does the same on the other computers.
 /// </summary>
 /// <remarks>
-/// <see cref="RaiderSpawnerHost"/> decides who gets a Raider and where. Only the computer of the Host has it.
+/// <para><see cref="RaiderSpawnerHost"/> decides who gets a Raider and where. Only the computer of the Host has it.</para>
+/// <para>Each computer selects the controllers for itself: a <see cref="RaiderPlayerController"/> for the Raider of its
+/// own player, and a <see cref="RaiderRemoteController"/> for each other Raider.</para>
 /// </remarks>
 public partial class RaiderSpawner : MultiplayerSpawner
 {
+    private const int BeforeTheRaiders = -1;
+
     [Export] private PackedScene _raiderScene = null!;
+    [Export] private PackedScene _playerControllerScene = null!;
     [Export] private Node2D _start = null!;
 
     // Only on the computer of the Host.
@@ -49,6 +54,28 @@ public partial class RaiderSpawner : MultiplayerSpawner
     {
         var raider = _raiderScene.Instantiate<Raider>();
         raider.Prepare(playerIdAndPosition[0].AsInt64(), playerIdAndPosition[1].AsVector2());
+        AddController(raider);
         return raider;
+    }
+
+    private void AddController(Raider raider)
+    {
+        // Only asked here: once the connection to the host has ended, this computer takes the host's id.
+        Node controller = raider.PlayerId == Multiplayer.GetUniqueId()
+            ? NewPlayerController(raider)
+            : new RaiderRemoteController(raider) { Name = "RemoteController" };
+
+        // Godot runs a parent and its earlier children first. But the input must reach the Host before it moves the
+        // Raider, and the figure must be in its place and the click with the Weapon before the Weapon continues.
+        controller.ProcessPriority = BeforeTheRaiders;
+        controller.ProcessPhysicsPriority = BeforeTheRaiders;
+        raider.AddChild(controller);
+    }
+
+    private RaiderPlayerController NewPlayerController(Raider raider)
+    {
+        var controller = _playerControllerScene.Instantiate<RaiderPlayerController>();
+        controller.Prepare(raider);
+        return controller;
     }
 }

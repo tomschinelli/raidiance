@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://cnr7lxva83kn" path="res://src/Raiders/RaiderSpawner.cs" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/raider.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/raid_menu.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/raider_player_controller.tscn" id="6"]
 
 [node name="Game" type="Node" unique_id=1958320234 node_paths=PackedStringArray("_raiders", "_menu")]
 script = ExtResource("1")
@@ -19,6 +20,7 @@ _menu = NodePath("Menu")
 spawn_path = NodePath("../Raiders")
 script = ExtResource("3")
 _raiderScene = ExtResource("4")
+_playerControllerScene = ExtResource("6")
 _start = NodePath("../TestRoom/Start")
 
 [node name="Menu" parent="." instance=ExtResource("5")]

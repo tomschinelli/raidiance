@@ -19,7 +19,7 @@ func play() -> void:
 			var portable: Node2D = game.get_node("TestRoom/LightSources/Portable")
 			# Its picture and the prompt would be in the way of the floor.
 			portable.get_node("Sprite").hide()
-			viewer.get_node("OwnPlayer/UsePrompt").hide()
+			viewer.get_node("PlayerController/UsePrompt").hide()
 			portable.BeUsedByOnHost(viewer)
 		await get_tree().create_timer(SETTLE_SECONDS).timeout
 		var picture := await screenshot()

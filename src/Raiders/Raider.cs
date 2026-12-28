@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using Raidiance.Shared;
 using Raidiance.Sight;
@@ -10,10 +11,10 @@ namespace Raidiance.Raiders;
 /// Weapon.
 /// </summary>
 /// <remarks>
+/// <para>It does what it is told, and does not know who tells it. On the computer of its player, that is a
+/// <see cref="RaiderPlayerController"/>. On each other computer, it is a <see cref="RaiderRemoteController"/>.</para>
 /// <para><see cref="RaiderHost"/> decides what happens to the Raider. Only the computer of the Host has it.</para>
 /// <para><see cref="RaiderNetworkGateway"/> carries the messages between the player and the Host.</para>
-/// <para><see cref="OwnPlayer"/> has the input, the camera and the displays. Only the computer of the player has it.
-/// </para>
 /// <para>A Downed Raider lies on the floor and blocks nothing. They are a Usable, because another Raider can revive
 /// them.</para>
 /// </remarks>
@@ -25,15 +26,14 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     public static readonly Group<Raider> All = new("raiders");
 
     [Export] private RaiderFigure _figure = null!;
-    [Export] private RaiderNetworkGateway _network = null!;
-    [Export] private PackedScene _ownPlayerScene = null!;
     [Export] private PackedScene? _startingWeapon;
 
-    // Only on the computer of its player.
-    private OwnPlayer? _ownPlayer;
     private bool _isDowned;
     private long _revivesPlayerId;
     private uint _layersWhileStanding;
+
+    /// <summary>It got Downed, or stood up again.</summary>
+    public event Action? DownedChanged;
 
     // --- Copied by the Synchronizer ---
     // The node in raider.tscn sends these from the Host to everyone, all the time, together with Position and Velocity.
@@ -54,6 +54,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
             if (hasChanged && IsNodeReady())
             {
                 LieDownOrStand();
+                DownedChanged?.Invoke();
             }
         }
     }
@@ -82,6 +83,9 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     // --- Not copied ---
 
+    /// <summary>The messages about it, for its controller to send and to listen to.</summary>
+    [Export] public RaiderNetworkGateway Network { get; private set; } = null!;
+
     /// <summary>The player whose Raider it is.</summary>
     public long PlayerId { get; private set; }
 
@@ -109,10 +113,13 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     public float ShownAim => _figure.ShownAim;
 
     /// <summary>
-    /// Its health as a share of full. Only the host and the player who owns it know it, so that no one sees
-    /// another's health. For everyone else it is always full.
+    /// Its health as this computer shows it. The host tells only the player who owns it, so that no one sees another's
+    /// health. For everyone else it is always full.
     /// </summary>
-    public float HealthFraction => _network.Host?.HealthFraction ?? _ownPlayer?.HealthFraction ?? 1;
+    public RaiderHealth ShownHealth { get; } = new();
+
+    /// <summary>Its health as a share of full: the correct one on the host, and the shown one for everyone else.</summary>
+    public float HealthFraction => Network.Host?.HealthFraction ?? ShownHealth.Fraction;
 
     public override void _Ready()
     {
@@ -123,46 +130,16 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _figure.Prepare(GlobalPosition, Aim);
         TakeStartingWeaponIfAny();
         Hands.Changed += ShowPose;
-        _network.AttackArrived += ShowAttackIfOfAnotherPlayer;
-        _network.ContactArrived += ShowContactIfOfAnotherPlayer;
-
-        // Only asked here: once the connection to the host has ended, this computer takes the host's id.
-        if (PlayerId == Multiplayer.GetUniqueId())
-        {
-            // Players can always make out their own Raider, even in Darkness.
-            _figure.Material = null;
-            _ownPlayer = _ownPlayerScene.Instantiate<OwnPlayer>();
-            _ownPlayer.Prepare(this, _network);
-            AddChild(_ownPlayer);
-        }
-
         LieDownOrStand();
     }
 
-    public override void _PhysicsProcess(double delta)
-    {
-        // The input first, or the Host's own Raider reacts one tick late.
-        _ownPlayer?.HandleInputKeys();
-        _network.Host?.MoveAndAct((float)delta);
-    }
+    // RaiderSpawner makes the controller run before both of these.
+    public override void _PhysicsProcess(double delta) => Network.Host?.MoveAndAct((float)delta);
 
     public override void _Process(double delta)
     {
-        if (_ownPlayer is not null)
-        {
-            _ownPlayer.HandleAimInput();
-            _figure.ShowAt(GlobalPosition, _ownPlayer.Aim);
-        }
-        else
-        {
-            _figure.GlideTo(GlobalPosition, Aim, (float)delta);
-        }
-
-        _figure.ShowMovement(Velocity, (float)delta);
         Hands.Tick((float)delta);
-        _ownPlayer?.ShowFrame((float)delta);
-        _ownPlayer?.HandleUseKeyInput();
-        _ownPlayer?.HandleAttackKeyInput();
+        ShownHealth.Tick((float)delta);
     }
 
     // The same for everyone, because messages find their Raider by its path.
@@ -176,14 +153,38 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         Position = position;
     }
 
+    /// <summary>For each frame: shows it where the host has it, but with this aim at once.</summary>
+    public void ShowAimingAtOnce(float aim, float seconds)
+    {
+        _figure.ShowAt(GlobalPosition, aim);
+        _figure.ShowMovement(Velocity, seconds);
+    }
+
+    /// <summary>For each frame: shows it closer to where the host has it and to where it aims there.</summary>
+    public void ShowGliding(float seconds)
+    {
+        _figure.GlideTo(GlobalPosition, Aim, seconds);
+        _figure.ShowMovement(Velocity, seconds);
+    }
+
+    /// <summary>From now on, one can make it out even in Darkness.</summary>
+    public void StayVisibleInDarkness() => _figure.Material = null;
+
+    /// <summary>It attacks, whoever's Raider it is.</summary>
+    /// <param name="variant">The number from <see cref="Weapon.AttackReady"/>.</param>
+    public void ShowAttack(int variant) => Weapon?.ShowAttack(variant);
+
+    /// <summary>Its attack touched this Enemy, whoever's Raider it is.</summary>
+    public void ShowContact(IAttackable enemy) => Weapon?.ShowContact(enemy);
+
     /// <summary>An Enemy's Strike hit it, from where the Enemy stood.</summary>
-    public void TakeStrikeOnHost(Vector2 from) => _network.Host?.TakeStrikeIfPossible(from);
+    public void TakeStrikeOnHost(Vector2 from) => Network.Host?.TakeStrikeIfPossible(from);
 
     /// <summary>The other Raider begins to revive this one.</summary>
-    public void BeUsedByOnHost(Raider other) => other._network.Host?.StartReviving(_network.Host!);
+    public void BeUsedByOnHost(Raider other) => other.Network.Host?.StartReviving(Network.Host!);
 
     /// <summary>What it holds stays on the spot.</summary>
-    public void LetGoIfHoldingOnHost() => _network.Host?.LetGoIfHolding();
+    public void LetGoIfHoldingOnHost() => Network.Host?.LetGoIfHolding();
 
     // --- Helpers ---
 
@@ -198,25 +199,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         Weapon = _startingWeapon.Instantiate<Weapon>();
         Weapon.Name = "Weapon";
         Weapon.Prepare(this, GetRid());
-        Weapon.AttackStarted += _network.AskHostToPassOnAttack;
-        Weapon.EnemyTouched += _network.AskHostToPassOnContact;
         _figure.PutInHands(Weapon);
-    }
-
-    private void ShowAttackIfOfAnotherPlayer(int variant)
-    {
-        if (_ownPlayer is null)
-        {
-            Weapon?.ShowAttack(variant);
-        }
-    }
-
-    private void ShowContactIfOfAnotherPlayer(NodePath path)
-    {
-        if (_ownPlayer is null && IAttackable.Find(this, path) is { } enemy)
-        {
-            Weapon?.ShowContact(enemy);
-        }
     }
 
     /// <summary>Only a standing Raider blocks movement.</summary>
@@ -224,7 +207,6 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     {
         CollisionLayer = IsDowned ? 0 : _layersWhileStanding;
         ShowPose();
-        _ownPlayer?.ShowDowned(IsDowned);
     }
 
     private RaiderPose Pose => this switch

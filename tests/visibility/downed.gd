@@ -31,7 +31,7 @@ func play() -> void:
 	other.position = LYING_AT + OTHER_BESIDE
 	raider.BeUsedByOnHost(other)
 	await get_tree().create_timer(HALF_A_REVIVE).timeout
-	report(await ring_on(raider.get_node("OwnPlayer/DownedNotice"), "being revived", RADIUS_IN_MIDDLE))
+	report(await ring_on(raider.get_node("PlayerController/DownedNotice"), "being revived", RADIUS_IN_MIDDLE))
 	await get_tree().create_timer(HALF_A_REVIVE + SETTLE_SECONDS).timeout
 	report(await seen_by("revived", raider))
 
@@ -39,7 +39,7 @@ func play() -> void:
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	press("use", true)
 	await get_tree().create_timer(HALF_A_REVIVE).timeout
-	report(await ring_on(raider.get_node("OwnPlayer/UsePrompt"), "reviving", RADIUS_AT_PROMPT))
+	report(await ring_on(raider.get_node("PlayerController/UsePrompt"), "reviving", RADIUS_AT_PROMPT))
 	get_tree().quit()
 
 
@@ -64,7 +64,7 @@ func ring_on(hud: CanvasLayer, pose: String, radius: float) -> Dictionary:
 
 
 func seen_by(pose: String, raider: Node2D) -> Dictionary:
-	var notice: CanvasLayer = raider.get_node("OwnPlayer/DownedNotice")
+	var notice: CanvasLayer = raider.get_node("PlayerController/DownedNotice")
 	var picture := await screenshot()
 	var was_visible := notice.visible
 	notice.hide()

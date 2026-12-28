@@ -8,7 +8,8 @@ namespace Raidiance.Raiders;
 /// </summary>
 /// <remarks>
 /// This is not <see cref="Aiming"/>: a button of the controller changes the prompts, but does not turn the Raider.
-/// <see cref="OwnPlayer"/> tells it only what a real device does. An input action without a device changes nothing.
+/// <see cref="RaiderPlayerController"/> tells it only what a real device does. An input action without a
+/// device changes nothing.
 /// </remarks>
 /// <param name="walkDeadZone">How far the left stick or a trigger must move to count, from 0 to 1.</param>
 /// <param name="aimDeadZone">The same for the right stick.</param>

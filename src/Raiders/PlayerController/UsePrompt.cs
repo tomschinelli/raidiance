@@ -9,8 +9,8 @@ namespace Raidiance.Raiders;
 /// While the player revives a Downed Raider, a ring fills around the button.
 /// </summary>
 /// <remarks>
-/// <see cref="Hands"/> selects the Usable and the word. <see cref="OwnPlayer"/> adds this prompt only for the player at this
-/// computer. <see cref="ReviveRing"/> draws the ring.
+/// <see cref="Hands"/> selects the Usable and the word. <see cref="RaiderPlayerController"/> adds this prompt
+/// only for the player at this computer. <see cref="ReviveRing"/> draws the ring.
 /// </remarks>
 public partial class UsePrompt : CanvasLayer
 {

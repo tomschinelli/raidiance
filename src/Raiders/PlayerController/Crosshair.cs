@@ -8,8 +8,8 @@ namespace Raidiance.Raiders;
 /// player also sees it in Darkness.
 /// </summary>
 /// <remarks>
-/// It does not show if an attack hits. <see cref="OwnPlayer"/> adds it only for the player at this computer. While the
-/// <see cref="Menus.RaidMenu"/> is open, the mouse pointer shows instead.
+/// It does not show if an attack hits. <see cref="RaiderPlayerController"/> adds it only for the player at this
+/// computer. While the <see cref="Menus.RaidMenu"/> is open, the mouse pointer shows instead.
 /// </remarks>
 public partial class Crosshair : CanvasLayer
 {

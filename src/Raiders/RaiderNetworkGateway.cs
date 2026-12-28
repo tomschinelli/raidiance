@@ -21,14 +21,15 @@ public partial class RaiderNetworkGateway : Node
     [Export] private Raider _raider = null!;
 
     /// <summary>
-    /// The Raider attacks. The number is the one from <see cref="Weapon.AttackStarted"/>. This also arrives at the player
-    /// who attacks, who has seen the attack already.
+    /// The Raider attacks. The number is the one from <see cref="Weapon.AttackReady"/>. This also arrives at the player
+    /// who attacks, but only <see cref="RaiderRemoteController"/> listens, because that player has seen the attack
+    /// already.
     /// </summary>
     public event Action<int>? AttackArrived;
 
     /// <summary>
-    /// The attack of the Raider touched the Enemy at this path. This also arrives at the player who attacks, who has seen
-    /// it already.
+    /// The attack of the Raider touched the Enemy at this path. As for the attack, only
+    /// <see cref="RaiderRemoteController"/> listens.
     /// </summary>
     public event Action<NodePath>? ContactArrived;
 
@@ -86,7 +87,7 @@ public partial class RaiderNetworkGateway : Node
     private void StopRevivingOnHost() => Host?.StopRevivingIfAllowed(Multiplayer.GetRemoteSenderId());
 
     /// <summary>The attack has already started on the computer of its player, who does not wait for an answer.</summary>
-    /// <param name="variant">The number from <see cref="Weapon.AttackStarted"/>.</param>
+    /// <param name="variant">The number from <see cref="Weapon.AttackReady"/>.</param>
     public void AskHostToPassOnAttack(int variant) =>
         RpcId(MultiplayerPeer.TargetPeerServer, MethodName.PassOnAttackOnHost, variant);
 
