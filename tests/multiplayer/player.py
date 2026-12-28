@@ -10,6 +10,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / "tests"))
+import game_port  # noqa: E402
 from logged_errors import errors_in  # noqa: E402
 
 # As slow as a busy CI machine can get, which shows what happens in the wrong order only when frames are far apart.
@@ -19,15 +20,17 @@ ERROR_CONTEXT_LINES = 12
 
 
 class Player:
-    def __init__(self, part, logs, is_slow, probe, options=(), environment=None):
+    def __init__(self, part, logs, is_slow, port, probe, options=(), environment=None):
         self.part = part
+        # The port of its session, which it hosts on or joins.
+        self.port = port
         self.log = logs / f"{part}.log"
         pace = ["--max-fps", str(SLOW_FRAMES_PER_SECOND)] if is_slow else []
         with self.log.open("w") as output:
             self.process = subprocess.Popen(
                 [shutil.which("godot"), "--headless", "--verbose", *pace, "--path", str(PROJECT), probe, "--", *options],
                 stdout=output, stderr=subprocess.STDOUT,
-                env=os.environ | {"PROBE_PART": part} | (environment or {}))
+                env=os.environ | {"PROBE_PART": part, game_port.VARIABLE: str(port)} | (environment or {}))
 
     def lines(self):
         return self.log.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -46,13 +49,13 @@ class Player:
                 if line.startswith("PROBE ") and line.endswith("}")]
 
 
-def start_from_menu(session, part, logs, is_slow, probe, gives_up_after, options=()):
+def start_from_menu(session, part, logs, is_slow, port, probe, gives_up_after, options=()):
     """For a probe that extends menu_player.gd. All parts of a session share the folder with its markers."""
     own_folder = logs / f"{session}_{part}-files"
     own_folder.mkdir()
     markers = logs / f"{session}-markers"
     markers.mkdir(exist_ok=True)
-    return Player(f"{session}_{part}", logs, is_slow, probe, options, environment={
+    return Player(f"{session}_{part}", logs, is_slow, port, probe, options, environment={
         "PROBE_PART": part,
         "PROBE_MARKERS": str(markers),
         "PROBE_GIVE_UP_AFTER": str(gives_up_after),

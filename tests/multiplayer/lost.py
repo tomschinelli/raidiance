@@ -27,9 +27,9 @@ PARTS = ["host", "quitter", "other_quitter", "cut", "stayer"]
 MOST_SECONDS_UNTIL_LOST = 11
 
 
-def play(logs, players, is_slow):
+def play(logs, players, is_slow, port):
     deadline = time.monotonic() + TIMEOUT_SECONDS
-    gather_in_lobby(lambda part: start_from_menu("lost", part, logs, is_slow, PROBE, GIVE_UP_AFTER_SECONDS),
+    gather_in_lobby(lambda part: start_from_menu("lost", part, logs, is_slow, port, PROBE, GIVE_UP_AFTER_SECONDS),
                     PARTS, players, deadline)
     wait_until_all_stop(players, deadline)
 

@@ -19,16 +19,16 @@ TIMEOUT_SECONDS = 45
 PARTS = ["host", "guest", "stayer"]
 
 
-def start(part, logs, is_slow, options=()):
-    return start_from_menu("leave", part, logs, is_slow, PROBE, GIVE_UP_AFTER_SECONDS, options)
+def start(part, logs, is_slow, port, options=()):
+    return start_from_menu("leave", part, logs, is_slow, port, PROBE, GIVE_UP_AFTER_SECONDS, options)
 
 
-def play(logs, players, is_slow):
+def play(logs, players, is_slow, port):
     deadline = time.monotonic() + TIMEOUT_SECONDS
     # Alone, and gone before the others host, because they need the port.
-    players["launched"] = launched = start("launched", logs, is_slow, ["--host"])
+    players["launched"] = launched = start("launched", logs, is_slow, port, ["--host"])
     wait_until(lambda: launched.process.poll() is not None, "leave_launched to stop", deadline)
-    gather_in_lobby(lambda part: start(part, logs, is_slow), PARTS, players, deadline)
+    gather_in_lobby(lambda part: start(part, logs, is_slow, port), PARTS, players, deadline)
     wait_until_all_stop(players, deadline)
 
 

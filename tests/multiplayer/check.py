@@ -9,6 +9,8 @@ one where connections break. After it, one where Raiders are Downed and revived,
 one where Raids end with a win or a wipe, and one where players attack. Fails on any wrong outcome and on any error an
 instance logs.
 
+Each session gets a free UDP port of its own, so that other checks and a hosted Raid do not disturb it.
+
 With --only SESSION it plays just that session, or several: --only leave back. "raid" is the one in this file; each
 other one has its own file, such as leave.py, and attack has a folder.
 """
@@ -32,6 +34,7 @@ import lobby
 import lost
 import router
 from player import PROJECT, SLOW_FRAMES_PER_SECOND, Player, before_host_left, wait_until
+from game_port import free_port  # from tests/, which player puts on the path
 
 PROBE = "res://tests/multiplayer/probe.tscn"
 TIMEOUT_SECONDS = 45
@@ -65,18 +68,18 @@ HEARD_WITHIN = 40
 OFF_THE_WAY_WITHIN = 5
 
 
-def start(part, logs, is_slow):
+def start(part, logs, is_slow, port):
     options = ["--host"] if part == "host" else ["--join", "127.0.0.1"]
-    return Player(part, logs, is_slow, PROBE, options, {
+    return Player(part, logs, is_slow, port, PROBE, options, {
         "PROBE_KEYS": PARTS.get(part, ""),
         "PROBE_PARTY_SIZE": str(len(PARTS)),
     })
 
 
-def play(logs, players, is_slow):
+def play(logs, players, is_slow, port):
     deadline = time.monotonic() + TIMEOUT_SECONDS
     for count, part in enumerate(PARTS, start=1):
-        players[part] = start(part, logs, is_slow)
+        players[part] = start(part, logs, is_slow, port)
         host = players["host"]
         wait_until(
             lambda: any(len(report["raiders"]) == count for report in host.reports())
@@ -86,7 +89,7 @@ def play(logs, players, is_slow):
             raise RuntimeError("the host stopped early; is another game using its port?")
     wait_until(lambda: any(report["switchable_on"] for report in players["host"].reports()),
                "the host to switch the Light Source on", deadline)
-    players[LATECOMER] = start(LATECOMER, logs, is_slow)
+    players[LATECOMER] = start(LATECOMER, logs, is_slow, port)
     for player in players.values():
         wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
 
@@ -405,7 +408,7 @@ def problems_after(play_session, find_problems, logs, is_slow):
     """What went wrong in a session, and how many instances played it."""
     players = {}
     try:
-        play_session(logs, players, is_slow)
+        play_session(logs, players, is_slow, free_port())
         return find_problems(players), len(players)
     except (TimeoutError, RuntimeError) as error:
         return [str(error)], len(players)

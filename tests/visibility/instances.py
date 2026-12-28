@@ -9,6 +9,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / "tests"))
+from game_port import VARIABLE, free_port  # noqa: E402
 from logged_errors import errors_in  # noqa: E402
 
 PROBE = "res://tests/visibility/probe.tscn"
@@ -22,8 +23,9 @@ CLEARLY_VISIBLE = 0.1
 INVISIBLE = 0.004
 
 
-def start(logs, part, instance, size, position, poses, *options):
-    environment = os.environ | {"PROBE_PART": part, "PROBE_INSTANCE": instance, "PROBE_POSES": json.dumps(poses)}
+def start(logs, port, part, instance, size, position, poses, *options):
+    environment = os.environ | {"PROBE_PART": part, "PROBE_INSTANCE": instance, "PROBE_POSES": json.dumps(poses),
+                                VARIABLE: str(port)}
     with (logs / f"{instance}.log").open("w") as output:
         return subprocess.Popen(
             [shutil.which("godot"), "--verbose", "--path", str(PROJECT), "--resolution", "{}x{}".format(*size),
@@ -32,10 +34,11 @@ def start(logs, part, instance, size, position, poses, *options):
 
 
 def run_together(logs, part, instances):
+    port = free_port()
     processes = []
     try:
         for instance in instances:
-            processes.append(start(logs, part, *instance))
+            processes.append(start(logs, port, part, *instance))
         for process in processes:
             process.wait(TIMEOUT_SECONDS)
     finally:

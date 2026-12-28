@@ -29,11 +29,11 @@ GIVE_UP_AFTER_SECONDS = 15
 PARTS = ["host", "guest", "onlooker"]
 
 
-def play(logs, players, is_slow):
+def play(logs, players, is_slow, port):
     deadline = time.monotonic() + TIMEOUT_SECONDS
 
     def start(part, *options):
-        players[part] = Player(f"attack_{part}", logs, is_slow, PROBE, options, {
+        players[part] = Player(f"attack_{part}", logs, is_slow, port, PROBE, options, {
             "PROBE_PART": part,
             "PROBE_STEPS": " ".join(name_of(step) for step in STEPS),
             "PROBE_GIVE_UP_AFTER": str(GIVE_UP_AFTER_SECONDS),
