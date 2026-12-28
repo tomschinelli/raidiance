@@ -5,7 +5,7 @@ import random
 import socket
 
 # The game reads this. UdpPortVariable in DirectConnection.cs has the same name, so change them together.
-VARIABLE = "RAIDIANCE_PORT"
+PORT_VARIABLE = "RAIDIANCE_PORT"
 # Below the ports that Windows and Linux give to clients, or a joining game could take it first.
 PORTS = range(20000, 30000)
 # Each port comes up once, so that sessions which start at the same moment never get the same one.

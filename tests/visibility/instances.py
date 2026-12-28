@@ -9,7 +9,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / "tests"))
-from game_port import VARIABLE, free_port  # noqa: E402
+from game_port import PORT_VARIABLE, free_port  # noqa: E402
 from logged_errors import errors_in  # noqa: E402
 
 PROBE = "res://tests/visibility/probe.tscn"
@@ -25,7 +25,7 @@ INVISIBLE = 0.004
 
 def start(logs, port, part, instance, size, position, poses, *options):
     environment = os.environ | {"PROBE_PART": part, "PROBE_INSTANCE": instance, "PROBE_POSES": json.dumps(poses),
-                                VARIABLE: str(port)}
+                                PORT_VARIABLE: str(port)}
     with (logs / f"{instance}.log").open("w") as output:
         return subprocess.Popen(
             [shutil.which("godot"), "--verbose", "--path", str(PROJECT), "--resolution", "{}x{}".format(*size),

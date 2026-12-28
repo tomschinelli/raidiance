@@ -53,9 +53,9 @@ func play_guest() -> void:
 func play_onlooker() -> void:
 	slow_down_swings()
 	await until("the guest to be Downed", func() -> bool: return raider_of("guest").IsDowned)
-	await swing_for_all_to_see()
 	# Reviving ends the state of the guest.
 	await until("the guest to be done with it", probe.has_told.bind("guest", TRIED))
+	await swing_for_all_to_see()
 	Input.action_press("use")
 	await until("the Revive to begin", func() -> bool: return raider_of("me").RevivesPlayerId != 0)
 	await try_to_attack()

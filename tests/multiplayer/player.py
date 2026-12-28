@@ -30,7 +30,7 @@ class Player:
             self.process = subprocess.Popen(
                 [shutil.which("godot"), "--headless", "--verbose", *pace, "--path", str(PROJECT), probe, "--", *options],
                 stdout=output, stderr=subprocess.STDOUT,
-                env=os.environ | {"PROBE_PART": part, game_port.VARIABLE: str(port)} | (environment or {}))
+                env=os.environ | {"PROBE_PART": part, game_port.PORT_VARIABLE: str(port)} | (environment or {}))
 
     def lines(self):
         return self.log.read_text(encoding="utf-8", errors="replace").splitlines()
