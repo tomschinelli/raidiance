@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Shared;
 using Raidiance.Sight;
 
 namespace Raidiance.Raiders;
@@ -12,7 +13,8 @@ namespace Raidiance.Raiders;
 /// part.</para>
 /// <para>The Raider sends the messages to the Host, because this part is not on the other computers.</para>
 /// <para>It has the camera, <see cref="LineOfSight"/>, <see cref="Crosshair"/>, <see cref="UsePrompt"/>,
-/// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom.</para>
+/// <see cref="HealthHud"/> and <see cref="DownedNotice"/>. <see cref="CameraZoom"/> calculates the zoom, and
+/// <see cref="Aiming"/> decides if the mouse or the stick aims.</para>
 /// <para>While the player has the <see cref="Menus.RaidMenu"/> open, the Raider does not move, and does not start to use
 /// anything. A Revive that already began goes on while the player holds the use key.</para>
 /// </remarks>
@@ -23,16 +25,27 @@ public partial class OwnPlayer : Node2D
     private static readonly StringName MoveRight = "move_right";
     private static readonly StringName MoveUp = "move_up";
     private static readonly StringName MoveDown = "move_down";
+    private static readonly StringName AimLeft = "aim_left";
+    private static readonly StringName AimRight = "aim_right";
+    private static readonly StringName AimUp = "aim_up";
+    private static readonly StringName AimDown = "aim_down";
     private static readonly StringName UseAction = "use";
 
     [Export] private Camera2D _camera = null!;
     [Export] private AudioListener2D _ears = null!;
     [Export] private LineOfSight _lineOfSight = null!;
 
+    /// <summary>How far in front of the Raider the crosshair stays while the stick aims.</summary>
+    [ExportGroup("Controller")]
+    [Export] public float CrosshairDistanceInTiles { get; private set; } = 4;
+
     private Game _game = null!;
     private Raider _raider = null!;
     // The host has the correct one. This one runs by the same rules between the messages of the host.
     private readonly RaiderHealth _health = new();
+    // The dead zone stands in the Input Map of the project, next to the one for walking.
+    private readonly Aiming _aiming = new(InputMap.ActionGetDeadzone(AimLeft));
+    private Crosshair _crosshair = null!;
     private UsePrompt _usePrompt = null!;
     private HealthHud _healthHud = null!;
     private DownedNotice _downedNotice = null!;
@@ -43,12 +56,19 @@ public partial class OwnPlayer : Node2D
 
     public float HealthFraction => _health.Fraction;
 
+    /// <summary>
+    /// Which way its player aims, in radians. The Host gets this direction, and this computer draws the Raider with it.
+    /// </summary>
+    public float Aim =>
+        _aiming.StickDirection?.Angle() ?? _raider.GlobalPosition.AngleToPoint(GetGlobalMousePosition());
+
     private bool IsReviving => _raider.RevivesPlayerId != 0;
 
     public override void _Ready()
     {
         _game = Game.Of(this);
-        AddChild(new Crosshair { Name = nameof(Crosshair) });
+        _crosshair = new Crosshair { Name = nameof(Crosshair) };
+        AddChild(_crosshair);
         _usePrompt = new UsePrompt { Name = nameof(UsePrompt) };
         AddChild(_usePrompt);
         _healthHud = new HealthHud(_health) { Name = nameof(HealthHud) };
@@ -57,23 +77,33 @@ public partial class OwnPlayer : Node2D
         AddChild(_downedNotice);
         // Sounds fade with distance in the Level, which the camera's zoom would change.
         _ears.MakeCurrent();
+        Input.JoyConnectionChanged += AimWithMouseIfUnplugged;
     }
+
+    public override void _ExitTree() => Input.JoyConnectionChanged -= AimWithMouseIfUnplugged;
 
     /// <summary>To be called before it enters the tree.</summary>
     public void Prepare(Raider raider) => _raider = raider;
 
-    /// <summary>The direction from the Raider to the mouse, in radians.</summary>
-    public float AimAtMouse() => _raider.GlobalPosition.AngleToPoint(GetGlobalMousePosition());
+    /// <summary>
+    /// For the mouse and the right stick. The Raider calls it in each frame, before it asks for <see cref="Aim"/>.
+    /// </summary>
+    public void HandleAimInput()
+    {
+        _aiming.FollowMouseIfMoved(GetViewport().GetMousePosition());
+        // Without a dead zone here, because the rule has its own.
+        _aiming.FollowStickIfTilted(Input.GetVector(AimLeft, AimRight, AimUp, AimDown, deadzone: 0));
+    }
 
     /// <summary>
-    /// For moving and aiming. The Raider calls it in each physics tick, before the Host moves it.
+    /// For moving, and for telling the Host the aim. The Raider calls it in each physics tick, before the Host moves it.
     /// </summary>
     public void HandleInputKeys()
     {
-        // Behind the menu, the Raider stands, but still turns to the mouse.
+        // Behind the menu, the Raider stands, but still turns to where the player aims.
         var listens = !_game.IsMenuOpen;
         var move = listens ? Input.GetVector(MoveLeft, MoveRight, MoveUp, MoveDown) : Vector2.Zero;
-        _raider.AskHostToSteer(move, AimAtMouse());
+        _raider.AskHostToSteer(move, Aim);
     }
 
     /// <summary>
@@ -106,6 +136,7 @@ public partial class OwnPlayer : Node2D
     {
         _health.Tick(seconds);
         ApplyZoom();
+        ShowCrosshair();
         _lineOfSight.LookFrom(_raider.ShownPosition);
         ChooseThingToUse();
         ShowUsePrompt();
@@ -129,11 +160,25 @@ public partial class OwnPlayer : Node2D
 
     // --- Helpers ---
 
+    private void AimWithMouseIfUnplugged(long device, bool isConnected)
+    {
+        if (!isConnected)
+        {
+            _aiming.ForgetStick();
+        }
+    }
+
     private void ApplyZoom()
     {
         // The window already stretches its content by a fraction, which has to be taken out again.
         var stretch = GetViewport().GetStretchTransform().Scale;
         _camera.Zoom = Vector2.One * CameraZoom.For(GetWindow().Size) / stretch;
+    }
+
+    private void ShowCrosshair()
+    {
+        var distance = Tiles.ToPixels(CrosshairDistanceInTiles);
+        _crosshair.PointAt(_raider.ShownPosition + _aiming.StickDirection * distance);
     }
 
     private void ChooseThingToUse()

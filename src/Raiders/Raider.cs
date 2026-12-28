@@ -142,7 +142,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     {
         if (_ownPlayer is not null)
         {
-            _figure.ShowAt(GlobalPosition, _ownPlayer.AimAtMouse());
+            _ownPlayer.HandleAimInput();
+            _figure.ShowAt(GlobalPosition, _ownPlayer.Aim);
         }
         else
         {
