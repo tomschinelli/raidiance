@@ -11,7 +11,8 @@ namespace Raidiance.Enemies;
 /// a maker tunes. It also carries the messages from the Host to all players.
 /// </summary>
 /// <remarks>
-/// <para><see cref="StalkerHost"/> decides what the Stalker does. Only the computer of the Host has it.</para>
+/// <para><see cref="StalkerAiController"/> decides what the Stalker wants, and <see cref="StalkerHost"/> what happens to
+/// it. Only the computer of the Host has them.</para>
 /// <para>To tune all Stalkers, change the numbers in <c>stalker.tscn</c>. To tune one Stalker, change them where it
 /// stands in the Level. <see cref="IStalkerNumbers"/> tells what each number does.</para>
 /// <para>The sounds are important, because players cannot see a Stalker in Darkness. The sound is the only warning
@@ -91,7 +92,7 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
         // Only asked here: once the connection to the host has ended, this computer takes the host's id.
         if (Multiplayer.IsServer())
         {
-            _host = new StalkerHost(this);
+            _host = new StalkerHost(this, new StalkerAiController(this));
         }
     }
 

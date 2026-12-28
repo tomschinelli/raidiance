@@ -22,8 +22,9 @@ namespace Raidiance.Enemies;
 /// </list>
 /// <para>This class selects one of them and tells the result as a <see cref="StalkerActivity"/>. <see cref="StalkerMemory"/> tells it which Raider the Stalker is after.
 /// Stalkers do not tell each other where a Raider is.</para>
-/// <para>It is not a Godot node. Thus, the tests can run it without a scene. <see cref="StalkerHost"/> makes it and does
-/// what it decides, and <see cref="Stalker"/> is the body.</para>
+/// <para>It is not a Godot node. Thus, the tests can run it without a scene. <see cref="StalkerAiController"/> makes
+/// it and asks it in each tick. <see cref="StalkerHost"/> does what it decides, and <see cref="Stalker"/> is the
+/// body.</para>
 /// </remarks>
 /// <param name="strikes">Whether it Strikes; without that one can watch it circle for as long as one likes.</param>
 public sealed class StalkerMind(
@@ -309,8 +310,8 @@ public sealed class StalkerMind(
 /// The one thing that a Stalker does at a moment.
 /// </summary>
 /// <remarks>
-/// <see cref="StalkerMind"/> selects it. <see cref="StalkerHost"/> uses it to have the correct sound made, and the
-/// debug view shows it.
+/// <see cref="StalkerMind"/> selects it. <see cref="StalkerAiController"/> uses it to have the correct sound made, and
+/// the debug view shows it.
 /// </remarks>
 public enum StalkerActivity
 {

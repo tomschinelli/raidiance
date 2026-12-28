@@ -11,8 +11,8 @@ namespace Raidiance.Enemies;
 /// <remarks>
 /// <para>You put an Enemy in a Level by hand, and it starts in the direction in which you turned it. The Host sends its
 /// position and direction to all players. The <see cref="Shared.Figure"/> is the part that the players see.</para>
-/// <para><see cref="EnemyHost"/> decides what the Enemy does and moves the body. Only the computer of the Host has it.
-/// </para>
+/// <para><see cref="EnemyHost"/> moves the body and decides what happens to the Enemy. Only the computer of the
+/// Host has it.</para>
 /// </remarks>
 public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing, IAttackable
 {
@@ -52,7 +52,7 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing, IAt
         _figure.ShowAt(GlobalPosition, Aim);
     }
 
-    public override void _PhysicsProcess(double delta) => Host?.DecideAndMove((float)delta);
+    public override void _PhysicsProcess(double delta) => Host?.MoveAndAct((float)delta);
 
     public override void _Process(double delta) => _figure.GlideTo(GlobalPosition, Aim, (float)delta);
 
