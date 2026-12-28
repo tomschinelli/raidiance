@@ -94,6 +94,8 @@ The makers do a part of the work by hand, to learn. Read `docs/agents/human-work
 
 The code is the source of truth. Markdown holds only what the code cannot say: architecture overviews, the reasons behind decisions (`docs/adr/`), domain language (`GLOSSARY.md`) and conventions like this file. When code needs explaining, make the code clearer: better names, types and structure, or a short comment for a non-obvious *why*. A markdown file that walks through the code goes stale as soon as the code changes.
 
+**Describe what is there now.** What is still to come stands in its ticket.
+
 **Every type in `src/` has a section above it that explains its purpose**: classes, records, structs, interfaces and enums, nested ones too. Types in `tests/` need none. Write it for someone who knows the game but only a little about game engines. Update it in the same commit when the type's purpose or its connections change.
 
 - **`<summary>`**: what the type is for, in terms of the game, in one to three sentences.
@@ -110,7 +112,7 @@ Issues live in GitHub Issues (`tomschinelli/raidiance`) via the `gh` CLI; every 
 
 **Before implementing a ticket, check that it fits one session**, with the signs under **Ticket size** in `docs/agents/issue-tracker.md`. If it does not, stop and propose sub-issues instead of starting. A ticket that has sub-issues is a group: implement its sub-issues, not the group.
 
-**To implement a whole group, run `/implement-spec #<group>`.** The group is the spec and its sub-issues are the tickets. It opens one PR whose body closes the group and every sub-issue. Start the next implementer only when the checks of the last push have finished, and give it any failure. Before the code review, settle every problem, limit and open choice that an implementer reported and that matters under **How careful to be**, and list the rest as known flaws. To settle one: the same implementer fixes it, a maker decides it, or the reviewers are told that it is accepted.
+**To implement a whole group, run `/implement-spec #<group>`.** The group is the spec and its sub-issues are the tickets. It opens one PR whose body closes the group and every sub-issue. Hand every implementer `docs/agents/implementers.md`, and add only what holds for this spec alone. Start the next implementer only when the checks of the last push have finished, and give it any failure. Before the code review, settle every problem, limit and open choice that an implementer reported and that matters under **How careful to be**, and list the rest as known flaws. To settle one: the same implementer fixes it, a maker decides it, or the reviewers are told that it is accepted.
 
 **Judge whether Sonnet fits whenever a ticket gets `ready-for-agent`**, and label it `model:sonnet` if so. Implementers of labelled tickets run on Sonnet, all others on Opus. The signs and the fallback are under **Model for a ticket** in `docs/agents/issue-tracker.md`.
 
