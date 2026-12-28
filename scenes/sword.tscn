@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://tg0aysyi8lxk" path="res://src/Weapons/Sword/Crescent.cs" id="4"]
 [ext_resource type="Shader" uid="uid://cpyll1g02jja6" path="res://src/Weapons/Sword/crescent.gdshader" id="5"]
 [ext_resource type="Script" uid="uid://7nv60wvbcgga" path="res://src/Weapons/WeaponLight.cs" id="7"]
-[ext_resource type="Texture2D" path="res://scenes/light_falloff.tres" id="8"]
+[ext_resource type="Texture2D" uid="uid://b1s12ktfyiqek" path="res://scenes/light_falloff.tres" id="8"]
 [ext_resource type="AudioStream" uid="uid://d3u65iwhjcvhy" path="res://sounds/swing.wav" id="8_ml5hy"]
 
 [sub_resource type="ShaderMaterial" id="crescent"]
@@ -32,10 +32,11 @@ random_pitch = 1.1
 streams_count = 1
 stream_0/stream = ExtResource("8_ml5hy")
 
-[node name="Sword" type="Node2D" unique_id=1910240135 node_paths=PackedStringArray("_blade", "_crescent", "_sound", "_light")]
+[node name="Sword" type="Node2D" unique_id=1910240135 node_paths=PackedStringArray("_blade", "_hilt", "_crescent", "_sound", "_light")]
 use_parent_material = true
 script = ExtResource("1")
 _blade = NodePath("Blade")
+_hilt = NodePath("Hilt")
 _crescent = NodePath("Crescent")
 _sound = NodePath("Sound")
 _light = NodePath("Light")
@@ -51,7 +52,9 @@ script = ExtResource("7")
 
 [node name="Hilt" type="Sprite2D" parent="." unique_id=61723505]
 use_parent_material = true
+position = Vector2(7, 14)
 texture = ExtResource("2")
+offset = Vector2(-7, -14)
 
 [node name="Crescent" type="Node2D" parent="." unique_id=1479856505]
 top_level = true

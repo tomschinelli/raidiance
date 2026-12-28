@@ -17,7 +17,11 @@ namespace Raidiance.Weapons;
 /// </remarks>
 public partial class Sword : Weapon, ISwingNumbers
 {
+    private const float HandDistance = 19;
+    private const float BladeStartDistance = 29;
+
     [Export] private Blade _blade = null!;
+    [Export] private Sprite2D _hilt = null!;
     [Export] private Crescent _crescent = null!;
     [Export] private AudioStreamPlayer2D _sound = null!;
     [Export] private WeaponLight _light = null!;
@@ -165,8 +169,16 @@ public partial class Sword : Weapon, ISwingNumbers
     private void PlaceBlade()
     {
         // The Sword turns with the Raider, but the blade does not while an Enemy stops it.
-        var tip = Vector2.FromAngle(_swing!.BladeDirection - GlobalRotation) * Tiles.ToPixels(ReachInTiles);
+        var direction = Vector2.FromAngle(_swing!.BladeDirection - GlobalRotation);
+        var tip = direction * Tiles.ToPixels(ReachInTiles);
+        var hand = direction * HandDistance;
+
+        _blade.Position = direction * BladeStartDistance;
         _blade.ReachTo(tip.Lerp(_blade.Position, _swing.PulledOut));
+
+        _hilt.Rotation = _blade.Rotation;
+        _hilt.Position = hand;
+
         // It stays where the blade stopped while the blade comes out.
         if (_swing.PulledOut > 0)
         {
