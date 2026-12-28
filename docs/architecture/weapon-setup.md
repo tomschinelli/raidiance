@@ -20,16 +20,16 @@ What all Weapons share is in `src/Weapons`: `Weapon` has the holder, the way an 
 ### How an attack reaches everyone
 
 1. **The player clicks.** Their computer hands the click to its Weapon, unless the player cannot attack now.
-2. **The Weapon decides when the attack starts**, by its own rules, and shows it at once. For the Sword, these rules are how fast it can Swing, the early click and the side.
-3. **The Weapon reports the start with one number**, which only its own kind understands. For the Sword it is the side, and a Staff or a Hammer can send its Mode. The `RaiderNetworkGateway` of the Raider sends the number to the Host.
+2. **The Weapon decides when the attack starts**, by its own rules. For the Sword, these rules are how fast it can Swing, the early click and the side. The Weapon only reports the start, with one number that only its own kind understands. For the Sword it is the side, and a Staff or a Hammer can send its Mode.
+3. **The `RaiderPlayerController` hears the report.** It calls `Raider.ShowAttack` with the number, so its player sees the attack at once, and sends the number to the Host.
 4. **The Host passes it on to everyone**, but only if it comes from the player whose Raider it is and that Raider can attack. It does not check how fast someone attacks. For each attack that it passes on, the Host makes the noise that Enemies Sense.
-5. **Everyone else's Weapon shows the same attack** from that number. The attacker's own computer ignores it, because it has already shown the attack.
+5. **On every other computer, the `RaiderRemoteController` of that Raider calls the same `Raider.ShowAttack`** with the number. The message also arrives at the attacker's own computer, but nothing there listens to it, because the Raider has a `RaiderPlayerController` instead.
 
 ### How a contact reaches everyone
 
-1. **The attacker's computer decides which Enemy the attack touches**, by where its player sees the Enemies. What an attack can touch is an `IAttackable`: an Enemy or a target dummy, never a Raider. An Enemy behind a wall is not touched. The blade stops at once.
-2. **It tells the Host which Enemy it is.** The Host passes that on to everyone, unless the Raider cannot attack or the Enemy is dead or gone.
-3. **Everyone else's Weapon stops at that Enemy**, wherever its own blade is at that moment. It judges nothing.
+1. **The attacker's computer decides which Enemy the attack touches**, by where its player sees the Enemies. What an attack can touch is an `IAttackable`: an Enemy or a target dummy, never a Raider. An Enemy behind a wall is not touched. The Weapon reports the Enemy.
+2. **The `RaiderPlayerController` calls `Raider.ShowContact`**, so the blade stops at once, and tells the Host which Enemy it is. The Host passes that on to everyone, unless the Raider cannot attack or the Enemy is dead or gone.
+3. **On every other computer, the `RaiderRemoteController` calls the same `Raider.ShowContact`.** The Weapon there stops at that Enemy, wherever its own blade is at that moment. It judges nothing.
 
 These messages are in `RaiderNetworkGateway`, a child node of the Raider, and are the same for every kind of Weapon.
 
