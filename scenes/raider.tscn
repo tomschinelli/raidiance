@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dpj8jjc2ro0d7"]
 
-[ext_resource type="Script" path="res://src/Raiders/Raider.cs" id="1"]
+[ext_resource type="Script" uid="uid://dvxmqgkkwses6" path="res://src/Raiders/Raider.cs" id="1"]
 [ext_resource type="Material" path="res://src/Sight/Picture/character.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/own_player.tscn" id="3"]
-[ext_resource type="SpriteFrames" path="res://art/raider/gen_raider.tres" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/sword.tscn" id="5"]
-[ext_resource type="Script" path="res://src/Raiders/RaiderFigure.cs" id="8"]
+[ext_resource type="SpriteFrames" uid="uid://cvf5kiw3lsp3x" path="res://art/raider/gen_raider.tres" id="4"]
+[ext_resource type="PackedScene" uid="uid://cui7pdr4uvd0r" path="res://scenes/sword.tscn" id="5"]
+[ext_resource type="Script" uid="uid://bhxw8cxi7s8v" path="res://src/Raiders/RaiderFigure.cs" id="8"]
 
 [sub_resource type="CircleShape2D" id="body"]
 radius = 14.0
@@ -30,7 +30,7 @@ properties/5/path = NodePath(".:ReviveProgress")
 properties/5/spawn = true
 properties/5/replication_mode = 1
 
-[node name="Raider" type="CharacterBody2D" node_paths=PackedStringArray("_figure")]
+[node name="Raider" type="CharacterBody2D" unique_id=1777941630 node_paths=PackedStringArray("_figure")]
 collision_layer = 2
 collision_mask = 35
 motion_mode = 1
@@ -39,25 +39,25 @@ _figure = NodePath("Figure")
 _ownPlayerScene = ExtResource("3")
 _startingWeapon = ExtResource("5")
 
-[node name="Collision" type="CollisionShape2D" parent="."]
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=2024036227]
 shape = SubResource("body")
 
-[node name="Figure" type="Node2D" parent="." node_paths=PackedStringArray("_legs", "_upperBody")]
+[node name="Figure" type="Node2D" parent="." unique_id=186091744 node_paths=PackedStringArray("_legs", "_upperBody")]
 material = ExtResource("2")
 script = ExtResource("8")
 _legs = NodePath("Legs")
 _upperBody = NodePath("UpperBody")
 
-[node name="Legs" type="AnimatedSprite2D" parent="Figure"]
+[node name="Legs" type="AnimatedSprite2D" parent="Figure" unique_id=1783725076]
 use_parent_material = true
 sprite_frames = ExtResource("4")
 animation = &"legs_stand"
 
-[node name="UpperBody" type="AnimatedSprite2D" parent="Figure"]
+[node name="UpperBody" type="AnimatedSprite2D" parent="Figure" unique_id=1746517353]
 use_parent_material = true
 sprite_frames = ExtResource("4")
 animation = &"hold"
 
-[node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
+[node name="Synchronizer" type="MultiplayerSynchronizer" parent="." unique_id=524644410]
 replication_interval = 0.016
 replication_config = SubResource("replication")
