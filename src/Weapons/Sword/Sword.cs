@@ -17,6 +17,7 @@ namespace Raidiance.Weapons;
 /// </remarks>
 public partial class Sword : Weapon, ISwingNumbers
 {
+    // In pixels from the middle of the Raider. They must fit the hands in the pictures of the Raider.
     private const float HandDistance = 19;
     private const float BladeStartDistance = 29;
 

@@ -273,7 +273,7 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         Weapon.Name = "Weapon";
         Weapon.Prepare(this, GetRid());
         Weapon.AttackStarted += AskHostToPassOnAttack;
-        Weapon.AttackStarted += ShowAttackOnFigure;
+        Weapon.AttackStarted += ShowAttackOnFigureIfAllowed;
         Weapon.EnemyTouched += AskHostToPassOnContact;
         Weapon.EnemyTouched += ShowContactOnFigure;
         Weapon.AttackEnded += _figure.EndSwingIfAny;
@@ -285,11 +285,11 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         if (_ownPlayer is null)
         {
             Weapon?.ShowAttack(variant);
-            ShowAttackOnFigure(variant);
+            ShowAttackOnFigureIfAllowed(variant);
         }
     }
 
-    private void ShowAttackOnFigure(int variant)
+    private void ShowAttackOnFigureIfAllowed(int variant)
     {
         // The message can come late, and would make a Downed Raider stand.
         if (CanAttack)

@@ -20,7 +20,7 @@ public abstract partial class Weapon : Node2D
 {
     /// <summary>
     /// Only on the computer of the player who attacks: an attack started. The number tells the other computers which
-    /// one, and only the type of Weapon knows its meaning, such as the side of a <see cref="Swing"/>.
+    /// one. Its meaning depends on the type of Weapon, such as the side of a <see cref="Swing"/>.
     /// </summary>
     public event Action<int>? AttackStarted;
 

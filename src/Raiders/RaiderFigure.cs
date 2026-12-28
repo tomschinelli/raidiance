@@ -9,8 +9,8 @@ namespace Raidiance.Raiders;
 /// the same.
 /// </summary>
 /// <remarks>
-/// <para><see cref="Raider"/> tells it where to go and which <see cref="RaiderPose"/> to show. The figure selects the
-/// animations.</para>
+/// <para><see cref="Raider"/> tells it where to go, which <see cref="RaiderPose"/> to show, and when a
+/// <see cref="Swing"/> starts, stops and ends. The figure selects the animations.</para>
 /// <para><see cref="Legs"/> calculates the direction of the legs.</para>
 /// <para>The <see cref="Weapon"/> is on top of the upper body and turns with it. While the hands do something else, it is
 /// not visible.</para>
