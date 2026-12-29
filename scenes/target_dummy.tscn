@@ -22,7 +22,7 @@ color = Color(0.75, 0.6, 0.45, 1)
 polygon = PackedVector2Array(13.00, 0.00, 11.26, 6.50, 6.50, 11.26, 0.00, 13.00, -6.50, 11.26, -11.26, 6.50, -13.00, 0.00, -11.26, -6.50, -6.50, -11.26, -0.00, -13.00, 6.50, -11.26, 11.26, -6.50)
 
 [node name="Writing" type="CanvasLayer" parent="."]
-layer = 2
+layer = 3
 
 [node name="Label" type="Label" parent="Writing"]
 mouse_filter = 2

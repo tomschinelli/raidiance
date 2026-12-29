@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Enemies;
 using Raidiance.Shared;
 using Raidiance.Sight;
 using Raidiance.Weapons;
@@ -212,6 +213,7 @@ public partial class RaiderPlayerController : Node2D
         ShowCrosshair();
         _lineOfSight.LookFrom(_raider.ShownPosition);
         ShowUsePrompt();
+        ShowGridsOfSeenEnemies();
         _downedNotice.ReviveProgress = ProgressOfWhoeverRevivesIt();
     }
 
@@ -307,6 +309,14 @@ public partial class RaiderPlayerController : Node2D
         else
         {
             _usePrompt.PointAt(_thingToUse, _raider.Hands.Prompt(_thingToUse));
+        }
+    }
+
+    private void ShowGridsOfSeenEnemies()
+    {
+        foreach (var display in EnemyGridDisplay.All.Members(GetTree()))
+        {
+            display.ShowIfEnemySeenBy(_raider, _game.LevelOverseer);
         }
     }
 

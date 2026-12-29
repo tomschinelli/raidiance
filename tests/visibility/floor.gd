@@ -24,6 +24,9 @@ func lay_even_floor() -> void:
 	for dummy in room.get_node("Dummies").get_children():
 		dummy.hide()
 		dummy.get_node("Writing").hide()
+	# Gone rather than hidden, because each frame decides anew whether the grid of a practice dummy shows.
+	for dummy in room.get_node("PracticeDummies").get_children():
+		dummy.free()
 	# Nor the words of the Party List, which lie over its top left.
 	game.get_node("PartyList").hide()
 
