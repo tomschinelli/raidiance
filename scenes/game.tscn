@@ -12,7 +12,7 @@
 [sub_resource type="SceneReplicationConfig" id="replication"]
 properties/0/path = NodePath(".:Values")
 properties/0/spawn = true
-properties/0/replication_mode = 1
+properties/0/replication_mode = 2
 
 [node name="Game" type="Node" unique_id=1958320234 node_paths=PackedStringArray("_raiders", "_menu", "Options", "OptionsPanel")]
 script = ExtResource("1")
@@ -25,7 +25,7 @@ OptionsPanel = NodePath("OptionsPanel")
 script = ExtResource("7")
 
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="Options"]
-replication_interval = 0.1
+delta_interval = 0.05
 replication_config = SubResource("replication")
 
 [node name="TestRoom" parent="." unique_id=820611351 instance=ExtResource("2")]
