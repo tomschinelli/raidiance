@@ -45,8 +45,7 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
     /// <summary>From 0 to 1. A filled cell counts too, because it was revealed before.</summary>
     public float RevealedShare => (float)Cells.Count(cell => StateOf(cell) != CellState.Hidden) / _states.Length;
 
-    /// <summary>Whether no cell is hidden any more.</summary>
-    public bool IsRevealed => Cells.All(cell => StateOf(cell) != CellState.Hidden);
+    public bool IsWholeGridRevealed => Cells.All(cell => StateOf(cell) != CellState.Hidden);
 
     /// <param name="cell">Counted from the top left of the whole grid.</param>
     public CellState StateOf(Vector2I cell) => _states[cell.X, cell.Y];
@@ -64,13 +63,13 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
     {
         _states[cell.X, cell.Y] = CellState.Revealed;
         Changed?.Invoke();
-        if (IsRevealed)
+        if (IsWholeGridRevealed)
         {
             LastCellRevealed?.Invoke();
         }
     }
 
-    /// <summary>All cells, small enough to send often. <see cref="CopyFrom"/> reads them.</summary>
+    /// <summary>All cells, small enough to send often. <see cref="TakeOverChange"/> reads them.</summary>
     public byte[] ToBytes()
     {
         var bytes = new byte[Mathf.CeilToInt((float)_states.Length / CellsPerByte)];
@@ -84,11 +83,11 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
 
     /// <summary>Takes over what happened to the grid of the Host.</summary>
     /// <param name="bytes">From <see cref="ToBytes"/> of the same grid on the computer of the Host.</param>
-    public void CopyFrom(byte[] bytes)
+    public void TakeOverChange(byte[] bytes)
     {
-        var wasRevealed = IsRevealed;
-        StartFrom(bytes);
-        if (IsRevealed && !wasRevealed)
+        var wasWholeGridRevealed = IsWholeGridRevealed;
+        TakeOverCells(bytes);
+        if (IsWholeGridRevealed && !wasWholeGridRevealed)
         {
             LastCellRevealed?.Invoke();
         }
@@ -99,7 +98,11 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
     /// <see cref="LastCellRevealed"/> stays silent.
     /// </summary>
     /// <param name="bytes">From <see cref="ToBytes"/> of the same grid on the computer of the Host.</param>
-    public void StartFrom(byte[] bytes)
+    public void TakeOverForLateJoiner(byte[] bytes) => TakeOverCells(bytes);
+
+    // --- Helpers ---
+
+    private void TakeOverCells(byte[] bytes)
     {
         foreach (var (index, cell) in Cells.Index())
         {
@@ -108,8 +111,6 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
 
         Changed?.Invoke();
     }
-
-    // --- Helpers ---
 
     private static CellState[,] StatesOfHiddenCells(int sections)
     {

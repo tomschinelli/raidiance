@@ -9,7 +9,7 @@ namespace Raidiance.Shared;
 /// </remarks>
 public static class ScreenLayers
 {
-    /// <summary>For the grids of Enemies. The scene of each Enemy sets this number.</summary>
+    /// <summary>For the grids of Enemies. The scene of the practice dummy sets this number.</summary>
     public const int GridsOfEnemies = 2;
 
     /// <summary>For what the player always sees, such as their Health.</summary>

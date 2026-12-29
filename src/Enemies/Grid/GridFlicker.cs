@@ -54,8 +54,7 @@ public sealed class GridFlicker
         }
     }
 
-    /// <summary>Whether a dot is in this cell now.</summary>
-    public bool IsLit(Vector2I cell) => _secondsUntilShown.TryGetValue(cell, out var secondsLeft)
+    public bool HasDot(Vector2I cell) => _secondsUntilShown.TryGetValue(cell, out var secondsLeft)
         ? (int)(secondsLeft / SecondsOfOneStep) % 2 == 0
         : _dots.Contains(cell) && _grid.StateOf(cell) == CellState.Hidden;
 

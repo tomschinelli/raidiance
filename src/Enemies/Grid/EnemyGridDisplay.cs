@@ -71,12 +71,9 @@ public partial class EnemyGridDisplay : Node2D
     {
         DrawRect(new Rect2(Vector2.Zero, Size), Backing);
         DrawLinesBetweenSections();
-        for (var x = 0; x < _grid.SizeInCells.X; x++)
+        foreach (var cell in _grid.Cells)
         {
-            for (var y = 0; y < _grid.SizeInCells.Y; y++)
-            {
-                DrawCell(new Vector2I(x, y));
-            }
+            DrawCell(cell);
         }
 
         DrawFlash();
@@ -93,9 +90,9 @@ public partial class EnemyGridDisplay : Node2D
     }
 
     /// <summary>For each frame: shows the grid to the player of this Raider, or hides it.</summary>
-    public void ShowIfEnemySeenBy(ICharacter ownRaider, LevelOverseer levelOverseer)
+    public void ShowFor(ICharacter ownRaider, LevelOverseer levelOverseer)
     {
-        _isLightRevealing = !_grid.IsRevealed && levelOverseer.IsInLastingLight(_enemy.Centre);
+        _isLightRevealing = Weakening.IsRevealing(_grid, _enemy, levelOverseer);
         Visible = levelOverseer.Sees(ownRaider, _enemy);
         if (Visible)
         {
@@ -153,7 +150,6 @@ public partial class EnemyGridDisplay : Node2D
         DrawRect(new Rect2(corner, size), ColourOf(cell));
     }
 
-    /// <summary>White over the whole grid, which fades away.</summary>
     private void DrawFlash()
     {
         if (_secondsOfFlashLeft > 0)
@@ -165,7 +161,7 @@ public partial class EnemyGridDisplay : Node2D
     /// <summary>A revealed cell outside the Pattern is empty.</summary>
     private Color ColourOf(Vector2I cell) => _grid.StateOf(cell) switch
     {
-        _ when _flicker.IsLit(cell) => FlickerDot,
+        _ when _flicker.HasDot(cell) => FlickerDot,
         _ when _flicker.IsStillHiding(cell) => HiddenCell,
         CellState.Hidden => HiddenCell,
         CellState.Filled => FilledCell,

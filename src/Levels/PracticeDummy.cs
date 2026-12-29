@@ -78,7 +78,7 @@ public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
     public void HostTellsToChangeGrid(byte[] cells) => Rpc(MethodName.ChangeGrid, cells);
 
     [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ChangeGrid(byte[] cells) => _grid.CopyFrom(cells);
+    private void ChangeGrid(byte[] cells) => _grid.TakeOverChange(cells);
 
     /// <summary>Apart from a change, because nothing happens to the grid at this moment.</summary>
     public void HostTellsLateJoinerTheGrid(byte[] cells, long playerId) =>
@@ -87,7 +87,7 @@ public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
     [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void StartWithGrid(byte[] cells)
     {
-        _grid.StartFrom(cells);
+        _grid.TakeOverForLateJoiner(cells);
         _gridDisplay.ShowRevealedCellsAtOnce();
     }
 }
