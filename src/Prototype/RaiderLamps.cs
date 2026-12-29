@@ -17,8 +17,12 @@ namespace Raidiance.Prototype;
 public partial class RaiderLamps : Node2D
 {
     private const float GlowReachInTiles = 1;
-    private const float GlowEnergy = 0.55f;
-    private const float BanelightEnergy = 2;
+    private const float GlowEnergy = 0.7f;
+
+    // Light adds up. With more than this, the floor burns out where two of them meet.
+    private const float LanternEnergy = 1.4f;
+    private const float FocusEnergy = 1.85f;
+    private const float BanelightEnergy = 1.7f;
     private const float ShapeEnergy = 1.6f;
 
     // Of the side of a cone. A Banelamp is crisp, so that one sees how wide it is.
@@ -29,13 +33,15 @@ public partial class RaiderLamps : Node2D
     // So that a circle of Light at a wall lights the floor in front of it.
     private const float InFrontOfWallInPixels = 4;
 
-    // How the shape lies in the beam: how far out in a cone, and how large at most.
+    // How the shape lies in the beam: how far out in a cone, and how large. If it were smaller, one could not read it.
     private const float ShapeOutInCone = 0.62f;
+    private const float SmallestShapeInTiles = 1.25f;
     private const float LargestShapeInTiles = 3.5f;
-    private const float ShapeInStripInTiles = 2.5f;
+    private const float LargestShapeInStripInTiles = 2.5f;
 
-    // How much of the width of the beam it fills.
+    // How much of the width of the beam it fills, and how much of its length.
     private const float ShapeFills = 0.8f;
+    private const float ShapeFillsLength = 0.5f;
     private const int ShapeTextureSize = 128;
 
     // Warm like fire, and the beam a little lighter.
@@ -45,8 +51,8 @@ public partial class RaiderLamps : Node2D
     [Export] private Raider _raider = null!;
     [Export] private BanelampPicture _pictureInHands = null!;
 
-    private readonly LampLight _lantern = new("Lantern", LanternColour, energy: 1.65f, LanternSoftness);
-    private readonly LampLight _focus = new("Focus", FocusColour, energy: 2.2f, FocusSoftness);
+    private readonly LampLight _lantern = new("Lantern", LanternColour, LanternEnergy, LanternSoftness);
+    private readonly LampLight _focus = new("Focus", FocusColour, FocusEnergy, FocusSoftness);
     private readonly LampLight _banelight = new("Banelight", Colors.White, BanelightEnergy, BanelampSoftness, isBanelight: true);
     private readonly LampLight _glow = new("Glow", LanternColour, GlowEnergy, sideSoftness: 1);
 
@@ -183,18 +189,25 @@ public partial class RaiderLamps : Node2D
     /// <summary>How far out from where the Banelight comes from, and how large, both in tiles.</summary>
     private (float Out, float Side) PlaceOfShape()
     {
-        var reach = _banelight.ReachInTiles;
-        switch (_banelight.Form)
+        if (_banelight.Form is BeamForm.Circle)
         {
-            case BeamForm.Circle:
-                return (0, _banelight.Width / Mathf.Sqrt2);
-            case BeamForm.Strip:
-                return (reach - ShapeInStripInTiles / 2, ShapeInStripInTiles);
-            default:
-                var half = Mathf.DegToRad(Mathf.Min(_banelight.Width, 120) / 2);
-                var widthThere = 2 * reach * ShapeOutInCone * Mathf.Tan(half);
-                return (reach * ShapeOutInCone, Mathf.Min(LargestShapeInTiles, Mathf.Min(widthThere, reach * 0.6f) * ShapeFills));
+            return (0, _banelight.Width / Mathf.Sqrt2);
         }
+
+        // A wall cuts the beam short, and the shape gets smaller with it. Or it would lie on top of the Raider.
+        var furthest = Tiles.ToPixels(_banelight.ReachInTiles);
+        var reach = UntilWall(GlobalPosition, _banelight.Rotation, furthest) / Tiles.PixelsPerTile;
+        var fitsLength = reach * ShapeFillsLength;
+        if (_banelight.Form is BeamForm.Strip)
+        {
+            var side = Mathf.Clamp(fitsLength, SmallestShapeInTiles, LargestShapeInStripInTiles);
+            return (reach - side / 2, side);
+        }
+
+        var half = Mathf.DegToRad(Mathf.Min(_banelight.Width, 120) / 2);
+        var fitsWidth = 2 * reach * ShapeOutInCone * Mathf.Tan(half) * ShapeFills;
+        return (reach * ShapeOutInCone,
+            Mathf.Clamp(Mathf.Min(fitsWidth, fitsLength), SmallestShapeInTiles, LargestShapeInTiles));
     }
 
     private static ImageTexture DrawShape(BanelampKind kind, int mode)

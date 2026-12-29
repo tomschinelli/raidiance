@@ -19,7 +19,7 @@ public partial class ShapeHud : CanvasLayer
 
     private static readonly Color Plate = new(0.06f, 0.04f, 0.09f, 0.8f);
     private static readonly Color EmptyCell = new(1, 1, 1, 0.07f);
-    private static readonly Color OtherNumber = new(1, 1, 1, 0.35f);
+    private static readonly Color OtherNumber = new(1, 1, 1, 0.6f);
 
     private readonly Node2D _drawing = new() { Name = "Drawing" };
     private (BanelampKind Kind, int Mode, Color Colour)? _shown;
@@ -55,7 +55,7 @@ public partial class ShapeHud : CanvasLayer
         }
 
         var grid = Vector2.Up * NumbersHeight;
-        _drawing.DrawRect(new Rect2(grid, Vector2.One * SideOfGrid).Grow(Border), Plate);
+        _drawing.DrawRect(new Rect2(grid, SideOfGrid, SideOfGrid + NumbersHeight).Grow(Border), Plate);
         for (var x = 0; x < BanelampShapes.GridSize; x++)
         {
             for (var y = 0; y < BanelampShapes.GridSize; y++)
@@ -78,10 +78,12 @@ public partial class ShapeHud : CanvasLayer
     private void DrawNumbers(int modes, int chosen, Color colour)
     {
         var width = SideOfGrid / modes;
+        // A box, as on the panel. In a colour alone, such a small number is easy to miss.
+        _drawing.DrawRect(new Rect2(chosen * width, SideOfGrid + Border - NumbersHeight, width - Gap, NumbersHeight), colour);
         for (var mode = 0; mode < modes; mode++)
         {
             _drawing.DrawString(ThemeDB.FallbackFont, new Vector2(mode * width, SideOfGrid), $"{mode + 1}",
-                HorizontalAlignment.Center, width, FontSize, mode == chosen ? colour : OtherNumber);
+                HorizontalAlignment.Center, width, FontSize, mode == chosen ? Colors.Black : OtherNumber);
         }
     }
 }

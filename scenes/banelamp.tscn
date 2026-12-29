@@ -22,11 +22,11 @@ scale = Vector2(1.25, 1.25)
 script = ExtResource("2")
 
 [node name="Glow" type="PointLight2D" parent="."]
-energy = 0.7
+energy = 0.65
 shadow_enabled = true
 shadow_color = Color(0, 0, 0, 0)
 texture = ExtResource("3")
-texture_scale = 0.35
+texture_scale = 0.22
 
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
 replication_interval = 0.05

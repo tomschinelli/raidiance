@@ -15,9 +15,12 @@ public partial class OptionsPanel : CanvasLayer
 {
     private const float Margin = 12;
     private const int FontSize = 11;
-    private const float NameWidth = 88;
-    private const float SliderWidth = 54;
+    private const float NameWidth = 80;
+    private const float SliderWidth = 44;
     private const float ValueWidth = 30;
+
+    // Tight, because the panel lies over the Raid.
+    private const int BetweenRows = 2;
 
     private const string Keys = "Q  Lantern      Shift  Focus      Left click or Space  Banelight\n"
         + "Right click or 1 to 5  Mode      E  take a Banelamp      Tab  hide this";
@@ -27,10 +30,15 @@ public partial class OptionsPanel : CanvasLayer
     private static readonly Color Writing = new(0.88f, 0.87f, 0.92f);
     private static readonly Color Quiet = new(0.62f, 0.6f, 0.68f);
 
+    // Paler for the others, so that it does not look like something they can click on.
+    private static readonly Color OnlyToLookAt = new(1, 1, 1, 0.7f);
+
     [Export] private PrototypeOptions _options = null!;
 
     private readonly PanelContainer _box = new() { Name = "Box" };
-    private readonly VBoxContainer _rows = new() { Name = "Rows" };
+
+    // It breaks the lines like a text. So short rows share one, and the panel covers less of the Raid.
+    private readonly HFlowContainer _rows = new() { Name = "Rows" };
 
     // While it shows other values, so that this does not count as the player moving a slider.
     private bool _isRefreshing;
@@ -80,6 +88,7 @@ public partial class OptionsPanel : CanvasLayer
         look.SetCornerRadiusAll(4);
         _box.AddThemeStyleboxOverride("panel", look);
         _box.Theme = new Theme { DefaultFontSize = FontSize };
+        _rows.AddThemeConstantOverride("v_separation", BetweenRows);
         _box.AddChild(_rows);
         AddChild(_box);
         _box.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight, margin: (int)Margin);
@@ -97,7 +106,7 @@ public partial class OptionsPanel : CanvasLayer
     private void AddChoice(string name, string[] choices, Func<int> chosen, Action<int> choose)
     {
         var row = new HBoxContainer { Name = name };
-        row.AddChild(NewLabel(name, NameWidth));
+        row.AddChild(NewName(name));
         var group = new ButtonGroup();
         for (var index = 0; index < choices.Length; index++)
         {
@@ -118,6 +127,7 @@ public partial class OptionsPanel : CanvasLayer
     private void AddBeams()
     {
         var table = new GridContainer { Name = "Beams", Columns = 1 + Enum.GetValues<BeamNumber>().Length };
+        table.AddThemeConstantOverride("v_separation", BetweenRows);
         table.AddChild(NewLabel("", NameWidth));
         foreach (var number in Enum.GetValues<BeamNumber>())
         {
@@ -126,7 +136,7 @@ public partial class OptionsPanel : CanvasLayer
 
         foreach (var beam in Enum.GetValues<Beam>())
         {
-            table.AddChild(NewLabel(beam.ToString(), NameWidth));
+            table.AddChild(NewName(beam.ToString()));
             foreach (var number in Enum.GetValues<BeamNumber>())
             {
                 table.AddChild(NewSlider(beam, number));
@@ -190,7 +200,16 @@ public partial class OptionsPanel : CanvasLayer
     {
         control.FocusMode = Control.FocusModeEnum.None;
         control.MouseFilter = _options.IsSetHere ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
+        control.Modulate = _options.IsSetHere ? Colors.White : OnlyToLookAt;
         return control;
+    }
+
+    // At the right, next to its own buttons. Else it would look like a part of the choice before it on the same line.
+    private static Label NewName(string name)
+    {
+        var label = NewLabel(name, NameWidth);
+        label.HorizontalAlignment = HorizontalAlignment.Right;
+        return label;
     }
 
     private static Label NewLabel(string words, float width) =>
