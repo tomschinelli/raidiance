@@ -6,14 +6,17 @@ using Godot;
 namespace Raidiance.Enemies;
 
 /// <summary>
-/// The grid of an Enemy: its cells, and the Pattern that Raiders must fill. For now it has one Section.
+/// The grid of an Enemy: its cells in square Sections, and the Patterns that Raiders must fill, one in each Section.
 /// </summary>
 /// <remarks>
 /// <para>It knows nothing about kinds of Enemy. <see cref="Weakening"/> reveals it, and <see cref="EnemyGridDisplay"/>
 /// draws it.</para>
 /// <para>Each computer has its own copy. Only the Host decides what changes, and sends all cells to the others.</para>
 /// </remarks>
-public sealed class EnemyGrid(Pattern pattern)
+/// <param name="patterns">
+/// One for each Section, in rows from the top left. Their number is a square: one for a Stalker, four for an Elder.
+/// </param>
+public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
 {
     public const int CellsPerSectionSide = 7;
 
@@ -25,7 +28,8 @@ public sealed class EnemyGrid(Pattern pattern)
     /// <summary>At least one cell is different now, on this computer.</summary>
     public event Action? Changed;
 
-    private readonly CellState[,] _states = new CellState[CellsPerSectionSide, CellsPerSectionSide];
+    private readonly int _sectionsPerSide = Mathf.RoundToInt(Mathf.Sqrt(patterns.Count));
+    private readonly CellState[,] _states = StatesOfHiddenCells(patterns.Count);
 
     public Vector2I SizeInCells => new(_states.GetLength(0), _states.GetLength(1));
 
@@ -45,7 +49,12 @@ public sealed class EnemyGrid(Pattern pattern)
     public CellState StateOf(Vector2I cell) => _states[cell.X, cell.Y];
 
     /// <param name="cell">Counted from the top left of the whole grid.</param>
-    public bool IsInPattern(Vector2I cell) => pattern.Contains(cell);
+    public bool IsInPattern(Vector2I cell)
+    {
+        var section = cell / CellsPerSectionSide;
+        var pattern = patterns[section.Y * _sectionsPerSide + section.X];
+        return pattern.Contains(cell % CellsPerSectionSide);
+    }
 
     /// <param name="cell">One that is still hidden, counted from the top left of the whole grid.</param>
     public void Reveal(Vector2I cell)
@@ -78,6 +87,12 @@ public sealed class EnemyGrid(Pattern pattern)
     }
 
     // --- Helpers ---
+
+    private static CellState[,] StatesOfHiddenCells(int sections)
+    {
+        var side = Mathf.RoundToInt(Mathf.Sqrt(sections)) * CellsPerSectionSide;
+        return new CellState[side, side];
+    }
 
     private static int ShiftOf(int index) => index % CellsPerByte * BitsPerCell;
 }

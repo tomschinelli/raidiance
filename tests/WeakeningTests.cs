@@ -29,6 +29,21 @@ public class WeakeningTests
     }
 
     [Fact]
+    public void A_grid_of_four_Sections_is_also_revealed_whole_in_the_time_that_the_Enemy_sets()
+    {
+        var pattern = StalkerPatterns.Stalker[0];
+        var grid = new EnemyGrid(pattern, pattern, pattern, pattern);
+        var weakening = new Weakening(grid, SecondsToReveal, new Random(1));
+        _surroundings.Add(new TestLight { ReachInTiles = 5 });
+
+        StandFor(SecondsToReveal - 0.1f, weakening);
+        Assert.InRange(grid.RevealedShare, 0.9f, 0.999f);
+        StandFor(0.2f, weakening);
+
+        Assert.Equal(1, grid.RevealedShare);
+    }
+
+    [Fact]
     public void Two_Light_Sources_reveal_no_faster_than_one()
     {
         _surroundings.Add(new TestLight { ReachInTiles = 5 });
@@ -84,12 +99,12 @@ public class WeakeningTests
         Assert.Equal(revealedInLight, _grid.RevealedShare);
     }
 
-    private void StandFor(float seconds)
+    private void StandFor(float seconds, Weakening? weakening = null)
     {
         var levelOverseer = new LevelOverseer(_surroundings);
         for (var tick = 0; tick < Mathf.RoundToInt(seconds / SecondsPerTick); tick++)
         {
-            _weakening.RevealIfInLight(_enemy, levelOverseer, SecondsPerTick);
+            (weakening ?? _weakening).RevealIfInLight(_enemy, levelOverseer, SecondsPerTick);
         }
     }
 }
