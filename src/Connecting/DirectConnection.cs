@@ -55,7 +55,12 @@ public static class DirectConnection
     {
         if (peer is ENetMultiplayerPeer enet)
         {
-            enet.GetPeer(playerId).SetTimeout(TimeoutFactor, UsualPatience, UsualPatience);
+            var other = enet.GetPeer(playerId);
+            other.SetTimeout(TimeoutFactor, UsualPatience, UsualPatience);
+            // PROTOTYPE: The last number is how much more ENet drops after each slow answer, which is 2 by default.
+            // Without this, it drops most positions for some seconds after a computer stood still for a moment, as at
+            // the start of a Raid, and then friends move in jerks.
+            other.ThrottleConfigure(5000, 2, 0);
         }
     }
 

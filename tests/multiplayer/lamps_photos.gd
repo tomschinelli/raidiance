@@ -7,6 +7,10 @@ const TAKE_POSE_SECONDS := 0.6
 var other := "guest" if part == "host" else "host"
 var folder := OS.get_environment("LAMPS_FOLDER")
 var frame_seconds := []
+# Between one new place of the friend's Raider and the next, which comes from the other computer.
+var friend_seconds := []
+var friend_at := Vector2.INF
+var last_news := 0
 var is_measuring := false
 var last_frame := 0
 
@@ -19,6 +23,11 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	if is_measuring:
 		frame_seconds.append((now - last_frame) / 1_000_000.0)
+		var place: Vector2 = friend().position
+		if place != friend_at:
+			friend_seconds.append((now - last_news) / 1_000_000.0)
+			friend_at = place
+			last_news = now
 	last_frame = now
 
 
@@ -87,10 +96,11 @@ func arrange(pose: Dictionary) -> void:
 # Both walk in circles and turn all the time, with the Stalkers around them.
 func measure_smoothness(for_seconds: float) -> void:
 	if part == "host":
-		# Nobody can strike them out of the measurement.
+		# Apart, and one of them near a Stalker, so that it has something to do.
 		for raider in game().get_node("Raiders").get_children():
 			raider.position = Vector2(700, 560) if raider.name == "1" else Vector2(560, 200)
 	await meet("before measuring")
+	last_news = Time.get_ticks_usec()
 	is_measuring = true
 	var ways := ["move_right", "move_down", "move_left", "move_up"]
 	var steps := int(for_seconds / 0.5)
@@ -109,6 +119,8 @@ func measure_smoothness(for_seconds: float) -> void:
 	report("smoothness", {"frames": sorted.size(), "mean_ms": 1000 * for_all(sorted) / sorted.size(),
 			"p99_ms": 1000 * sorted[int(sorted.size() * 0.99)], "worst_ms": sorted.slice(-5).map(func(s: float) -> float: return snappedf(s * 1000, 0.1)),
 			"longer_than_17_ms": sorted.filter(func(s: float) -> bool: return s > 0.017).size(),
+			"news_of_friend_per_second": roundf(friend_seconds.size() / for_all(sorted)),
+			"longest_without_ms": snappedf(friend_seconds.max() * 1000, 0.1),
 			"downed": game().get_node("Raiders").get_children().any(func(raider: Node) -> bool: return raider.IsDowned)})
 	await meet("measured")
 
@@ -119,6 +131,10 @@ func for_all(all: Array) -> float:
 
 func game() -> Node:
 	return current()
+
+
+func friend() -> Node2D:
+	return game().get_node("Raiders").get_children().filter(func(raider: Node) -> bool: return raider != own_raider())[0]
 
 
 func own_lantern_is_on() -> bool:

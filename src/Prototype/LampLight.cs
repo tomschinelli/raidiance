@@ -16,7 +16,11 @@ namespace Raidiance.Prototype;
 /// </remarks>
 public partial class LampLight : PointLight2D, ILightSource
 {
-    private const int TextureSize = 512;
+    // As few as still look good, because the game stands still while it makes a texture: for every Raider at the start of
+    // a Raid, and again and again while someone moves a slider.
+    private const float TexelsPerTile = 16;
+    private const float TexelsPerTileIfSoft = 8;
+    private const int MostTexels = 512;
 
     // How far the sides of a strip and the edge of a circle fade.
     private const float SoftnessInTiles = 0.3f;
@@ -25,6 +29,8 @@ public partial class LampLight : PointLight2D, ILightSource
     private readonly float _sideSoftness;
 
     private (BeamForm Form, float Width, float Reach)? _fitted;
+    // How far to the side a cone gets for each step ahead.
+    private float _sideways;
     private Vector2 _centre;
     private float _facing;
 
@@ -115,17 +121,19 @@ public partial class LampLight : PointLight2D, ILightSource
         }
 
         _fitted = (form, width, reach);
+        _sideways = Mathf.Tan(Mathf.DegToRad(width / 2));
+        var texels = Mathf.CeilToInt(2 * ReachInTiles * (_isBanelight ? TexelsPerTile : TexelsPerTileIfSoft));
         // At once, because a slider makes many of them.
         using var old = Texture;
-        Texture = NewTexture(StrengthAt);
-        TextureScale = 2 * Tiles.ToPixels(ReachInTiles) / TextureSize;
+        Texture = NewTexture(StrengthAt, Mathf.Min(texels, MostTexels));
+        TextureScale = 2 * Tiles.ToPixels(ReachInTiles) / Texture.GetWidth();
     }
 
     /// <summary>A white picture that is as strong as asked at each spot, which goes from -1 to 1 on both axes.</summary>
-    public static ImageTexture NewTexture(Func<Vector2, float> strengthAt, int size = TextureSize)
+    public static ImageTexture NewTexture(Func<Vector2, float> strengthAt, int size)
     {
         var pixels = new byte[size * size * 4];
-        // Many rows at a time, or the game would stand still for a moment.
+        // Many rows at a time.
         Parallel.For(0, size, y =>
         {
             for (var x = 0; x < size; x++)
@@ -146,6 +154,12 @@ public partial class LampLight : PointLight2D, ILightSource
     /// <summary>At a spot of its texture, where the edge of the reach is at 1.</summary>
     private float StrengthAt(Vector2 spot)
     {
+        // Most of the texture lies beside the cone, and this is the quickest way to tell.
+        if (Form is BeamForm.Cone && Width < 180 && Mathf.Abs(spot.Y) > spot.X * _sideways)
+        {
+            return 0;
+        }
+
         var away = spot.Length();
         if (away >= 1)
         {
