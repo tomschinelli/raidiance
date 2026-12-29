@@ -48,6 +48,7 @@ func play() -> void:
 	await try_banelamps()
 	await try_options()
 	report("changes", {"list": changes})
+	await try_second_raid()
 	if part == "guest":
 		mark("guest_leaves")
 		return
@@ -120,6 +121,22 @@ func try_options() -> void:
 		Input.action_release("attack")
 		aim_by(Vector2(60, -160)))
 	await walk("guest walks slowly", "guest")
+
+
+func try_second_raid() -> void:
+	if part == "host":
+		press_escape()
+		await click("BackToLobby")
+	await until(func() -> bool: return current().name == "Lobby")
+	await meet("in the lobby again")
+	if part == "host":
+		await click("Start")
+	await until(func() -> bool: return raiders() == 2)
+	if part == "host":
+		keep_stalkers_still()
+	await step("second raid", "", func() -> void: pass)
+	await put({"host": BESIDE_LINES, "guest": BESIDE_RING})
+	await step("both take one again", "both", func() -> void: await tap("use"))
 
 
 # One or both do this, and once it had time to get around, both report.

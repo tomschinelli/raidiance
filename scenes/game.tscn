@@ -39,8 +39,8 @@ _raiderScene = ExtResource("4")
 _playerControllerScene = ExtResource("6")
 _start = NodePath("../TestRoom/Start")
 
+[node name="Menu" parent="." instance=ExtResource("5")]
+
 [node name="OptionsPanel" type="CanvasLayer" parent="." node_paths=PackedStringArray("_options")]
 script = ExtResource("8")
 _options = NodePath("../Options")
-
-[node name="Menu" parent="." instance=ExtResource("5")]

@@ -57,6 +57,8 @@ SHINES = {
     "guest clicks in vain": (WITH_SHAPE, WITH_SHAPE),
     "host presses on the panel": (LANTERN, WITH_SHAPE),
     "both are done": (LANTERN, LANTERN),
+    "second raid": (LANTERN, LANTERN),
+    "both take one again": (LANTERN, LANTERN),
 }
 LINES_AT, RING_AT, WEDGE_AT = [416, 624], [800, 128], [1008, 432]
 
@@ -145,6 +147,8 @@ def wrong_for(viewer, steps):
         "both take one": on_floor | {"Lines": ("host", LINES_AT, False), "Ring": ("guest", RING_AT, False)},
         "host swaps": {"Lines": ("", WEDGE_AT, True), "Ring": ("guest", RING_AT, False), "Wedge": ("host", WEDGE_AT, False)},
         "guest swaps": {"Lines": ("guest", WEDGE_AT, False), "Ring": ("", WEDGE_AT, True), "Wedge": ("host", WEDGE_AT, False)},
+        "second raid": on_floor,
+        "both take one again": on_floor | {"Lines": ("host", LINES_AT, False), "Ring": ("guest", RING_AT, False)},
     }.items():
         if lamps(step) != expected:
             yield f"{step}: the Banelamps are {lamps(step)}, not {expected}"
@@ -168,15 +172,17 @@ def wrong_for(viewer, steps):
     colours = [light("host chooses own colours", who, "Banelight")["colour"] for who in PARTS]
     if light("both shine", "host", "Banelight")["colour"] != VIOLET or VIOLET in colours or colours[0] == colours[1]:
         yield f"the colours of the Banelamps are {colours}"
+    if steps["second raid"]["options"] != steps["both are done"]["options"]:
+        yield "the options are lost in the second Raid"
     panel = steps["guest clicks in vain"]["panel"]
     if panel != {"Banelamps": [2], "Colour": [1], "Shape in beam": [1], "LinesReach": 24, "LanternSpeed": 0.1}:
         yield f"the panel shows {panel}"
 
     if viewer == "host":
         left = steps["guest left"]
-        lines = left["banelamps"]["Lines"]
-        if lines["holder"] or math.dist(lines["at"], steps["guest swaps"]["guest"]["at"]) > 60 or "guest" in left:
-            yield f"after the guest left, their Banelamp is {lines}"
+        ring = left["banelamps"]["Ring"]
+        if ring["holder"] or ring["at"] != steps["both take one again"]["guest"]["at"] or "guest" in left:
+            yield f"after the guest left, their Banelamp is {ring}"
 
 
 # What one of them turns on or off shows at once for themselves, and a moment later for the other.

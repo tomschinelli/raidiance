@@ -87,10 +87,7 @@ public sealed class LeavingLight(LevelOverseer levelOverseer, Paths paths, bool 
 
     private Errand? FindErrandOut(Vector2 self, Predicate<Vector2>[] goodSpots)
     {
-        // PROTOTYPE: the paths know nothing of the Lanterns, so a spot in the Light of one looks dark to them.
-        var outside = goodSpots
-            .Select(isGood => _pathsPastBodies.NearestDarkSpot(self, spot => isGood(spot) && !levelOverseer.IsInLastingLight(spot)))
-            .FirstOrDefault(spot => spot is not null)
+        var outside = goodSpots.Select(isGood => _pathsPastBodies.NearestDarkSpot(self, isGood)).FirstOrDefault(spot => spot is not null)
             ?? (levelOverseer.HurtAt(self) > 0 ? _pathsPastBodies.NearestUnhurtSpot(self) : null);
         return outside is { } spot ? new Errand(_pathsPastBodies, spot, Paths.ShunsLight) : null;
     }

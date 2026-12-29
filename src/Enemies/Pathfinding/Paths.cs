@@ -66,7 +66,7 @@ public sealed class Paths(ISurroundings surroundings)
     /// Whether lasting Light reaches the spot, or gets so close that it is best to keep off. For Light alone, without
     /// that margin, there is <see cref="LevelOverseer.IsInLastingLight"/>.
     /// </summary>
-    public bool IsInOrNearLight(Vector2 spot) => _ground.IsLit(Ground.Nearest(spot));
+    public bool IsInOrNearLight(Vector2 spot) => _ground.IsLit(Ground.Nearest(spot)) || IsInLantern(spot);
 
     public bool HasRoom(Vector2 spot) => HasRoom(Ground.Nearest(spot));
 
@@ -101,7 +101,8 @@ public sealed class Paths(ISurroundings surroundings)
 
     /// <summary>The nearest spot to walk to in the dark, a little away from the Light, that is good in every other way too.</summary>
     public Vector2? NearestDarkSpot(Vector2 from, Predicate<Vector2> isGood) => NearestSpot(from, spot =>
-        !_ground.IsLit(spot) && Around.All(step => !_ground.IsLit(spot + step)) && isGood(Ground.Centre(spot)));
+        !_ground.IsLit(spot) && Around.All(step => !_ground.IsLit(spot + step))
+        && !IsInLantern(Ground.Centre(spot)) && isGood(Ground.Centre(spot)));
 
     /// <summary>The nearest spot to walk to outside every Hurt Radius.</summary>
     public Vector2? NearestUnhurtSpot(Vector2 from) => NearestSpot(from, spot => _ground.HurtAt(spot) == 0);
@@ -112,6 +113,11 @@ public sealed class Paths(ISurroundings surroundings)
         Search(StartFrom(from), lightCost: 1, isGoal: _ => false, towards: null);
         return Ground.Centre(_reached.Keys.MinBy(_ground.HurtAt));
     }
+
+    // PROTOTYPE: the map leaves the Lanterns out, so a path can lead through their Light. But no one picks a spot in it.
+    private bool IsInLantern(Vector2 spot) => surroundings.LightSources.Any(light =>
+        light.MovesAllTheTime && !light.IsBrief
+        && light.Covers(spot - light.Centre) && !surroundings.IsLightBlocked(light.Centre, spot));
 
     private bool HasRoom(Vector2I spot) => _ground.HasRoom(spot)
         && !_bodies.Any(body => body.DistanceTo(Ground.Centre(spot)) < Tiles.ToPixels(RoomBesideBodyInTiles));
@@ -257,10 +263,10 @@ public sealed class Paths(ISurroundings surroundings)
         for (var from = 0; from < places.Count - 1;)
         {
             var to = from + 1;
-            var isLit = IsInOrNearLight(places[from]) && IsInOrNearLight(places[to]);
+            var isLit = IsLitOnMap(places[from]) && IsLitOnMap(places[to]);
             while (to + 1 < places.Count
                 && to + 1 - from <= MostSpotsInALine
-                && IsInOrNearLight(places[to + 1]) == isLit
+                && IsLitOnMap(places[to + 1]) == isLit
                 && IsAsGood(places[from], places[to + 1], isLit))
             {
                 to++;
@@ -272,6 +278,8 @@ public sealed class Paths(ISurroundings surroundings)
 
         return corners;
     }
+
+    private bool IsLitOnMap(Vector2 place) => _ground.IsLit(Ground.Nearest(place));
 
     private bool IsAsGood(Vector2 from, Vector2 to, bool mayBeLit) => SpotsAlong(from, to).All(spot =>
         HasRoom(spot) && _ground.HurtAt(spot) == 0 && (mayBeLit || !_ground.IsLit(spot)));
