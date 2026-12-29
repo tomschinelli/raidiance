@@ -20,8 +20,8 @@ public partial class RaiderLamps : Node2D
     private const float GlowEnergy = 0.7f;
 
     // Light adds up. With more than this, the floor burns out where two of them meet.
-    private const float LanternEnergy = 1.4f;
-    private const float FocusEnergy = 1.85f;
+    private const float LanternEnergy = 1.2f;
+    private const float FocusEnergy = 1.6f;
     private const float BanelightEnergy = 1.7f;
     private const float ShapeEnergy = 1.6f;
 
