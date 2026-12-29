@@ -2,6 +2,8 @@ extends "res://tests/multiplayer/menu_player.gd"
 # PROTOTYPE. Plays one of the two parts in lamps.py. In each step one of them does something, and then both report what
 # their own computer shows of both Raiders.
 
+const Raid := preload("res://tests/multiplayer/raid.gd")
+
 const LIGHTS := ["Lantern", "Focus", "Banelight", "Glow", "ShapeOnFloor"]
 # From an action until both look, which is much longer than a message takes.
 const SETTLE_SECONDS := 0.25
@@ -109,6 +111,11 @@ func try_options() -> void:
 	await step("host shows the shapes", "host", func() -> void: await click_on("Shape in beam/Choice1"))
 	await step("host moves a slider", "host", func() -> void: await click_on("Beams/LinesReach/Slider", 0.98))
 	await step("host slows down the lantern", "host", func() -> void: await click_on("Beams/LanternSpeed/Slider", 0.02))
+	# One Strike more than it takes to make someone Downed.
+	await step("both are struck while invincible", "host", func() -> void:
+		await click_on("Invincible/Choice1")
+		Raid.strike(raider_of("host"), 4)
+		Raid.strike(raider_of("guest"), 4))
 	await step("guest clicks in vain", "guest", func() -> void: await click_on("Banelamps/Choice1"))
 	# The mouse is over the panel now, so this press is not for the Banelamp.
 	await step("host presses on the panel", "host", func() -> void:
@@ -137,6 +144,9 @@ func try_second_raid() -> void:
 	await step("second raid", "", func() -> void: pass)
 	await put({"host": BESIDE_LINES, "guest": BESIDE_RING})
 	await step("both take one again", "both", func() -> void: await tap("use"))
+	await step("guest is struck", "host", func() -> void:
+		await click_on("Invincible/Choice0")
+		Raid.strike(raider_of("guest"), 1))
 
 
 # One or both do this, and once it had time to get around, both report.
@@ -260,13 +270,14 @@ func see_raider(raider: Node2D) -> Dictionary:
 			lights[light] = {"at": place_of(node.global_position), "facing": rad_to_deg(node.global_rotation),
 					"tiles": node.texture_scale * node.texture.get_width() / 64, "colour": node.color.to_html(false)}
 	return {"at": place_of(raider.position), "aim": rad_to_deg(raider.Aim), "shake": rad_to_deg(raider.Shake),
-			"mode": raider.Mode, "lights": lights, "in_hands": raider.get_node("Figure/UpperBody/Banelamp").visible}
+			"mode": raider.Mode, "lights": lights, "in_hands": raider.get_node("Figure/UpperBody/Banelamp").visible,
+			"downed": raider.IsDowned, "health": raider.HealthFraction}
 
 
 # What the panel shows: the number of the chosen button in each row, and where some sliders are.
 func see_panel() -> Dictionary:
 	var shown := {}
-	for row in ["Banelamps", "Colour", "Shape in beam"]:
+	for row in ["Banelamps", "Colour", "Shape in beam", "Invincible"]:
 		var buttons := control(row).get_children().filter(func(child: Node) -> bool: return child is Button)
 		shown[row] = range(buttons.size()).filter(func(index: int) -> bool: return buttons[index].button_pressed)
 	for slider in ["LinesReach", "LanternSpeed"]:

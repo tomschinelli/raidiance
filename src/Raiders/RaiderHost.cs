@@ -125,7 +125,12 @@ public sealed class RaiderHost : IRevivable
         }
 
         _reviving.Cancel();
-        _health.TakeStrike();
+        // PROTOTYPE: only the Health is spared, so that the player still notices each Strike.
+        if (!_game.Options.AreRaidersInvincible)
+        {
+            _health.TakeStrike();
+        }
+
         _raider.IsDowned = _health.IsDowned;
         if (_raider.IsDowned)
         {

@@ -60,14 +60,16 @@ public enum BeamForm
 /// </remarks>
 public partial class PrototypeOptions : Node
 {
-    // The order of all numbers: the three choices, the Lantern, Focus, and then the Banelamps once for each choice of
-    // how they differ. So one can compare the choices without losing what one has tuned.
+    // The order of all numbers: the first three choices, the Lantern, Focus, and then the Banelamps once for each
+    // choice of how they differ. So one can compare the choices without losing what one has tuned. The last one is the
+    // choice whether the Raiders are invincible.
     private const int DifferIndex = 0;
     private const int ShapeOnFloorIndex = 1;
     private const int OwnColoursIndex = 2;
     private const int FirstBeamIndex = 3;
     private const int NumbersOfBeam = 4;
     private const int Banelamps = 3;
+    private const int InvincibleIndex = FirstBeamIndex + (2 + 3 * Banelamps) * NumbersOfBeam;
 
     private static readonly Color Violet = new(0.62f, 0.35f, 1);
     private static readonly Color[] OwnColours = [new(0.2f, 0.55f, 1), new(1, 0.22f, 0.62f), new(0.25f, 1, 0.45f)];
@@ -81,6 +83,7 @@ public partial class PrototypeOptions : Node
         /* Narrow, wide, between: Lines, Ring, Wedge */ 20, 12, 0, 0.5f, 80, 5, 0, 0.5f, 45, 8, 0, 0.5f,
         /* All alike */ 45, 8, 0, 0.5f, 45, 8, 0, 0.5f, 45, 8, 0, 0.5f,
         /* Each in its own way */ 0.8f, 12, 0, 0.5f, 4, 8, 0, 0.5f, 140, 4, 0, 0.5f,
+        /* Invincible */ 0,
     ];
 
     // From one Raid to the next, so that nobody has to set them again.
@@ -115,6 +118,9 @@ public partial class PrototypeOptions : Node
 
     public bool HasOwnColours => _values[OwnColoursIndex] > 0;
 
+    /// <summary>Whether a Strike takes no Health.</summary>
+    public bool AreRaidersInvincible => _values[InvincibleIndex] > 0;
+
     // Only asked here: once the connection to the host has ended, this computer takes the host's id.
     public override void _EnterTree() => IsSetHere = Multiplayer.IsServer();
 
@@ -145,6 +151,8 @@ public partial class PrototypeOptions : Node
     public void ChooseShapeOnFloor(bool shows) => SetIfHost(ShapeOnFloorIndex, shows ? 1 : 0);
 
     public void ChooseOwnColours(bool hasOwn) => SetIfHost(OwnColoursIndex, hasOwn ? 1 : 0);
+
+    public void ChooseInvincibleRaiders(bool areInvincible) => SetIfHost(InvincibleIndex, areInvincible ? 1 : 0);
 
     public void Set(Beam beam, BeamNumber number, float value) => SetIfHost(IndexOf(beam, number), value);
 

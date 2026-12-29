@@ -58,6 +58,8 @@ public partial class OptionsPanel : CanvasLayer
             () => _options.ShowsShapeOnFloor ? 1 : 0, choice => _options.ChooseShapeOnFloor(choice > 0));
         AddChoice("Colour", ["All violet", "Each its own"],
             () => _options.HasOwnColours ? 1 : 0, choice => _options.ChooseOwnColours(choice > 0));
+        AddChoice("Invincible", ["Off", "On"],
+            () => _options.AreRaidersInvincible ? 1 : 0, choice => _options.ChooseInvincibleRaiders(choice > 0));
         AddBeams();
         AddWords(Keys, Quiet);
         _options.Changed += Refresh;

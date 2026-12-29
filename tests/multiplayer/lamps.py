@@ -54,11 +54,13 @@ SHINES = {
     "host shows the shapes": (WITH_SHAPE, WITH_SHAPE),
     "host moves a slider": (WITH_SHAPE, WITH_SHAPE),
     "host slows down the lantern": (WITH_SHAPE, WITH_SHAPE),
+    "both are struck while invincible": (WITH_SHAPE, WITH_SHAPE),
     "guest clicks in vain": (WITH_SHAPE, WITH_SHAPE),
     "host presses on the panel": (LANTERN, WITH_SHAPE),
     "both are done": (LANTERN, LANTERN),
     "second raid": (LANTERN, LANTERN),
     "both take one again": (LANTERN, LANTERN),
+    "guest is struck": (LANTERN, LANTERN),
 }
 LINES_AT, RING_AT, WEDGE_AT = [416, 624], [800, 128], [1008, 432]
 
@@ -175,8 +177,14 @@ def wrong_for(viewer, steps):
     if steps["second raid"]["options"] != steps["both are done"]["options"]:
         yield "the options are lost in the second Raid"
     panel = steps["guest clicks in vain"]["panel"]
-    if panel != {"Banelamps": [2], "Colour": [1], "Shape in beam": [1], "LinesReach": 24, "LanternSpeed": 0.1}:
+    if panel != {"Banelamps": [2], "Colour": [1], "Shape in beam": [1], "Invincible": [1], "LinesReach": 24,
+                 "LanternSpeed": 0.1}:
         yield f"the panel shows {panel}"
+    for step, who, health in (("both are struck while invincible", "host", 1),
+                              ("both are struck while invincible", "guest", 1), ("guest is struck", "guest", 0.67)):
+        raider = steps[step][who]
+        if raider["downed"] or round(raider["health"], 2) != health:
+            yield f"{step}: the {who} has {raider['health']:.2f} Health, not {health}, and Downed is {raider['downed']}"
 
     if viewer == "host":
         left = steps["guest left"]
