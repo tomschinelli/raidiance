@@ -12,12 +12,14 @@ namespace Raidiance.Levels;
 /// </summary>
 /// <remarks>
 /// <para>It is a character, so the rules can tell who sees it. <see cref="EnemyGridDisplay"/> shows its grid.</para>
-/// <para>The Host decides which cells Light reveals, with <see cref="PracticeDummyHost"/>.</para>
+/// <para>The Host decides which cells Light reveals, with <see cref="PracticeDummyHost"/>.
+/// <see cref="EnemyGridNetworkGateway"/> brings them to the other computers.</para>
 /// </remarks>
 public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
 {
     [Export] private CollisionShape2D _body = null!;
     [Export] private EnemyGridDisplay _gridDisplay = null!;
+    [Export] private EnemyGridNetworkGateway _network = null!;
 
     private EnemyGrid _grid = null!;
 
@@ -55,10 +57,12 @@ public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
         _grid = new EnemyGrid(_hasElderGrid ? StalkerPatterns.ElderStalker : StalkerPatterns.Stalker);
         _gridDisplay.Prepare(this, BodyRadius, _grid);
         _grid.LastCellRevealed += _gridDisplay.ShowWholeGridRevealed;
+        _network.ChangeArrived += _grid.TakeOverChangeFromHost;
+        _network.GridForLateJoinerArrived += StartWithGrid;
         // Only asked here: once the connection to the host has ended, this computer takes the host's id.
         if (Multiplayer.IsServer())
         {
-            _host = new PracticeDummyHost(this, _grid);
+            _host = new PracticeDummyHost(this, _grid, _network);
             Multiplayer.PeerConnected += _host.TellLateJoiner;
         }
     }
@@ -73,18 +77,9 @@ public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
 
     public override void _PhysicsProcess(double delta) => _host?.RevealIfInLight((float)delta);
 
-    // --- Messages ---
+    // --- Helpers ---
 
-    public void HostTellsToChangeGrid(byte[] cells) => Rpc(MethodName.ChangeGrid, cells);
-
-    [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ChangeGrid(byte[] cells) => _grid.TakeOverChangeFromHost(cells);
-
-    /// <summary>Apart from a change, because nothing happens to the grid at this moment.</summary>
-    public void HostTellsLateJoinerTheGrid(byte[] cells, long playerId) =>
-        RpcId(playerId, MethodName.StartWithGrid, cells);
-
-    [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    /// <summary>For a player who joins later.</summary>
     private void StartWithGrid(byte[] cells)
     {
         _grid.TakeOverForLateJoiner(cells);
