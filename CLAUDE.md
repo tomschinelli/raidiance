@@ -21,16 +21,16 @@ Read the folders that your ticket needs:
 
 - `src/Shared`: small helpers that several folders use. It uses no other folder and holds no rules of the game.
 - `src/Sight`: the rules on who is exposed, who sees whom and how much Light hurts (`LevelOverseer`), and noise. `Picture` has how Line of Sight and Darkness look, with the shaders. F3's view of the rules is `src/LevelOverseerView.cs`.
-- `src/Levels`: the Room: walls, floor, tiles and Light Sources.
+- `src/Levels`: the Room: walls, floor, tiles and Light Sources, and the dummies of the test Room.
 - `src/Raiders`: a Raider's controls, movement, Health, messages and spawning. `PlayerController` has the controller of the player at this computer, with the input, the camera and the displays, and `Using` has what E does.
-- `src/Enemies`: what all Enemies share, such as the body and Health, and the ways of moving that any Enemy could use. `Stalker` has the Stalker and how it decides what to do, and `Pathfinding` has how an Enemy finds its way.
+- `src/Enemies`: what all Enemies share, such as the body and Health, and the ways of moving that any Enemy could use. `Stalker` has the Stalker and how it decides what to do, `Pathfinding` has how an Enemy finds its way, and `Grid` has the grid of an Enemy, its Patterns and how it is drawn.
 - `src/Weapons`: what all Weapons share and the brief Light they make. `Sword` has the only kind of Weapon so far.
 - `src/Connecting`: hosting and joining, the names in the Party, launch options. `Internet` has opening the router and the Port Check.
 - `src/Menus`: the main menu, the Lobby and the Raid's Esc menu.
 - `src/Raid`: a Raid from its start to its Raid Result (`Game`). `src/Main.cs` switches between the menus and the Raid.
 - **A fight** spans four of these: attacks in `src/Weapons`, how much Light hurts in `src/Sight`, how Enemies take it and Strike in `src/Enemies`, a Raider's Health in `src/Raiders`.
 - **Subfolders** in `src/Sight`, `src/Enemies`, `src/Raiders`, `src/Weapons` and `src/Connecting` only sort the files: their types keep the namespace of the folder above. So does `src/Raid`, whose types are in `Raidiance`.
-- **Folders to come**, each made with its first class: `src/Enemies/Grid` for the grid of an Enemy with its Sections and Patterns, `src/Raiders/Lantern` for the Lantern, and `src/Weapons/Staff` (with its Shot) and `Hammer`. `src/Weapons` itself keeps what all Weapons share. An Elder Stalker is a scene with other numbers, not a folder.
+- **Folders to come**, each made with its first class: `src/Raiders/Lantern` for the Lantern, and `src/Weapons/Staff` (with its Shot) and `Hammer`. `src/Weapons` itself keeps what all Weapons share. An Elder Stalker is a scene with other numbers, not a folder.
 - `scenes/`: the Godot scenes; `test_room.tscn` is the test Room.
 - `tests/`: the rule tests; `tests/multiplayer` and `tests/visibility` hold the two checks that run the game.
 
@@ -46,7 +46,7 @@ Godot 4.8 (.NET) must be on the `PATH` as `godot`. Options for the game come aft
 - **Format**: `dotnet format raidiance.sln`. Run it before committing C#, because CI fails on anything it would change.
 - **Multiplayer check**: `python tests/multiplayer/check.py`. Plays scripted sessions with several real instances of the game, and fails on any logged error; the top of `check.py` lists them. It can run next to other checks and a hosted Raid, but at most two multiplayer checks run at the same time on a PC, also when subagents work in parallel. CI does not run it: its job in `checks.yml` is switched off. For a ticket, run only the sessions that cover the change, once each: `--only SESSION`. A change to the rules only, with no effect on networking, menus, spawning, movement or scenes, needs just `dotnet test`. `--repeat 10` and `--slow` are only for finding the cause of a random failure, never a routine step, also not in prompts for implementers.
 - **Visibility check**: `python tests/visibility/check.py`. Checks on the drawn picture what two players see of each other, that the host's rules agree with it there and across the whole test Room, and that Line of Sight lines up with the walls in a stretched and zoomed window. Leave the keyboard alone while its windows are open. Only one runs at a time on this PC: a second one says so, waits by itself and then runs. Run it after changing Light, Line of Sight, their rules, shaders, window stretch, camera zoom or how characters and walls are drawn; it needs a graphics card, so CI does not run it. While trying things out, `--only PART` checks one part.
-- **Photographs**: `python tests/visibility/check.py --shoot X,Y` photographs one spot of the test Room and prints where the PNG went. Add `--press attack --times 0,0.05,0.1` for a series of a movement, or `--debug-view` for the F3 view. `--help` lists the other options, such as a hurt Stalker.
+- **Photographs**: `python tests/visibility/check.py --shoot X,Y` photographs one spot of the test Room and prints where the PNG went. Add `--press attack --times 0,0.05,0.1` for a series of a movement, or `--debug-view` for the F3 view. `--help` lists the other options, such as a hurt Stalker or a Light Source beside a practice dummy.
 - **Network cases**: read `docs/agents/network-cases.md` before changing what the computers of a Party send each other, or when a Raid starts or ends. It lists the cases to think through.
 - **Looking at pictures**, such as drawing art or checking screenshots: hand the draw, screenshot and look loop to a subagent that returns the file paths and its verdict, so the pictures stay out of the implementing session.
 - **Reading a check**: read the text at the top of its `check.py` first, then only the part that you change. Read in full, they fill much of a session.

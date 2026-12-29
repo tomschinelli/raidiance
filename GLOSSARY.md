@@ -88,9 +88,17 @@ _Avoid_: Lurker, hunter
 A stronger Enemy of its kind, such as an Elder Stalker. Its body is clearly bigger and its growl deeper, so players can tell it apart by eye and, in Darkness, by ear. Its grid has two by two Sections with a Pattern in each, takes longer to reveal, and has to be attacked from several sides. A Hammer throws it less far. In everything else it is like the others of its kind: it is no faster, and its Strikes hurt no more.
 _Avoid_: Elite, alpha, miniboss
 
+**Practice Dummy**:
+A dummy in the test Room with the grid of an Enemy, for trying out Light and Weapons without being attacked. It stands still, never Strikes, and Light does not hurt it.
+_Avoid_: Target, training dummy
+
 **Strike**:
 A close-range attack on a Raider by an Enemy or the Boss, and the only way they deal damage. It may carry the attacker forward, as a lunge or a charge does. Enemies prefer to launch it from Darkness or Shadow, but can do so in Light, where it is just as fast. It comes sooner at a Raider in Darkness. A Stalker too far away to lunge first approaches without a sound, through Light if need be. Then it growls and winds up for a moment, and lunges in a direction that no longer changes, so a Raider who hears it can step aside. A Critical Strike by a Raider breaks it off at any time, a Light Core or a Focused Lantern only until the lunge begins. Stalkers take turns: only one at a time winds up or lunges at a given Raider, the others keep circling.
 _Avoid_: Melee, hit, bite, claw
+
+**Grid**:
+The square of cells above an Enemy that shows how much of its Patterns is revealed and filled. Each cell is hidden, revealed or filled. It is made of Sections and stays upright when the Enemy turns. A player sees it only while their own Raider sees the Enemy, and it moves below the Enemy while that Raider stands right above.
+_Avoid_: Matrix, board, health bar
 
 **Pattern**:
 A shape on the grid of an Enemy that Raiders must fill with Banelight. The Enemy dies as soon as all its Patterns are filled. Once the whole grid is revealed, an attack fills those cells of a Pattern that the shape of the Weapon covers, so it can take several attacks to fill one. Patterns can overlap. An Elder has more of them than others of its kind. Enemies of the same kind and strength always have the same ones, whatever the size of the Party, so that players learn them. Each Pattern contains a shape of every Weapon, so everyone can land a Critical Strike on it.

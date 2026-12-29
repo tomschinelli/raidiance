@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Levels/PracticeDummy.cs" id="1"]
+[ext_resource type="Material" path="res://src/Sight/Picture/character.tres" id="2"]
+[ext_resource type="Script" path="res://src/Enemies/Grid/EnemyGridDisplay.cs" id="3"]
+
+[sub_resource type="CircleShape2D" id="body"]
+radius = 14.0
+
+[node name="PracticeDummy" type="StaticBody2D" node_paths=PackedStringArray("_body", "_gridDisplay")]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+_body = NodePath("Collision")
+_gridDisplay = NodePath("GridLayer/Grid")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("body")
+
+[node name="Figure" type="Polygon2D" parent="."]
+material = ExtResource("2")
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(13.00, 0.00, 11.26, 6.50, 6.50, 11.26, 0.00, 13.00, -6.50, 11.26, -11.26, 6.50, -13.00, 0.00, -11.26, -6.50, -6.50, -11.26, -0.00, -13.00, 6.50, -11.26, 11.26, -6.50)
+
+[node name="GridLayer" type="CanvasLayer" parent="."]
+layer = 2
+follow_viewport_enabled = true
+
+[node name="Grid" type="Node2D" parent="GridLayer"]
+script = ExtResource("3")

@@ -68,7 +68,7 @@ What Anna sees on their screen counts, so an attack feels immediate. The Host st
 | Interaction | Who decides | What the others are told | At once |
 | --- | --- | --- | --- |
 | Whom Enemies see and Sense, who stands in Light, and how much it hurts an Enemy | the Host | nothing, only what follows from it | |
-| What a player sees on the screen | each computer for its own Raider. It knows where everyone is, and hides whoever that Raider cannot see | nothing | everything |
+| What a player sees on the screen | each computer for its own Raider. It knows where everyone is, and hides whoever that Raider cannot see, with their grid | nothing | everything |
 | Which noises Enemies Sense | the Host | nothing | |
 | Which sounds a player hears | each computer, by how far away the sound is | nothing. The sound belongs to what they are told, such as a growl | |
 
