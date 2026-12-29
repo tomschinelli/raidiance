@@ -6,8 +6,9 @@ using Raidiance.Weapons;
 namespace Raidiance.Levels;
 
 /// <summary>
-/// A dummy in the test Room with the grid of a Stalker, to try out Light on the grid without being attacked. It stands
-/// still and never Strikes. Light reveals its grid, but does not hurt it. A Swing stops at it and does nothing else.
+/// A dummy in the test Room with the grid of a Stalker or of an Elder Stalker, to try out Light on the grid without
+/// being attacked. It stands still and never Strikes. Light reveals its grid, but does not hurt it. A Swing stops at it
+/// and does nothing else.
 /// </summary>
 /// <remarks>
 /// <para>It is a character, so the rules can tell who sees it. <see cref="EnemyGridDisplay"/> shows its grid.</para>
@@ -18,7 +19,7 @@ public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
     [Export] private CollisionShape2D _body = null!;
     [Export] private EnemyGridDisplay _gridDisplay = null!;
 
-    private readonly EnemyGrid _grid = new(StalkerPatterns.Stalker);
+    private EnemyGrid _grid = null!;
 
     // Only on the computer of the Host.
     private PracticeDummyHost? _host;
@@ -26,6 +27,8 @@ public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
     /// <summary>How long normal Light takes to reveal the whole grid.</summary>
     [ExportGroup("Grid")]
     [Export] public float SecondsToReveal { get; private set; } = 14;
+
+    [Export] private bool _hasElderGrid;
 
     public Vector2 Centre => GlobalPosition;
 
@@ -49,6 +52,7 @@ public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
     {
         ICharacter.All.Add(this);
         IAttackable.All.Add(this);
+        _grid = new EnemyGrid(_hasElderGrid ? StalkerPatterns.ElderStalker : StalkerPatterns.Stalker);
         _gridDisplay.Prepare(this, BodyRadius, _grid);
         // Only asked here: once the connection to the host has ended, this computer takes the host's id.
         if (Multiplayer.IsServer())

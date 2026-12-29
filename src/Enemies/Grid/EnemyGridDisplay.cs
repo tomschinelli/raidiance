@@ -19,11 +19,14 @@ public partial class EnemyGridDisplay : Node2D
     // In pixels of the Level, which are two pixels of the screen each at 1080p.
     private const int CellSpacing = 4;
     private const int GapBetweenCells = 1;
+    // Added to the gap between two cells, so that there is room for a line between their Sections.
+    private const int ExtraGapBetweenSections = 2;
     private const int GapToEnemy = 6;
     // A little more than the body of a Raider, because the arms reach further out.
     private const int RoomForRaider = 18;
 
     private static readonly Color Backing = new(0.03f, 0.035f, 0.055f, 0.85f);
+    private static readonly Color SectionLine = new(0.55f, 0.62f, 0.76f);
     private static readonly Color HiddenCell = new(0.25f, 0.29f, 0.38f);
     // Much darker than the white of a Pattern, so that nobody takes a dot for a revealed cell.
     private static readonly Color FlickerDot = new(0.45f, 0.52f, 0.66f);
@@ -39,7 +42,10 @@ public partial class EnemyGridDisplay : Node2D
     private GridFlicker _flicker = null!;
     private bool _isLightRevealing;
 
-    private Vector2 Size => _grid.SizeInCells * CellSpacing + Vector2.One * GapBetweenCells;
+    private int SectionsPerSide => _grid.SizeInCells.X / EnemyGrid.CellsPerSectionSide;
+
+    private Vector2 Size => _grid.SizeInCells * CellSpacing
+        + Vector2.One * (GapBetweenCells + (SectionsPerSide - 1) * ExtraGapBetweenSections);
 
     public override void _Ready()
     {
@@ -56,6 +62,7 @@ public partial class EnemyGridDisplay : Node2D
     public override void _Draw()
     {
         DrawRect(new Rect2(Vector2.Zero, Size), Backing);
+        DrawLinesBetweenSections();
         for (var x = 0; x < _grid.SizeInCells.X; x++)
         {
             for (var y = 0; y < _grid.SizeInCells.Y; y++)
@@ -103,9 +110,22 @@ public partial class EnemyGridDisplay : Node2D
         return wouldCoverRaider ? below : above;
     }
 
+    private void DrawLinesBetweenSections()
+    {
+        const int sectionSpacing = EnemyGrid.CellsPerSectionSide * CellSpacing + ExtraGapBetweenSections;
+        for (var section = 1; section < SectionsPerSide; section++)
+        {
+            // In the middle of the gap between the Sections.
+            var offset = section * sectionSpacing - 1;
+            DrawRect(new Rect2(offset, 0, 1, Size.Y), SectionLine);
+            DrawRect(new Rect2(0, offset, Size.X, 1), SectionLine);
+        }
+    }
+
     private void DrawCell(Vector2I cell)
     {
-        var corner = cell * CellSpacing + Vector2I.One * GapBetweenCells;
+        var sectionsBefore = cell / EnemyGrid.CellsPerSectionSide;
+        var corner = cell * CellSpacing + Vector2I.One * GapBetweenCells + sectionsBefore * ExtraGapBetweenSections;
         var size = Vector2I.One * (CellSpacing - GapBetweenCells);
         DrawRect(new Rect2(corner, size), ColourOf(cell));
     }
