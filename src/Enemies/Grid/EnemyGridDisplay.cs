@@ -6,7 +6,7 @@ namespace Raidiance.Enemies;
 
 /// <summary>
 /// Draws the grid of an Enemy upright above it. The player at this computer sees it only while their own Raider sees
-/// the Enemy.
+/// the Enemy. While Light reveals it, dots flicker in it, with <see cref="GridFlicker"/>.
 /// </summary>
 /// <remarks>
 /// <para>The controller of the player, <see cref="Raiders.RaiderPlayerController"/>, tells it in each frame who looks.
@@ -25,6 +25,8 @@ public partial class EnemyGridDisplay : Node2D
 
     private static readonly Color Backing = new(0.03f, 0.035f, 0.055f, 0.85f);
     private static readonly Color HiddenCell = new(0.25f, 0.29f, 0.38f);
+    // Much darker than the white of a Pattern, so that nobody takes a dot for a revealed cell.
+    private static readonly Color FlickerDot = new(0.45f, 0.52f, 0.66f);
     private static readonly Color RevealedPatternCell = Colors.White;
     private static readonly Color FilledCell = new(1, 0.76f, 0.2f);
 
@@ -34,6 +36,8 @@ public partial class EnemyGridDisplay : Node2D
     private ICharacter _enemy = null!;
     private float _enemyRadius;
     private EnemyGrid _grid = null!;
+    private GridFlicker _flicker = null!;
+    private bool _isLightRevealing;
 
     private Vector2 Size => _grid.SizeInCells * CellSpacing + Vector2.One * GapBetweenCells;
 
@@ -41,6 +45,12 @@ public partial class EnemyGridDisplay : Node2D
     {
         Hide();
         All.Add(this);
+    }
+
+    public override void _Process(double delta)
+    {
+        _flicker.Continue((float)delta, _isLightRevealing);
+        QueueRedraw();
     }
 
     public override void _Draw()
@@ -62,18 +72,24 @@ public partial class EnemyGridDisplay : Node2D
         _enemy = enemy;
         _enemyRadius = enemyRadius;
         _grid = grid;
-        grid.Changed += QueueRedraw;
+        _flicker = new GridFlicker(grid);
     }
 
     /// <summary>For each frame: shows the grid to the player of this Raider, or hides it.</summary>
     public void ShowIfEnemySeenBy(ICharacter ownRaider, LevelOverseer levelOverseer)
     {
+        _isLightRevealing = !_grid.IsRevealed && levelOverseer.IsInLastingLight(_enemy.Centre);
         Visible = levelOverseer.Sees(ownRaider, _enemy);
         if (Visible)
         {
             GlobalPosition = CornerClearOf(ownRaider);
         }
     }
+
+    /// <summary>
+    /// Shows the cells that are revealed now without a flicker, for a player who joins and gets them all at once.
+    /// </summary>
+    public void ShowRevealedCellsAtOnce() => _flicker.ShowRevealedCellsAtOnce();
 
     // --- Helpers ---
 
@@ -97,6 +113,8 @@ public partial class EnemyGridDisplay : Node2D
     /// <summary>A revealed cell outside the Pattern is empty.</summary>
     private Color ColourOf(Vector2I cell) => _grid.StateOf(cell) switch
     {
+        _ when _flicker.IsLit(cell) => FlickerDot,
+        _ when _flicker.IsStillHiding(cell) => HiddenCell,
         CellState.Hidden => HiddenCell,
         CellState.Filled => FilledCell,
         _ => _grid.IsInPattern(cell) ? RevealedPatternCell : Colors.Transparent,
