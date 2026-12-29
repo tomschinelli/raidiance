@@ -80,5 +80,9 @@ public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
         RpcId(playerId, MethodName.StartWithGrid, cells);
 
     [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void StartWithGrid(byte[] cells) => _grid.CopyFrom(cells);
+    private void StartWithGrid(byte[] cells)
+    {
+        _grid.CopyFrom(cells);
+        _gridDisplay.ShowRevealedCellsAtOnce();
+    }
 }
