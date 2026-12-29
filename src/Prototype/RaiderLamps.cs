@@ -25,9 +25,10 @@ public partial class RaiderLamps : Node2D
     private const float BanelightEnergy = 1.7f;
     private const float ShapeEnergy = 1.6f;
 
-    // Of the side of a cone. A Banelamp is crisp, so that one sees how wide it is.
-    private const float LanternSoftness = 1;
-    private const float FocusSoftness = 0.9f;
+    // Of the side of a cone. A Banelamp is crisp, so that one sees how wide it is. The others are softer, but not more
+    // than this, because the whole width counts as lit for the rules.
+    private const float LanternSoftness = 0.4f;
+    private const float FocusSoftness = 0.5f;
     private const float BanelampSoftness = 0.25f;
 
     // So that a circle of Light at a wall lights the floor in front of it.
@@ -51,10 +52,10 @@ public partial class RaiderLamps : Node2D
     [Export] private Raider _raider = null!;
     [Export] private BanelampPicture _pictureInHands = null!;
 
-    private readonly LampLight _lantern = new("Lantern", LanternColour, LanternEnergy, LanternSoftness);
+    private readonly LampLight _lantern = new("Lantern", LanternColour, LanternEnergy, LanternSoftness, fadesEarly: true);
     private readonly LampLight _focus = new("Focus", FocusColour, FocusEnergy, FocusSoftness);
     private readonly LampLight _banelight = new("Banelight", Colors.White, BanelightEnergy, BanelampSoftness, isBanelight: true);
-    private readonly LampLight _glow = new("Glow", LanternColour, GlowEnergy, sideSoftness: 1);
+    private readonly LampLight _glow = new("Glow", LanternColour, GlowEnergy, sideSoftness: 1, fadesEarly: true);
 
     // Only a picture: it exposes no one.
     private readonly PointLight2D _shapeOnFloor = new()

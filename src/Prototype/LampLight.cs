@@ -27,6 +27,7 @@ public partial class LampLight : PointLight2D, ILightSource
 
     private readonly bool _isBanelight;
     private readonly float _sideSoftness;
+    private readonly bool _fadesEarly;
 
     private (BeamForm Form, float Width, float Reach)? _fitted;
     // How far to the side a cone gets for each step ahead.
@@ -35,12 +36,17 @@ public partial class LampLight : PointLight2D, ILightSource
     private float _facing;
 
     /// <param name="sideSoftness">Which share of the way from the side of a cone to its middle fades, from 0 to 1.</param>
-    public LampLight(string name, Color colour, float energy, float sideSoftness, bool isBanelight = false)
+    /// <param name="fadesEarly">
+    /// With the distance, as a placed Light Source does. The others stay strong for longer, so that one sees where they end.
+    /// </param>
+    public LampLight(
+        string name, Color colour, float energy, float sideSoftness, bool fadesEarly = false, bool isBanelight = false)
     {
         Name = name;
         Color = colour;
         Energy = energy;
         _sideSoftness = sideSoftness;
+        _fadesEarly = fadesEarly;
         _isBanelight = isBanelight;
         Enabled = false;
         ShadowEnabled = true;
@@ -177,10 +183,7 @@ public partial class LampLight : PointLight2D, ILightSource
         };
     }
 
-    // Of the wide Lantern as of a placed Light Source. The others stay strong for longer, so that one sees where they end.
-    private float FallOff(float away) => _isBanelight || _sideSoftness < 1
-        ? 1 - Mathf.Pow(away, 4)
-        : Mathf.Pow(1 - away * away, 1.3f);
+    private float FallOff(float away) => _fadesEarly ? Mathf.Pow(1 - away * away, 1.3f) : 1 - Mathf.Pow(away, 4);
 
     private float SideFade(float offMiddle)
     {
