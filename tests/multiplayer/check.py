@@ -32,6 +32,7 @@ import attack
 import back
 import downed
 import ending
+import lamps
 import leave
 import lobby
 import lost
@@ -373,6 +374,7 @@ SESSIONS = {
     "downed": (downed.play, downed.problems_in),
     "ending": (ending.play, ending.problems_in),
     "attack": (attack.play, attack.problems_in),
+    "lamps": (lamps.play, lamps.problems_in),
 }
 
 
