@@ -28,7 +28,7 @@ public class EnemyGridTests
         {
             grid.Reveal(cell);
         }
-        grid.TakeOverChange(grid.ToBytes());
+        grid.TakeOverChangeFromHost(grid.ToBytes());
 
         Assert.Equal(1, reports);
     }
@@ -41,7 +41,7 @@ public class EnemyGridTests
         var reports = 0;
         gridOfPlayer.LastCellRevealed += () => reports++;
 
-        gridOfPlayer.TakeOverChange(gridOfHost.ToBytes());
+        gridOfPlayer.TakeOverChangeFromHost(gridOfHost.ToBytes());
 
         Assert.Equal(1, reports);
     }

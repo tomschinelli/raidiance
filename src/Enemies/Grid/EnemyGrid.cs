@@ -69,7 +69,7 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
         }
     }
 
-    /// <summary>All cells, small enough to send often. <see cref="TakeOverChange"/> reads them.</summary>
+    /// <summary>All cells, small enough to send often. <see cref="TakeOverChangeFromHost"/> reads them.</summary>
     public byte[] ToBytes()
     {
         var bytes = new byte[Mathf.CeilToInt((float)_states.Length / CellsPerByte)];
@@ -83,10 +83,10 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
 
     /// <summary>Takes over what happened to the grid of the Host.</summary>
     /// <param name="bytes">From <see cref="ToBytes"/> of the same grid on the computer of the Host.</param>
-    public void TakeOverChange(byte[] bytes)
+    public void TakeOverChangeFromHost(byte[] bytes)
     {
         var wasWholeGridRevealed = IsWholeGridRevealed;
-        TakeOverCells(bytes);
+        CopyCells(bytes);
         if (IsWholeGridRevealed && !wasWholeGridRevealed)
         {
             LastCellRevealed?.Invoke();
@@ -98,11 +98,11 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
     /// <see cref="LastCellRevealed"/> stays silent.
     /// </summary>
     /// <param name="bytes">From <see cref="ToBytes"/> of the same grid on the computer of the Host.</param>
-    public void TakeOverForLateJoiner(byte[] bytes) => TakeOverCells(bytes);
+    public void TakeOverForLateJoiner(byte[] bytes) => CopyCells(bytes);
 
     // --- Helpers ---
 
-    private void TakeOverCells(byte[] bytes)
+    private void CopyCells(byte[] bytes)
     {
         foreach (var (index, cell) in Cells.Index())
         {
