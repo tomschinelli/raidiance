@@ -45,7 +45,7 @@ public abstract partial class Weapon : Node2D
     /// <summary>The body of the holder, so that an attack can ignore it.</summary>
     protected Rid HolderBody { get; private set; }
 
-    private LevelOverseer Rules => Game.Of(this).Host!.LevelOverseer;
+    private LevelOverseer Rules => Game.Of(this).LevelOverseer;
 
     /// <summary>To be called before it enters the tree.</summary>
     public void Prepare(ICharacter holder, Rid holderBody)

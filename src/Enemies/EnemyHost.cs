@@ -53,7 +53,7 @@ public abstract class EnemyHost
         var push = Crowding.PushApart(_enemy.Centre, OtherEnemies().Select(enemy => enemy.Centre));
         var next = _enemy.Centre + (velocity + push) * seconds;
         var isIntoHurtRadius = !push.IsZeroApprox()
-            && Game.Host!.LevelOverseer.IsStepIntoHurtRadius(_enemy.Centre, next);
+            && Game.LevelOverseer.IsStepIntoHurtRadius(_enemy.Centre, next);
         return isIntoHurtRadius ? Vector2.Zero : push;
     }
 

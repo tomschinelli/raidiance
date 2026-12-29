@@ -48,11 +48,14 @@ public partial class Game : Node
     /// <summary>Only on the computer of the Host. It has the rules, for whoever in the Raid needs them.</summary>
     public GameHost? Host { get; private set; }
 
-    /// <summary>
-    /// What is in the Level, which every computer has. A Swing asks it for the walls. The rules on Light and sight are
-    /// the Host's.
-    /// </summary>
+    /// <summary>What is in the Level, which every computer has. A Swing asks it for the walls.</summary>
     public ISurroundings Surroundings { get; private set; } = null!;
+
+    /// <summary>
+    /// The rules on Light and sight. The Host decides with them. Every other computer only asks what its own Raider
+    /// sees.
+    /// </summary>
+    public LevelOverseer LevelOverseer { get; private set; } = null!;
 
     /// <summary>
     /// How many Raiders the Party had when the Raid started. Everyone has the same number, and it stays the same when
@@ -76,6 +79,7 @@ public partial class Game : Node
         AddChild(_resultNotice);
         AddChild(new PartyList(_nameOf) { Name = nameof(PartyList) });
         Surroundings = new LevelSurroundings(this);
+        LevelOverseer = new LevelOverseer(Surroundings);
 
         // Only asked here: once the connection to the host has ended, this computer takes the host's id.
         if (Multiplayer.IsServer())
