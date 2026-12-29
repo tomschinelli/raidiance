@@ -28,6 +28,7 @@ public partial class EnemyGridNetworkGateway : Node
 
     public void HostTellsToChangeGrid(byte[] cells) => Rpc(MethodName.ChangeGrid, cells);
 
+    // Not on the Host, which has already changed its own grid.
     [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ChangeGrid(byte[] cells) => ChangeArrived?.Invoke(cells);
 
