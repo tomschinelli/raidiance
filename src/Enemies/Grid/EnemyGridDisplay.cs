@@ -6,7 +6,8 @@ namespace Raidiance.Enemies;
 
 /// <summary>
 /// Draws the grid of an Enemy upright above it. The player at this computer sees it only while their own Raider sees
-/// the Enemy. While Light reveals it, dots flicker in it, with <see cref="GridFlicker"/>.
+/// the Enemy. While Light reveals it, dots flicker in it, with <see cref="GridFlicker"/>. When all of it is revealed,
+/// it lights up once with a sound, which tells the players to attack.
 /// </summary>
 /// <remarks>
 /// <para>The controller of the player, <see cref="Raiders.RaiderPlayerController"/>, tells it in each frame who looks.
@@ -24,6 +25,8 @@ public partial class EnemyGridDisplay : Node2D
     private const int GapToEnemy = 6;
     // A little more than the body of a Raider, because the arms reach further out.
     private const int RoomForRaider = 18;
+    // Longer than the flicker of the last cell, so that the Pattern is complete when the flash ends.
+    private const float FlashSeconds = 0.5f;
 
     private static readonly Color Backing = new(0.03f, 0.035f, 0.055f, 0.85f);
     private static readonly Color SectionLine = new(0.55f, 0.62f, 0.76f);
@@ -36,11 +39,15 @@ public partial class EnemyGridDisplay : Node2D
     /// <summary>The grids of all Enemies in the Level, also those that nobody sees now.</summary>
     public static readonly Group<EnemyGridDisplay> All = new("enemy_grid_displays");
 
+    // At the Enemy and not in the grid, which moves round it.
+    [Export] private AudioStreamPlayer2D _revealedSound = null!;
+
     private ICharacter _enemy = null!;
     private float _enemyRadius;
     private EnemyGrid _grid = null!;
     private GridFlicker _flicker = null!;
     private bool _isLightRevealing;
+    private float _secondsOfFlashLeft;
 
     private int SectionsPerSide => _grid.SizeInCells.X / EnemyGrid.CellsPerSectionSide;
 
@@ -56,6 +63,7 @@ public partial class EnemyGridDisplay : Node2D
     public override void _Process(double delta)
     {
         _flicker.Continue((float)delta, _isLightRevealing);
+        _secondsOfFlashLeft = Mathf.Max(_secondsOfFlashLeft - (float)delta, 0);
         QueueRedraw();
     }
 
@@ -70,6 +78,8 @@ public partial class EnemyGridDisplay : Node2D
                 DrawCell(new Vector2I(x, y));
             }
         }
+
+        DrawFlash();
     }
 
     /// <summary>To be called when the Enemy is ready, before anyone looks.</summary>
@@ -97,6 +107,19 @@ public partial class EnemyGridDisplay : Node2D
     /// Shows the cells that are revealed now without a flicker, for a player who joins and gets them all at once.
     /// </summary>
     public void ShowRevealedCellsAtOnce() => _flicker.ShowRevealedCellsAtOnce();
+
+    /// <summary>
+    /// Once, when the last cell is revealed: the sound for everyone near the Enemy, and a flash for a player who sees
+    /// the grid now.
+    /// </summary>
+    public void ShowWholeGridRevealed()
+    {
+        _revealedSound.Play();
+        if (Visible)
+        {
+            _secondsOfFlashLeft = FlashSeconds;
+        }
+    }
 
     // --- Helpers ---
 
@@ -128,6 +151,15 @@ public partial class EnemyGridDisplay : Node2D
         var corner = cell * CellSpacing + Vector2I.One * GapBetweenCells + sectionsBefore * ExtraGapBetweenSections;
         var size = Vector2I.One * (CellSpacing - GapBetweenCells);
         DrawRect(new Rect2(corner, size), ColourOf(cell));
+    }
+
+    /// <summary>White over the whole grid, which fades away.</summary>
+    private void DrawFlash()
+    {
+        if (_secondsOfFlashLeft > 0)
+        {
+            DrawRect(new Rect2(Vector2.Zero, Size), Colors.White with { A = _secondsOfFlashLeft / FlashSeconds });
+        }
     }
 
     /// <summary>A revealed cell outside the Pattern is empty.</summary>
