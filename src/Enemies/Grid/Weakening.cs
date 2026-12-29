@@ -9,7 +9,7 @@ namespace Raidiance.Enemies;
 /// all cells that are still hidden.
 /// </summary>
 /// <remarks>
-/// Only the Host has it, because a random cell would be a different one on each computer. More than one Light Source is
+/// Only the Host makes one, because a random cell would be a different one on each computer. More than one Light Source is
 /// not faster. The brief Light of a Weapon reveals nothing.
 /// </remarks>
 /// <param name="secondsToReveal">How long the whole grid takes, which depends on the kind of Enemy.</param>
@@ -22,7 +22,7 @@ public sealed class Weakening(EnemyGrid grid, float secondsToReveal, Random rand
     /// <summary>For each physics tick. <see cref="EnemyGrid.Changed"/> tells when it revealed something.</summary>
     public void RevealIfInLight(ICharacter enemy, LevelOverseer levelOverseer, float seconds)
     {
-        if (grid.IsRevealed || !levelOverseer.IsInLastingLight(enemy.Centre))
+        if (!IsRevealing(grid, enemy, levelOverseer))
         {
             return;
         }
@@ -35,4 +35,8 @@ public sealed class Weakening(EnemyGrid grid, float secondsToReveal, Random rand
             grid.Reveal(hidden[random.Next(hidden.Length)]);
         }
     }
+
+    /// <summary>Whether Light reveals this grid now. Each computer can ask this.</summary>
+    public static bool IsRevealing(EnemyGrid grid, ICharacter enemy, LevelOverseer levelOverseer) =>
+        !grid.IsWholeGridRevealed && levelOverseer.IsInLastingLight(enemy.Centre);
 }

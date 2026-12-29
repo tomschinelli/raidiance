@@ -316,7 +316,7 @@ public partial class RaiderPlayerController : Node2D
     {
         foreach (var display in EnemyGridDisplay.All.Members(GetTree()))
         {
-            display.ShowIfEnemySeenBy(_raider, _game.LevelOverseer);
+            display.ShowFor(_raider, _game.LevelOverseer);
         }
     }
 

@@ -28,7 +28,7 @@ public class EnemyGridTests
         {
             grid.Reveal(cell);
         }
-        grid.CopyFrom(grid.ToBytes());
+        grid.TakeOverChange(grid.ToBytes());
 
         Assert.Equal(1, reports);
     }
@@ -41,7 +41,7 @@ public class EnemyGridTests
         var reports = 0;
         gridOfPlayer.LastCellRevealed += () => reports++;
 
-        gridOfPlayer.CopyFrom(gridOfHost.ToBytes());
+        gridOfPlayer.TakeOverChange(gridOfHost.ToBytes());
 
         Assert.Equal(1, reports);
     }
@@ -54,9 +54,9 @@ public class EnemyGridTests
         var reports = 0;
         gridOfLateJoiner.LastCellRevealed += () => reports++;
 
-        gridOfLateJoiner.StartFrom(gridOfHost.ToBytes());
+        gridOfLateJoiner.TakeOverForLateJoiner(gridOfHost.ToBytes());
 
-        Assert.True(gridOfLateJoiner.IsRevealed);
+        Assert.True(gridOfLateJoiner.IsWholeGridRevealed);
         Assert.Equal(0, reports);
     }
 
