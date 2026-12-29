@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Raidiance.Enemies;
+using Raidiance.Levels;
 using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
@@ -72,6 +73,7 @@ public partial class LevelOverseerView : CanvasLayer
         {
             Enemy enemy => [enemy.State, .. DescribeSighting(enemy)],
             Raider raider => [$"health {raider.HealthFraction:0.00}", .. DescribeDowned(raider)],
+            PracticeDummy dummy => [$"grid {dummy.RevealedShare:0%} revealed"],
             _ => [],
         };
         return string.Join('\n', [.. lines, .. own]);

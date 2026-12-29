@@ -2,7 +2,7 @@
 
 In a Party, every computer runs its own copy of the game. This page shows for each interaction which computer decides it, and what the others are told.
 
-It is a picture of the code, not a specification: where the two differ, the code is right and this page is out of date. Rows marked **planned** belong to the [fight system](fight-system.md), which is decided but not built. What can go wrong on the way, such as a late message, is in [Network cases](../agents/network-cases.md). Which parts of the code run on which computer is in [Technical names](technical-names.md).
+It is a picture of the code, not a specification: where the two differ, the code is right and this page is out of date. Rows marked **planned** belong to the [fight system](fight-system.md), which is decided but mostly not built. What can go wrong on the way, such as a late message, is in [Network cases](../agents/network-cases.md). Which parts of the code run on which computer is in [Technical names](technical-names.md).
 
 The examples follow Anna and Ben, who have both joined a Host. In the pictures, blue is a wish, orange is what the Host decided, violet is what Anna's computer decided, and grey is a step inside one computer.
 
@@ -33,7 +33,7 @@ What Anna sees on their screen counts, so an attack feels immediate. The Host st
 | --- | --- | --- | --- |
 | Joining | the Host: only with the same version of the game, and not while a Raid runs, starts or ends | who joins: yes, or the reason for a no. Everyone else: the new list of names | the Lobby, still without names |
 | One's name | each player for themselves; the Host shortens it if need be | the Host sends everyone the whole list | nothing |
-| Joining a Raid under way, only possible if launch options started it | the Host | who joins: which Light Sources are on, and where each portable one is or who carries it, besides what everyone gets all the time | the Raid, still without Raiders |
+| Joining a Raid under way, only possible if launch options started it | the Host | who joins: which Light Sources are on, where each portable one is or who carries it, and which cells of each grid are revealed, besides what everyone gets all the time | the Raid, still without Raiders |
 | Opening the router, and the Port Check | the Host | nothing | |
 | Leaving | each player for themselves | the Host notices, removes the Raider and sends the new list of names. What the Raider held stays on the spot | the main menu |
 | The Host leaves, or the connection breaks | nobody: each computer notices it by itself | nothing. Each works out whether the Host left or the connection was lost | the main menu with the reason |
@@ -94,7 +94,8 @@ These rows come from [What the computers of a Party send each other about an Ene
 | Which Enemy it touches | the attacker's computer, by where its player sees the Enemy. The Host only passes on a contact with an Enemy that is still alive, and only if it comes from the player whose Raider it is, and that Raider can attack | which Enemy it is. They stop the blade there, without judging anything | the blade stops |
 | **Planned:** which Section it hits, and whether it Bounces Off, fills cells or is a Critical Strike | the attacker's computer, by what its player sees | the Host: the Section, the Mode and the result, in the same message as the contact. Everyone else: only the contact and its result | the result, with flash and sound, and the cells it filled |
 | **Planned:** refusing a contact with an Enemy much too far away, or one that does not fit the grid | the Host | nothing | the attacker saw a hit that does nothing, and the cells open again soon |
-| **Planned:** which cells Light reveals, which are filled, and whether an Enemy Regenerates | the Host, who keeps the one true grid | the whole grid of an Enemy whenever it changes | only the cells that one's own attack filled |
+| Which cells Light reveals. So far only a practice dummy has a grid | the Host, who keeps the one true grid | the whole grid whenever it changes | nothing |
+| **Planned:** which cells are filled, and whether an Enemy Regenerates | the Host, in the same grid | the whole grid whenever it changes | only the cells that one's own attack filled |
 | **Planned:** throwing an Enemy, breaking off its Strike, and its death | the Host | the same as for everything an Enemy does | nothing |
 | **Planned:** a Strike and a Critical Strike at the same moment | the Host: a Strike that has landed there stays | the Health of the Raider, as above | the attacker may have seen the Strike stop in time |
 | **Planned:** the outline of a Section, and one's own shape in it | each computer for its own player | nothing | the outline and the shape |

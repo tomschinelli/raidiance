@@ -1,6 +1,6 @@
 # How a fight works
 
-**This page is a plan, not a picture of the code.** Unlike the other pages here, it describes what is decided but not built yet. It shows the decisions of the [Fight system map](https://github.com/tomschinelli/raidiance/issues/152) as a whole, and links the tickets that hold the reasons. Words such as Ward and Section are explained in the [glossary](../../GLOSSARY.md).
+**This page is a plan, not a picture of the code.** Unlike the other pages here, it describes what is decided, and most of it is not built yet. Built so far: normal Light reveals the grid of a practice dummy, which has the grid of a Stalker. It shows the decisions of the [Fight system map](https://github.com/tomschinelli/raidiance/issues/152) as a whole, and links the tickets that hold the reasons. Words such as Ward and Section are explained in the [glossary](../../GLOSSARY.md).
 
 Distances, speeds and times are left out on purpose. The tickets have first values, and playing decides the rest.
 
