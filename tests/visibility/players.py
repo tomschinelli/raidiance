@@ -45,7 +45,7 @@ def problems_with_rules(wanted, rules):
     for part, (exposure, sight, *_) in rules.items():
         if (exposure == "exposed") != (part not in wanted["unlit"]):
             problems.append(f"the rules say {part} is {exposure}: {wanted['name']}")
-        # Raiders have a number as their name. A target dummy in view does not count.
+        # Raiders have a number as their name. A practice dummy in view does not count.
         sees_other = any(name.isdigit() for name in sight.removeprefix("sees ").split(", "))
         if sees_other != wanted["expected"][part]:
             problems.append(f"the rules say {part} {sight}: {wanted['name']}")

@@ -80,7 +80,6 @@ What Anna sees on their screen counts, so an attack feels immediate. The Host st
 | Growling before a Strike | the Host | when the growl starts, and when it breaks off | |
 | Whether a Strike hits | the Host, by where everyone stands on the Host's computer | what it does to the Raider, see Health and being Downed | nothing |
 | Hurting an Enemy, and its death | the Host | how much Health it has left, all the time, and the moment when an attack hurts it and when it dies | nothing |
-| Hurting the target dummy in the test Room | the Host | how much it was hurt, and when it Senses a noise | nothing |
 
 The grid replaces the Health of Enemies once the fight system is built.
 

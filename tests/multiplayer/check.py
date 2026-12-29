@@ -154,11 +154,6 @@ def problems_in(players):
     problems += problems_with_carrying(reports, ids)
     problems += problems_with_grids(reports)
 
-    for part in PARTS:
-        if part != "leaver":
-            expect(reports[part][-1]["lit_dummy_hurt"] > 0,
-                   f"{part} never saw Light from a placed Light Source hurt the dummy inside its Hurt Radius")
-
     for part in [*PARTS, LATECOMER]:
         if part != "leaver":
             expect(reports[part] and reports[part][-1]["switchable_on"],

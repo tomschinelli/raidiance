@@ -333,8 +333,6 @@ func report() -> void:
 		"raiders": positions,
 		# Where this player sees them, as the figures glide after the positions that the host sends.
 		"drawn_at": drawn_at,
-		# Stands inside the Hurt Radius of the cone from the wall.
-		"lit_dummy_hurt": game.get_node("TestRoom/Dummies/Beside").HurtTaken,
 		"grids": grids(),
 		"dummies_lit": not revealing_lights.is_empty(),
 		"stalker": [stalker().position.x, stalker().position.y],
