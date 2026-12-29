@@ -89,7 +89,7 @@ A stronger Enemy of its kind, such as an Elder Stalker. Its body is clearly bigg
 _Avoid_: Elite, alpha, miniboss
 
 **Practice Dummy**:
-A dummy in the test Room with the grid of an Enemy, for trying out Light and Weapons without being attacked. It stands still, never Strikes, and Light does not hurt it.
+A dummy in the test Room with the grid of an Enemy, for trying out Light and Weapons without being attacked. It stands still and never Strikes. Light Weakens it, but does not hurt it.
 _Avoid_: Target, training dummy
 
 **Strike**:

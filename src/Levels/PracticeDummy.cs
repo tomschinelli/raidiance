@@ -5,11 +5,12 @@ using Raidiance.Sight;
 namespace Raidiance.Levels;
 
 /// <summary>
-/// A dummy in the test Room with the grid of a Stalker, to try out the grid without being attacked. It stands still,
-/// never Strikes, and Light does not hurt it.
+/// A dummy in the test Room with the grid of a Stalker, to try out Light on the grid without being attacked. It stands
+/// still and never Strikes. Light reveals its grid, but does not hurt it.
 /// </summary>
 /// <remarks>
-/// It is a character, so the rules can tell who sees it. <see cref="EnemyGridDisplay"/> shows its grid.
+/// <para>It is a character, so the rules can tell who sees it. <see cref="EnemyGridDisplay"/> shows its grid.</para>
+/// <para>The Host decides which cells Light reveals, with <see cref="PracticeDummyHost"/>.</para>
 /// </remarks>
 public partial class PracticeDummy : StaticBody2D, ICharacter
 {
@@ -17,6 +18,13 @@ public partial class PracticeDummy : StaticBody2D, ICharacter
     [Export] private EnemyGridDisplay _gridDisplay = null!;
 
     private readonly EnemyGrid _grid = new(StalkerPatterns.Stalker);
+
+    // Only on the computer of the Host.
+    private PracticeDummyHost? _host;
+
+    /// <summary>How long normal Light takes to reveal the whole grid.</summary>
+    [ExportGroup("Grid")]
+    [Export] public float SecondsToReveal { get; private set; } = 14;
 
     public Vector2 Centre => GlobalPosition;
 
@@ -26,9 +34,45 @@ public partial class PracticeDummy : StaticBody2D, ICharacter
 
     public bool IsLightAverse => false;
 
+    /// <inheritdoc cref="EnemyGrid.RevealedShare"/>
+    public float RevealedShare => _grid.RevealedShare;
+
+    /// <summary>For the checks, which compare it between the players.</summary>
+    public byte[] GridAsBytes => _grid.ToBytes();
+
     public override void _Ready()
     {
         ICharacter.All.Add(this);
         _gridDisplay.Prepare(this, ((CircleShape2D)_body.Shape).Radius, _grid);
+        // Only asked here: once the connection to the host has ended, this computer takes the host's id.
+        if (Multiplayer.IsServer())
+        {
+            _host = new PracticeDummyHost(this, _grid);
+            Multiplayer.PeerConnected += _host.TellLateJoiner;
+        }
     }
+
+    public override void _ExitTree()
+    {
+        if (_host is not null)
+        {
+            Multiplayer.PeerConnected -= _host.TellLateJoiner;
+        }
+    }
+
+    public override void _PhysicsProcess(double delta) => _host?.RevealIfInLight((float)delta);
+
+    // --- Messages ---
+
+    public void HostTellsToChangeGrid(byte[] cells) => Rpc(MethodName.ChangeGrid, cells);
+
+    [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ChangeGrid(byte[] cells) => _grid.CopyFrom(cells);
+
+    /// <summary>Apart from a change, because nothing happens to the grid at this moment.</summary>
+    public void HostTellsLateJoinerTheGrid(byte[] cells, long playerId) =>
+        RpcId(playerId, MethodName.StartWithGrid, cells);
+
+    [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void StartWithGrid(byte[] cells) => _grid.CopyFrom(cells);
 }

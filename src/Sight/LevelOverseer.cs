@@ -19,7 +19,10 @@ public sealed class LevelOverseer(ISurroundings surroundings)
 {
     public bool IsExposed(Vector2 spot) => surroundings.LightSources.Any(light => Reaches(light, spot));
 
-    /// <summary>The same without the brief Light of a Weapon, which Enemies ignore when they pick where to go.</summary>
+    /// <summary>
+    /// The same without the brief Light of a Weapon. That one reveals no grid, and Enemies ignore it when they pick
+    /// where to go.
+    /// </summary>
     public bool IsInLastingLight(Vector2 spot) =>
         surroundings.LightSources.Any(light => !light.IsBrief && Reaches(light, spot));
 

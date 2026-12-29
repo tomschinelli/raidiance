@@ -62,6 +62,7 @@ public partial class EnemyGridDisplay : Node2D
         _enemy = enemy;
         _enemyRadius = enemyRadius;
         _grid = grid;
+        grid.Changed += QueueRedraw;
     }
 
     /// <summary>For each frame: shows the grid to the player of this Raider, or hides it.</summary>

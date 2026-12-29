@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace Raidiance.Enemies;
@@ -6,21 +9,77 @@ namespace Raidiance.Enemies;
 /// The grid of an Enemy: its cells, and the Pattern that Raiders must fill. For now it has one Section.
 /// </summary>
 /// <remarks>
-/// It knows nothing about kinds of Enemy. <see cref="EnemyGridDisplay"/> draws it.
+/// <para>It knows nothing about kinds of Enemy. <see cref="Weakening"/> reveals it, and <see cref="EnemyGridDisplay"/>
+/// draws it.</para>
+/// <para>Each computer has its own copy. Only the Host decides what changes, and sends all cells to the others.</para>
 /// </remarks>
 public sealed class EnemyGrid(Pattern pattern)
 {
     public const int CellsPerSectionSide = 7;
 
+    // Enough for each CellState, so that a Section takes 13 bytes in a message.
+    private const int BitsPerCell = 2;
+    private const int CellsPerByte = 8 / BitsPerCell;
+    private const int BitsOfOneCell = (1 << BitsPerCell) - 1;
+
+    /// <summary>At least one cell is different now, on this computer.</summary>
+    public event Action? Changed;
+
     private readonly CellState[,] _states = new CellState[CellsPerSectionSide, CellsPerSectionSide];
 
     public Vector2I SizeInCells => new(_states.GetLength(0), _states.GetLength(1));
+
+    /// <summary>Where each cell is, counted from the top left of the whole grid. Always in the same order.</summary>
+    public IEnumerable<Vector2I> Cells =>
+        from y in Enumerable.Range(0, SizeInCells.Y)
+        from x in Enumerable.Range(0, SizeInCells.X)
+        select new Vector2I(x, y);
+
+    /// <summary>From 0 to 1. A filled cell counts too, because it was revealed before.</summary>
+    public float RevealedShare => (float)Cells.Count(cell => StateOf(cell) != CellState.Hidden) / _states.Length;
+
+    /// <summary>Whether no cell is hidden any more.</summary>
+    public bool IsRevealed => Cells.All(cell => StateOf(cell) != CellState.Hidden);
 
     /// <param name="cell">Counted from the top left of the whole grid.</param>
     public CellState StateOf(Vector2I cell) => _states[cell.X, cell.Y];
 
     /// <param name="cell">Counted from the top left of the whole grid.</param>
     public bool IsInPattern(Vector2I cell) => pattern.Contains(cell);
+
+    /// <param name="cell">One that is still hidden, counted from the top left of the whole grid.</param>
+    public void Reveal(Vector2I cell)
+    {
+        _states[cell.X, cell.Y] = CellState.Revealed;
+        Changed?.Invoke();
+    }
+
+    /// <summary>All cells, small enough to send often. <see cref="CopyFrom"/> reads them.</summary>
+    public byte[] ToBytes()
+    {
+        var bytes = new byte[Mathf.CeilToInt((float)_states.Length / CellsPerByte)];
+        foreach (var (index, cell) in Cells.Index())
+        {
+            bytes[index / CellsPerByte] |= (byte)((int)StateOf(cell) << ShiftOf(index));
+        }
+
+        return bytes;
+    }
+
+    /// <param name="bytes">From <see cref="ToBytes"/> of the same grid on the computer of the Host.</param>
+    public void CopyFrom(byte[] bytes)
+    {
+        foreach (var (index, cell) in Cells.Index())
+        {
+            _states[cell.X, cell.Y] = (CellState)((bytes[index / CellsPerByte] >> ShiftOf(index)) & BitsOfOneCell);
+        }
+
+        Changed?.Invoke();
+    }
+
+    // --- Helpers ---
+
+    private static int ShiftOf(int index) => index % CellsPerByte * BitsPerCell;
 }
 
 /// <summary>
