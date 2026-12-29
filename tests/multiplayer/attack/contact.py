@@ -1,9 +1,9 @@
-"""A Swing stops at the first Enemy it touches, a Stalker or a target dummy, and everyone sees it stop there. It passes
+"""A Swing stops at the first Enemy it touches, a Stalker or a practice dummy, and everyone sees it stop there. It passes
 another Raider. The next one comes from the same side, and the one after a Swing that went through from the other."""
 
-STOPS = {"host": ["InFront"], "guest": ["SouthEast"], "onlooker": []}
+STOPS = {"host": ["Stalker"], "guest": ["SouthEast"], "onlooker": []}
 SWINGS = {"host": ["Right", "Right", "Left"], "guest": ["Right", "Right", "Left"], "onlooker": []}
-# The body of a Stalker and of a target dummy.
+# The body of a Stalker and of a practice dummy.
 BODY_RADIUS = 14
 
 

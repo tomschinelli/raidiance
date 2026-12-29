@@ -3,7 +3,7 @@ extends "res://tests/multiplayer/attack/step.gd"
 # From the middle of a Raider to the middle of whatever is next to them. Within the reach of a Swing.
 const NEXT_TO := 45.0
 
-const DUMMY := "TestRoom/Dummies/InFront"
+const DUMMY := "TestRoom/PracticeDummies/Stalker"
 const STALKER := "TestRoom/Stalkers/SouthEast"
 
 # How far from the middle of the Enemy the blade was drawn, each time this player saw one stop.
@@ -17,7 +17,7 @@ func _process(_delta: float) -> void:
 	note("pixels_beside", pixels_beside)
 
 
-# At a target dummy. The host also puts the guest at a Stalker, with the onlooker in the way of the blade.
+# At a practice dummy. The host also puts the guest at a Stalker, with the onlooker in the way of the blade.
 func play_host() -> void:
 	var stalker: Node2D = enemy_of("guest")
 	var stalker_was_at := stalker.position

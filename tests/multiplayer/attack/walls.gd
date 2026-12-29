@@ -8,7 +8,7 @@ const GUEST_AT := Vector2(1104, 464)
 const STALKER_BEHIND_WALL := Vector2(1104, 528)
 const STALKER_IN_FRONT := GUEST_AT + Vector2(37, 14)
 
-const DUMMY := "TestRoom/Dummies/Behind"
+const DUMMY := "TestRoom/PracticeDummies/Stalker"
 const BEHIND := "TestRoom/Stalkers/SouthEast"
 const IN_FRONT := "TestRoom/Stalkers/NorthWest"
 

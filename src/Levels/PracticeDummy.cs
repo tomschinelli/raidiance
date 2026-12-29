@@ -1,18 +1,19 @@
 using Godot;
 using Raidiance.Enemies;
 using Raidiance.Sight;
+using Raidiance.Weapons;
 
 namespace Raidiance.Levels;
 
 /// <summary>
 /// A dummy in the test Room with the grid of a Stalker, to try out Light on the grid without being attacked. It stands
-/// still and never Strikes. Light reveals its grid, but does not hurt it.
+/// still and never Strikes. Light reveals its grid, but does not hurt it. A Swing stops at it and does nothing else.
 /// </summary>
 /// <remarks>
 /// <para>It is a character, so the rules can tell who sees it. <see cref="EnemyGridDisplay"/> shows its grid.</para>
 /// <para>The Host decides which cells Light reveals, with <see cref="PracticeDummyHost"/>.</para>
 /// </remarks>
-public partial class PracticeDummy : StaticBody2D, ICharacter
+public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
 {
     [Export] private CollisionShape2D _body = null!;
     [Export] private EnemyGridDisplay _gridDisplay = null!;
@@ -27,6 +28,10 @@ public partial class PracticeDummy : StaticBody2D, ICharacter
     [Export] public float SecondsToReveal { get; private set; } = 14;
 
     public Vector2 Centre => GlobalPosition;
+
+    public Vector2 ShownPosition => GlobalPosition;
+
+    public float BodyRadius => ((CircleShape2D)_body.Shape).Radius;
 
     public float Aim => 0;
 
@@ -43,7 +48,8 @@ public partial class PracticeDummy : StaticBody2D, ICharacter
     public override void _Ready()
     {
         ICharacter.All.Add(this);
-        _gridDisplay.Prepare(this, ((CircleShape2D)_body.Shape).Radius, _grid);
+        IAttackable.All.Add(this);
+        _gridDisplay.Prepare(this, BodyRadius, _grid);
         // Only asked here: once the connection to the host has ended, this computer takes the host's id.
         if (Multiplayer.IsServer())
         {

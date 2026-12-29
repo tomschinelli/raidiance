@@ -1,6 +1,6 @@
 # How a fight works
 
-**This page is a plan, not a picture of the code.** Unlike the other pages here, it describes what is decided, and most of it is not built yet. Built so far: normal Light reveals the grid of a practice dummy, which has the grid of a Stalker. It shows the decisions of the [Fight system map](https://github.com/tomschinelli/raidiance/issues/152) as a whole, and links the tickets that hold the reasons. Words such as Ward and Section are explained in the [glossary](../../GLOSSARY.md).
+**This page is a plan, not a picture of the code.** Unlike the other pages here, it describes what is decided, and most of it is not built yet. Built so far: normal Light reveals the grid of a practice dummy, which has the grid of a Stalker, and a Swing stops at it. It shows the decisions of the [Fight system map](https://github.com/tomschinelli/raidiance/issues/152) as a whole, and links the tickets that hold the reasons. Words such as Ward and Section are explained in the [glossary](../../GLOSSARY.md).
 
 Distances, speeds and times are left out on purpose. The tickets have first values, and playing decides the rest.
 
@@ -151,7 +151,7 @@ More, with the numbers for the test Room: [teamplay for Parties of 1 to 5](https
 
 ## Practising in the test Room
 
-Two **practice dummies** take the place of the target dummies: one has the grid of a Stalker, the other that of an Elder Stalker. They stand still and never Strike. A few seconds after their grid is complete, they start again with a full Ward. They are for practising Modes and for tuning the feel of a Weapon. See [What becomes of the Gun's leftovers](https://github.com/tomschinelli/raidiance/issues/181).
+Two **practice dummies** stand in the test Room: one has the grid of a Stalker, the other that of an Elder Stalker. They stand still and never Strike. A few seconds after their grid is complete, they start again with a full Ward. They are for practising Modes and for tuning the feel of a Weapon. See [What becomes of the Gun's leftovers](https://github.com/tomschinelli/raidiance/issues/181).
 
 ## Controls
 

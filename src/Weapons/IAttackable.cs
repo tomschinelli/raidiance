@@ -4,7 +4,7 @@ using Raidiance.Shared;
 namespace Raidiance.Weapons;
 
 /// <summary>
-/// What a Weapon can touch: an Enemy or a target dummy. It is a circle in the Level.
+/// What a Weapon can touch: an Enemy or a practice dummy. It is a circle in the Level.
 /// </summary>
 /// <remarks>
 /// A Raider does not implement it. Thus, no attack stops at a Raider or hurts one.
