@@ -26,6 +26,8 @@ func play() -> void:
 		stalker.position = middle
 		stalker.Aim = deg_to_rad(pose.stalker[2])
 		stalker.Hurt(stalker.HealthLeft * (1 - pose.health))
+	if pose.light:
+		game.get_node("TestRoom/LightSources/Portable").position = to_vector(pose.light)
 	if pose.debug_view:
 		show_debug_view()
 	await get_tree().create_timer(SETTLE_SECONDS).timeout

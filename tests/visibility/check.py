@@ -19,6 +19,7 @@ With --shoot X,Y it only photographs one spot instead: one Raider stands at X,Y 
 --press ACTION if given, and the window is saved as a PNG to --out PATH or a temporary file.
 --stalker X,Y,DEGREES stands a Stalker there, facing that way (0 is right, 90 down), for the Raider to look at,
 and --health SHARE hurts it until that share is left, such as 0.4. --close-up enlarges the Stalker, or else the Raider.
+--light X,Y lays the portable Light Source there, such as beside a practice dummy.
 --downed makes the Raider Downed, after the action, while another stands out of sight, so that the Raid goes on.
 --debug-view shows the F3 view from the start.
 
@@ -107,6 +108,7 @@ def main():
     parser.add_argument("--times", metavar="SECONDS,...", type=seconds, default=[])
     parser.add_argument("--debug-view", action="store_true")
     parser.add_argument("--stalker", metavar="X,Y,DEGREES", type=numbers(3))
+    parser.add_argument("--light", metavar="X,Y", type=numbers(2))
     parser.add_argument("--health", metavar="SHARE", type=share, default=1)
     parser.add_argument("--close-up", action="store_true")
     parser.add_argument("--downed", action="store_true")
@@ -123,7 +125,7 @@ def main():
                    capture_output=True, check=True)
     logs = Path(tempfile.mkdtemp(prefix="raidiance-visibility-"))
     if arguments.shoot:
-        pose = {"at": arguments.shoot, "press": arguments.press, "stalker": arguments.stalker,
+        pose = {"at": arguments.shoot, "press": arguments.press, "stalker": arguments.stalker, "light": arguments.light,
                 "health": arguments.health, "close_up": arguments.close_up,
                 "downed": arguments.downed, "times": arguments.times, "debug_view": arguments.debug_view}
         return shoot(logs, pose, arguments.out)
