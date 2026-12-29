@@ -58,6 +58,7 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
         return pattern.Contains(cell % CellsPerSectionSide);
     }
 
+    /// <summary>Only the Host calls this. The others get the change with <see cref="TakeOverChangeFromHost"/>.</summary>
     /// <param name="cell">One that is still hidden, counted from the top left of the whole grid.</param>
     public void Reveal(Vector2I cell)
     {

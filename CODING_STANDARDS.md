@@ -69,6 +69,17 @@ Network.Host?.MoveAndAct(seconds);
 - Bad: `BeUsedBy(raider)`, with the comment "For the host only"
 - Good: `BeUsedByOnHost(raider)`
 
+**If a method would work anywhere, but only the Host calls it, its summary says so.** Its name stays, because the class does not care where it runs.
+
+```csharp
+// Bad: only the callers of its callers show where it runs
+public void Reveal(Vector2I cell)
+
+// Good
+/// <summary>Only the Host calls this. The others get the change with <see cref="TakeOverChangeFromHost"/>.</summary>
+public void Reveal(Vector2I cell)
+```
+
 **A message is a pair**: the method that sends, and directly below it the one that receives. `RpcId` and `MethodName` appear nowhere else. The receiver is one line that passes on or shows, and decides nothing.
 
 **The messages of a Raider are in `RaiderNetworkGateway`**, a child node of the Raider that every computer has. It holds the `RaiderHost`, and what arrives for a player is an event, such as `StrikeArrived`. Only a controller of the Raider listens, and calls the Raider. Other things keep their messages in their own class, unless these crowd out the rest of it, or several kinds of thing share them. `EnemyGridNetworkGateway` is for every Enemy with a grid.
