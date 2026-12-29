@@ -28,6 +28,9 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
     /// <summary>At least one cell is different now, on this computer.</summary>
     public event Action? Changed;
 
+    /// <summary>The last hidden cell became revealed now, on this computer. It follows <see cref="Changed"/>.</summary>
+    public event Action? LastCellRevealed;
+
     private readonly int _sectionsPerSide = Mathf.RoundToInt(Mathf.Sqrt(patterns.Count));
     private readonly CellState[,] _states = StatesOfHiddenCells(patterns.Count);
 
@@ -61,6 +64,10 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
     {
         _states[cell.X, cell.Y] = CellState.Revealed;
         Changed?.Invoke();
+        if (IsRevealed)
+        {
+            LastCellRevealed?.Invoke();
+        }
     }
 
     /// <summary>All cells, small enough to send often. <see cref="CopyFrom"/> reads them.</summary>
@@ -75,8 +82,24 @@ public sealed class EnemyGrid(params IReadOnlyList<Pattern> patterns)
         return bytes;
     }
 
+    /// <summary>Takes over what happened to the grid of the Host.</summary>
     /// <param name="bytes">From <see cref="ToBytes"/> of the same grid on the computer of the Host.</param>
     public void CopyFrom(byte[] bytes)
+    {
+        var wasRevealed = IsRevealed;
+        StartFrom(bytes);
+        if (IsRevealed && !wasRevealed)
+        {
+            LastCellRevealed?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// Takes over the grid of the Host for a player who joins. Nothing of it happens now, so
+    /// <see cref="LastCellRevealed"/> stays silent.
+    /// </summary>
+    /// <param name="bytes">From <see cref="ToBytes"/> of the same grid on the computer of the Host.</param>
+    public void StartFrom(byte[] bytes)
     {
         foreach (var (index, cell) in Cells.Index())
         {

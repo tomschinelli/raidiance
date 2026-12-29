@@ -54,6 +54,7 @@ public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
         IAttackable.All.Add(this);
         _grid = new EnemyGrid(_hasElderGrid ? StalkerPatterns.ElderStalker : StalkerPatterns.Stalker);
         _gridDisplay.Prepare(this, BodyRadius, _grid);
+        _grid.LastCellRevealed += _gridDisplay.ShowWholeGridRevealed;
         // Only asked here: once the connection to the host has ended, this computer takes the host's id.
         if (Multiplayer.IsServer())
         {
@@ -86,7 +87,7 @@ public partial class PracticeDummy : StaticBody2D, ICharacter, IAttackable
     [Rpc(TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void StartWithGrid(byte[] cells)
     {
-        _grid.CopyFrom(cells);
+        _grid.StartFrom(cells);
         _gridDisplay.ShowRevealedCellsAtOnce();
     }
 }

@@ -17,6 +17,60 @@ public class EnemyGridTests
         Assert.Equal([new(0, 0), new(Side + 1, 0), new(2, Side), new(Side + 3, Side)], cellsOfPatterns);
     }
 
+    [Fact]
+    public void A_grid_reports_once_that_its_last_cell_is_revealed()
+    {
+        var grid = new EnemyGrid(PatternOfOneCell(0));
+        var reports = 0;
+        grid.LastCellRevealed += () => reports++;
+
+        foreach (var cell in grid.Cells)
+        {
+            grid.Reveal(cell);
+        }
+        grid.CopyFrom(grid.ToBytes());
+
+        Assert.Equal(1, reports);
+    }
+
+    [Fact]
+    public void A_player_learns_of_the_last_revealed_cell_from_the_grid_of_the_Host()
+    {
+        var gridOfHost = RevealedGrid();
+        var gridOfPlayer = new EnemyGrid(PatternOfOneCell(0));
+        var reports = 0;
+        gridOfPlayer.LastCellRevealed += () => reports++;
+
+        gridOfPlayer.CopyFrom(gridOfHost.ToBytes());
+
+        Assert.Equal(1, reports);
+    }
+
+    [Fact]
+    public void A_player_who_joins_later_gets_a_revealed_grid_without_a_report_of_its_last_cell()
+    {
+        var gridOfHost = RevealedGrid();
+        var gridOfLateJoiner = new EnemyGrid(PatternOfOneCell(0));
+        var reports = 0;
+        gridOfLateJoiner.LastCellRevealed += () => reports++;
+
+        gridOfLateJoiner.StartFrom(gridOfHost.ToBytes());
+
+        Assert.True(gridOfLateJoiner.IsRevealed);
+        Assert.Equal(0, reports);
+    }
+
+    private static EnemyGrid RevealedGrid()
+    {
+        var grid = new EnemyGrid(PatternOfOneCell(0));
+        foreach (var cell in grid.Cells)
+        {
+            grid.Reveal(cell);
+        }
+
+        return grid;
+    }
+
     /// <summary>With its one cell in the top row.</summary>
     private static Pattern PatternOfOneCell(int column)
     {
