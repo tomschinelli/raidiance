@@ -28,6 +28,8 @@ const BURNING_AT := Vector2(990, 170)
 const INTERRUPTED_AT := Vector2(800, 690)
 # How far into its wind-up Light stops it, so that even with few frames per second everyone hears it growl first.
 const INTERRUPT_AFTER := 0.15
+# How long the host puts Light on the practice dummies once the Party is complete, which reveals a few cells.
+const DUMMIES_LIT_FOR := 1.0
 const LEAVE_AT := 4.0
 const HOST_LEAVES_AT := 8.0
 const GIVE_UP_AFTER := 40.0
@@ -57,6 +59,8 @@ var interrupted_wound_up_for := 0.0
 # The Lights that stop it and kill the victim, which only the host needs.
 var interrupting_light: Node2D
 var killing_light: Node2D
+# The Lights on the practice dummies, which only the host needs: everyone else has to be told what they reveal.
+var revealing_lights: Array[Node2D] = []
 
 
 func _ready() -> void:
@@ -121,6 +125,9 @@ func _process(delta: float) -> void:
 		if killing_light and victim().HealthLeft == 0.0:
 			remove_light(killing_light)
 			killing_light = null
+		if since_complete > DUMMIES_LIT_FOR:
+			revealing_lights.map(remove_light)
+			revealing_lights.clear()
 	if since_complete >= 0.0:
 		since_complete += delta
 	elif raiders.size() == party_size:
@@ -128,6 +135,8 @@ func _process(delta: float) -> void:
 		if part == "host":
 			# Too small to reach anything else or to expose the Stalker that circles, and strong enough to kill at once.
 			killing_light = add_light(VICTIM_AT, 100.0)
+			for dummy in practice_dummies():
+				revealing_lights.append(add_light(dummy.position, 0.0))
 			interrupted().set_physics_process(true)
 			stalker().set_physics_process(true)
 		party.assign(raiders.map(func(raider: Node) -> StringName: return raider.name))
@@ -260,6 +269,18 @@ func portable() -> Node:
 	return game.get_node("TestRoom/LightSources/Portable")
 
 
+func practice_dummies() -> Array[Node]:
+	return game.get_node("TestRoom/PracticeDummies").get_children()
+
+
+# Which cells of each grid this player has as revealed.
+func grids() -> Dictionary:
+	var grid_of := {}
+	for dummy in practice_dummies():
+		grid_of[dummy.name] = Array(dummy.GridAsBytes)
+	return grid_of
+
+
 func stalker() -> Node:
 	return game.get_node("TestRoom/Stalkers/NorthWest")
 
@@ -314,6 +335,8 @@ func report() -> void:
 		"drawn_at": drawn_at,
 		# Stands inside the Hurt Radius of the cone from the wall.
 		"lit_dummy_hurt": game.get_node("TestRoom/Dummies/Beside").HurtTaken,
+		"grids": grids(),
+		"dummies_lit": not revealing_lights.is_empty(),
 		"stalker": [stalker().position.x, stalker().position.y],
 		"stalker_aim": stalker().Aim,
 		"stalker_state": stalker().State,

@@ -2,11 +2,12 @@
 
 Covers what `dotnet test` cannot see: connecting, spawning, blocking, forged input, switching a Light Source, two
 Raiders grabbing a portable one and its carrier leaving, steady Light hurting a Stalker, killing one and stopping a
-wind-up, one circling and Striking someone, one behind a wall that knows of nobody, and leaving. Other sessions: one
-that goes from the menu through the Lobby into a Raid, one where a Host opens a fake router and runs the Port Check,
-one where players leave through the Esc menu, one where the host brings the Party back to the Lobby, one where
-connections break, one where Raiders are Downed and revived, and the last standing one leaves, one where Raids end with
-a win or a wipe, and one where players attack. Fails on any wrong outcome and on any error an instance logs.
+wind-up, one circling and Striking someone, one behind a wall that knows of nobody, the same revealed cells for
+everyone in the grid of a practice dummy, and leaving. Other sessions: one that goes from the menu through the Lobby
+into a Raid, one where a Host opens a fake router and runs the Port Check, one where players leave through the Esc menu,
+one where the host brings the Party back to the Lobby, one where connections break, one where Raiders are Downed and
+revived, and the last standing one leaves, one where Raids end with a win or a wipe, and one where players attack. Fails
+on any wrong outcome and on any error an instance logs.
 
 Several sessions run at the same time. Each gets a free UDP port and a folder for its logs of its own, so that neither
 the others, nor another check, nor a hosted Raid disturb it. The result lists them in the order of SESSIONS, and each
@@ -59,7 +60,8 @@ PARTS = {
     # Reaches for the portable Light Source at the same moment as the leaver, who ends up with it and leaves.
     "grabber": "",
 }
-# Joins once the Light Source is switched on, and leaves as soon as it sees it on too.
+# Joins once the Light Source is switched on and the practice dummies are in Darkness again, and leaves as soon as it
+# sees the Light Source on too.
 LATECOMER = "latecomer"
 # What each part is prompted with on the way; everyone else with nothing.
 PROMPTS = {"switcher": {"Switch"}, "leaver": {"Carry", "Put down"}, "grabber": {"Carry"}}
@@ -92,11 +94,15 @@ def play(logs, players, is_slow, port):
             f"{part} to appear", deadline)
         if host.process.poll() is not None:
             raise RuntimeError("the host stopped early; is another game using its port?")
-    wait_until(lambda: any(report["switchable_on"] for report in players["host"].reports()),
-               "the host to switch the Light Source on", deadline)
+    wait_until(lambda: any(report["switchable_on"] and is_done_revealing(report) for report in players["host"].reports()),
+               "the host to switch the Light Source on and to reveal some cells", deadline)
     players[LATECOMER] = start(LATECOMER, logs, is_slow, port)
     for player in players.values():
         wait_until(lambda: player.process.poll() is not None, f"{player.part} to stop", deadline)
+
+
+def is_done_revealing(report):
+    return any(any(cells) for cells in report["grids"].values()) and not report["dummies_lit"]
 
 
 def problems_in(players):
@@ -146,6 +152,7 @@ def problems_in(players):
     problems += problems_with_burning(reports)
     problems += problems_with_hits(reports)
     problems += problems_with_carrying(reports, ids)
+    problems += problems_with_grids(reports)
 
     for part in PARTS:
         if part != "leaver":
@@ -335,6 +342,17 @@ def problems_with_carrying(reports, ids):
                    and place_on_the_way(seen["portable"], before["portable"], after["portable"])[1] <= OFF_THE_WAY_WITHIN
                    for before, after in zip(reports["host"], reports["host"][1:])):
             problems.append(f"{LATECOMER} found the portable Light Source elsewhere than the host has it")
+    return problems
+
+
+def problems_with_grids(reports):
+    """Light reveals some cells of each practice dummy. Everyone sees the same ones afterwards, a late joiner included."""
+    decided = reports["host"][-1]["grids"]
+    problems = [f"Light revealed nothing of the grid of the practice dummy {name}"
+                for name, cells in decided.items() if not any(cells)]
+    for part in [*PARTS, LATECOMER]:
+        if reports[part] and reports[part][-1]["grids"] != decided:
+            problems.append(f"{part} sees other cells than the host revealed: {reports[part][-1]['grids']}, not {decided}")
     return problems
 
 
