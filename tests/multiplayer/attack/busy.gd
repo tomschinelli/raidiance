@@ -11,7 +11,7 @@ const NOTHING_MAY_START_FOR := 0.3
 const REVIVER_FROM_GUEST := Vector2(40, 0)
 const PORTABLE_IN_REACH := Vector2(0, 30)
 # Any Enemy: what the contacts that nobody may see claim to have touched.
-const DUMMY := "TestRoom/Dummies/InFront"
+const DUMMY := "TestRoom/PracticeDummies/Stalker"
 # What each of them tells the others.
 const TRIED := "try to attack in a state in which nobody attacks"
 

@@ -1,5 +1,5 @@
-"""A wall protects from a Swing: the host's passes a target dummy behind one, and the guest's passes a Stalker behind one and
-then stops at a Stalker in front of it."""
+"""A wall protects from a Swing: the host's passes a practice dummy behind one, and the guest's passes a Stalker behind one
+and then stops at a Stalker in front of it."""
 
 STOPS = {"host": [], "guest": ["NorthWest"], "onlooker": []}
 

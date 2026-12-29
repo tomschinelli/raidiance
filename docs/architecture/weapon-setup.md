@@ -6,7 +6,7 @@ How the Sword, the Staff and the Hammer will fight is in [the fight system](figh
 
 ## Today: everyone has a Sword
 
-The Sword is the only kind of Weapon. One click is one Swing that everyone sees and hears. It stops at the first Enemy it touches, but does nothing else to it yet.
+The Sword is the only kind of Weapon. One click is one Swing that everyone sees and hears. It stops at the first Enemy or practice dummy that it touches, but does nothing else to it yet.
 
 - **A Raider has at most one Weapon.** The place for it may be empty, but nobody can let go of a Weapon yet.
 - **The Raider's scene names the starting Weapon**, and `raider.tscn` names `sword.tscn`. Each computer makes the Weapon itself, together with the Raider. Its node is always called `Weapon`, because messages find their node by its path.
@@ -27,7 +27,7 @@ What all Weapons share is in `src/Weapons`: `Weapon` has the holder, the way an 
 
 ### How a contact reaches everyone
 
-1. **The attacker's computer decides which Enemy the attack touches**, by where its player sees the Enemies. What an attack can touch is an `IAttackable`: an Enemy or a target dummy, never a Raider. An Enemy behind a wall is not touched. The Weapon reports the Enemy.
+1. **The attacker's computer decides which Enemy the attack touches**, by where its player sees the Enemies. What an attack can touch is an `IAttackable`: an Enemy or a practice dummy, never a Raider. An Enemy behind a wall is not touched. The Weapon reports the Enemy.
 2. **The `RaiderPlayerController` calls `Raider.ShowContact`**, so the blade stops at once, and tells the Host which Enemy it is. The Host passes that on to everyone, unless the Raider cannot attack or the Enemy is dead or gone.
 3. **On every other computer, the `RaiderRemoteController` calls the same `Raider.ShowContact`.** The Weapon there stops at that Enemy, wherever its own blade is at that moment. It judges nothing.
 
