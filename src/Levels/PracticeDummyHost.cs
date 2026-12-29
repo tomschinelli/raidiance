@@ -14,14 +14,16 @@ public sealed class PracticeDummyHost
 {
     private readonly PracticeDummy _dummy;
     private readonly EnemyGrid _grid;
+    private readonly EnemyGridNetworkGateway _network;
     private readonly Weakening _weakening;
 
-    public PracticeDummyHost(PracticeDummy dummy, EnemyGrid grid)
+    public PracticeDummyHost(PracticeDummy dummy, EnemyGrid grid, EnemyGridNetworkGateway network)
     {
         _dummy = dummy;
         _grid = grid;
+        _network = network;
         _weakening = new Weakening(grid, dummy.SecondsToReveal, new Random());
-        grid.Changed += () => dummy.HostTellsToChangeGrid(grid.ToBytes());
+        grid.Changed += SendWholeGrid;
     }
 
     /// <summary>For the dummy to call in each physics tick.</summary>
@@ -29,5 +31,9 @@ public sealed class PracticeDummyHost
         _weakening.RevealIfInLight(_dummy, Game.Of(_dummy).LevelOverseer, seconds);
 
     /// <summary>Someone who joins later starts with a hidden grid, not with what is revealed since.</summary>
-    public void TellLateJoiner(long playerId) => _dummy.HostTellsLateJoinerTheGrid(_grid.ToBytes(), playerId);
+    public void TellLateJoiner(long playerId) => _network.HostTellsLateJoinerTheGrid(_grid.ToBytes(), playerId);
+
+    // --- Helpers ---
+
+    private void SendWholeGrid() => _network.HostTellsToChangeGrid(_grid.ToBytes());
 }

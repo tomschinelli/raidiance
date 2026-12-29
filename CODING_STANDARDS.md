@@ -71,7 +71,7 @@ Network.Host?.MoveAndAct(seconds);
 
 **A message is a pair**: the method that sends, and directly below it the one that receives. `RpcId` and `MethodName` appear nowhere else. The receiver is one line that passes on or shows, and decides nothing.
 
-**The messages of a Raider are in `RaiderNetworkGateway`**, a child node of the Raider that every computer has. It holds the `RaiderHost`, and what arrives for a player is an event, such as `StrikeArrived`. Only a controller of the Raider listens, and calls the Raider. Other things keep their messages in their own class, unless these crowd out the rest of it.
+**The messages of a Raider are in `RaiderNetworkGateway`**, a child node of the Raider that every computer has. It holds the `RaiderHost`, and what arrives for a player is an event, such as `StrikeArrived`. Only a controller of the Raider listens, and calls the Raider. Other things keep their messages in their own class, unless these crowd out the rest of it, or several kinds of thing share them. `EnemyGridNetworkGateway` is for every Enemy with a grid.
 
 | Direction | Sender | Receiver |
 | --- | --- | --- |
