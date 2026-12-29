@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using Raidiance.Connecting;
+using Raidiance.Prototype;
 using Raidiance.Weapons;
 
 namespace Raidiance.Raiders;
@@ -67,6 +68,19 @@ public partial class RaiderNetworkGateway : Node
         TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = PartyConnection.InputChannel)]
     private void SteerOnHost(Vector2 move, float aim) =>
         Host?.SteerIfAllowed(Multiplayer.GetRemoteSenderId(), move, aim);
+
+    /// <summary>PROTOTYPE. The Host is told what the player wants to do with their Lantern and their Banelamp.</summary>
+    public void AskHostToUseLamps(LampWish wish) =>
+        RpcId(MultiplayerPeer.TargetPeerServer, MethodName.UseLampsOnHost,
+            wish.LanternIsOn, wish.WantsFocus, wish.WantsBanelight, wish.Mode, wish.Shake, wish.CrosshairDistance);
+
+    // Sent every physics tick, as for steering.
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true,
+        TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = PartyConnection.InputChannel)]
+    private void UseLampsOnHost(
+        bool lanternIsOn, bool wantsFocus, bool wantsBanelight, int mode, float shake, float crosshairDistance) =>
+        Host?.UseLampsIfAllowed(Multiplayer.GetRemoteSenderId(),
+            new LampWish(lanternIsOn, wantsFocus, wantsBanelight, mode, shake, crosshairDistance));
 
     /// <summary>The host is told which thing and what for, so that the use key does that and nothing else.</summary>
     public void AskHostToUse(Node thing, Usage usage) =>

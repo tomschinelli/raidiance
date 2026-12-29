@@ -22,22 +22,24 @@ public partial class Crosshair : CanvasLayer
     private readonly Node2D _drawing = new();
     private Vector2? _spot;
 
+    // PROTOTYPE: also over the panel.
+    private bool NeedsPointer => Game.Of(this) is { IsMenuOpen: true } or { OptionsPanel.IsUnderMouse: true };
+
     public override void _Ready()
     {
         Layer = ScreenLayers.AboveTheCover;
         _drawing.Draw += DrawCross;
         AddChild(_drawing);
-        MakeWayForPointer(Game.Of(this).IsMenuOpen);
+        MakeWayForPointer(NeedsPointer);
     }
 
     public override void _ExitTree() => Input.MouseMode = Input.MouseModeEnum.Visible;
 
     public override void _Process(double delta)
     {
-        var isMenuOpen = Game.Of(this).IsMenuOpen;
-        if (Visible == isMenuOpen)
+        if (Visible == NeedsPointer)
         {
-            MakeWayForPointer(isMenuOpen);
+            MakeWayForPointer(NeedsPointer);
         }
 
         var viewport = GetViewport();

@@ -21,7 +21,12 @@ public partial class RaiderRemoteController(Raider raider) : Node
         raider.Network.ContactArrived += ShowContactIfEnemyIsThere;
     }
 
-    public override void _Process(double delta) => raider.ShowGliding((float)delta);
+    public override void _Process(double delta)
+    {
+        raider.ShowGliding((float)delta);
+        // PROTOTYPE
+        raider.ShowLampsFromHost();
+    }
 
     // --- Helpers ---
 

@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Raidiance.Prototype;
 using Raidiance.Shared;
 using Raidiance.Sight;
 using Raidiance.Weapons;
@@ -27,6 +28,8 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     [Export] private RaiderFigure _figure = null!;
     [Export] private PackedScene? _startingWeapon;
+    // PROTOTYPE
+    [Export] private RaiderLamps _lamps = null!;
 
     /// <summary>It got Downed, or stood up again.</summary>
     public event Action? DownedChanged;
@@ -80,6 +83,18 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     /// <summary>How far it is with that according to the host, from 0 to 1.</summary>
     [Export] public float ReviveProgress { get; set; }
+
+    // PROTOTYPE, down to CrosshairDistance.
+
+    /// <summary>What shines at it according to the Host.</summary>
+    [Export] public Shining Shining { get; set; }
+
+    /// <summary>As in <see cref="LampWish"/>, and so are the two after it.</summary>
+    [Export] public int Mode { get; set; }
+
+    [Export] public float Shake { get; set; }
+
+    [Export] public float CrosshairDistance { get; set; }
 
     // --- Not copied ---
 
@@ -167,6 +182,20 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
         _figure.ShowMovement(Velocity, seconds);
     }
 
+    /// <summary>
+    /// PROTOTYPE. For each frame, once the figure is in its place: shows its Lights as its player wants them right now.
+    /// </summary>
+    public void ShowLampsAtOnce(LampWish wish)
+    {
+        var banelamp = Banelamp.HeldBy(this)?.Kind;
+        var shining = wish.WhatShines(CanAttack, banelamp is not null);
+        _lamps.Show(new LampState(shining, banelamp, wish.Mode, wish.Shake, wish.CrosshairDistance));
+    }
+
+    /// <summary>PROTOTYPE. The same, as the Host tells it.</summary>
+    public void ShowLampsFromHost() =>
+        _lamps.Show(new LampState(Shining, Banelamp.HeldBy(this)?.Kind, Mode, Shake, CrosshairDistance));
+
     /// <summary>From now on, one can make it out even in Darkness.</summary>
     public void StayVisibleInDarkness() => _figure.Material = null;
 
@@ -184,7 +213,12 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
     public void BeUsedByOnHost(Raider other) => other.Network.Host?.StartReviving(Network.Host!);
 
     /// <summary>What it holds stays on the spot.</summary>
-    public void LetGoIfHoldingOnHost() => Network.Host?.LetGoIfHolding();
+    public void LetGoIfHoldingOnHost()
+    {
+        Network.Host?.LetGoIfHolding();
+        // PROTOTYPE
+        Banelamp.HeldBy(this)?.LieDownOnHost(GlobalPosition);
+    }
 
     // --- Helpers ---
 

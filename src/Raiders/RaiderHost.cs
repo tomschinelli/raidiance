@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Prototype;
 using Raidiance.Shared;
 using Raidiance.Weapons;
 
@@ -23,6 +24,8 @@ public sealed class RaiderHost : IRevivable
     private readonly Reviving _reviving = new();
     private readonly LastCheckedInput _input;
     private readonly HandsHost _hands;
+    // PROTOTYPE
+    private readonly RaiderLampsHost _lamps;
 
     public RaiderHost(Raider raider, RaiderNetworkGateway network)
     {
@@ -31,6 +34,7 @@ public sealed class RaiderHost : IRevivable
         _game = Game.Of(raider);
         _input = new LastCheckedInput(raider.PlayerId, _health, _reviving);
         _hands = new HandsHost(raider.Hands);
+        _lamps = new RaiderLampsHost(raider, _game.Options);
         _reviving.Changed += ShareReviving;
     }
 
@@ -47,13 +51,23 @@ public sealed class RaiderHost : IRevivable
         _health.Tick(seconds);
         _reviving.ContinueIfStarted(seconds);
         _input.Tick(seconds);
-        _raider.Velocity = _input.Velocity;
+        _lamps.DecideWhatShines();
+        _raider.Velocity = _input.Velocity * _lamps.SpeedShare;
         _raider.SlideUnlessStill();
         _raider.Aim = _input.Aim;
     }
 
     public void SteerIfAllowed(long senderId, Vector2 move, float aim) =>
         _input.KeepIfValid(senderId, move, aim);
+
+    /// <summary>PROTOTYPE.</summary>
+    public void UseLampsIfAllowed(long senderId, LampWish wish)
+    {
+        if (_input.IsOwner(senderId))
+        {
+            _lamps.KeepIfValid(wish);
+        }
+    }
 
     public void UseIfAllowed(long senderId, NodePath path, Usage usage)
     {

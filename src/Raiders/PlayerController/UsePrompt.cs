@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Prototype;
 using Raidiance.Shared;
 
 namespace Raidiance.Raiders;
@@ -45,6 +46,8 @@ public partial class UsePrompt : CanvasLayer
     };
 
     private Usage? _shown;
+    // PROTOTYPE
+    private BanelampKind? _shownBanelamp;
     private bool _showsJoypad;
 
     /// <summary>The word the prompt shows now, empty when it is hidden.</summary>
@@ -52,6 +55,7 @@ public partial class UsePrompt : CanvasLayer
     {
         null => "",
         Usage.PutDown => "Put down",
+        Usage.Take => $"Take {_shownBanelamp}",
         var usage => usage.ToString()!,
     };
 
@@ -75,9 +79,11 @@ public partial class UsePrompt : CanvasLayer
             _drawing.Position = _drawing.GetViewport().GetCanvasTransform() * thing.Centre + Beside;
         }
 
-        if (usage != _shown)
+        var banelamp = (thing as Banelamp)?.Kind;
+        if (usage != _shown || banelamp != _shownBanelamp)
         {
             _shown = usage;
+            _shownBanelamp = banelamp;
             _drawing.QueueRedraw();
         }
     }

@@ -1,0 +1,169 @@
+using System;
+using System.Linq;
+using Godot;
+
+namespace Raidiance.Prototype;
+
+/// <summary>PROTOTYPE. The choices for "How the Banelamps differ".</summary>
+public enum HowBanelampsDiffer
+{
+    NarrowWideBetween,
+    AllAlike,
+    EachInItsOwnWay,
+}
+
+/// <summary>PROTOTYPE. Each beam with numbers of its own. The last three are the Banelamps.</summary>
+public enum Beam
+{
+    Lantern,
+    Focus,
+    Lines,
+    Ring,
+    Wedge,
+}
+
+/// <summary>PROTOTYPE. The numbers of a <see cref="Beam"/>.</summary>
+public enum BeamNumber
+{
+    /// <summary>In degrees for a cone, else in tiles.</summary>
+    Width,
+
+    /// <summary>In tiles. For a circle, how far away from the Raider it can be.</summary>
+    Reach,
+
+    /// <summary>How far it sways to either side, in degrees.</summary>
+    Shake,
+
+    /// <summary>How fast one walks with it, as a share of the usual speed.</summary>
+    Speed,
+}
+
+/// <summary>PROTOTYPE. What the Light of a <see cref="Beam"/> looks like from above.</summary>
+public enum BeamForm
+{
+    Cone,
+
+    /// <summary>As wide at its end as at its start.</summary>
+    Strip,
+
+    /// <summary>Around the crosshair, away from the Raider.</summary>
+    Circle,
+}
+
+/// <summary>
+/// PROTOTYPE. All that one can adjust. The Host sets it, and it counts for everyone.
+/// </summary>
+/// <remarks>
+/// <para>Each computer has one, and the Synchronizer below it copies <see cref="Values"/> from the Host to the others.
+/// <see cref="OptionsPanel"/> shows it.</para>
+/// <para>To give an option another value at the start, change <see cref="AtStart"/>.</para>
+/// </remarks>
+public partial class PrototypeOptions : Node
+{
+    // The order of all numbers: the three choices, the Lantern, Focus, and then the Banelamps once for each choice of
+    // how they differ. So one can compare the choices without losing what one has tuned.
+    private const int DifferIndex = 0;
+    private const int ShapeOnFloorIndex = 1;
+    private const int OwnColoursIndex = 2;
+    private const int FirstBeamIndex = 3;
+    private const int NumbersOfBeam = 4;
+    private const int Banelamps = 3;
+
+    private static readonly Color Violet = new(0.62f, 0.35f, 1);
+    private static readonly Color[] OwnColours = [new(0.2f, 0.55f, 1), new(1, 0.22f, 0.62f), new(0.25f, 1, 0.45f)];
+
+    /// <summary>In the order of the indexes above: width, reach, shake and speed of each beam.</summary>
+    private static readonly float[] AtStart =
+    [
+        (float)HowBanelampsDiffer.NarrowWideBetween, 0, 0,
+        /* Lantern */ 110, 18, 0, 1,
+        /* Focus */ 80, 9, 5, 0.5f,
+        /* Narrow, wide, between: Lines, Ring, Wedge */ 20, 12, 0, 0.5f, 80, 5, 0, 0.5f, 45, 8, 0, 0.5f,
+        /* All alike */ 45, 8, 0, 0.5f, 45, 8, 0, 0.5f, 45, 8, 0, 0.5f,
+        /* Each in its own way */ 0.8f, 12, 0, 0.5f, 4, 8, 0, 0.5f, 140, 4, 0, 0.5f,
+    ];
+
+    // From one Raid to the next, so that nobody has to set them again.
+    private static float[] _kept = AtStart;
+
+    private float[] _values = _kept;
+
+    /// <summary>One of them has another value now, on this computer.</summary>
+    public event Action? Changed;
+
+    /// <summary>All of them, for the Synchronizer.</summary>
+    [Export]
+    public float[] Values
+    {
+        get => _values;
+        set
+        {
+            if (!value.SequenceEqual(_values))
+            {
+                _values = _kept = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+
+    /// <summary>Whether the player at this computer sets them, who is the Host.</summary>
+    public bool IsSetHere { get; private set; }
+
+    public HowBanelampsDiffer Differ => (HowBanelampsDiffer)_values[DifferIndex];
+
+    public bool ShowsShapeOnFloor => _values[ShapeOnFloorIndex] > 0;
+
+    public bool HasOwnColours => _values[OwnColoursIndex] > 0;
+
+    // Only asked here: once the connection to the host has ended, this computer takes the host's id.
+    public override void _EnterTree() => IsSetHere = Multiplayer.IsServer();
+
+    public static Beam BeamOf(BanelampKind kind) => Beam.Lines + (int)kind;
+
+    /// <summary>Nothing while nothing shines.</summary>
+    public static Beam? BeamOf(Shining shining, BanelampKind? banelamp) => (shining, banelamp) switch
+    {
+        (Shining.Lantern, _) => Beam.Lantern,
+        (Shining.Focus, _) => Beam.Focus,
+        (Shining.Banelamp, { } kind) => BeamOf(kind),
+        _ => null,
+    };
+
+    public float Get(Beam beam, BeamNumber number) => _values[IndexOf(beam, number)];
+
+    public BeamForm FormOf(Beam beam) => (Differ, beam) switch
+    {
+        (HowBanelampsDiffer.EachInItsOwnWay, Beam.Lines) => BeamForm.Strip,
+        (HowBanelampsDiffer.EachInItsOwnWay, Beam.Ring) => BeamForm.Circle,
+        _ => BeamForm.Cone,
+    };
+
+    public Color ColourOf(BanelampKind kind) => HasOwnColours ? OwnColours[(int)kind] : Violet;
+
+    public void ChooseDiffer(HowBanelampsDiffer choice) => SetIfHost(DifferIndex, (float)choice);
+
+    public void ChooseShapeOnFloor(bool shows) => SetIfHost(ShapeOnFloorIndex, shows ? 1 : 0);
+
+    public void ChooseOwnColours(bool hasOwn) => SetIfHost(OwnColoursIndex, hasOwn ? 1 : 0);
+
+    public void Set(Beam beam, BeamNumber number, float value) => SetIfHost(IndexOf(beam, number), value);
+
+    // --- Helpers ---
+
+    private int IndexOf(Beam beam, BeamNumber number)
+    {
+        var isBanelamp = beam >= Beam.Lines;
+        var row = isBanelamp ? (int)beam + (int)Differ * Banelamps : (int)beam;
+        return FirstBeamIndex + row * NumbersOfBeam + (int)number;
+    }
+
+    private void SetIfHost(int index, float value)
+    {
+        if (IsSetHere)
+        {
+            float[] changed = [.. _values];
+            changed[index] = value;
+            Values = changed;
+        }
+    }
+}

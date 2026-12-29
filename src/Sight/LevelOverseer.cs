@@ -83,5 +83,5 @@ public sealed class LevelOverseer(ISurroundings surroundings)
         IsWithinReachAndSpread(light, spot) && !surroundings.IsLightBlocked(light.Centre, spot);
 
     private static bool IsWithinReachAndSpread(ILightSource light, Vector2 spot) =>
-        light.Centre.DistanceTo(spot) <= Tiles.ToPixels(light.ReachInTiles) && light.Spread.Covers(spot - light.Centre);
+        light.Covers(spot - light.Centre);
 }

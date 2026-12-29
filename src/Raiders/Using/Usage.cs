@@ -14,6 +14,8 @@ public enum Usage
     Revive,
     /// <summary>Before Carry, so that a Raider can still switch what they put something down beside.</summary>
     Switch,
+    /// <summary>PROTOTYPE. A Banelamp on the floor.</summary>
+    Take,
     Carry,
     /// <summary>Only for what the Raider already holds, so it never competes with the others.</summary>
     PutDown,

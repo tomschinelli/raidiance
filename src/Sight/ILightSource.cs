@@ -30,4 +30,13 @@ public interface ILightSource
 
     /// <summary>Whether it shines for a moment only, as the Light of a Weapon does.</summary>
     bool IsBrief => false;
+
+    /// <summary>
+    /// PROTOTYPE. Whether a Raider carries it around, as with a Lantern. The map of the Enemies leaves it out, because
+    /// they would have to find all their paths anew all the time.
+    /// </summary>
+    bool MovesAllTheTime => false;
+
+    /// <summary>PROTOTYPE. Whether its Light gets this far from its centre, unless something is in the way.</summary>
+    bool Covers(Vector2 offset) => offset.Length() <= Tiles.ToPixels(ReachInTiles) && Spread.Covers(offset);
 }

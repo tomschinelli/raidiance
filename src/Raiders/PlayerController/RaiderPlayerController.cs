@@ -1,5 +1,6 @@
 using Godot;
 using Raidiance.Enemies;
+using Raidiance.Prototype;
 using Raidiance.Shared;
 using Raidiance.Sight;
 using Raidiance.Weapons;
@@ -58,6 +59,9 @@ public partial class RaiderPlayerController : Node2D
     private UsePrompt _usePrompt = null!;
     private HealthHud _healthHud = null!;
     private DownedNotice _downedNotice = null!;
+    // PROTOTYPE
+    private LampInput _lampInput = null!;
+    private ShapeHud _shapeHud = null!;
 
     // What the use key acts on now, and what it does to it.
     private IUsable? _thingToUse;
@@ -68,6 +72,11 @@ public partial class RaiderPlayerController : Node2D
     /// </summary>
     private float Aim =>
         _aiming.StickDirection?.Angle() ?? _raider.GlobalPosition.AngleToPoint(GetGlobalMousePosition());
+
+    /// <summary>PROTOTYPE. From the Raider, in pixels.</summary>
+    private float CrosshairDistance => _aiming.StickDirection is null
+        ? _raider.GlobalPosition.DistanceTo(GetGlobalMousePosition())
+        : Tiles.ToPixels(CrosshairDistanceInTiles);
 
     private bool IsReviving => _raider.RevivesPlayerId != 0;
 
@@ -84,6 +93,9 @@ public partial class RaiderPlayerController : Node2D
         AddChild(_healthHud);
         _downedNotice = new DownedNotice { Name = nameof(DownedNotice) };
         AddChild(_downedNotice);
+        _lampInput = new LampInput(_raider, _game.Options, _game.OptionsPanel);
+        _shapeHud = new ShapeHud { Name = nameof(ShapeHud) };
+        AddChild(_shapeHud);
         // Sounds fade with distance in the Level, which the camera's zoom would change.
         _ears.MakeCurrent();
         _network.StrikeArrived += ShowStrike;
@@ -96,12 +108,21 @@ public partial class RaiderPlayerController : Node2D
         Input.JoyConnectionChanged += ForgetJoypadIfUnplugged;
     }
 
-    public override void _PhysicsProcess(double delta) => HandleInputKeys();
+    public override void _PhysicsProcess(double delta)
+    {
+        HandleInputKeys();
+        // PROTOTYPE
+        _lampInput.Shake((float)delta);
+        _network.AskHostToUseLamps(_lampInput.Wish);
+    }
 
     public override void _Process(double delta)
     {
         HandleAimInput();
         _raider.ShowAimingAtOnce(Aim, (float)delta);
+        // PROTOTYPE
+        _lampInput.HandleKeys(listens: !_game.IsMenuOpen, CrosshairDistance);
+        _raider.ShowLampsAtOnce(_lampInput.Wish);
         ChooseThingToUse();
         ShowDisplays();
         HandleUseKeyInput();
@@ -214,7 +235,15 @@ public partial class RaiderPlayerController : Node2D
         _lineOfSight.LookFrom(_raider.ShownPosition);
         ShowUsePrompt();
         ShowGridsOfSeenEnemies();
+        ShowOwnShape();
         _downedNotice.ReviveProgress = ProgressOfWhoeverRevivesIt();
+    }
+
+    /// <summary>PROTOTYPE.</summary>
+    private void ShowOwnShape()
+    {
+        var kind = Banelamp.HeldBy(_raider)?.Kind;
+        _shapeHud.ShowShape(kind, _lampInput.Wish.Mode, kind is { } held ? _game.Options.ColourOf(held) : default);
     }
 
     /// <summary>For pressing the use key and letting go of it.</summary>

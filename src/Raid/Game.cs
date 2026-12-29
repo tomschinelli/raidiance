@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using Raidiance.Levels;
 using Raidiance.Menus;
+using Raidiance.Prototype;
 using Raidiance.Raiders;
 using Raidiance.Sight;
 
@@ -26,6 +27,12 @@ public partial class Game : Node
 
     [Export] private RaiderSpawner _raiders = null!;
     [Export] private RaidMenu _menu = null!;
+
+    /// <summary>PROTOTYPE. What the Host can adjust, which counts for everyone.</summary>
+    [Export] public PrototypeOptions Options { get; private set; } = null!;
+
+    /// <summary>PROTOTYPE. The panel that shows them.</summary>
+    [Export] public OptionsPanel OptionsPanel { get; private set; } = null!;
 
     /// <summary>Whether Stalkers attack a Raider one at a time rather than all at once. Only to change by trying it out.</summary>
     [Export] private bool _stalkersTakeTurns = true;

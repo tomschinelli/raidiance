@@ -3,7 +3,8 @@
 [ext_resource type="Script" uid="uid://dvxmqgkkwses6" path="res://src/Raiders/Raider.cs" id="1"]
 [ext_resource type="Material" path="res://src/Sight/Picture/character.tres" id="2"]
 [ext_resource type="SpriteFrames" uid="uid://cvf5kiw3lsp3x" path="res://art/raider/gen_raider.tres" id="4"]
-[ext_resource type="PackedScene" uid="uid://cui7pdr4uvd0r" path="res://scenes/sword.tscn" id="5"]
+[ext_resource type="Script" path="res://src/Prototype/RaiderLamps.cs" id="6"]
+[ext_resource type="Script" path="res://src/Prototype/BanelampPicture.cs" id="7"]
 [ext_resource type="Script" uid="uid://bhxw8cxi7s8v" path="res://src/Raiders/RaiderFigure.cs" id="8"]
 [ext_resource type="Script" uid="uid://b5lgub2i4u1kg" path="res://src/Raiders/RaiderNetworkGateway.cs" id="9"]
 
@@ -29,15 +30,27 @@ properties/4/replication_mode = 1
 properties/5/path = NodePath(".:ReviveProgress")
 properties/5/spawn = true
 properties/5/replication_mode = 1
+properties/6/path = NodePath(".:Shining")
+properties/6/spawn = true
+properties/6/replication_mode = 1
+properties/7/path = NodePath(".:Mode")
+properties/7/spawn = true
+properties/7/replication_mode = 1
+properties/8/path = NodePath(".:Shake")
+properties/8/spawn = true
+properties/8/replication_mode = 1
+properties/9/path = NodePath(".:CrosshairDistance")
+properties/9/spawn = true
+properties/9/replication_mode = 1
 
-[node name="Raider" type="CharacterBody2D" unique_id=1777941630 node_paths=PackedStringArray("_figure", "Network")]
+[node name="Raider" type="CharacterBody2D" unique_id=1777941630 node_paths=PackedStringArray("_figure", "_lamps", "Network")]
 collision_layer = 2
 collision_mask = 35
 motion_mode = 1
 script = ExtResource("1")
 _figure = NodePath("Figure")
 Network = NodePath("NetworkGateway")
-_startingWeapon = ExtResource("5")
+_lamps = NodePath("Lamps")
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=2024036227]
 shape = SubResource("body")
@@ -57,6 +70,17 @@ animation = &"legs_stand"
 use_parent_material = true
 sprite_frames = ExtResource("4")
 animation = &"hold"
+
+[node name="Banelamp" type="Node2D" parent="Figure/UpperBody"]
+visible = false
+use_parent_material = true
+position = Vector2(17, 0)
+script = ExtResource("7")
+
+[node name="Lamps" type="Node2D" parent="." node_paths=PackedStringArray("_raider", "_pictureInHands")]
+script = ExtResource("6")
+_raider = NodePath("..")
+_pictureInHands = NodePath("../Figure/UpperBody/Banelamp")
 
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="." unique_id=524644410]
 replication_interval = 0.016

@@ -39,7 +39,11 @@ internal sealed class Ground(ISurroundings surroundings)
     public void Refresh()
     {
         var obstacles = surroundings.Obstacles;
-        LightWithMargin[] lights = [.. surroundings.LightSources.Where(light => !light.IsBrief).Select(LightWithMargin.Around)];
+        // PROTOTYPE: without the Lanterns. Else every Enemy would find its path anew all the time.
+        LightWithMargin[] lights =
+        [
+            .. surroundings.LightSources.Where(light => !light.IsBrief && !light.MovesAllTheTime).Select(LightWithMargin.Around),
+        ];
         var isMoved = !obstacles.SequenceEqual(_obstacles);
         if (Version > 0 && !isMoved && lights.SequenceEqual(_lastingLight.LightSources))
         {

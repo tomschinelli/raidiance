@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Prototype/Banelamp.cs" id="1"]
+[ext_resource type="Script" path="res://src/Prototype/BanelampPicture.cs" id="2"]
+[ext_resource type="Texture2D" path="res://scenes/light_falloff.tres" id="3"]
+
+[sub_resource type="SceneReplicationConfig" id="replication"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:HolderId")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[node name="Banelamp" type="Node2D" node_paths=PackedStringArray("_picture", "_glow")]
+script = ExtResource("1")
+_picture = NodePath("Picture")
+_glow = NodePath("Glow")
+
+[node name="Picture" type="Node2D" parent="."]
+scale = Vector2(1.25, 1.25)
+script = ExtResource("2")
+
+[node name="Glow" type="PointLight2D" parent="."]
+energy = 0.7
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0)
+texture = ExtResource("3")
+texture_scale = 0.35
+
+[node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_interval = 0.05
+replication_config = SubResource("replication")
