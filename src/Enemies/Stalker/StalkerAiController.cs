@@ -58,7 +58,7 @@ public sealed class StalkerAiController(Stalker stalker)
     // --- Helpers ---
 
     private StalkerMind MakeMind(GameHost rules) => new(
-        rules.LevelOverseer, rules.Paths, _startingSpot, Random.Shared, rules.StalkerStrikeTurns, numbers: stalker);
+        _game.LevelOverseer, rules.Paths, _startingSpot, Random.Shared, rules.StalkerStrikeTurns, numbers: stalker);
 
     private void GrowlOrStopIfChanged(StalkerActivity before, StalkerActivity now)
     {

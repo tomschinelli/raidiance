@@ -13,7 +13,8 @@ namespace Raidiance;
 /// <remarks>
 /// <para><see cref="RaidEnding"/> decides the <see cref="RaidResult"/>. This class then has the <see cref="Game"/> tell
 /// it to all players, and a moment later it says that they have seen it.</para>
-/// <para>Raiders and Enemies find the rules through <see cref="Game.Host"/>.</para>
+/// <para>Raiders and Enemies find these rules through <see cref="Game.Host"/>. The rules on Light and sight are in
+/// <see cref="Game.LevelOverseer"/>, because each computer has them.</para>
 /// </remarks>
 public sealed class GameHost
 {
@@ -29,12 +30,9 @@ public sealed class GameHost
     public GameHost(Game game, bool stalkersTakeTurns)
     {
         _game = game;
-        LevelOverseer = new LevelOverseer(game.Surroundings);
         Paths = new Paths(game.Surroundings);
         StalkerStrikeTurns = new StalkerStrikeTurns(stalkersTakeTurns);
     }
-
-    public LevelOverseer LevelOverseer { get; }
 
     /// <summary>All Enemies share them.</summary>
     public Paths Paths { get; }
@@ -72,10 +70,10 @@ public sealed class GameHost
     public void StartRaid(RaiderSpawner raiders)
     {
         raiders.SpawnPartyOnHost();
-        _game.AddChild(new SteadyHurt { Name = nameof(SteadyHurt), LevelOverseer = LevelOverseer });
+        _game.AddChild(new SteadyHurt { Name = nameof(SteadyHurt), LevelOverseer = _game.LevelOverseer });
         if (OS.IsDebugBuild())
         {
-            _game.AddChild(new LevelOverseerView { Name = nameof(LevelOverseerView), LevelOverseer = LevelOverseer });
+            _game.AddChild(new LevelOverseerView { Name = nameof(LevelOverseerView), LevelOverseer = _game.LevelOverseer });
         }
     }
 

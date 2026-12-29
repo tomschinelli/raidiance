@@ -9,8 +9,8 @@ namespace Raidiance.Sight;
 /// hurts.
 /// </summary>
 /// <remarks>
-/// <para>Only the Host uses it. The rules look only at the center of a character. They do not use the brightness of the
-/// screen.</para>
+/// <para>The Host decides with it. Each other computer only uses it to learn what its own Raider sees, such as the grid
+/// of an Enemy. The rules look only at the center of a character. They do not use the brightness of the screen.</para>
 /// <para>It only answers questions. It does not change the Level, and it does not control the Raid.
 /// <see cref="ISurroundings"/> gives it the data about the Level.</para>
 /// <para>To see its results in the game, push F3. See <see cref="LevelOverseerView"/>.</para>
