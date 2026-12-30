@@ -216,10 +216,11 @@ func fight_stalkers() -> void:
 	if part == "host":
 		enemy_like("Dart").position = FIGHT_AT + Vector2(0, -130)
 	await put({"host": FIGHT_AT + Vector2(-30, 0), "guest": FIGHT_AT + Vector2(30, 0)})
+	# Before the Host takes its time for the key, because the guest Focuses right away.
+	samples = []
+	sampled = "Dart"
 	if part == "host":
 		await tap("mode_3")
-	sampled = "Dart"
-	samples = []
 	var states := {}
 	var speeds := []
 	var began := Time.get_ticks_msec()
