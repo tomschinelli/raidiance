@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Raidiance.Prototype;
 using Raidiance.Raiders;
 using Raidiance.Sight;
 
@@ -15,7 +16,7 @@ namespace Raidiance.Enemies;
 /// <para><see cref="StalkerMind"/> has the rules of the behavior. This class gives them what is in the Level.
 /// <see cref="StalkerHost"/> asks this class in each tick, and does what the Stalker wants.</para>
 /// </remarks>
-public sealed class StalkerAiController(Stalker stalker)
+public sealed class StalkerAiController(Stalker stalker, WardHost ward)
 {
     private readonly Game _game = Game.Of(stalker);
     private readonly Vector2 _startingSpot = stalker.Centre;
@@ -39,6 +40,15 @@ public sealed class StalkerAiController(Stalker stalker)
     /// <summary>For the <see cref="StalkerHost"/> to call in each physics tick.</summary>
     public Intent Decide(float seconds)
     {
+        // PROTOTYPE
+        Mind.SpeedShare = ward.SpeedShare;
+        Mind.IsHeld = ward.IsHeld;
+        Mind.Provoke(ward.BanelitBy);
+        if (ward.FocusedBy.Count > 0)
+        {
+            Mind.NoticeFocus(ward.FocusedBy[0]);
+        }
+
         var before = Mind.Activity;
         var intent = Mind.Decide(stalker, Raider.All.Members(stalker.GetTree()), seconds);
         stalker.IsCircling = Mind.Activity is StalkerActivity.Circling;
@@ -53,7 +63,7 @@ public sealed class StalkerAiController(Stalker stalker)
     public void Stagger(ICharacter attacker) => Mind.Stagger(stalker, attacker);
 
     /// <inheritdoc cref="StalkerMind.Leave"/>
-    public void Leave() => Mind.Leave();
+    public void Leave() => _mind?.Leave();
 
     // --- Helpers ---
 

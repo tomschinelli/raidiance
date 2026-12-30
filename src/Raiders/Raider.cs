@@ -98,6 +98,9 @@ public partial class Raider : CharacterBody2D, ICharacter, IUsable
 
     // --- Not copied ---
 
+    /// <summary>PROTOTYPE.</summary>
+    public RaiderLamps Lamps => _lamps;
+
     /// <summary>The messages about it, for its controller to send and to listen to.</summary>
     [Export] public RaiderNetworkGateway Network { get; private set; } = null!;
 

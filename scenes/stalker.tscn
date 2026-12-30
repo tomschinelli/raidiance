@@ -26,11 +26,19 @@ properties/3/path = NodePath(".:HealthLeft")
 properties/3/spawn = true
 properties/3/replication_mode = 1
 
-[node name="Stalker" type="CharacterBody2D" node_paths=PackedStringArray("_circlingSound", "_growlSound", "_hitSound", "_deathSound", "_figure", "_body")]
+[sub_resource type="SceneReplicationConfig" id="ward_replication"]
+properties/0/path = NodePath(".:WardNumbers")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
+[node name="Stalker" type="CharacterBody2D" node_paths=PackedStringArray("_bodyPicture", "_headPicture", "_dummyBase", "_circlingSound", "_growlSound", "_hitSound", "_deathSound", "_figure", "_body")]
 collision_layer = 32
 collision_mask = 3
 motion_mode = 1
 script = ExtResource("1")
+_bodyPicture = NodePath("Figure/Body")
+_headPicture = NodePath("Figure/Head")
+_dummyBase = NodePath("Figure/DummyBase")
 _circlingSound = NodePath("Figure/CirclingSound")
 _growlSound = NodePath("Figure/GrowlSound")
 _hitSound = NodePath("Figure/HitSound")
@@ -44,6 +52,12 @@ shape = SubResource("body")
 [node name="Figure" type="Node2D" parent="."]
 material = ExtResource("2")
 script = ExtResource("8")
+
+[node name="DummyBase" type="Polygon2D" parent="Figure"]
+visible = false
+use_parent_material = true
+color = Color(0.3, 0.34, 0.4, 1)
+polygon = PackedVector2Array(20, 0, 17.3, 10, 10, 17.3, 0, 20, -10, 17.3, -17.3, 10, -20, 0, -17.3, -10, -10, -17.3, 0, -20, 10, -17.3, 17.3, -10)
 
 [node name="Body" type="Polygon2D" parent="Figure"]
 use_parent_material = true
@@ -81,3 +95,7 @@ script = ExtResource("6")
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
 replication_interval = 0.016
 replication_config = SubResource("replication")
+
+[node name="WardSynchronizer" type="MultiplayerSynchronizer" parent="."]
+delta_interval = 0.05
+replication_config = SubResource("ward_replication")

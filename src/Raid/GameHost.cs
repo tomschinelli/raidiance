@@ -70,6 +70,8 @@ public sealed class GameHost
     public void StartRaid(RaiderSpawner raiders)
     {
         raiders.SpawnPartyOnHost();
+        // PROTOTYPE
+        _game.EnemyRounds.StartAgainOnHost();
         _game.AddChild(new SteadyHurt { Name = nameof(SteadyHurt), LevelOverseer = _game.LevelOverseer });
         if (OS.IsDebugBuild())
         {

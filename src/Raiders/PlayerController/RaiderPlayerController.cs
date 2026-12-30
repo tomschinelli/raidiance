@@ -62,6 +62,7 @@ public partial class RaiderPlayerController : Node2D
     // PROTOTYPE
     private LampInput _lampInput = null!;
     private ShapeHud _shapeHud = null!;
+    private AimedEnemyHud _aimedEnemyHud = null!;
 
     // What the use key acts on now, and what it does to it.
     private IUsable? _thingToUse;
@@ -96,6 +97,8 @@ public partial class RaiderPlayerController : Node2D
         _lampInput = new LampInput(_raider, _game.Options, _game.OptionsPanel);
         _shapeHud = new ShapeHud { Name = nameof(ShapeHud) };
         AddChild(_shapeHud);
+        _aimedEnemyHud = new AimedEnemyHud { Name = nameof(AimedEnemyHud) };
+        AddChild(_aimedEnemyHud);
         // Sounds fade with distance in the Level, which the camera's zoom would change.
         _ears.MakeCurrent();
         _network.StrikeArrived += ShowStrike;
@@ -235,15 +238,17 @@ public partial class RaiderPlayerController : Node2D
         _lineOfSight.LookFrom(_raider.ShownPosition);
         ShowUsePrompt();
         ShowGridsOfSeenEnemies();
-        ShowOwnShape();
+        ShowOwnShapeAndAimedEnemy();
         _downedNotice.ReviveProgress = ProgressOfWhoeverRevivesIt();
     }
 
     /// <summary>PROTOTYPE.</summary>
-    private void ShowOwnShape()
+    private void ShowOwnShapeAndAimedEnemy()
     {
         var kind = Banelamp.HeldBy(_raider)?.Kind;
         _shapeHud.ShowShape(kind, _lampInput.Wish.Mode, kind is { } held ? _game.Options.ColourOf(held) : default);
+        (BanelampKind, int)? ownShape = kind is { } own ? (own, _lampInput.Wish.Mode) : null;
+        _aimedEnemyHud.ShowFor(_raider, Aim, CrosshairDistance, ownShape, _game.LevelOverseer, (float)GetProcessDeltaTime());
     }
 
     /// <summary>For pressing the use key and letting go of it.</summary>

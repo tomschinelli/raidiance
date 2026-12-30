@@ -9,17 +9,22 @@ namespace Raidiance.Prototype;
 /// </summary>
 public partial class ShapeHud : CanvasLayer
 {
+    // The grid of an Enemy next to it has the same size, so that one can compare the two.
+    public const float CellSize = 8;
+    public const float Gap = 1;
+    public const float Border = 3;
+    public const float SideOfGrid = BanelampShapes.GridSize * CellSize;
+
     private const float Margin = 16;
-    private const float CellSize = 6;
-    private const float Gap = 1;
-    private const float Border = 3;
     private const int FontSize = 11;
     private const float NumbersHeight = 16;
-    private const float SideOfGrid = BanelampShapes.GridSize * CellSize;
 
     private static readonly Color Plate = new(0.06f, 0.04f, 0.09f, 0.8f);
     private static readonly Color EmptyCell = new(1, 1, 1, 0.07f);
     private static readonly Color OtherNumber = new(1, 1, 1, 0.6f);
+
+    /// <summary>From the top left of its grid to the bottom right of the screen.</summary>
+    public static Vector2 GridFromCorner => new(Margin + SideOfGrid, Margin + SideOfGrid + NumbersHeight);
 
     private readonly Node2D _drawing = new() { Name = "Drawing" };
     private (BanelampKind Kind, int Mode, Color Colour)? _shown;

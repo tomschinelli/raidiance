@@ -33,7 +33,8 @@ public abstract partial class Enemy : CharacterBody2D, ICharacter, ISensing, IAt
 
     public float BodyRadius => ((CircleShape2D)_body.Shape).Radius;
 
-    public bool IsLightAverse => true;
+    // PROTOTYPE: no Light hurts an Enemy any more.
+    public bool IsLightAverse => false;
 
     /// <inheritdoc cref="EnemyHost.State"/>
     public string State => Host?.State ?? "";

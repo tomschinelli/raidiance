@@ -8,18 +8,21 @@
 [ext_resource type="PackedScene" path="res://scenes/raider_player_controller.tscn" id="6"]
 [ext_resource type="Script" path="res://src/Prototype/PrototypeOptions.cs" id="7"]
 [ext_resource type="Script" path="res://src/Prototype/OptionsPanel.cs" id="8"]
+[ext_resource type="Script" path="res://src/Prototype/EnemyRounds.cs" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/stalker.tscn" id="10"]
 
 [sub_resource type="SceneReplicationConfig" id="replication"]
 properties/0/path = NodePath(".:Values")
 properties/0/spawn = true
 properties/0/replication_mode = 2
 
-[node name="Game" type="Node" unique_id=1958320234 node_paths=PackedStringArray("_raiders", "_menu", "Options", "OptionsPanel")]
+[node name="Game" type="Node" unique_id=1958320234 node_paths=PackedStringArray("_raiders", "_menu", "Options", "OptionsPanel", "EnemyRounds")]
 script = ExtResource("1")
 _raiders = NodePath("RaiderSpawner")
 _menu = NodePath("Menu")
 Options = NodePath("Options")
 OptionsPanel = NodePath("OptionsPanel")
+EnemyRounds = NodePath("EnemyRounds")
 
 [node name="Options" type="Node" parent="."]
 script = ExtResource("7")
@@ -38,6 +41,12 @@ script = ExtResource("3")
 _raiderScene = ExtResource("4")
 _playerControllerScene = ExtResource("6")
 _start = NodePath("../TestRoom/Start")
+
+[node name="EnemyRounds" type="MultiplayerSpawner" parent="." node_paths=PackedStringArray("_options")]
+spawn_path = NodePath("../TestRoom/Stalkers")
+script = ExtResource("9")
+_stalkerScene = ExtResource("10")
+_options = NodePath("../Options")
 
 [node name="Menu" parent="." instance=ExtResource("5")]
 

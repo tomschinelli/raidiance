@@ -32,6 +32,7 @@ import attack
 import back
 import downed
 import ending
+import fight
 import lamps
 import leave
 import lobby
@@ -375,6 +376,8 @@ SESSIONS = {
     "ending": (ending.play, ending.problems_in),
     "attack": (attack.play, attack.problems_in),
     "lamps": (lamps.play, lamps.problems_in),
+    "fight": (fight.play, fight.problems_in),
+    "fight_stalkers": (fight.play_with_stalkers, fight.problems_with_stalkers_in),
 }
 
 

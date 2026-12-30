@@ -55,7 +55,7 @@ public partial class RaiderLamps : Node2D
     private readonly LampLight _lantern = new("Lantern", LanternColour, LanternEnergy, LanternSoftness, fadesEarly: true);
     private readonly LampLight _focus = new("Focus", FocusColour, FocusEnergy, FocusSoftness);
     private readonly LampLight _banelight = new("Banelight", Colors.White, BanelightEnergy, BanelampSoftness, isBanelight: true);
-    private readonly LampLight _glow = new("Glow", LanternColour, GlowEnergy, sideSoftness: 1, fadesEarly: true);
+    private readonly LampLight _glow = new("Glow", LanternColour, GlowEnergy, sideSoftness: 1, fadesEarly: true) { IsOnlyGlow = true };
 
     // Only a picture: it exposes no one.
     private readonly PointLight2D _shapeOnFloor = new()
@@ -70,6 +70,12 @@ public partial class RaiderLamps : Node2D
 
     private PrototypeOptions _options = null!;
     private (BanelampKind Kind, int Mode)? _drawnShape;
+
+    /// <summary>The Focused beam. Whether it shines is up to <see cref="Raider.Shining"/>.</summary>
+    public LampLight Focus => _focus;
+
+    /// <summary>The same for the Light of the Banelamp.</summary>
+    public LampLight Banelight => _banelight;
 
     public override void _Ready()
     {

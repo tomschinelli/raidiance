@@ -36,6 +36,8 @@ public sealed class StalkerMind(
     private const float SecondsBetweenRefreshes = 0.25f;
     // Following a Raider who walks away it switches between the two all the time, which no one should hear or read.
     private const float SecondsBeforeItCounts = 0.5f;
+    // PROTOTYPE: how long it still goes straight for a Raider after their Banelight.
+    private const float SecondsProvoked = 1;
 
     private readonly StalkerMemory _memory = new(levelOverseer);
     private readonly StalkerWander _wander = new(levelOverseer, paths, startingSpot, random);
@@ -47,6 +49,15 @@ public sealed class StalkerMind(
     private float _secondsUntilRefresh;
     private float _secondsOfTheOther;
     private float _staggeredFor;
+    // PROTOTYPE
+    private readonly GoingStraight _goingStraight = new(levelOverseer, paths);
+    private float _provokedFor;
+
+    /// <summary>PROTOTYPE. How fast it walks, as a share of its usual speed. A lunge is always as fast as ever.</summary>
+    public float SpeedShare { get; set; } = 1;
+
+    /// <summary>PROTOTYPE. Whether it starts no Strike now and breaks off its wind-up, because of a Focused beam.</summary>
+    public bool IsHeld { get; set; }
 
     /// <summary>What it does now, or goes on with in the next tick if it has just completed something.</summary>
     public StalkerActivity Activity { get; private set; }
@@ -63,6 +74,13 @@ public sealed class StalkerMind(
     public Intent Decide(ICharacter self, IReadOnlyCollection<ICharacter> raiders, float seconds)
     {
         _strike.ForgetWhoWasStruck();
+        _provokedFor -= seconds;
+        if (IsHeld && Activity is not StalkerActivity.Lunging)
+        {
+            // It waits its usual time again once the beam is gone.
+            _strike.Interrupt();
+        }
+
         _secondsUntilRefresh -= seconds;
         // Right away when it hurts, or it could walk deeper into a Hurt Radius that was just switched on.
         if (_secondsUntilRefresh <= 0 || levelOverseer.HurtTo(self) > 0)
@@ -102,10 +120,41 @@ public sealed class StalkerMind(
         Become(StalkerActivity.Staggered);
     }
 
+    /// <summary>PROTOTYPE. The Banelight of these Raiders is on it, so it goes straight for one of them.</summary>
+    public void Provoke(IReadOnlyCollection<ICharacter> raiders)
+    {
+        if (raiders.Count == 0)
+        {
+            return;
+        }
+
+        _provokedFor = SecondsProvoked;
+        // It stays with the one it is after, or it would turn back and forth between two.
+        if (!raiders.Any(_memory.IsAfter))
+        {
+            GoFor(raiders.First());
+        }
+    }
+
+    /// <summary>PROTOTYPE. A Raider Focuses on it, which it notices from any side, unless it is after someone already.</summary>
+    public void NoticeFocus(ICharacter raider)
+    {
+        if (Noticed is null && Sighting is null)
+        {
+            GoFor(raider);
+        }
+    }
+
     /// <summary>It is dead or gone, and must not hold anyone up.</summary>
     public void Leave() => _strike.Interrupt();
 
     // --- Helpers ---
+
+    private void GoFor(ICharacter raider)
+    {
+        _memory.RememberAttacker(raider);
+        _search = null;
+    }
 
     private Intent? ReelIfStaggered(ICharacter self, float seconds)
     {
@@ -165,7 +214,7 @@ public sealed class StalkerMind(
     // It goes on with a wind-up even if it loses track of the Raider.
     private Intent? ContinueWindUpIfStarted(ICharacter self, float seconds)
     {
-        if (Activity is not StalkerActivity.WindingUp)
+        if (Activity is not StalkerActivity.WindingUp || IsHeld)
         {
             return null;
         }
@@ -181,7 +230,7 @@ public sealed class StalkerMind(
 
     private Intent? ApproachIfTimeToStrike(ICharacter self, float seconds)
     {
-        if (!strikes || Noticed is not { } raider || _strike.ApproachOrWindUpIfPossible(self, raider) is not { } heading)
+        if (!strikes || IsHeld || Noticed is not { } raider || _strike.ApproachOrWindUpIfPossible(self, raider) is not { } heading)
         {
             return null;
         }
@@ -195,6 +244,13 @@ public sealed class StalkerMind(
         if (Noticed is not { } raider)
         {
             return null;
+        }
+
+        if (_provokedFor > 0 && _goingStraight.WalkOn(self, raider, seconds) is { } straight)
+        {
+            Become(StalkerActivity.Chasing);
+            _strike.Wait(raider, seconds);
+            return Go(self, straight, numbers.ChasingTilesPerSecond, facing: self.Centre.DirectionTo(raider.Centre), seconds);
         }
 
         var heading = _circle.WalkOn(self, raider, seconds);
@@ -297,7 +353,7 @@ public sealed class StalkerMind(
 
     private Intent Go(ICharacter self, Vector2 heading, float tilesPerSecond, Vector2 facing, float seconds)
     {
-        var velocity = heading * Tiles.ToPixels(tilesPerSecond);
+        var velocity = heading * Tiles.ToPixels(tilesPerSecond) * SpeedShare;
         // Its paths keep out of Hurt Radii, but one may be switched on or moved right in front of it.
         var isStopped = levelOverseer.IsStepIntoHurtRadius(self.Centre, self.Centre + velocity * seconds);
         return new Intent(

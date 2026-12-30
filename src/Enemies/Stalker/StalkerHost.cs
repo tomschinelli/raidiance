@@ -1,4 +1,5 @@
 using Godot;
+using Raidiance.Prototype;
 using Raidiance.Sight;
 
 namespace Raidiance.Enemies;
@@ -11,7 +12,7 @@ namespace Raidiance.Enemies;
 /// <para><see cref="StalkerAiController"/> decides what the Stalker wants.</para>
 /// <para>See <see cref="EnemyHost"/> for the movement that all Enemies have.</para>
 /// </remarks>
-public sealed class StalkerHost(Stalker stalker, StalkerAiController controller) : EnemyHost(stalker)
+public sealed class StalkerHost(Stalker stalker, StalkerAiController controller, WardHost ward) : EnemyHost(stalker)
 {
     private readonly Stalker _stalker = stalker;
     private readonly EnemyHealth _health = new(stalker.HealthLeft);
@@ -22,12 +23,32 @@ public sealed class StalkerHost(Stalker stalker, StalkerAiController controller)
 
     public override void MoveAndAct(float seconds)
     {
+        // PROTOTYPE
+        if (!Game.IsDecided)
+        {
+            ward.Continue(seconds);
+        }
+
+        if (_stalker.Ward.IsWholeGridFilled)
+        {
+            Die();
+            return;
+        }
+
+        if (_stalker.Place.IsDummy)
+        {
+            return;
+        }
+
         var intent = controller.Decide(seconds);
         controller.Struck?.TakeStrikeOnHost(from: _stalker.Centre);
         Move(intent, seconds);
     }
 
     public override void Sense(NoiseMade noise) => controller.Sense(noise);
+
+    /// <summary>PROTOTYPE. It is gone, and must not hold anyone up.</summary>
+    public void Leave() => controller.Leave();
 
     /// <summary>
     /// Every attack by a Raider staggers it, and that Raider becomes the one it goes for. Steady Light takes health and
@@ -55,6 +76,21 @@ public sealed class StalkerHost(Stalker stalker, StalkerAiController controller)
         else if (attacker is not null)
         {
             _stalker.HostTellsToShowHit();
+        }
+    }
+
+    // --- Helpers ---
+
+    /// <summary>PROTOTYPE.</summary>
+    private void Die()
+    {
+        _health.Hurt(_health.Current);
+        _stalker.HealthLeft = 0;
+        controller.Leave();
+        _stalker.HostTellsToDie();
+        if (_stalker.Place.IsDummy)
+        {
+            Game.EnemyRounds.BringBackLaterOnHost(_stalker);
         }
     }
 }

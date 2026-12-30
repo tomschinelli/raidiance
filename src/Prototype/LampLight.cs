@@ -81,6 +81,9 @@ public partial class LampLight : PointLight2D, ILightSource
 
     public bool MovesAllTheTime => true;
 
+    /// <summary>Whether it only gives the Raider away, and does nothing to an Enemy.</summary>
+    public bool IsOnlyGlow { get; init; }
+
     /// <summary>Whether it shines, on the screen and for the rules.</summary>
     public bool IsOn
     {

@@ -60,6 +60,11 @@ public partial class OptionsPanel : CanvasLayer
             () => _options.HasOwnColours ? 1 : 0, choice => _options.ChooseOwnColours(choice > 0));
         AddChoice("Invincible", ["Off", "On"],
             () => _options.AreRaidersInvincible ? 1 : 0, choice => _options.ChooseInvincibleRaiders(choice > 0));
+        AddChoice("Hidden Pattern fills", ["Only a sound", "Its cells fill", "Enemy glows"],
+            () => (int)_options.HiddenFill, choice => _options.ChooseHiddenFill((HowHiddenFillShows)choice));
+        AddChoice("Start again with", ["Dummies only", "Small Stalkers too", "The big one too"],
+            () => (int)_options.Round, choice => _options.StartAgainWith((Round)choice));
+        AddFightNumbers();
         AddBeams();
         AddWords(Keys, Quiet);
         _options.Changed += Refresh;
@@ -125,6 +130,25 @@ public partial class OptionsPanel : CanvasLayer
         _rows.AddChild(row);
     }
 
+    private void AddFightNumbers()
+    {
+        AddFightNumber("Ward opens in", FightNumber.Open);
+        AddFightNumber("closes in", FightNumber.Close);
+        AddFightNumber("Pattern fills in", FightNumber.Fill);
+        AddFightNumber("Walks in beam", FightNumber.WalkInBeam);
+    }
+
+    private void AddFightNumber(string name, FightNumber number)
+    {
+        var isShare = number is FightNumber.WalkInBeam;
+        var cell = NewSlider($"Fight{number}", () => _options.Get(number), value => _options.Set(number, value),
+            () => isShare ? (0.05, 1, 0.05) : (0.5, 10, 0.5), value => isShare ? $"{value * 100:0}%" : $"{value:0.#} s");
+        var label = NewName(name);
+        cell.AddChild(label);
+        cell.MoveChild(label, 0);
+        _rows.AddChild(cell);
+    }
+
     /// <summary>A table with a slider for each number of each beam.</summary>
     private void AddBeams()
     {
@@ -148,7 +172,12 @@ public partial class OptionsPanel : CanvasLayer
         _rows.AddChild(table);
     }
 
-    private HBoxContainer NewSlider(Beam beam, BeamNumber number)
+    private HBoxContainer NewSlider(Beam beam, BeamNumber number) => NewSlider(
+        $"{beam}{number}", () => _options.Get(beam, number), value => _options.Set(beam, number, value),
+        () => RangeOf(_options.FormOf(beam), number), value => InWords(_options.FormOf(beam), number, value));
+
+    private HBoxContainer NewSlider(
+        string name, Func<float> get, Action<float> set, Func<(double Least, double Most, double Step)> range, Func<float, string> inWords)
     {
         var slider = OnlyForHost(new HSlider
         {
@@ -161,17 +190,17 @@ public partial class OptionsPanel : CanvasLayer
         {
             if (!_isRefreshing)
             {
-                _options.Set(beam, number, (float)changed);
+                set((float)changed);
             }
         };
         _refresh += () =>
         {
-            var now = _options.Get(beam, number);
-            (slider.MinValue, slider.MaxValue, slider.Step) = RangeOf(_options.FormOf(beam), number);
+            var now = get();
+            (slider.MinValue, slider.MaxValue, slider.Step) = range();
             slider.Value = now;
-            value.Text = InWords(_options.FormOf(beam), number, now);
+            value.Text = inWords(now);
         };
-        var cell = new HBoxContainer { Name = $"{beam}{number}" };
+        var cell = new HBoxContainer { Name = name };
         cell.AddChild(slider);
         cell.AddChild(value);
         return cell;

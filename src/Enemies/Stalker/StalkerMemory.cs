@@ -55,6 +55,9 @@ public sealed class StalkerMemory(LevelOverseer levelOverseer)
         Sighting = attacker.Centre;
     }
 
+    /// <summary>Whether this is the one it goes for: an attacker it has not noticed yet comes before the one it noticed.</summary>
+    public bool IsAfter(ICharacter raider) => raider == (_unnoticedAttacker ?? Noticed);
+
     /// <summary>To be called when it is at the Sighting: an attacker it did not find there is no longer the one it is after.</summary>
     public void ForgetAttacker() => _unnoticedAttacker = null;
 
@@ -88,9 +91,6 @@ public sealed class StalkerMemory(LevelOverseer levelOverseer)
             ? raiders.MinBy(raider => self.Centre.DistanceSquaredTo(raider.Centre))
             : null);
     }
-
-    /// <summary>Whether this is the one it goes for: an attacker it has not noticed yet comes before the one it noticed.</summary>
-    private bool IsAfter(ICharacter raider) => raider == (_unnoticedAttacker ?? Noticed);
 
     private bool IsAwareOf(ICharacter self, ICharacter raider) =>
         levelOverseer.Sees(self, raider) || levelOverseer.SensesNearby(self, raider, SensingRangeInTiles);

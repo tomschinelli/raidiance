@@ -9,9 +9,6 @@
 [ext_resource type="Script" path="res://src/Levels/Walls.cs" id="5"]
 [ext_resource type="TileSet" path="res://scenes/level_tiles.tres" id="6"]
 [ext_resource type="Shader" path="res://src/Levels/wall_front.gdshader" id="7"]
-[ext_resource type="PackedScene" path="res://scenes/practice_dummy.tscn" id="12"]
-[ext_resource type="PackedScene" path="res://scenes/elder_practice_dummy.tscn" id="13"]
-[ext_resource type="PackedScene" path="res://scenes/stalker.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/banelamp.tscn" id="14"]
 
 [sub_resource type="ShaderMaterial" id="wall_front"]
@@ -118,22 +115,7 @@ Kind = 1
 position = Vector2(1008, 432)
 Kind = 2
 
-[node name="PracticeDummies" type="Node2D" parent="."]
-
-[node name="Stalker" parent="PracticeDummies" instance=ExtResource("12")]
-position = Vector2(1184, 400)
-
-[node name="ElderStalker" parent="PracticeDummies" instance=ExtResource("13")]
-position = Vector2(1184, 640)
-
 [node name="Stalkers" type="Node2D" parent="."]
-
-[node name="NorthWest" parent="Stalkers" instance=ExtResource("10")]
-position = Vector2(96, 96)
-
-[node name="SouthEast" parent="Stalkers" instance=ExtResource("10")]
-position = Vector2(848, 656)
-rotation = 1.5707964
 
 [node name="Start" type="Marker2D" parent="."]
 position = Vector2(640, 384)

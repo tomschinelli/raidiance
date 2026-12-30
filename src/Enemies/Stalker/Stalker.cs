@@ -1,4 +1,6 @@
+using System.Linq;
 using Godot;
+using Raidiance.Prototype;
 using Raidiance.Raiders;
 using Raidiance.Shared;
 using Raidiance.Sight;
@@ -35,6 +37,10 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
 
     private static readonly Color HitColour = new(3, 3, 3);
 
+    // PROTOTYPE
+    [Export] private Polygon2D _bodyPicture = null!;
+    [Export] private Polygon2D _headPicture = null!;
+    [Export] private Node2D _dummyBase = null!;
     [Export] private AudioStreamPlayer2D _circlingSound = null!;
     [Export] private AudioStreamPlayer2D _growlSound = null!;
     [Export] private AudioStreamPlayer2D _hitSound = null!;
@@ -67,6 +73,8 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
     private StalkerHost? _host;
     private float _fullVolume;
     private bool _isGone;
+    // PROTOTYPE
+    private readonly WardView _wardView = new() { Name = "WardView" };
 
     /// <summary>
     /// What is left of its health according to the host, who tells everyone, those who join late included. It never
@@ -78,7 +86,21 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
     /// <summary>Whether it circles a Raider according to the host, who tells everyone so that they hear it.</summary>
     [Export] public bool IsCircling { get; set; }
 
+    /// <summary>PROTOTYPE. All of its <see cref="Ward"/> according to the Host, who tells everyone.</summary>
+    [Export]
+    public float[] WardNumbers
+    {
+        get => Ward.ToNumbers();
+        set => Ward.TakeOver(value);
+    }
+
     public bool IsDead => HealthLeft <= 0;
+
+    /// <summary>PROTOTYPE. Which one it is and where it started. Everyone gets it when the Stalker appears.</summary>
+    public EnemyPlace Place { get; private set; }
+
+    /// <summary>PROTOTYPE. Its grid.</summary>
+    public Ward Ward { get; private set; } = StalkerLooks.NewWardOf(StalkerLook.Dart);
 
     protected override StalkerHost? Host => _host;
 
@@ -92,13 +114,18 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
         // Only asked here: once the connection to the host has ended, this computer takes the host's id.
         if (Multiplayer.IsServer())
         {
-            _host = new StalkerHost(this, new StalkerAiController(this));
+            var ward = new WardHost(this, Ward);
+            _host = new StalkerHost(this, new StalkerAiController(this, ward), ward);
         }
+
+        ShowLook();
+        Figure.AddChild(_wardView);
     }
 
     public override void _Process(double delta)
     {
         base._Process(delta);
+        _wardView.Show(Ward, IsDead, Game.Of(this).Options, (float)delta);
         if (IsDead)
         {
             // Also for whoever joined after it died, who never saw it happen.
@@ -108,6 +135,27 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
 
         SoundLikeCircling((float)delta);
     }
+
+    public override void _ExitTree() => _host?.Leave();
+
+    /// <summary>PROTOTYPE. To be called before it enters the tree.</summary>
+    public void Prepare(EnemyPlace place)
+    {
+        Place = place;
+        Position = place.At;
+        Rotation = place.Facing;
+        Ward = StalkerLooks.NewWardOf(place.Look);
+    }
+
+    /// <summary>PROTOTYPE. For the checks, which compare it between the players: each cell as this computer has it.</summary>
+    public byte[] CellsOfWard() =>
+    [
+        .. from y in Enumerable.Range(0, BanelampShapes.GridSize)
+           from x in Enumerable.Range(0, BanelampShapes.GridSize)
+           let cell = new Vector2I(x, y)
+           let filled = Ward.Patterns.Where(pattern => pattern.Has(cell)).Sum(pattern => 1 + 40 * pattern.FilledShareOf(cell))
+           select (byte)((Ward.IsOpen(cell) ? 128 : 0) + (int)filled),
+    ];
 
     /// <summary>The same as by steady Light. The checks use it, because Godot cannot pass them an <see cref="ICharacter"/>.</summary>
     public void Hurt(float amount) => Hurt(amount, attacker: null);
@@ -140,6 +188,22 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
     private void Die() => VanishAndShowDeath();
 
     // --- Helpers ---
+
+    /// <summary>PROTOTYPE.</summary>
+    private void ShowLook()
+    {
+        (_bodyPicture.Polygon, _headPicture.Polygon) = StalkerLooks.OutlineOf(Place.Look);
+        _bodyPicture.Color = StalkerLooks.ColourOf(Place.Look);
+        _headPicture.Color = _bodyPicture.Color.Lightened(0.35f);
+        _dummyBase.Visible = Place.IsDummy;
+        // Only the picture is larger. With a larger body, a Stalker would get stuck in doors.
+        Figure.Scale = Vector2.One * StalkerLooks.SizeOf(Place.Look);
+        if (Place.IsDummy)
+        {
+            // Nobody walks through it, and it never moves.
+            CollisionLayer |= (uint)PhysicsLayers.Walls;
+        }
+    }
 
     /// <summary>Nothing of it is left to hit, to see or to hear, but its death effect may still play out.</summary>
     private void Vanish()
@@ -196,7 +260,7 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
         _deathSound.Play();
         var tween = CreateTween().SetParallel();
         tween.TweenProperty(Figure, "modulate:a", 0f, DyingSeconds);
-        tween.TweenProperty(Figure, "scale", Vector2.One * 1.6f, DyingSeconds);
+        tween.TweenProperty(Figure, "scale", Figure.Scale * 1.6f, DyingSeconds);
         tween.Chain().TweenCallback(Callable.From(Figure.Hide));
     }
 }

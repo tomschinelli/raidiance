@@ -34,6 +34,9 @@ public partial class Game : Node
     /// <summary>PROTOTYPE. The panel that shows them.</summary>
     [Export] public OptionsPanel OptionsPanel { get; private set; } = null!;
 
+    /// <summary>PROTOTYPE. All Enemies come from it.</summary>
+    [Export] public EnemyRounds EnemyRounds { get; private set; } = null!;
+
     /// <summary>Whether Stalkers attack a Raider one at a time rather than all at once. Only to change by trying it out.</summary>
     [Export] private bool _stalkersTakeTurns = true;
 
