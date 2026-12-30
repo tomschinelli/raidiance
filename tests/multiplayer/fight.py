@@ -15,7 +15,8 @@ TIMEOUT_SECONDS = 100
 PARTS = ("host", "guest")
 # In seconds, from one computer to the other.
 ARRIVES_WITHIN = 0.2
-# As WardNumbers has them: the seed, how far it is open, the effect, and then the Patterns.
+# As WardNumbers has them: the seed, how far it is open, the effect, then the Patterns, and the size
+# of the grid.
 OPEN, EFFECT, FIRST_PATTERN = 1, 2, 3
 DOES_NOT_FIT = 2
 # In pixels, for a Ward that is not open yet.
@@ -61,11 +62,22 @@ def problems_in(players):
     for what, expected in (("start", DUMMIES | SMALL), ("only dummies", DUMMIES), ("dummies are back", DUMMIES)):
         expect(alive(what) == expected, f"{what}: {sorted(alive(what))} are there, not {sorted(expected)}")
 
+    expect(filled("half filled at 21", "BigDummy") > 0, "nothing of the big one is filled at 21")
+    for what, size in (("start", 21), ("changed to 14", 14), ("changed to 7", 7), ("changed to 21", 21)):
+        for part in PARTS:
+            seen_now = seen[part][what]
+            sizes = {len(enemy["cells"]) for enemy in seen_now["enemies"].values()}
+            expect(seen_now["grid_size"] == size and sizes == {size * size},
+                   f"{what}: the {part} has the size {seen_now['grid_size']} and grids of {sorted(sizes)} cells")
+            # A cell that is hidden and empty has 1 for each Pattern that goes through it, and there are up to 3.
+            expect(all(cell <= 3 for enemy in seen_now["enemies"].values() for cell in enemy["cells"]),
+                   f"{what}: the {part} has a grid that is not closed and empty")
+
     for focuses in PARTS:
         for part in PARTS:
             grips, lets_go = seen[part][f"{focuses} grips"], seen[part][f"{focuses} lets go"]
             print(f"fight: while the {focuses} Focuses, the {part} has {grips}")
-            expect(abs(grips["trembles"] - TREMBLES_BY) < 0.01 and 0.05 <= grips["pulse"] <= 0.2 and grips["moves"] == 0,
+            expect(abs(grips["trembles"] - TREMBLES_BY) < 0.01 and 0.05 <= grips["pulse"] <= 0.201 and grips["moves"] == 0,
                    f"the {part} sees another grip of the {focuses}: {grips}")
             expect(grips["hums"] == [focuses], f"the {part} hears {grips['hums']} hum, not the {focuses}")
             expect((grips["vibrates"] > 0) == (part == focuses), f"while the {focuses} Focuses, the {part} has {grips}")

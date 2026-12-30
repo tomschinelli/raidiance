@@ -26,7 +26,6 @@ public partial class AimedEnemyHud : CanvasLayer
     private const float SecondsUntilNone = 0.6f;
     private const float SecondsUntilOther = 0.2f;
 
-    private const float BetweenGrids = 12;
     private const float MarkGapInPixels = 5;
     private const float MarkWidth = 1.5f;
     private const float EnemyRadiusInPixels = 16;
@@ -112,14 +111,13 @@ public partial class AimedEnemyHud : CanvasLayer
         }
 
         DrawMark(_aimed);
-        var corner = _drawing.GetViewportRect().Size - ShapeHud.GridFromCorner
-            + Vector2.Left * (ShapeHud.SideOfGrid + 2 * ShapeHud.Border + BetweenGrids);
-        _drawing.DrawRect(new Rect2(corner, Vector2.One * (ShapeHud.SideOfGrid - ShapeHud.Gap)).Grow(ShapeHud.Border), Plate);
-        for (var y = 0; y < BanelampShapes.GridSize; y++)
+        var grid = GridOnScreen.AtBottomRight(GetViewport(), _aimed.Ward.GridSize, fromRight: 1);
+        _drawing.DrawRect(new Rect2(grid.Corner, Vector2.One * (grid.Side - grid.Gap)).Grow(GridOnScreen.Border), Plate);
+        for (var y = 0; y < grid.GridSize; y++)
         {
-            for (var x = 0; x < BanelampShapes.GridSize; x++)
+            for (var x = 0; x < grid.GridSize; x++)
             {
-                DrawCell(corner, new Vector2I(x, y), _aimed.Ward);
+                DrawCell(grid, new Vector2I(x, y), _aimed.Ward);
             }
         }
     }
@@ -144,9 +142,9 @@ public partial class AimedEnemyHud : CanvasLayer
         }
     }
 
-    private void DrawCell(Vector2 grid, Vector2I cell, Ward ward)
+    private void DrawCell(GridOnScreen grid, Vector2I cell, Ward ward)
     {
-        var box = new Rect2(grid + (Vector2)cell * ShapeHud.CellSize, Vector2.One * (ShapeHud.CellSize - ShapeHud.Gap));
+        var box = grid.BoxOf(cell);
         var isOpen = ward.IsOpen(cell);
         _drawing.DrawRect(box, isOpen ? EmptyCell : HiddenCell);
         if (PatternToShow(ward, cell, isOpen) is not { } pattern)

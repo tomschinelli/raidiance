@@ -30,9 +30,7 @@ public enum LampEffect
 /// </remarks>
 public sealed class Ward
 {
-    public const int CellCount = BanelampShapes.GridSize * BanelampShapes.GridSize;
-
-    // The numbers before those of the Patterns.
+    // The numbers before those of the Patterns. The size of the grid comes after them.
     private const int SeedIndex = 0;
     private const int OpenShareIndex = 1;
     private const int EffectIndex = 2;
@@ -48,8 +46,11 @@ public sealed class Ward
     public Ward(params IEnumerable<WardPattern> patterns)
     {
         Patterns = [.. patterns];
-        ShuffleTurns(seed: 0);
+        StartAnew(BanelampShapes.GridSizes[^1]);
     }
+
+    /// <summary>How many cells it has on each side.</summary>
+    public int GridSize { get; private set; }
 
     public IReadOnlyList<WardPattern> Patterns { get; }
 
@@ -61,7 +62,20 @@ public sealed class Ward
     public bool IsWholeGridFilled => Patterns.All(pattern => pattern.IsFilled);
 
     /// <summary>Whether one sees what is in this cell, because the Ward is open there.</summary>
-    public bool IsOpen(Vector2I cell) => _turns[cell.Y * BanelampShapes.GridSize + cell.X] < OpenShare * CellCount;
+    public bool IsOpen(Vector2I cell) => _turns[cell.Y * GridSize + cell.X] < OpenShare * _turns.Length;
+
+    /// <summary>Closed and with empty Patterns, at this size.</summary>
+    public void StartAnew(int gridSize)
+    {
+        GridSize = gridSize;
+        OpenShare = 0;
+        Effect = LampEffect.None;
+        ShuffleTurns(seed: 0);
+        foreach (var pattern in Patterns)
+        {
+            pattern.StartAnew(gridSize);
+        }
+    }
 
     /// <summary>Only the Host calls this. The cells open in another order each time.</summary>
     public void Open(float share)
@@ -77,14 +91,20 @@ public sealed class Ward
     /// <summary>Only the Host calls this.</summary>
     public void Close(float share) => OpenShare = Mathf.Max(0, OpenShare - share);
 
-    public float[] ToNumbers() => [_seed, OpenShare, (float)Effect, .. Patterns.Select(pattern => pattern.FilledShare)];
+    public float[] ToNumbers() => [_seed, OpenShare, (float)Effect, .. Patterns.Select(pattern => pattern.FilledShare), GridSize];
 
     /// <param name="numbers">From <see cref="ToNumbers"/> of the same Enemy on the computer of the Host.</param>
     public void TakeOver(float[] numbers)
     {
-        if (numbers.Length != FirstPatternIndex + Patterns.Count)
+        if (numbers.Length != FirstPatternIndex + Patterns.Count + 1)
         {
             return;
+        }
+
+        // It comes with the numbers, so that they always fit the cells, also if the option arrives sooner or later.
+        if (GridSize != (int)numbers[^1])
+        {
+            StartAnew((int)numbers[^1]);
         }
 
         if (_seed != (int)numbers[SeedIndex])
@@ -105,7 +125,7 @@ public sealed class Ward
     private void ShuffleTurns(int seed)
     {
         _seed = seed;
-        _turns = [.. Enumerable.Range(0, CellCount)];
+        _turns = [.. Enumerable.Range(0, GridSize * GridSize)];
         // With a seed, every computer gets the same order.
         new Random(seed).Shuffle(_turns);
     }
@@ -118,16 +138,23 @@ public sealed class Ward
 public sealed class WardPattern(BanelampKind kind, int mode)
 {
     // The place of each cell in the order in which they fill, which is always the same.
-    private readonly Dictionary<Vector2I, int> _turns = ShuffledTurns(kind, mode);
+    private Dictionary<Vector2I, int> _turns = [];
 
     public BanelampKind Kind => kind;
 
     public int Mode => mode;
 
-    /// <summary>From 0 to 1. It never goes down.</summary>
+    /// <summary>From 0 to 1. It only goes down when the grid starts anew.</summary>
     public float FilledShare { get; set; }
 
     public bool IsFilled => FilledShare >= 1;
+
+    /// <summary>Empty, with the cells for a grid of this size.</summary>
+    public void StartAnew(int gridSize)
+    {
+        FilledShare = 0;
+        _turns = ShuffledTurns(kind, mode, gridSize);
+    }
 
     public bool Has(Vector2I cell) => _turns.ContainsKey(cell);
 
@@ -136,9 +163,9 @@ public sealed class WardPattern(BanelampKind kind, int mode)
 
     // --- Helpers ---
 
-    private static Dictionary<Vector2I, int> ShuffledTurns(BanelampKind kind, int mode)
+    private static Dictionary<Vector2I, int> ShuffledTurns(BanelampKind kind, int mode, int gridSize)
     {
-        Vector2I[] cells = [.. BanelampShapes.CellsOf(kind, mode)];
+        Vector2I[] cells = [.. BanelampShapes.CellsOf(kind, mode, gridSize)];
         new Random((int)kind * 10 + mode).Shuffle(cells);
         return cells.Index().ToDictionary(turn => turn.Item, turn => turn.Index);
     }

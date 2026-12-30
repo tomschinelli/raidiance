@@ -248,7 +248,8 @@ public partial class RaiderPlayerController : Node2D
     private void ShowOwnShapeAndAimedEnemy()
     {
         var kind = Banelamp.HeldBy(_raider)?.Kind;
-        _shapeHud.ShowShape(kind, _lampInput.Wish.Mode, kind is { } held ? _game.Options.ColourOf(held) : default);
+        _shapeHud.ShowShape(
+            kind, _lampInput.Wish.Mode, kind is { } held ? _game.Options.ColourOf(held) : default, _game.Options.GridSize);
         (BanelampKind, int)? ownShape = kind is { } own ? (own, _lampInput.Wish.Mode) : null;
         _aimedEnemyHud.ShowFor(_raider, Aim, CrosshairDistance, ownShape, _game.LevelOverseer, (float)GetProcessDeltaTime());
     }

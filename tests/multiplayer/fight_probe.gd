@@ -17,14 +17,18 @@ var samples := []
 
 func _process(delta: float) -> void:
 	super(delta)
-	if sampled == "":
-		return
-	var enemy := enemy_like(sampled)
-	if enemy == null:
-		return
-	var numbers := Array(enemy.WardNumbers)
-	if samples.is_empty() or samples[-1][1] != numbers:
-		samples.append([Time.get_unix_time_from_system(), numbers])
+	if sampled != "":
+		sample()
+
+
+# Also the last change, with which it dies. The guest can hear of that before it hears of the death.
+func sample() -> void:
+	for enemy in stalkers():
+		if enemy.name.begins_with(sampled + "_"):
+			var numbers := Array(enemy.WardNumbers)
+			if samples.is_empty() or samples[-1][1] != numbers:
+				samples.append([Time.get_unix_time_from_system(), numbers])
+			return
 
 
 func play() -> void:
@@ -43,6 +47,7 @@ func play() -> void:
 	if part == "host":
 		await click_on("Start again with/Choice0")
 	await look("only dummies")
+	await change_grid_size()
 	await take_lamps("Ring", "Lines")
 	await grip("host", "DartDummy")
 	await grip("guest", "HornedDummy")
@@ -62,8 +67,22 @@ func look(what: String) -> void:
 	var enemies := {}
 	for enemy in stalkers():
 		enemies[enemy.name] = {"cells": Array(enemy.CellsOfWard()), "dead": enemy.IsDead, "at": place_of(enemy.position)}
-	report(what, {"enemies": enemies, "aimed": find_hud().AimedName})
+	report(what, {"enemies": enemies, "aimed": find_hud().AimedName,
+			"grid_size": current().get_node("Options").GridSize})
 	await meet(what + " seen")
+
+
+# While a Pattern is half filled. All grids start anew.
+func change_grid_size() -> void:
+	if part == "host":
+		enemy_like("BigDummy").WardNumbers = PackedFloat32Array([7, 1, 0, 0.5, 1, 0, 21])
+	# Until its Ward has closed.
+	await seconds(3)
+	await look("half filled at 21")
+	for choice_and_size in [[1, 14], [0, 7], [2, 21]]:
+		if part == "host":
+			await click_on("Grid size/Choice%d" % choice_and_size[0])
+		await look("changed to %d" % choice_and_size[1])
 
 
 func find_hud() -> Node:
@@ -151,6 +170,7 @@ func fill_together(what: String, focuses: String, target: String, mode: int) -> 
 	await until_or(is_dead, 6)
 	Input.action_release("attack")
 	Input.action_release("focus")
+	sample()
 	sampled = ""
 	report(what, {"dead": is_dead.call(), "samples": samples})
 	await meet(what + " over")
@@ -235,6 +255,7 @@ func fight_stalkers() -> void:
 				speeds.append(stalker.velocity.length())
 	Input.action_release("focus")
 	Input.action_release("attack")
+	sample()
 	sampled = ""
 	report("fought a stalker", {"dead": enemy_like("Dart") == null, "states": states.keys(),
 			"fastest": speeds.max() if speeds else 0, "samples": samples})

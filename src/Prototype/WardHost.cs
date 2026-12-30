@@ -41,6 +41,11 @@ public sealed class WardHost(Stalker stalker, Ward ward)
     /// <summary>For each physics tick.</summary>
     public void Continue(float seconds)
     {
+        if (ward.GridSize != _game.Options.GridSize)
+        {
+            ward.StartAnew(_game.Options.GridSize);
+        }
+
         var raiders = Raider.All.Members(stalker.GetTree());
         FocusedBy = [.. raiders.Where(raider => raider.Shining is Shining.Focus && Reaches(raider.Lamps.Focus))];
         BanelitBy = [.. raiders.Where(raider => raider.Shining is Shining.Banelamp && Reaches(raider.Lamps.Banelight))];

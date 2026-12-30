@@ -85,7 +85,7 @@ public partial class PrototypeOptions : Node
 {
     // The order of all numbers: the first three choices, the Lantern, Focus, and then the Banelamps once for each
     // choice of how they differ. So one can compare the choices without losing what one has tuned. Then come the choice
-    // whether the Raiders are invincible, all for the grids of the Enemies, and how a Focused beam feels.
+    // whether the Raiders are invincible, all for the grids of the Enemies, how a Focused beam feels, and the grid size.
     private const int DifferIndex = 0;
     private const int ShapeOnFloorIndex = 1;
     private const int OwnColoursIndex = 2;
@@ -99,6 +99,7 @@ public partial class PrototypeOptions : Node
     private const int FightNumbers = 4;
     private const int TrembleIndex = FirstFightNumberIndex + FightNumbers;
     private const int HumVolumeIndex = TrembleIndex + 1;
+    private const int GridSizeIndex = HumVolumeIndex + 1;
 
     private static readonly Color Violet = new(0.62f, 0.35f, 1);
     private static readonly Color[] OwnColours = [new(0.2f, 0.55f, 1), new(1, 0.22f, 0.62f), new(0.25f, 1, 0.45f)];
@@ -116,6 +117,7 @@ public partial class PrototypeOptions : Node
         /* Hidden fill, start again with */ (float)HowHiddenFillShows.OnlySound, (float)Round.SmallStalkersToo,
         /* In the order of FightNumber */ 2.5f, 2.5f, 3, 0.1f,
         /* Trembles by, volume of the hum */ 1.5f, 1,
+        /* Grid size */ 21,
     ];
 
     // From one Raid to the next, so that nobody has to set them again.
@@ -179,6 +181,9 @@ public partial class PrototypeOptions : Node
     /// <summary>How loud a Focused beam hums, as a share of its usual volume. With 0, it does not.</summary>
     public float HumVolume => _values[HumVolumeIndex];
 
+    /// <summary>How many cells each grid has on each side. One of <see cref="BanelampShapes.GridSizes"/>.</summary>
+    public int GridSize => (int)_values[GridSizeIndex];
+
     // Only asked here: once the connection to the host has ended, this computer takes the host's id.
     public override void _EnterTree() => IsSetHere = Multiplayer.IsServer();
 
@@ -219,6 +224,9 @@ public partial class PrototypeOptions : Node
     public void SetTremble(float pixels) => SetIfHost(TrembleIndex, pixels);
 
     public void SetHumVolume(float share) => SetIfHost(HumVolumeIndex, share);
+
+    /// <summary>All grids start anew with it.</summary>
+    public void ChooseGridSize(int size) => SetIfHost(GridSizeIndex, size);
 
     /// <summary>Also starts again if it is the same choice as before.</summary>
     public void StartAgainWith(Round round)

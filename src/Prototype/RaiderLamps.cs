@@ -43,7 +43,7 @@ public partial class RaiderLamps : Node2D
     // How much of the width of the beam it fills, and how much of its length.
     private const float ShapeFills = 0.8f;
     private const float ShapeFillsLength = 0.5f;
-    private const int ShapeTextureSize = 128;
+    private const int PixelsPerCellOfShape = 8;
     private const float HumDecibels = -14;
 
     // Warm like fire, and the beam a little lighter.
@@ -72,7 +72,7 @@ public partial class RaiderLamps : Node2D
     private readonly RayCast2D _toWall = new() { Name = "ToWall", Enabled = false, CollisionMask = (uint)PhysicsLayers.CastsShadow };
 
     private PrototypeOptions _options = null!;
-    private (BanelampKind Kind, int Mode)? _drawnShape;
+    private (BanelampKind Kind, int Mode, int GridSize)? _drawnShape;
 
     /// <summary>The Focused beam. Whether it shines is up to <see cref="Raider.Shining"/>.</summary>
     public LampLight Focus => _focus;
@@ -181,11 +181,12 @@ public partial class RaiderLamps : Node2D
     // Upright, as on the grid of an Enemy, whichever way the beam goes. Turned with it, one Mode would look like another.
     private void ShowShapeOnFloor(BanelampKind kind, int mode, float facing)
     {
-        if (_drawnShape != (kind, mode))
+        var shape = (kind, mode, _options.GridSize);
+        if (_drawnShape != shape)
         {
-            _drawnShape = (kind, mode);
+            _drawnShape = shape;
             using var old = _shapeOnFloor.Texture;
-            _shapeOnFloor.Texture = DrawShape(kind, mode);
+            _shapeOnFloor.Texture = DrawShape(kind, mode, _options.GridSize);
         }
 
         var (outInTiles, sideInTiles) = PlaceOfShape();
@@ -193,7 +194,7 @@ public partial class RaiderLamps : Node2D
         // In front of a wall it lies closer.
         var free = UntilWall(GlobalPosition, facing, distance + side / 2) - side / 2;
         _shapeOnFloor.Position = _banelight.Position + Vector2.FromAngle(facing) * Mathf.Max(0, Mathf.Min(distance, free));
-        _shapeOnFloor.TextureScale = side / ShapeTextureSize;
+        _shapeOnFloor.TextureScale = side / _shapeOnFloor.Texture.GetWidth();
         _shapeOnFloor.Color = _banelight.Color.Lerp(Colors.White, 0.5f);
     }
 
@@ -221,10 +222,10 @@ public partial class RaiderLamps : Node2D
             Mathf.Clamp(Mathf.Min(fitsWidth, fitsLength), SmallestShapeInTiles, LargestShapeInTiles));
     }
 
-    private static ImageTexture DrawShape(BanelampKind kind, int mode)
+    private static ImageTexture DrawShape(BanelampKind kind, int mode, int gridSize)
     {
-        var isInShape = new bool[BanelampShapes.GridSize, BanelampShapes.GridSize];
-        foreach (var cell in BanelampShapes.CellsOf(kind, mode))
+        var isInShape = new bool[gridSize, gridSize];
+        foreach (var cell in BanelampShapes.CellsOf(kind, mode, gridSize))
         {
             isInShape[cell.X, cell.Y] = true;
         }
@@ -232,10 +233,10 @@ public partial class RaiderLamps : Node2D
         return LampLight.NewTexture(spot =>
         {
             // One cell of dark around it, because the edge of a Light's texture smears.
-            var place = (spot + Vector2.One) / 2 * (BanelampShapes.GridSize + 2) - Vector2.One;
+            var place = (spot + Vector2.One) / 2 * (gridSize + 2) - Vector2.One;
             var cell = (Vector2I)place.Floor();
-            var isOnGrid = cell.X is >= 0 and < BanelampShapes.GridSize && cell.Y is >= 0 and < BanelampShapes.GridSize;
+            var isOnGrid = cell.X >= 0 && cell.X < gridSize && cell.Y >= 0 && cell.Y < gridSize;
             return isOnGrid && isInShape[cell.X, cell.Y] ? 1 : 0;
-        }, ShapeTextureSize);
+        }, (gridSize + 2) * PixelsPerCellOfShape);
     }
 }

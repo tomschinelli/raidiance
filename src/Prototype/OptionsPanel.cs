@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using Raidiance.Shared;
 
@@ -60,6 +61,8 @@ public partial class OptionsPanel : CanvasLayer
             () => _options.HasOwnColours ? 1 : 0, choice => _options.ChooseOwnColours(choice > 0));
         AddChoice("Invincible", ["Off", "On"],
             () => _options.AreRaidersInvincible ? 1 : 0, choice => _options.ChooseInvincibleRaiders(choice > 0));
+        AddChoice("Grid size", [.. BanelampShapes.GridSizes.Select(size => $"{size}×{size}")],
+            () => Array.IndexOf(BanelampShapes.GridSizes, _options.GridSize), choice => _options.ChooseGridSize(BanelampShapes.GridSizes[choice]));
         AddChoice("Hidden Pattern fills", ["Only a sound", "Its cells fill", "Enemy glows"],
             () => (int)_options.HiddenFill, choice => _options.ChooseHiddenFill((HowHiddenFillShows)choice));
         AddChoice("Start again with", ["Dummies only", "Small Stalkers too", "The big one too"],

@@ -154,8 +154,8 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
     /// <summary>PROTOTYPE. For the checks, which compare it between the players: each cell as this computer has it.</summary>
     public byte[] CellsOfWard() =>
     [
-        .. from y in Enumerable.Range(0, BanelampShapes.GridSize)
-           from x in Enumerable.Range(0, BanelampShapes.GridSize)
+        .. from y in Enumerable.Range(0, Ward.GridSize)
+           from x in Enumerable.Range(0, Ward.GridSize)
            let cell = new Vector2I(x, y)
            let filled = Ward.Patterns.Where(pattern => pattern.Has(cell)).Sum(pattern => 1 + 40 * pattern.FilledShareOf(cell))
            select (byte)((Ward.IsOpen(cell) ? 128 : 0) + (int)filled),
