@@ -15,8 +15,8 @@ public partial class OptionsPanel : CanvasLayer
 {
     private const float Margin = 12;
     private const int FontSize = 11;
-    private const float NameWidth = 80;
-    private const float SliderWidth = 44;
+    private const float NameWidth = 106;
+    private const float SliderWidth = 38;
     private const float ValueWidth = 30;
 
     // Tight, because the panel lies over the Raid.

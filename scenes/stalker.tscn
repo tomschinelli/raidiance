@@ -56,7 +56,7 @@ script = ExtResource("8")
 [node name="DummyBase" type="Polygon2D" parent="Figure"]
 visible = false
 use_parent_material = true
-color = Color(0.3, 0.34, 0.4, 1)
+color = Color(0.16, 0.18, 0.21, 1)
 polygon = PackedVector2Array(20, 0, 17.3, 10, 10, 17.3, 0, 20, -10, 17.3, -17.3, 10, -20, 0, -17.3, -10, -10, -17.3, 0, -20, 10, -17.3, 17.3, -10)
 
 [node name="Body" type="Polygon2D" parent="Figure"]

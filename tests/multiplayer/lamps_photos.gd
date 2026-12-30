@@ -80,6 +80,13 @@ func arrange(pose: Dictionary) -> void:
 	for index: String in pose.get("options", {}):
 		values[int(index)] = pose.options[index]
 	game().get_node("Options").Values = values
+	if pose.has("options"):
+		game().get_node("EnemyRounds").StartAgainOnHost()
+	for enemy in game().get_node("TestRoom/Stalkers").get_children():
+		enemy.set_physics_process(false)
+		for start: String in pose.get("wards", {}):
+			if enemy.name.begins_with(start + "_") and not enemy.is_queued_for_deletion():
+				enemy.WardNumbers = PackedFloat32Array(pose.wards[start])
 	for lamp in game().get_node("TestRoom/Banelamps").get_children():
 		lamp.HolderId = 0
 	for raider in game().get_node("Raiders").get_children():

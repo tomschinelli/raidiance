@@ -69,10 +69,10 @@ public static class StalkerLooks
 
     public static Color ColourOf(StalkerLook look) => look switch
     {
-        StalkerLook.Dart => new Color(0.5f, 0.42f, 0.6f),
-        StalkerLook.Horned => new Color(0.62f, 0.34f, 0.26f),
-        StalkerLook.Star => new Color(0.7f, 0.68f, 0.5f),
-        _ => new Color(0.32f, 0.46f, 0.42f),
+        StalkerLook.Dart => new Color(0.36f, 0.24f, 0.5f),
+        StalkerLook.Horned => new Color(0.55f, 0.16f, 0.1f),
+        StalkerLook.Star => new Color(0.55f, 0.45f, 0.12f),
+        _ => new Color(0.12f, 0.36f, 0.24f),
     };
 
     // --- Helpers ---

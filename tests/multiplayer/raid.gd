@@ -17,5 +17,8 @@ static func strike(raider: Node, times: int) -> void:
 
 # Before the Stalkers have done anything. Else they could wipe out the Party, which ends the Raid.
 static func remove_stalkers(game: Node) -> void:
-	for stalker in game.get_node("TestRoom/Stalkers").get_children():
-		stalker.free()
+	# PROTOTYPE: the Host makes them when its Raid is ready, and takes them away for everyone.
+	game.ready.connect(func() -> void:
+		if game.multiplayer.is_server():
+			for stalker in game.get_node("TestRoom/Stalkers").get_children():
+				stalker.free())

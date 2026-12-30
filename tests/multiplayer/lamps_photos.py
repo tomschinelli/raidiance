@@ -4,7 +4,8 @@
         Both take each pose and save what they see: FOLDER/NAME_host.png and FOLDER/NAME_guest.png. A pose is
         {"name": "ring", "host": {"at": [640, 520], "aim": [100, 0], "lamp": "Ring", "mode": 2, "hold": ["attack"]},
          "guest": {...}, "options": {"0": 2}, "panel": false, "stalkers": [[700, 400]]}. The places are in pixels of the
-        test Room, the aim is seen from the Raider, and the options are by their number in PrototypeOptions.AtStart.
+        test Room. "wards": {"BigDummy": [SEED, OPEN, EFFECT, FILLED, FILLED, FILLED]} sets the grid of an Enemy whose name
+        starts like this, and "options" also starts again with all Enemies. The aim is seen from the Raider, and the options are by their number in PrototypeOptions.AtStart.
 
     python tests/multiplayer/lamps_photos.py --smoothness SECONDS
         Both walk around with their Lanterns, and it prints how long the frames took.

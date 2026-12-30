@@ -29,10 +29,11 @@ public partial class AimedEnemyHud : CanvasLayer
     private const float BetweenGrids = 12;
     private const float MarkGapInPixels = 5;
     private const float MarkWidth = 1.5f;
-    private const float EnemyRadiusInPixels = 15;
+    private const float EnemyRadiusInPixels = 16;
+    private const float DummyRadiusInPixels = 20;
 
     private static readonly Color Plate = new(0.06f, 0.04f, 0.09f, 0.85f);
-    private static readonly Color HiddenCell = new(0.27f, 0.23f, 0.36f);
+    private static readonly Color HiddenCell = new(0.24f, 0.26f, 0.3f);
     private static readonly Color EmptyCell = new(1, 1, 1, 0.05f);
     private static readonly Color Mark = new(1, 0.85f, 0.55f, 0.75f);
 
@@ -133,7 +134,8 @@ public partial class AimedEnemyHud : CanvasLayer
 
         var toScreen = GetViewport().GetCanvasTransform();
         var middle = toScreen * enemy.ShownPosition;
-        var half = (EnemyRadiusInPixels * StalkerLooks.SizeOf(enemy.Place.Look) + MarkGapInPixels) * toScreen.Scale.X;
+        var radius = enemy.Place.IsDummy ? DummyRadiusInPixels : EnemyRadiusInPixels;
+        var half = (radius * StalkerLooks.SizeOf(enemy.Place.Look) + MarkGapInPixels) * toScreen.Scale.X;
         foreach (var side in new Vector2[] { new(-1, -1), new(1, -1), new(1, 1), new(-1, 1) })
         {
             var corner = middle + side * half;
@@ -152,17 +154,20 @@ public partial class AimedEnemyHud : CanvasLayer
             return;
         }
 
+        // The others are darker, so that the one that fits one's own shape stands out where several cross.
+        var isOwnShape = (pattern.Kind, pattern.Mode) == _ownShape;
         var colour = _options.ColourOf(pattern.Kind);
         if (isOpen)
         {
-            _drawing.DrawRect(box, colour.Lerp(Colors.White, 0.1f).Darkened(0.35f));
+            _drawing.DrawRect(box, colour.Darkened(isOwnShape ? 0.15f : 0.5f));
         }
 
         // It grows from the middle of the cell, and is much brighter than the rest of the Pattern.
+        var fill = colour.Lerp(Colors.White, isOwnShape ? 0.85f : 0.7f).Darkened(isOwnShape ? 0 : 0.18f);
         var filled = pattern.FilledShareOf(cell);
         if (filled > 0)
         {
-            _drawing.DrawRect(box.Grow(-(1 - filled) * box.Size.X / 2), colour.Lerp(Colors.White, 0.7f));
+            _drawing.DrawRect(box.Grow(-(1 - filled) * box.Size.X / 2), fill);
         }
     }
 
