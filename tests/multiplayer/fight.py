@@ -82,6 +82,13 @@ def problems_in(players):
             expect(grips["hums"] == [focuses], f"the {part} hears {grips['hums']} hum, not the {focuses}")
             expect((grips["vibrates"] > 0) == (part == focuses), f"while the {focuses} Focuses, the {part} has {grips}")
             expect(not any(value for name, value in lets_go.items() if name != "what"), f"after the {focuses} let go, the {part} still has {lets_go}")
+    for part in PARTS:
+        opens, closes = seen[part]["opens"], seen[part]["closes"]
+        print(f"fight: while a Ward opens, the {part} hears {opens}")
+        expect(len(opens["opened_after"]) == 1 and opens["is_open"] and opens["settles"] and opens["brightest"] > 0.5,
+               f"the {part} hears a Ward open like this: {opens}")
+        expect(10 <= len(opens["ticks_after"]) <= 18, f"the {part} hears {len(opens['ticks_after'])} ticks of a Ward")
+        expect(not closes["ticks_after"] and not closes["opened_after"], f"the {part} hears a Ward close: {closes}")
     for what, target in (("host focuses", "DartDummy"), ("guest focuses", "HornedDummy")):
         expect(host[what]["dead"] and guest[what]["dead"], f"{what}: the {target} is not dead for both")
         for part in PARTS:

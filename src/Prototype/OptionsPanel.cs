@@ -72,6 +72,8 @@ public partial class OptionsPanel : CanvasLayer
             () => (0, 5, 0.25), value => value > 0 ? $"{value:0.##} px" : "Off");
         AddSlider("Focus hums", "HumVolume", () => _options.HumVolume, _options.SetHumVolume,
             () => (0, 3, 0.1), value => value > 0 ? $"{value * 100:0}%" : "Off");
+        AddSlider("Reveal sounds", "RevealVolume", () => _options.RevealVolume, _options.SetRevealVolume,
+            () => (0, 3, 0.1), value => value > 0 ? $"{value * 100:0}%" : "Off");
         AddBeams();
         AddWords(Keys, Quiet);
         _options.Changed += Refresh;

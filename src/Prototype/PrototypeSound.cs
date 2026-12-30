@@ -6,7 +6,7 @@ namespace Raidiance.Prototype;
 /// <summary>
 /// PROTOTYPE. One generated sound that everyone nearby hears from where it is. No Enemy Senses it.
 /// </summary>
-/// <remarks>Call <see cref="PlayWhile"/> in each frame for one that loops, and <c>Play</c> for one that sounds once.</remarks>
+/// <remarks>Call <see cref="PlayWhile"/> in each frame for one that loops, and <see cref="PlayOnce"/> for the others.</remarks>
 public partial class PrototypeSound : AudioStreamPlayer2D
 {
     private const float HeardWithinInTiles = 20;
@@ -26,6 +26,16 @@ public partial class PrototypeSound : AudioStreamPlayer2D
         MaxDistance = Tiles.ToPixels(HeardWithinInTiles);
         PanningStrength = 2;
         _fullVolume = VolumeLinear;
+    }
+
+    /// <param name="loudness">As a share of its full volume. With 0, it does not play.</param>
+    public void PlayOnce(float loudness = 1)
+    {
+        if (loudness > 0)
+        {
+            VolumeLinear = _fullVolume * loudness;
+            Play();
+        }
     }
 
     /// <summary>For each frame: fades in while it should play, and out afterwards.</summary>

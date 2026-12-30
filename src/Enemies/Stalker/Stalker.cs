@@ -103,6 +103,9 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
     /// <summary>PROTOTYPE. Its grid.</summary>
     public Ward Ward { get; private set; } = StalkerLooks.NewWardOf(StalkerLook.Dart);
 
+    /// <summary>PROTOTYPE. What one hears of its Ward, and when its grid lights up.</summary>
+    public WardOpeningView WardOpening { get; } = new() { Name = "WardOpening" };
+
     protected override StalkerHost? Host => _host;
 
     public override void _Ready()
@@ -121,6 +124,7 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
 
         ShowLook();
         Figure.AddChild(_wardView);
+        Figure.AddChild(WardOpening);
         _gripView = new GripView(_bodyPicture, _headPicture);
         Figure.AddChild(_gripView);
     }
@@ -129,6 +133,7 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
     {
         base._Process(delta);
         _wardView.Show(Ward, IsDead, Game.Of(this).Options, (float)delta);
+        WardOpening.Show(Ward, IsDead, Game.Of(this).Options, (float)delta);
         _gripView.Show(Ward, IsDead, Game.Of(this).Options, (float)delta);
         if (IsDead)
         {

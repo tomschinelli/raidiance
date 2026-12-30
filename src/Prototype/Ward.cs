@@ -39,8 +39,14 @@ public sealed class Ward
     // The seed travels as a float, which has room for whole numbers up to about 16 million.
     private const int MostSeeds = 1_000_000;
 
-    // The place of each cell in the order in which they open.
-    private int[] _turns = [];
+    // While a Focused beam opens the Ward, the first cells start to flicker right away. From half of the time on, one
+    // cell after the other settles, and the last one when all of it is open.
+    private const float LastStartsAt = 0.45f;
+    private const float FirstSettlesAt = 0.5f;
+
+    // The place of each cell in the order in which they start to flicker, and in the one in which they settle.
+    private int[] _startTurns = [];
+    private int[] _settleTurns = [];
     private int _seed;
 
     public Ward(params IEnumerable<WardPattern> patterns)
@@ -54,15 +60,22 @@ public sealed class Ward
 
     public IReadOnlyList<WardPattern> Patterns { get; }
 
-    /// <summary>How much of it is open, from 0 to 1.</summary>
+    /// <summary>How far a Focused beam has opened it, from 0 to 1.</summary>
     public float OpenShare { get; private set; }
+
+    /// <summary>How many of its cells have settled, as a share. They only start when it is half open.</summary>
+    public float SettledShare => Mathf.Clamp(Mathf.InverseLerp(FirstSettlesAt, 1, OpenShare), 0, 1);
 
     public LampEffect Effect { get; set; }
 
     public bool IsWholeGridFilled => Patterns.All(pattern => pattern.IsFilled);
 
-    /// <summary>Whether one sees what is in this cell, because the Ward is open there.</summary>
-    public bool IsOpen(Vector2I cell) => _turns[cell.Y * GridSize + cell.X] < OpenShare * _turns.Length;
+    /// <summary>Whether one sees what is in this cell, because it has settled.</summary>
+    public bool IsOpen(Vector2I cell) => _settleTurns[IndexOf(cell)] < SettledShare * _settleTurns.Length;
+
+    /// <summary>Whether the beam works on this cell, but it has not settled yet.</summary>
+    public bool IsFlickering(Vector2I cell) =>
+        !IsOpen(cell) && OpenShare > LastStartsAt * _startTurns[IndexOf(cell)] / _startTurns.Length;
 
     /// <summary>Closed and with empty Patterns, at this size.</summary>
     public void StartAnew(int gridSize)
@@ -122,12 +135,17 @@ public sealed class Ward
 
     // --- Helpers ---
 
+    private int IndexOf(Vector2I cell) => cell.Y * GridSize + cell.X;
+
     private void ShuffleTurns(int seed)
     {
         _seed = seed;
-        _turns = [.. Enumerable.Range(0, GridSize * GridSize)];
+        _startTurns = [.. Enumerable.Range(0, GridSize * GridSize)];
+        _settleTurns = [.. _startTurns];
         // With a seed, every computer gets the same order.
-        new Random(seed).Shuffle(_turns);
+        var random = new Random(seed);
+        random.Shuffle(_startTurns);
+        random.Shuffle(_settleTurns);
     }
 }
 

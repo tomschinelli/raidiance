@@ -32,13 +32,24 @@ public partial class AimedEnemyHud : CanvasLayer
     private const float DummyRadiusInPixels = 20;
 
     private static readonly Color Plate = new(0.06f, 0.04f, 0.09f, 0.85f);
-    private static readonly Color HiddenCell = new(0.24f, 0.26f, 0.3f);
-    private static readonly Color EmptyCell = new(1, 1, 1, 0.05f);
+    private const float FlickersPerSecond = 7;
+
+    // How much a cell grows while the grid lights up, as a share of its size.
+    private const float WideGlowGrowth = 0.4f;
+    private const float NarrowGlowGrowth = 0.1f;
+
+    // The same as in the prototypes enemy-grid and staggering, where the makers liked how a grid opens.
+    private static readonly Color HiddenCell = new(0.2f, 0.15f, 0.28f);
+    private static readonly Color FlickeringCell = new(0.62f, 0.55f, 0.75f);
+    private static readonly Color CellToFill = new(0.86f, 0.95f, 1);
+    private static readonly Color FilledCell = new(1, 0.72f, 0.15f);
+    private static readonly Color BorderInBeam = new(1, 0.9f, 0.7f);
     private static readonly Color Mark = new(1, 0.85f, 0.55f, 0.75f);
 
     private readonly Node2D _drawing = new() { Name = "Drawing" };
     private Stalker? _aimed;
     private float _secondsNotAimed;
+    private float _clock;
     private PrototypeOptions _options = null!;
     private (BanelampKind Kind, int Mode)? _ownShape;
 
@@ -61,6 +72,7 @@ public partial class AimedEnemyHud : CanvasLayer
         Raider raider, float aim, float crosshairDistance, (BanelampKind Kind, int Mode)? ownShape, LevelOverseer overseer, float seconds)
     {
         _ownShape = ownShape;
+        _clock += seconds;
         ChooseAimed(raider, aim, crosshairDistance, overseer, seconds);
         _drawing.QueueRedraw();
     }
@@ -111,13 +123,15 @@ public partial class AimedEnemyHud : CanvasLayer
         }
 
         DrawMark(_aimed);
-        var grid = GridOnScreen.AtBottomRight(GetViewport(), _aimed.Ward.GridSize, fromRight: 1);
-        _drawing.DrawRect(new Rect2(grid.Corner, Vector2.One * (grid.Side - grid.Gap)).Grow(GridOnScreen.Border), Plate);
+        var ward = _aimed.Ward;
+        var grid = GridOnScreen.AtBottomRight(GetViewport(), ward.GridSize, fromRight: 1);
+        DrawPlate(grid, ward, _aimed.WardOpening.Glow);
+        var patterns = InOrderToShow(ward);
         for (var y = 0; y < grid.GridSize; y++)
         {
             for (var x = 0; x < grid.GridSize; x++)
             {
-                DrawCell(grid, new Vector2I(x, y), _aimed.Ward);
+                DrawCell(grid, new Vector2I(x, y), ward, patterns, _aimed.WardOpening.Glow);
             }
         }
     }
@@ -142,42 +156,97 @@ public partial class AimedEnemyHud : CanvasLayer
         }
     }
 
-    private void DrawCell(GridOnScreen grid, Vector2I cell, Ward ward)
+    private void DrawPlate(GridOnScreen grid, Ward ward, float glow)
     {
-        var box = grid.BoxOf(cell);
-        var isOpen = ward.IsOpen(cell);
-        _drawing.DrawRect(box, isOpen ? EmptyCell : HiddenCell);
-        if (PatternToShow(ward, cell, isOpen) is not { } pattern)
+        var plate = new Rect2(grid.Corner, Vector2.One * (grid.Side - grid.Gap)).Grow(GridOnScreen.Border);
+        _drawing.DrawRect(plate, Plate);
+        if (ward.Effect.HasFlag(LampEffect.InFocus))
         {
-            return;
+            _drawing.DrawRect(plate, BorderInBeam, filled: false, width: grid.Gap);
         }
 
-        // The others are darker, so that the one that fits one's own shape stands out where several cross.
-        var isOwnShape = (pattern.Kind, pattern.Mode) == _ownShape;
-        var colour = _options.ColourOf(pattern.Kind);
-        if (isOpen)
+        if (glow > 0)
         {
-            _drawing.DrawRect(box, colour.Darkened(isOwnShape ? 0.15f : 0.5f));
-        }
-
-        // It grows from the middle of the cell, and is much brighter than the rest of the Pattern.
-        var fill = colour.Lerp(Colors.White, isOwnShape ? 0.85f : 0.7f).Darkened(isOwnShape ? 0 : 0.18f);
-        var filled = pattern.FilledShareOf(cell);
-        if (filled > 0)
-        {
-            _drawing.DrawRect(box.Grow(-(1 - filled) * box.Size.X / 2), fill);
+            _drawing.DrawRect(plate, Colors.White with { A = glow }, filled: false, width: 2 * grid.Gap);
         }
     }
 
     /// <summary>
-    /// Where several lie on top of each other, the one that fits one's own shape wins, and then one that is still to fill.
-    /// So nothing that is left has holes.
+    /// Where several lie on top of each other, the first one shows: one that is still to fill, and then the one that fits
+    /// one's own shape. So nothing that is left has holes. The others are darker, but only while one of them fits.
     /// </summary>
-    private WardPattern? PatternToShow(Ward ward, Vector2I cell, bool isOpen) => ward.Patterns
-        .Where(pattern => pattern.Has(cell) && (isOpen || pattern.IsFilled || ShowsThroughWard(pattern, cell)))
-        .OrderByDescending(pattern => (pattern.Kind, pattern.Mode) == _ownShape)
-        .ThenBy(pattern => pattern.IsFilled)
-        .FirstOrDefault();
+    private (WardPattern Pattern, Color ToFill)[] InOrderToShow(Ward ward)
+    {
+        bool IsOwnShape(WardPattern pattern) => (pattern.Kind, pattern.Mode) == _ownShape;
+        var canFillOne = ward.Patterns.Any(pattern => IsOwnShape(pattern) && !pattern.IsFilled);
+        Color ToFill(WardPattern pattern)
+        {
+            var colour = _options.HasOwnColours ? _options.ColourOf(pattern.Kind).Lerp(CellToFill, 0.2f) : CellToFill;
+            return canFillOne && !IsOwnShape(pattern) ? colour.Darkened(0.5f) : colour;
+        }
+
+        return
+        [
+            .. ward.Patterns
+                .OrderBy(pattern => pattern.IsFilled)
+                .ThenByDescending(IsOwnShape)
+                .Select(pattern => (pattern, ToFill(pattern))),
+        ];
+    }
+
+    private void DrawCell(GridOnScreen grid, Vector2I cell, Ward ward, (WardPattern Pattern, Color ToFill)[] patterns, float glow)
+    {
+        var box = grid.BoxOf(cell);
+        var isOpen = ward.IsOpen(cell);
+        if (!isOpen)
+        {
+            _drawing.DrawRect(box, ward.IsFlickering(cell) && IsBrightNow(cell) ? FlickeringCell : HiddenCell);
+        }
+
+        // Not with LINQ, because a grid can have 441 cells in each frame.
+        foreach (var (pattern, toFill) in patterns)
+        {
+            if (pattern.Has(cell) && (isOpen || pattern.IsFilled || ShowsThroughWard(pattern, cell)))
+            {
+                DrawPatternCell(box, pattern.FilledShareOf(cell), isOpen ? toFill : null, isOpen ? glow : 0);
+                return;
+            }
+        }
+    }
+
+    /// <param name="toFill">Nothing while the Ward hides the cell. Then only what is filled shows.</param>
+    private void DrawPatternCell(Rect2 box, float filled, Color? toFill, float glow)
+    {
+        if (toFill is { } colour && filled < 1)
+        {
+            _drawing.DrawRect(box, colour);
+        }
+
+        // It grows from the middle of the cell.
+        if (filled > 0)
+        {
+            _drawing.DrawRect(box.Grow(-(1 - filled) * box.Size.X / 2), FilledCell);
+        }
+        else if (glow > 0)
+        {
+            _drawing.DrawRect(box.Grow(WideGlowGrowth * box.Size.X), Colors.White with { A = 0.3f * glow });
+            _drawing.DrawRect(box.Grow(NarrowGlowGrowth * box.Size.X), Colors.White with { A = 0.8f * glow });
+        }
+    }
+
+    /// <summary>About 3 of 5 cells are bright, and others each time.</summary>
+    private bool IsBrightNow(Vector2I cell)
+    {
+        // Mixed after each number, or one would see stripes.
+        static uint Mix(uint number)
+        {
+            number = (number ^ (number >> 16)) * 0x45d9f3b;
+            return number ^ (number >> 16);
+        }
+
+        var step = (uint)(_clock * FlickersPerSecond);
+        return Mix(Mix(Mix(step + 1) + (uint)cell.X) + (uint)cell.Y) % 5 < 3;
+    }
 
     private bool ShowsThroughWard(WardPattern pattern, Vector2I cell) =>
         _options.HiddenFill is HowHiddenFillShows.CellsFill && pattern.FilledShareOf(cell) > 0;

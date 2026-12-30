@@ -9,7 +9,10 @@ namespace Raidiance.Prototype;
 /// PROTOTYPE. What every player hears and sees at an Enemy while Banelight is on it: a hum that rises while a Pattern
 /// fills, a dull beat while a shape does not fit, a chime when a Pattern is filled, and the glow if the Host chose it.
 /// </summary>
-/// <remarks>The cells of the grid are not here. <see cref="AimedEnemyHud"/> draws them.</remarks>
+/// <remarks>
+/// The cells of the grid are not here. <see cref="AimedEnemyHud"/> draws them. <see cref="WardOpeningView"/> has the sounds
+/// of the Ward itself.
+/// </remarks>
 public partial class WardView : Node2D
 {
     // How much higher the hum is just before a Pattern is filled.
@@ -60,7 +63,7 @@ public partial class WardView : Node2D
         var now = ward.Patterns.Count(pattern => pattern.IsFilled);
         if (now > (_filledPatterns ?? now))
         {
-            _filled.Play();
+            _filled.PlayOnce();
         }
 
         _filledPatterns = now;

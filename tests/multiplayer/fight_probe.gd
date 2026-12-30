@@ -51,6 +51,7 @@ func play() -> void:
 	await take_lamps("Ring", "Lines")
 	await grip("host", "DartDummy")
 	await grip("guest", "HornedDummy")
+	await open_and_close("guest", "StarDummy")
 	await fill_together("host focuses", "host", "DartDummy", 3)
 	await fill_together("guest focuses", "guest", "HornedDummy", 3)
 	# Until the dead ones have come back and every Ward has closed.
@@ -148,6 +149,43 @@ func feel(target: String) -> Dictionary:
 		var hum: AudioStreamPlayer2D = raider_of(who).get_node("Lamps/Hum")
 		return hum.playing and hum.volume_linear > 0.1)
 	return felt
+
+
+# One Focuses on it until its Ward is open, lets it close again, and both tell what they hear.
+func open_and_close(focuses: String, target: String) -> void:
+	var at := enemy_like(target).position
+	await put({"host": at + Vector2(-50, 120), "guest": at + Vector2(50, 120)})
+	aim_by(at - own_raider().position)
+	await meet("opens " + target)
+	if part == focuses:
+		Input.action_press("focus")
+	report("opens", await hear(target, 3.2))
+	await meet("opened " + target)
+	Input.action_release("focus")
+	await meet("closes " + target)
+	report("closes", await hear(target, 3))
+	await meet("closed " + target)
+
+
+func hear(target: String, for_seconds: float) -> Dictionary:
+	var opening := enemy_like(target).get_node("Figure/WardOpening")
+	var ticks_before: int = opening.TicksHeard
+	var opened_before: int = opening.TimesOpened
+	var heard := {"settles": false, "is_open": false, "brightest": 0.0, "ticks_after": [], "opened_after": []}
+	var ticks_now := ticks_before
+	var began := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < for_seconds * 1000:
+		await get_tree().process_frame
+		var after := (Time.get_ticks_msec() - began) / 1000.0
+		heard.settles = heard.settles or opening.get_node("Settles").playing
+		heard.is_open = heard.is_open or opening.get_node("IsOpen").playing
+		heard.brightest = maxf(heard.brightest, opening.Glow)
+		if opening.TicksHeard != ticks_now:
+			ticks_now = opening.TicksHeard
+			heard.ticks_after.append(snappedf(after, 0.01))
+		if opening.TimesOpened != opened_before + heard.opened_after.size():
+			heard.opened_after.append(snappedf(after, 0.01))
+	return heard
 
 
 # One Focuses on it, and then the other fills its Pattern too, until it is dead for both.
