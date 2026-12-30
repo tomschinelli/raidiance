@@ -13,8 +13,10 @@ namespace Raidiance.Prototype;
 /// </summary>
 public sealed class WardHost(Stalker stalker, Ward ward)
 {
+    /// <summary>How long an Enemy stays as slow as in a Focused beam once that has left it.</summary>
+    public const float SecondsHeldAfterBeam = 1;
+
     private const float SpeedShareInLight = 0.5f;
-    private const float SecondsHeldAfterBeam = 1;
 
     private readonly Game _game = Game.Of(stalker);
     private float _secondsHeld;
@@ -43,7 +45,7 @@ public sealed class WardHost(Stalker stalker, Ward ward)
         FocusedBy = [.. raiders.Where(raider => raider.Shining is Shining.Focus && Reaches(raider.Lamps.Focus))];
         BanelitBy = [.. raiders.Where(raider => raider.Shining is Shining.Banelamp && Reaches(raider.Lamps.Banelight))];
         OpenOrClose(seconds);
-        ward.Effect = BanelightEffect.None;
+        ward.Effect = FocusedBy.Count > 0 ? LampEffect.InFocus : LampEffect.None;
         foreach (var raider in BanelitBy)
         {
             FillIfFits(raider, seconds);
@@ -76,13 +78,13 @@ public sealed class WardHost(Stalker stalker, Ward ward)
         var pattern = ward.Patterns.FirstOrDefault(pattern => (pattern.Kind, pattern.Mode) == (kind, raider.Mode));
         if (pattern is null)
         {
-            ward.Effect |= BanelightEffect.DoesNotFit;
+            ward.Effect |= LampEffect.DoesNotFit;
         }
         // One that is already filled fits, so it sounds like neither.
         else if (!pattern.IsFilled)
         {
             pattern.FilledShare = Mathf.Min(1, pattern.FilledShare + seconds / _game.Options.SecondsToFill);
-            ward.Effect |= BanelightEffect.Fills;
+            ward.Effect |= LampEffect.Fills;
         }
     }
 

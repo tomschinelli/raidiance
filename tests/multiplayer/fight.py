@@ -10,14 +10,16 @@ from player import gather_in_lobby, problems_on_the_way, reports_by_what, start_
 
 PROBE = "res://tests/multiplayer/fight_probe.tscn"
 STALKERS_PROBE = "res://tests/multiplayer/fight_stalkers_probe.tscn"
-GIVE_UP_AFTER_SECONDS = 80
-TIMEOUT_SECONDS = 90
+GIVE_UP_AFTER_SECONDS = 90
+TIMEOUT_SECONDS = 100
 PARTS = ("host", "guest")
 # In seconds, from one computer to the other.
 ARRIVES_WITHIN = 0.2
 # As WardNumbers has them: the seed, how far it is open, the effect, and then the Patterns.
 OPEN, EFFECT, FIRST_PATTERN = 1, 2, 3
 DOES_NOT_FIT = 2
+# In pixels, for a Ward that is not open yet.
+TREMBLES_BY = 1.5
 DUMMIES = {"DartDummy", "HornedDummy", "StarDummy", "BigDummy"}
 SMALL = {"Dart", "Horned", "Star"}
 # In pixels per second: 10% of a Stalker that Chases, with some to spare for others that push it.
@@ -59,6 +61,15 @@ def problems_in(players):
     for what, expected in (("start", DUMMIES | SMALL), ("only dummies", DUMMIES), ("dummies are back", DUMMIES)):
         expect(alive(what) == expected, f"{what}: {sorted(alive(what))} are there, not {sorted(expected)}")
 
+    for focuses in PARTS:
+        for part in PARTS:
+            grips, lets_go = seen[part][f"{focuses} grips"], seen[part][f"{focuses} lets go"]
+            print(f"fight: while the {focuses} Focuses, the {part} has {grips}")
+            expect(abs(grips["trembles"] - TREMBLES_BY) < 0.01 and 0.05 <= grips["pulse"] <= 0.2 and grips["moves"] == 0,
+                   f"the {part} sees another grip of the {focuses}: {grips}")
+            expect(grips["hums"] == [focuses], f"the {part} hears {grips['hums']} hum, not the {focuses}")
+            expect((grips["vibrates"] > 0) == (part == focuses), f"while the {focuses} Focuses, the {part} has {grips}")
+            expect(not any(value for name, value in lets_go.items() if name != "what"), f"after the {focuses} let go, the {part} still has {lets_go}")
     for what, target in (("host focuses", "DartDummy"), ("guest focuses", "HornedDummy")):
         expect(host[what]["dead"] and guest[what]["dead"], f"{what}: the {target} is not dead for both")
         for part in PARTS:

@@ -2,6 +2,7 @@ extends "res://tests/multiplayer/lamps_probe.gd"
 # PROTOTYPE. Plays one of the two parts in fight.py: both fight practice dummies and Stalkers with their Lanterns and
 # Banelamps, are Downed, and lose the Raid.
 
+const PARTS := ["host", "guest"]
 const BESIDE := {"Lines": BESIDE_LINES, "Ring": BESIDE_RING, "Wedge": Vector2(1008, 402)}
 # Whether it plays the half with Stalkers that move, or the one with practice dummies.
 @export var with_stalkers := false
@@ -43,6 +44,8 @@ func play() -> void:
 		await click_on("Start again with/Choice0")
 	await look("only dummies")
 	await take_lamps("Ring", "Lines")
+	await grip("host", "DartDummy")
+	await grip("guest", "HornedDummy")
 	await fill_together("host focuses", "host", "DartDummy", 3)
 	await fill_together("guest focuses", "guest", "HornedDummy", 3)
 	# Until the dead ones have come back and every Ward has closed.
@@ -85,6 +88,47 @@ func take_lamps(for_host: String, for_guest: String) -> void:
 	await tap("use")
 	await seconds(SETTLE_SECONDS)
 	await meet("took %s and %s" % [for_host, for_guest])
+
+
+# One Focuses on it and stops again, and both tell what they see of its grip and hear of the hum.
+func grip(focuses: String, target: String) -> void:
+	var at := enemy_like(target).position
+	await put({"host": at + Vector2(-50, 120), "guest": at + Vector2(50, 120)})
+	aim_by(at - own_raider().position)
+	# So that it counts as the joypad that vibrates. No action has this button.
+	var button := InputEventJoypadButton.new()
+	button.button_index = JOY_BUTTON_MISC1
+	button.pressed = true
+	screen.push_input(button)
+	await meet("grips " + target)
+	if part == focuses:
+		Input.action_press("focus")
+	await seconds(0.7)
+	report(focuses + " grips", await feel(target))
+	await meet("gripped " + target)
+	Input.action_release("focus")
+	# The grip fades out for a second.
+	await seconds(1.5)
+	report(focuses + " lets go", await feel(target))
+	await meet("let go of " + target)
+
+
+# The most of each within half a second.
+func feel(target: String) -> Dictionary:
+	var enemy := enemy_like(target)
+	var felt := {"trembles": 0.0, "pulse": 0.0, "moves": 0.0, "hums": [], "vibrates": 0.0}
+	var stands_at := enemy.position
+	var began := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < 500:
+		await get_tree().process_frame
+		felt.trembles = maxf(felt.trembles, enemy.get_node("Figure/Body").position.length())
+		felt.pulse = maxf(felt.pulse, enemy.get_node("Figure/GripView").color.a)
+		felt.moves = maxf(felt.moves, enemy.position.distance_to(stands_at))
+		felt.vibrates = maxf(felt.vibrates, Input.get_joy_vibration_strength(0).x)
+	felt.hums = PARTS.filter(func(who: String) -> bool:
+		var hum: AudioStreamPlayer2D = raider_of(who).get_node("Lamps/Hum")
+		return hum.playing and hum.volume_linear > 0.1)
+	return felt
 
 
 # One Focuses on it, and then the other fills its Pattern too, until it is dead for both.

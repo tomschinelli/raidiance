@@ -85,7 +85,7 @@ public partial class PrototypeOptions : Node
 {
     // The order of all numbers: the first three choices, the Lantern, Focus, and then the Banelamps once for each
     // choice of how they differ. So one can compare the choices without losing what one has tuned. Then come the choice
-    // whether the Raiders are invincible, and all for the grids of the Enemies.
+    // whether the Raiders are invincible, all for the grids of the Enemies, and how a Focused beam feels.
     private const int DifferIndex = 0;
     private const int ShapeOnFloorIndex = 1;
     private const int OwnColoursIndex = 2;
@@ -96,6 +96,9 @@ public partial class PrototypeOptions : Node
     private const int HiddenFillIndex = InvincibleIndex + 1;
     private const int RoundIndex = HiddenFillIndex + 1;
     private const int FirstFightNumberIndex = RoundIndex + 1;
+    private const int FightNumbers = 4;
+    private const int TrembleIndex = FirstFightNumberIndex + FightNumbers;
+    private const int HumVolumeIndex = TrembleIndex + 1;
 
     private static readonly Color Violet = new(0.62f, 0.35f, 1);
     private static readonly Color[] OwnColours = [new(0.2f, 0.55f, 1), new(1, 0.22f, 0.62f), new(0.25f, 1, 0.45f)];
@@ -112,6 +115,7 @@ public partial class PrototypeOptions : Node
         /* Invincible */ 0,
         /* Hidden fill, start again with */ (float)HowHiddenFillShows.OnlySound, (float)Round.SmallStalkersToo,
         /* In the order of FightNumber */ 2.5f, 2.5f, 3, 0.1f,
+        /* Trembles by, volume of the hum */ 1.5f, 1,
     ];
 
     // From one Raid to the next, so that nobody has to set them again.
@@ -169,6 +173,12 @@ public partial class PrototypeOptions : Node
     /// <summary>How fast an Enemy walks in a Focused beam, as a share of its usual speed.</summary>
     public float SpeedShareInBeam => Get(FightNumber.WalkInBeam);
 
+    /// <summary>How far the picture of an Enemy trembles to each side in a Focused beam. With 0, it does not.</summary>
+    public float TremblesByPixels => _values[TrembleIndex];
+
+    /// <summary>How loud a Focused beam hums, as a share of its usual volume. With 0, it does not.</summary>
+    public float HumVolume => _values[HumVolumeIndex];
+
     // Only asked here: once the connection to the host has ended, this computer takes the host's id.
     public override void _EnterTree() => IsSetHere = Multiplayer.IsServer();
 
@@ -205,6 +215,10 @@ public partial class PrototypeOptions : Node
     public void ChooseInvincibleRaiders(bool areInvincible) => SetIfHost(InvincibleIndex, areInvincible ? 1 : 0);
 
     public void ChooseHiddenFill(HowHiddenFillShows choice) => SetIfHost(HiddenFillIndex, (float)choice);
+
+    public void SetTremble(float pixels) => SetIfHost(TrembleIndex, pixels);
+
+    public void SetHumVolume(float share) => SetIfHost(HumVolumeIndex, share);
 
     /// <summary>Also starts again if it is the same choice as before.</summary>
     public void StartAgainWith(Round round)

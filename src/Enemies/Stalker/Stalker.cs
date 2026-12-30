@@ -75,6 +75,7 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
     private bool _isGone;
     // PROTOTYPE
     private readonly WardView _wardView = new() { Name = "WardView" };
+    private GripView _gripView = null!;
 
     /// <summary>
     /// What is left of its health according to the host, who tells everyone, those who join late included. It never
@@ -120,12 +121,15 @@ public partial class Stalker : Enemy, IHurtable, IStalkerNumbers
 
         ShowLook();
         Figure.AddChild(_wardView);
+        _gripView = new GripView(_bodyPicture, _headPicture);
+        Figure.AddChild(_gripView);
     }
 
     public override void _Process(double delta)
     {
         base._Process(delta);
         _wardView.Show(Ward, IsDead, Game.Of(this).Options, (float)delta);
+        _gripView.Show(Ward, IsDead, Game.Of(this).Options, (float)delta);
         if (IsDead)
         {
             // Also for whoever joined after it died, who never saw it happen.

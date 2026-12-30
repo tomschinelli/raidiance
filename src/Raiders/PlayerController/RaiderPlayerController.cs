@@ -63,6 +63,7 @@ public partial class RaiderPlayerController : Node2D
     private LampInput _lampInput = null!;
     private ShapeHud _shapeHud = null!;
     private AimedEnemyHud _aimedEnemyHud = null!;
+    private readonly FocusVibration _focusVibration = new();
 
     // What the use key acts on now, and what it does to it.
     private IUsable? _thingToUse;
@@ -126,6 +127,7 @@ public partial class RaiderPlayerController : Node2D
         // PROTOTYPE
         _lampInput.HandleKeys(listens: !_game.IsMenuOpen, CrosshairDistance);
         _raider.ShowLampsAtOnce(_lampInput.Wish);
+        _focusVibration.ContinueWhile(_raider.Lamps.Focus.IsOn, _deviceUsedLast.Joypad, (float)delta);
         ChooseThingToUse();
         ShowDisplays();
         HandleUseKeyInput();
@@ -292,6 +294,8 @@ public partial class RaiderPlayerController : Node2D
         _raider.ShownHealth.Set(healthFraction);
         _healthHud.Flash(towards);
         VibrateIfJoypad(StrikeVibrationStrength, StrikeVibrationSeconds);
+        // PROTOTYPE
+        _focusVibration.MakeWayFor(StrikeVibrationSeconds);
     }
 
     private void ShowRevive(float healthFraction) => _raider.ShownHealth.Set(healthFraction);

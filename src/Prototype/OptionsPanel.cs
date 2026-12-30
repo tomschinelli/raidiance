@@ -65,6 +65,10 @@ public partial class OptionsPanel : CanvasLayer
         AddChoice("Start again with", ["Dummies only", "Small Stalkers too", "The big one too"],
             () => (int)_options.Round, choice => _options.StartAgainWith((Round)choice));
         AddFightNumbers();
+        AddSlider("Enemy trembles by", "Tremble", () => _options.TremblesByPixels, _options.SetTremble,
+            () => (0, 5, 0.25), value => value > 0 ? $"{value:0.##} px" : "Off");
+        AddSlider("Focus hums", "HumVolume", () => _options.HumVolume, _options.SetHumVolume,
+            () => (0, 3, 0.1), value => value > 0 ? $"{value * 100:0}%" : "Off");
         AddBeams();
         AddWords(Keys, Quiet);
         _options.Changed += Refresh;
@@ -141,11 +145,18 @@ public partial class OptionsPanel : CanvasLayer
     private void AddFightNumber(string name, FightNumber number)
     {
         var isShare = number is FightNumber.WalkInBeam;
-        var cell = NewSlider($"Fight{number}", () => _options.Get(number), value => _options.Set(number, value),
+        AddSlider(name, $"Fight{number}", () => _options.Get(number), value => _options.Set(number, value),
             () => isShare ? (0.05, 1, 0.05) : (0.5, 10, 0.5), value => isShare ? $"{value * 100:0}%" : $"{value:0.#} s");
-        var label = NewName(name);
-        cell.AddChild(label);
-        cell.MoveChild(label, 0);
+    }
+
+    /// <summary>A slider with its name before it.</summary>
+    private void AddSlider(
+        string label, string name, Func<float> get, Action<float> set, Func<(double Least, double Most, double Step)> range, Func<float, string> inWords)
+    {
+        var cell = NewSlider(name, get, set, range, inWords);
+        var labelBefore = NewName(label);
+        cell.AddChild(labelBefore);
+        cell.MoveChild(labelBefore, 0);
         _rows.AddChild(cell);
     }
 

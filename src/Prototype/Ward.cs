@@ -5,17 +5,20 @@ using Godot;
 
 namespace Raidiance.Prototype;
 
-/// <summary>PROTOTYPE. What Banelight does to an Enemy right now. Both can happen at once, with two Raiders.</summary>
+/// <summary>PROTOTYPE. What the beams of the Raiders do to an Enemy right now. With several Raiders, all of it can happen at once.</summary>
 [Flags]
-public enum BanelightEffect
+public enum LampEffect
 {
     None = 0,
 
-    /// <summary>A shape fits, and fills its Pattern.</summary>
+    /// <summary>The shape of a Banelamp fits, and fills its Pattern.</summary>
     Fills = 1,
 
     /// <summary>A shape fits none of its Patterns.</summary>
     DoesNotFit = 2,
+
+    /// <summary>A Focused beam is on it.</summary>
+    InFocus = 4,
 }
 
 /// <summary>
@@ -53,7 +56,7 @@ public sealed class Ward
     /// <summary>How much of it is open, from 0 to 1.</summary>
     public float OpenShare { get; private set; }
 
-    public BanelightEffect Effect { get; set; }
+    public LampEffect Effect { get; set; }
 
     public bool IsWholeGridFilled => Patterns.All(pattern => pattern.IsFilled);
 
@@ -90,7 +93,7 @@ public sealed class Ward
         }
 
         OpenShare = numbers[OpenShareIndex];
-        Effect = (BanelightEffect)numbers[EffectIndex];
+        Effect = (LampEffect)numbers[EffectIndex];
         foreach (var (index, pattern) in Patterns.Index())
         {
             pattern.FilledShare = numbers[FirstPatternIndex + index];

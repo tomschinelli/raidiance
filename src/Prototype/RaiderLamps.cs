@@ -5,8 +5,8 @@ using Raidiance.Shared;
 namespace Raidiance.Prototype;
 
 /// <summary>
-/// PROTOTYPE. The Lights of one Raider, as each computer has them: the Lantern, its Focused beam, the Banelight and the
-/// glow around the Raider that gives them away.
+/// PROTOTYPE. The Lights of one Raider, as each computer has them: the Lantern, its Focused beam, the Banelight, the
+/// glow around the Raider that gives them away, and the hum while they Focus.
 /// </summary>
 /// <remarks>
 /// <para>Every Raider has their own, below their own node. So nothing here asks which Raider belongs to the player at
@@ -44,6 +44,7 @@ public partial class RaiderLamps : Node2D
     private const float ShapeFills = 0.8f;
     private const float ShapeFillsLength = 0.5f;
     private const int ShapeTextureSize = 128;
+    private const float HumDecibels = -14;
 
     // Warm like fire, and the beam a little lighter.
     private static readonly Color LanternColour = new(1, 0.68f, 0.38f);
@@ -66,6 +67,8 @@ public partial class RaiderLamps : Node2D
         ShadowEnabled = true,
         ShadowColor = new Color(0, 0, 0, 0),
     };
+    // Everyone hears it at the Raider.
+    private readonly PrototypeSound _hum = new("Hum", "gen_focus", HumDecibels);
     private readonly RayCast2D _toWall = new() { Name = "ToWall", Enabled = false, CollisionMask = (uint)PhysicsLayers.CastsShadow };
 
     private PrototypeOptions _options = null!;
@@ -80,7 +83,7 @@ public partial class RaiderLamps : Node2D
     public override void _Ready()
     {
         _options = Game.Of(this).Options;
-        foreach (var child in new Node[] { _lantern, _focus, _banelight, _glow, _shapeOnFloor, _toWall })
+        foreach (var child in new Node[] { _lantern, _focus, _banelight, _glow, _shapeOnFloor, _hum, _toWall })
         {
             AddChild(child);
         }
@@ -107,6 +110,7 @@ public partial class RaiderLamps : Node2D
         var facing = _raider.ShownAim + state.Shake;
         ShowLantern(state.Shining, facing);
         ShowBanelight(state, facing);
+        _hum.PlayWhile(_focus.IsOn, (float)GetProcessDeltaTime(), _options.HumVolume);
         _glow.IsOn = state.Shining is not Shining.Nothing;
         _glow.Color = state.Shining is Shining.Banelamp ? _banelight.Color : LanternColour;
         _pictureInHands.Visible = state.Banelamp is not null && _raider.CanAttack;
