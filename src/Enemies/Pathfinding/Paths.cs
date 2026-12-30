@@ -102,7 +102,7 @@ public sealed class Paths(ISurroundings surroundings)
     /// <summary>The nearest spot to walk to in the dark, a little away from the Light, that is good in every other way too.</summary>
     public Vector2? NearestDarkSpot(Vector2 from, Predicate<Vector2> isGood) => NearestSpot(from, spot =>
         !_ground.IsLit(spot) && Around.All(step => !_ground.IsLit(spot + step))
-        && !IsInLantern(Ground.Centre(spot)) && isGood(Ground.Centre(spot)));
+        && IsAwayFromLanterns(spot) && isGood(Ground.Centre(spot)));
 
     /// <summary>The nearest spot to walk to outside every Hurt Radius.</summary>
     public Vector2? NearestUnhurtSpot(Vector2 from) => NearestSpot(from, spot => _ground.HurtAt(spot) == 0);
@@ -118,6 +118,10 @@ public sealed class Paths(ISurroundings surroundings)
     private bool IsInLantern(Vector2 spot) => surroundings.LightSources.Any(light =>
         light.MovesAllTheTime && !light.IsBrief
         && light.Covers(spot - light.Centre) && !surroundings.IsLightBlocked(light.Centre, spot));
+
+    // Also a little away from it, or an Enemy at its edge counts as there already and stands still, half in the Light.
+    private bool IsAwayFromLanterns(Vector2I spot) =>
+        Around.Prepend(Vector2I.Zero).All(step => !IsInLantern(Ground.Centre(spot + step)));
 
     private bool HasRoom(Vector2I spot) => _ground.HasRoom(spot)
         && !_bodies.Any(body => body.DistanceTo(Ground.Centre(spot)) < Tiles.ToPixels(RoomBesideBodyInTiles));
